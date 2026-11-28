@@ -2571,6 +2571,11 @@ Reward changes remain deferred.
   two seeds and tying on six. Five runs reached Ante 2 versus four.
   Both policies cleared Ante 8 on 0 of 8 seeds. This small panel supports
   a bounded follow-up, with promotion still untested.
+- The batch-16 extension stopped at batch 13 with 28,965 collected and
+  26,624 optimized transitions. The Eye was implemented in blind start
+  and shared hand rules but missing from the Play gate. `dd1d89c4` admits
+  authoritative used-hand history and pins repeated-hand scoring and restore.
+  Resume the saved checkpoint through batch 16 once CI passes.
 
 - Pilot batch 2 resumed and exited with code 0. The checkpoint collected
   4,558 transitions, optimized 4,096, and carries 462 forward. Its SHA-256
