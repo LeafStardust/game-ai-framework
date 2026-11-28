@@ -2555,7 +2555,7 @@ Completed progress-reward paired evaluation:
 ## Exact active task
 
 Extend the verified observation-v8 PPO campaign on frozen Red/White
-implementation `c6b338f8` through optimizer batch 8. Keep the existing
+implementation `e2715e28` through optimizer batch 8. Keep the existing
 checkpoint and contract. Verify the batch-8 checkpoint before extending
 training further or scheduling promotion evaluation.
 Reward changes remain deferred.
@@ -2583,7 +2583,8 @@ Reward changes remain deferred.
   optimized transitions. Episode 1019 / seed `4E01F986` exposed Paint Brush
   with Scholar at The Window. `e2715e28` uses the shared exact hand-capacity
   check while retaining The Manacle reduction. Resume the verified batch-5
-  checkpoint toward batch 8 after CI passes.
+  checkpoint toward batch 8. CI run `46152064943` reported
+  **4,011 passed, 1,621 deselected**.
 
 - Pilot batch 1 exited with code 0. It collected 2,286 transitions and
   optimized 2,048. The remaining 238 transitions carry forward. The
