@@ -3,7 +3,7 @@
 This owner intentionally admits only deterministic Red Deck / White Stake slices
 whose action-time semantics are already exact: ordinary Small/Big blinds and the
 narrow Psychic / Flint / Tooth / Hook / Pillar / Arm / House / Fish / Wheel /
-Mark / Mouth / Water / Needle / Manacle / Verdant Leaf / static suit-debuff Boss
+Mark / Eye / Mouth / Water / Needle / Manacle / Verdant Leaf / static suit-debuff Boss
 paths,
 with an unmodified base playing-card deck and no Joker, Tag, random-card, or
 other unowned callbacks. Held profile Tarot/Planet cards and already-applied
@@ -282,6 +282,7 @@ def _require_supported_context(run: HeadlessRunState) -> None:
         "The Fish",
         "The Wheel",
         "The Mark",
+        "The Eye",
         "The Mouth",
         "The Water",
         "The Needle",
@@ -343,6 +344,14 @@ def _require_supported_context(run: HeadlessRunState) -> None:
             raise HeadlessTransitionError(
                 "R4 baseline Play requires exact Red Deck Voucher hand size"
             )
+    if boss_name == "The Eye":
+        played = state.boss_blind_hands
+        if (
+            state.boss_blind_state_observed is not True
+            or not isinstance(played, set)
+            or not played.issubset({hand.value for hand in PokerHand})
+        ):
+            raise HeadlessTransitionError("Eye Play requires authoritative used-hand state")
     if boss_name == "The Mouth":
         if state.boss_blind_state_observed is not True:
             raise HeadlessTransitionError(
