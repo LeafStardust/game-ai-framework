@@ -2554,11 +2554,16 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Resume the observation-v8 pilot on implementation `dd1d89c4` from batch 13
-through batch 16, then repeat the paired diagnostic. Keep the existing
-training contract and cap this resume at three additional batches. The production
-promotion gate requires a completed campaign.
+Finish the observation-v8 batch-16 paired diagnostic on `dd1d89c4` using
+the same eight seeds and initial-policy control as the batch-8 diagnostic.
+Use the result to set the next training budget. The production promotion
+gate requires a completed campaign.
 Reward changes remain deferred.
+
+- Batch 16 exited with code 0. It collected 34,045 transitions, optimized
+  32,768, and retained 1,277. The checkpoint SHA-256 is
+  `1e1aaa6275a921a6bdbd4f6b919c1c3883f859b41a11dd5c70ff1ba4e2eccd50`.
+  The paired diagnostic log is `balatro-v8-batch16-diagnostic-1.log` in TEMP.
 
 - Batch 8 exited with code 0. It collected 17,104 transitions, optimized
   16,384, and retained 720 for a future resume. The campaign loader restored
