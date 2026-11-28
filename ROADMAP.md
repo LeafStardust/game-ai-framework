@@ -2579,6 +2579,11 @@ Reward changes remain deferred.
   keeps the exact Ante and round-reset checks and leaves supported Joker
   validation to Boss cash-out. CI run `46136925044` reported
   **4,009 passed, 1,621 deselected**. Resume from the saved batch-3 checkpoint.
+- The next resume reached batch 5 with 10,858 collected and 10,240
+  optimized transitions. Episode 1019 / seed `4E01F986` exposed Paint Brush
+  with Scholar at The Window. `e2715e28` uses the shared exact hand-capacity
+  check while retaining The Manacle reduction. Resume the verified batch-5
+  checkpoint toward batch 8 after CI passes.
 
 - Pilot batch 1 exited with code 0. It collected 2,286 transitions and
   optimized 2,048. The remaining 238 transitions carry forward. The
