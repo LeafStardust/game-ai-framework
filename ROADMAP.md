@@ -2554,11 +2554,10 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Evaluate the frozen observation-v8 batch-8 pilot before setting a larger
-training budget. Start with a bounded, paired fixed-seed diagnostic against
-the untrained observation-v8 policy on the same implementation `e2715e28`.
-Record the seed panel and compare Ante reached, blinds cleared, and Ante 8
-clears. The production promotion gate requires a completed campaign.
+Extend the frozen observation-v8 pilot on implementation `e2715e28` to
+batch 16, then repeat the paired diagnostic. Keep the existing training
+contract and use eight additional batches as the cap. The production
+promotion gate requires a completed campaign.
 Reward changes remain deferred.
 
 - Batch 8 exited with code 0. It collected 17,104 transitions, optimized
@@ -2566,6 +2565,12 @@ Reward changes remain deferred.
   batch 8 and the SHA-256 matches `progress.json`
   (`6c9d25cc3cbc061bd1d013cf1b45dfc5ea26d20e078fca019ae390126643a096`).
   The artifact directory remains `balatro-ppo-v8-pilot-459830ec`.
+- Diagnostic root `RED-WHITE-PPO-V8-BATCH8-DIAGNOSTIC-1`, episodes 0–7:
+  `3E741554 259344F4 6031B3E3 B7B911A4 F0F6F71A 77711A09 B88D2C1C 5D3F06F2`.
+  Batch 8 cleared 25 blinds versus 22 for the initial policy, improving on
+  two seeds and tying on six. Five runs reached Ante 2 versus four.
+  Both policies cleared Ante 8 on 0 of 8 seeds. This small panel supports
+  a bounded follow-up, with promotion still untested.
 
 - Pilot batch 2 resumed and exited with code 0. The checkpoint collected
   4,558 transitions, optimized 4,096, and carries 462 forward. Its SHA-256
