@@ -2554,11 +2554,18 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Extend the verified observation-v8 PPO campaign on frozen Red/White
-implementation `e2715e28` through optimizer batch 8. Keep the existing
-checkpoint and contract. Verify the batch-8 checkpoint before extending
-training further or scheduling promotion evaluation.
+Evaluate the frozen observation-v8 batch-8 pilot before setting a larger
+training budget. Start with a bounded, paired fixed-seed diagnostic against
+the untrained observation-v8 policy on the same implementation `e2715e28`.
+Record the seed panel and compare Ante reached, blinds cleared, and Ante 8
+clears. The production promotion gate requires a completed campaign.
 Reward changes remain deferred.
+
+- Batch 8 exited with code 0. It collected 17,104 transitions, optimized
+  16,384, and retained 720 for a future resume. The campaign loader restored
+  batch 8 and the SHA-256 matches `progress.json`
+  (`6c9d25cc3cbc061bd1d013cf1b45dfc5ea26d20e078fca019ae390126643a096`).
+  The artifact directory remains `balatro-ppo-v8-pilot-459830ec`.
 
 - Pilot batch 2 resumed and exited with code 0. The checkpoint collected
   4,558 transitions, optimized 4,096, and carries 462 forward. Its SHA-256
