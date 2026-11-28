@@ -2554,9 +2554,9 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Extend the frozen observation-v8 pilot on implementation `e2715e28` to
-batch 16, then repeat the paired diagnostic. Keep the existing training
-contract and use eight additional batches as the cap. The production
+Resume the observation-v8 pilot on implementation `dd1d89c4` from batch 13
+through batch 16, then repeat the paired diagnostic. Keep the existing
+training contract and cap this resume at three additional batches. The production
 promotion gate requires a completed campaign.
 Reward changes remain deferred.
 
@@ -2575,7 +2575,8 @@ Reward changes remain deferred.
   26,624 optimized transitions. The Eye was implemented in blind start
   and shared hand rules but missing from the Play gate. `dd1d89c4` admits
   authoritative used-hand history and pins repeated-hand scoring and restore.
-  Resume the saved checkpoint through batch 16 once CI passes.
+  CI run `46179019345` reported **4,013 passed, 1,621 deselected**.
+  Resume the saved checkpoint through batch 16.
 
 - Pilot batch 2 resumed and exited with code 0. The checkpoint collected
   4,558 transitions, optimized 4,096, and carries 462 forward. Its SHA-256
