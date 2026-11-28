@@ -144,7 +144,11 @@ def boss_cash_out_vouchers_are_exact(
     expected_tarot_rate = expected_tarot_rate_for_vouchers(state)
     expected_planet_rate = expected_planet_rate_for_vouchers(state)
     expected_reroll_cost = expected_base_reroll_cost_for_vouchers(state)
-    expected_hand_size = expected_red_deck_hand_size_for_vouchers(state)
+    expected_hand_size = (
+        expected_red_deck_tactical_hand_size(state)
+        if owned & EXACT_HAND_SIZE_VOUCHER_KEYS
+        else expected_red_deck_hand_size_for_vouchers(state)
+    )
     expected_round_resources = expected_red_deck_round_resources_for_vouchers(state)
     expected_interest_cap = expected_interest_cap_for_vouchers(state)
     if (
@@ -163,9 +167,7 @@ def boss_cash_out_vouchers_are_exact(
     ):
         return False
     if owned & EXACT_HAND_SIZE_VOUCHER_KEYS:
-        # Cash-out support for this newly admitted family is deliberately narrow:
-        # Joker hand-size composition remains a separate callback capability.
-        if state.jokers:
+        if type(state.hand_size) is not int:
             return False
         if state.boss_name == "The Manacle":
             if (

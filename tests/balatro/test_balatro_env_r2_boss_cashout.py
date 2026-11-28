@@ -12,6 +12,7 @@ from games.balatro.jokers.to_the_moon import ToTheMoonJoker
 from games.balatro.jokers.smiley_face import SmileyFaceJoker
 from games.balatro.jokers.sly_joker import SlyJoker
 from games.balatro.jokers.shortcut import ShortcutJoker
+from games.balatro.jokers.scholar import ScholarJoker
 from games.balatro.state import BalatroState
 
 
@@ -264,14 +265,18 @@ def test_env_r2_boss_cashout_preserves_exact_reroll_voucher_noop(
         (["v_paint_brush", "v_palette"], 10),
     ],
 )
+@pytest.mark.parametrize("with_scholar", [False, True])
 def test_env_r2_boss_cashout_preserves_exact_hand_size_voucher_noop(
     vouchers,
     hand_size,
+    with_scholar,
 ):
     run = _finish(_boss_round("The Psychic", money=4, reward=5), hands=1)
     run.public.vouchers = vouchers
     run.public.vouchers_observed = True
     run.public.hand_size = hand_size
+    if with_scholar:
+        run.public.jokers = [ScholarJoker()]
     before_rng = run.rng_snapshot()
 
     result = cash_out_supported_boss(run)
@@ -280,6 +285,8 @@ def test_env_r2_boss_cashout_preserves_exact_hand_size_voucher_noop(
     assert result.public.vouchers == vouchers
     assert result.public.hand_size == hand_size
     assert result.rng_snapshot() == before_rng
+    if with_scholar:
+        assert type(result.public.jokers[0]) is ScholarJoker
 
 
 def test_env_r2_manacle_cashout_validates_paint_brush_active_reduction():
