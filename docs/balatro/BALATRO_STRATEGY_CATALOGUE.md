@@ -1,6 +1,6 @@
 # Balatro Strategy Catalogue
 
-Canonical catalogue after Catalogue Audit Pass 3 plus post-freeze mechanical coverage corrections. Architecture rules live in `BALATRO_STRATEGY_SYSTEM.md`; exact weights live in `BALATRO_STRATEGY_CONTRIBUTIONS.md`.
+See the [strategy architecture](../../ARCHITECTURE.md#balatro-strategy-architecture) for runtime ownership and [Strategy Contributions](BALATRO_STRATEGY_CONTRIBUTIONS.md) for weights.
 
 ## Status
 

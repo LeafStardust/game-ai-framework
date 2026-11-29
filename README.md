@@ -53,8 +53,7 @@ Exact development and CI procedures, source pins, fail-closed rules, live-valida
 
 Strategy references:
 
-- [Strategy system](docs/balatro/BALATRO_STRATEGY_SYSTEM.md)
-- [Strategy formation](docs/balatro/BALATRO_STRATEGY_FORMATION.md)
+- [Strategy contributions](docs/balatro/BALATRO_STRATEGY_CONTRIBUTIONS.md)
 - [Strategy catalogue](docs/balatro/BALATRO_STRATEGY_CATALOGUE.md)
 - [Relationships and motifs](docs/balatro/BALATRO_RELATIONSHIPS_MOTIFS.md)
 - [Runtime policy authority](docs/balatro/RUNTIME_POLICY_AUTHORITY.md)

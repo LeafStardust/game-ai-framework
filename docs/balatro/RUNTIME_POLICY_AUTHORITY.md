@@ -4,7 +4,7 @@ This document defines which policy layers are allowed to own production Red/Whit
 
 ## Canonical authority
 
-The production strategic authority is the canonical Bond/composition system documented in `BALATRO_STRATEGY_SYSTEM.md`, together with Build Health, mechanically exact Joker/card/boss rules, legality/survival guards, bounded D1 planning, and the Red/White cartridge.
+Production strategy uses the [Bond architecture](../../ARCHITECTURE.md#balatro-strategy-architecture) alongside Build Health, exact Joker, card and Boss rules, legality and survival checks, bounded D1 planning, and the Red/White playbook.
 
 The runtime must not use historical Gold/Silver/Bronze strategy-tree state, the retired categorical `PlaystyleIntent`/Ante lock, categorical strategy tiers, or batch-specific empirical policy overlays as an independent competing strategy authority.
 

@@ -2,7 +2,7 @@
 
 Date: 2026-08-27
 
-This document records the systemic runtime pass opened after repeated Red/White live stalls were traced to several different SHOP-side fan-out mechanisms. It supplements `BALATRO_LIVE_VALIDATION_GATE.md`.
+This document records the runtime rules for limiting work during live Red/White shop decisions.
 
 No tests or live games were run by the assistant. Deterministic and live validation remain user-run gates.
 

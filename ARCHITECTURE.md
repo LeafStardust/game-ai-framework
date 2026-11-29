@@ -105,7 +105,7 @@ The generic framework must not depend on Balatro-specific Bond IDs, Jokers, poke
 
 # Balatro Strategy Architecture
 
-The active Balatro strategic architecture is the canonical Currency-Wars-style **Bond/composition system**, documented in [`docs/balatro/BALATRO_STRATEGY_SYSTEM.md`](docs/balatro/BALATRO_STRATEGY_SYSTEM.md).
+The Balatro strategy books define the [Bond catalogue](docs/balatro/BALATRO_STRATEGY_CATALOGUE.md) and [contribution values](docs/balatro/BALATRO_STRATEGY_CONTRIBUTIONS.md). The sections below describe how production policies use them.
 
 The historical v1.0.0 Gold/Silver/Bronze strategy-tree architecture is retained only in release history and old documentation where explicitly marked historical. It is not the current production strategy authority.
 
@@ -252,7 +252,7 @@ Higher-stake/deck work must not reintroduce categorical strategy trees.
 
 # Offline Bond Numerical Tuning
 
-The implemented numerical calibration foundation is documented in [`docs/balatro/BALATRO_BOND_TUNING.md`](docs/balatro/BALATRO_BOND_TUNING.md).
+The offline calibration implementation lives under [`games/balatro/tuning`](games/balatro/tuning/). The current development task and evaluation metric are in [ROADMAP.md](ROADMAP.md).
 
 Its purpose is to automate empirical coefficient search after semantic/runtime correctness is stable.
 

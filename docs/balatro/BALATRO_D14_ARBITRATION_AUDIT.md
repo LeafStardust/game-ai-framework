@@ -1,6 +1,6 @@
 # Balatro D14 Cross-Family Arbitration Audit
 
-Status: **Static arbitration semantics implemented; current-HEAD local validation and later tuning pending**
+This audit records the D14 arbitration design. Current validation and development priorities are in the [roadmap](../../ROADMAP.md).
 
 Date: 2026-08-26
 

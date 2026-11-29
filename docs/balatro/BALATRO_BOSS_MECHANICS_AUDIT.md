@@ -1,6 +1,6 @@
 # Balatro Boss Mechanics Authority Audit
 
-Status: implementation audit complete for Red/White competence; deterministic suite validation remains user-owned.
+This is a mechanics ownership reference. The [roadmap](../../ROADMAP.md) defines the current CI gate and held parity checks.
 
 This document records where each vanilla Boss Blind mechanic is represented in the production Balatro agent. A boss does not need an entry in `live/boss_blind_integration.py` when its exact effect is already authoritative in live state or another transition/scoring layer.
 

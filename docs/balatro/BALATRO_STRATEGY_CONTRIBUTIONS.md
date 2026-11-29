@@ -1,6 +1,6 @@
 # Balatro Strategy Contributions
 
-Canonical component/state -> Bond contribution values after Catalogue Audit Pass 3 and post-freeze Joker-coverage corrections. Architecture is in `BALATRO_STRATEGY_SYSTEM.md`; identities/unlocks are in `BALATRO_STRATEGY_CATALOGUE.md`.
+Canonical contribution values for components and state. See the [strategy architecture](../../ARCHITECTURE.md#balatro-strategy-architecture) and [Strategy Catalogue](BALATRO_STRATEGY_CATALOGUE.md).
 
 ## Rules
 
