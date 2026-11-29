@@ -2563,7 +2563,9 @@ per setup. The production promotion gate requires a completed campaign.
 Reward changes remain deferred.
 
 - `edcf3eb7` adds exact boss-clear counting from rollout boundaries.
-  Verify CI before rerunning the paired diagnostic with this primary metric.
+  CI run `46229958103` reported **4,018 passed, 1,621 deselected**.
+  Rerun the eight-seed panel with the available paused batch-23 checkpoint
+  and the initial policy. This diagnostic does not extend training.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
