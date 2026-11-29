@@ -2554,10 +2554,16 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Replay `D508A45C` (episode 1 of the Psychic holdout) with the saved v8
-policy. In the first Ante 2 shop, buy the affordable Green Joker instead
-of rerolling, then resume the policy. Record whether it retains the Joker,
-the first blind outcome, and actual Antes cleared. Keep training paused.
+On `D508A45C`, isolate the Green Joker branch in two bounded full-episode
+replays. First, exit the opening Ante 2 shop without buying or rerolling.
+Second, buy Green and exit at its sale boundary with Green retained.
+Resume v8 after each intervention and compare against the buy-then-sell
+trace and production. Report actual Antes cleared. Keep training paused.
+
+Buying Green instead of rerolling cost $4, but the saved policy immediately
+sold it. That arm entered Small with $11 and no Joker, cleared Small, and
+lost Big at 921/1200 with Wrathful. Production lost Small at 686/800.
+Both cleared one Ante. The single purchase did not test Green's scoring.
 
 Retaining Blue Joker through the Boss on `CABD6245` again cleared Small
 and Big. Boss score improved from 290 to 1,434 and still lost. All
