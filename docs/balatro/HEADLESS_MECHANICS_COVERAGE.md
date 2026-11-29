@@ -1,0 +1,25 @@
+# Red Deck / White Stake headless mechanics coverage
+
+This inventory records which transitions the agent can reach. An exact
+implementation of one effect does not establish support for its generation,
+acquisition, lifecycle, or interaction with another mechanic. Use the
+[roadmap](../../ROADMAP.md) for the active batch and the
+[pinned vanilla source](https://github.com/GladdonT/balatro-source-code/tree/895ab3a25bc6f513fa80885eb59951bf8e76bc55)
+for parity.
+
+| Area | Current exact boundary | Partial or missing coverage |
+| --- | --- | --- |
+| Jokers | The [Joker checklist](HEADLESS_JOKER_CHECKLIST.md) verifies 58 of 150 generated shop acquisitions for their supported variants. | 92 are outside verified acquisition support. Generation, effects, callbacks, and downstream combinations must be tracked independently. |
+| Cards and modifiers | [Play](../../games/balatro/env/play_transition.py), [discard and tactical dispatch](../../games/balatro/env/tactical_transition.py), and [card removal](../../games/balatro/env/card_removal.py) own admitted state changes. | End-to-end enhancement, edition, seal, retrigger, and modifier combinations still need an item-level audit across scoring, creation, and destruction. |
+| Consumables | [Generation](../../games/balatro/env/consumable_generation.py) and shop acquisition own admitted pools. [Strategic use](../../games/balatro/env/consumable_use.py) supports the guarded held-Planet path. | Tarot and Spectral strategic use and targeting are outside that action boundary. Generation or purchase does not verify use. |
+| Packs | [Pack transitions](../../games/balatro/env/pack.py) own paid Buffoon entry, admitted picks, and the guarded skip path. | Other pack families, Joker editions, and resource-mutating Buffoon acquisitions are outside the admitted transition surface. |
+| Vouchers | [Voucher capabilities](../../games/balatro/env/voucher_capabilities.py) list exact consequences by boundary, including resource, interest, shop, and Ante changes. | Redemption, persisted ownership, and every affected later transition must be verified separately. See the [32-Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md). |
+| Tags | [Tag selection](../../games/balatro/env/tag_selection.py) owns generation. [Skip](../../games/balatro/env/skip_blind.py) admits Small Blind with Economy, including its existing Double-copy slice. | Other Tag effects and Big-to-Boss skip remain outside the agent mask. |
+| Bosses | [Blind selection](../../games/balatro/env/select_blind.py) dispatches every vanilla Boss name through guarded owners. | Name coverage alone does not prove every modifier interaction, disable path, or resource mutation through play and cash-out. |
+| Economy | [Reroll](../../games/balatro/env/shop_reroll.py), ordinary [round end](../../games/balatro/env/round_end.py), and [Boss cash-out](../../games/balatro/env/boss_cash_out.py) own admitted pricing and payouts. | Free or Tag-driven rerolls and unowned payout interactions need explicit ownership. Money Tree live parity remains held. |
+| Round progression | [Blind progression](../../games/balatro/env/blind_progression.py), [round lifecycle](../../games/balatro/env/round_lifecycle.py), and [backend dispatch](../../games/balatro/env/episode_backend.py) own the supported normal run through Ante 8. | Big skips and other out-of-scope progression paths require separate exact transitions. |
+
+The agent's [action contract](../../games/balatro/env_contract.py) and
+[public observation](../../games/balatro/env/observation_encoding.py) are
+independent gates. A mechanic can be represented in game state while still
+having no legal agent action. Treat rows without item-level evidence as open.

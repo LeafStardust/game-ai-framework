@@ -91,17 +91,18 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Exact active task
 
-Inventory Red Deck / White Stake mechanics against the pinned vanilla source,
-canonical owners, and existing tests. Start with the Joker checklist, then
-cover cards and modifiers, consumables, packs, vouchers, Tags, Bosses, economy,
-and round progression. Record exact support, partial support, and missing
-coverage. For partially supported items, identify the missing stage, such as
-generation, acquisition, effect, lifecycle, or agent observation and action.
+Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
+to track supported boundaries and open item-level audits.
 
-Use the inventory to queue a batch of related gaps at their canonical owners.
-Implement exact behavior with focused deterministic regressions, verify CI,
-and update verified coverage at each checkpoint. Defer the prior build-aware
-shop tuning task until mechanics coverage is established.
+Start the first implementation batch at the canonical Tag skip owner. Compare
+the pinned vanilla skip sequence and immediate payout Tags with the existing
+Small Blind Economy path. Implement related exact payouts when all required
+run counters are owned, with deterministic tests for action admission,
+private progression, payout, and Double copies. Keep other Tags and Big
+skip fail-closed until their respective owners are verified.
+
+The mechanics branch bootstrap CI run `46271497600` logged 4,020 passed
+and 1,621 deselected.
 
 ## Held work
 
