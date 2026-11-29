@@ -2554,11 +2554,19 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Trace the first-Boss tactical decisions for seed `510514E9` (episode 3 of
-`RED-WHITE-PPO-V8-CLUB-OPENING-HOLDOUT-1`) in both arms. Compare the
-opening hand, discard or Play, and subsequent scoring to locate where the
-control gains its clear. The unconditional opening-Play intervention is
-retired after the held-out regression.
+Compare the public opening search evidence on Club seeds `510514E9` and
+episode 7 of `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2`, where the intervention
+respectively lost and gained one Ante. Compare the production discard and
+highest-immediate Play using search depth, score projections, clear estimates,
+and budget completion. Use this to decide if the planner can distinguish the
+two cases before drawing. The unconditional opening Play remains retired.
+
+Regression trace for `510514E9`: the production opener discarded five cards
+and retained two tens and a six. Its next three Plays scored 172, 180, and
+316 (straight, three tens, full house), clearing with 668 chips. The override
+played tens and sixes for 104, then used all three discards across the rest
+of the round and scored 189, 74, and 32 on its remaining Plays. It lost
+with 399 chips against 600.
 
 The sixteen-seed holdout averaged 0.625 actual Antes cleared in control
 and 0.5625 with the intervention (10 versus 9 total). The rule triggered
