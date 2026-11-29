@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`8b7023b3`.
+`f3374ab2`.
 
 ## Objective
 
@@ -94,12 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Add the exact run-wide counters needed by Handy and Garbage Tags. Count
-committed Plays and unused discards on successful rounds at their canonical
-owners. Verify snapshot behavior for new runs and fail closed when a legacy
-snapshot lacks the counters. Then wire both Small Blind payouts through the
-existing skip owner and cover action admission, payout, and Double copies.
-Keep Big skips fail-closed.
+Audit Big-to-Boss skip progression for the four verified immediate-payout
+Tags. Reuse the canonical Boss-choice projection and verify retained Boss
+identity, score requirement, private blind status, cash, and Double copies.
+Admit the action only for exact supported states. Keep other Tags fail-closed.
+
+Handy and Garbage are verified for Small Blind. New runs count committed
+Plays and unused discards at successful rounds. Older snapshots with missing
+history keep the corresponding payout unavailable. CI run `46285181148`
+logged 4,028 passed and 1,621 deselected.
 
 The mechanics branch bootstrap CI run `46271497600` logged 4,020 passed
 and 1,621 deselected.
