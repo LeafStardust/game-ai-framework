@@ -2554,10 +2554,10 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Test whether affordable, existing scoring Jokers would change the two
-first-Ante losses on seeds `259344F4` and `B7B911A4`. Replay fixed shop
-alternatives and compare Boss scores and exact clears. Use the result to
-select one agent change for a future eight-batch comparison.
+Audit the strategic shop policy's handling of affordable scoring Jokers
+before the first Boss. Compare its legal-action preferences with the
+counterfactual replays below, then specify one scoring-acquisition change
+for a future eight-batch comparison.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
@@ -2575,6 +2575,11 @@ Reward changes remain deferred.
   scored 356/600 against The Goad. `B7B911A4` bought a consumable and sold
   Scholar instead of buying the affordable Supernova, then scored 494/600
   against The Club. Trace in `balatro-v8-first-ante-losses.log` in TEMP.
+- Fixed-action alternatives on `259344F4` scored 344/600 with Bull and
+  482/600 with Abstract Joker. On `B7B911A4`, retaining Scholar and buying
+  Supernova instead of the consumable scored 919/600 and cleared The Club.
+  These targeted replays are saved in
+  `balatro-v8-first-ante-counterfactuals.log` in TEMP.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
