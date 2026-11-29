@@ -2554,10 +2554,19 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Batch all six first-shop counterfactuals. Substitute only the symbolic
-action at the first divergence, then resume saved v8. Compare actual
-Antes cleared to the unchanged v8 runs to isolate the impact of the
-first shop decision from subsequent symbolic decisions. Keep training paused.
+Evaluate two independent first-shop substitutions on one fresh 16-seed
+paired panel with saved v8 and unchanged tactics. Test symbolic shop exit
+when v8 would purchase a scoring Joker, and test buying Justice when
+symbolic selects it and v8 would exit. Resume v8 after each substitution.
+Report eligibility, mean actual Antes cleared, and per-seed gains/losses.
+Do not promote either rule from the selected six cases. Keep training paused.
+
+In the six selected first-shop counterfactuals, changing only the first
+decision to symbolic reduced total Antes from 9 to 6 (mean 1.5 to 1.0).
+All four exits in place of a scoring Joker purchase lost one Ante.
+Buying Pluto instead of rerolling tied at two; buying Justice instead
+of exiting gained one (two to three). These cases were selected from
+full-symbolic regressions, so the results require held-out confirmation.
 
 All first divergences occurred in the shop after Ante 1 Small
 (decision index 1). Alternatives below use the shared legal mask.
