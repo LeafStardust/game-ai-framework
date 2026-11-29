@@ -2554,9 +2554,24 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Audit the nine first-Boss losses from the sixteen-seed control panel.
-Record each Boss, final score versus requirement, and hand/discard use.
-Use those traces to identify the next bounded policy diagnostic.
+Inspect the production tactical decisions on the four losses against The Club
+(episodes 0, 2, 5, and 7). Compare the opening discard with available exact
+Play candidates and their immediate scores before choosing a paired replay.
+
+Each first-Boss loss used four hands and three discards against 600 chips.
+Eight runs used all three discards before their first Play.
+
+| Episode | Boss | Final chips |
+| --- | --- | ---: |
+| 0 | The Club | 287 |
+| 1 | The Pillar | 468 |
+| 2 | The Club | 454 |
+| 5 | The Club | 228 |
+| 6 | The Pillar | 152 |
+| 7 | The Club | 484 |
+| 13 | The Window | 528 |
+| 14 | The Psychic | 108 |
+| 15 | The Goad | 446 |
 
 The loss census replayed all nine zero-Ante control episodes (indices
 0, 1, 2, 5, 6, 7, 13, 14, 15). All nine reached a shop and lost at
