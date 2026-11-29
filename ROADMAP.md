@@ -2554,11 +2554,10 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Test a first-Ante shop decision ablation on the same eight paired seeds.
-Keep the paused batch-23 policy and normal sampling except when its
-highest-probability legal shop action buys an audited scoring Joker.
-Select that purchase directly in the diagnostic arm. Compare exact average
-Antes cleared and report any regressions before proposing a production change.
+Trace the post-purchase decisions on `B7B911A4` under the purchase ablation
+and compare the Boss-entry roster with the winning fixed-action replay.
+Isolate whether retaining the scoring roster changes the result before
+proposing a production change.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
@@ -2587,6 +2586,11 @@ Reward changes remain deferred.
   respectively. A stronger purchase prior is premature while these
   purchases already lead the ranking. Audit log:
   `balatro-v8-first-ante-shop-policy.log` in TEMP.
+- Selecting the highest-probability purchase for Bull, Abstract Joker,
+  Scholar, or Supernova changed three trajectories but tied the control on
+  all eight seeds at **0.875 Antes cleared per run**. Supernova was bought
+  on `B7B911A4`, but the run still lost before its first Ante clear.
+  Log: `balatro-v8-scoring-purchase-ablation.log` in TEMP.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
