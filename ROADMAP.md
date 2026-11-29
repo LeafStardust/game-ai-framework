@@ -2554,12 +2554,33 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Audit the Ante 2 entry inventories across the original Psychic holdout
-panel (`RED-WHITE-PPO-V8-PSYCHIC-HOLDOUT-1`) with the fixed v8 control.
-For each seed that clears Ante 1, record supported scoring Jokers, cash,
-and the ensuing first Ante 2 blind outcome. Use those results to decide
-whether to prioritize developing scoring through the shop or improving
-tactical decisions with the existing build. Keep training paused.
+Prioritize strategic scoring acquisition. Audit the first Ante 2 shop
+on the five runs that lost their first played blind in that Ante.
+Trace legal scoring purchases, sales, rerolls, and any Small skip.
+Identify one concrete affordable alternative for a paired full-episode
+replay before proposing policy changes. Keep training paused.
+
+On `RED-WHITE-PPO-V8-PSYCHIC-HOLDOUT-1`, 13 of 16 runs cleared Ante 1.
+Five lost their first played Ante 2 blind. All five entered that blind
+with at most one scoring Joker. Two entered with none, including one
+run that sold its starting Blue Joker. This supports auditing shop
+decisions first; inventory counts alone do not establish causality.
+
+| Seed | Ante 2 shop entry cash / scoring Jokers | First played blind cash / scoring Jokers | Outcome |
+| --- | --- | --- | --- |
+| 7940127E | 8 / Scholar | 3 / none | Small clear |
+| D508A45C | 13 / none | 3 / Wrathful | Small 686/800 |
+| 13B9F93E | 8 / none | 3 / none | Small clear |
+| F7A59559 | 5 / none | 3 / Joker | Small clear |
+| 996F117E | 13 / none | 18 / Zany | Big 612/1200 |
+| 775A2208 | 9 / none | 1 / none | Small 696/800 |
+| CABD6245 | 9 / Blue Joker | 0 / none | Small 272/800 |
+| 85488FB5 | 7 / Lusty | 1 / Lusty | Small 712/800 |
+| F68F6CF7 | 9 / Scholar, Gluttonous | 10 / Scholar, Gluttonous, Mad | Big clear |
+| E935AE41 | 15 / none | 6 / Clever | Small clear |
+| 3D577D74 | 10 / Devious | 10 / Devious | Small clear |
+| 004274D5 | 8 / Green | 4 / Green, Mad | Small clear |
+| 34F91151 | 14 / Crafty | 10 / Crafty, Clever | Small clear |
 
 On the `775A2208` Gros Michel retention branch, replacing the second
 Ante 2 Big discard with the 280-chip Play finished at 532/1200.
