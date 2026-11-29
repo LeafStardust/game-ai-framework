@@ -2554,9 +2554,15 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Replay the other three Club losses (episodes 0, 2, and 7) with the same
-opening-only highest-immediate-Play intervention used on episode 5. Compare
-Boss chips and actual Ante clears to the paired production controls.
+Run a held-out paired panel for the opening-only intervention against
+the first Boss when it is The Club and production opens with a discard.
+Measure mean actual Ante clears across the full panel, report the trigger
+count and per-seed regressions, and keep production unchanged during evaluation.
+
+On the four selected Club losses, control to intervention Boss chips were
+287 to 312 (episode 0), 454 to 516 (2), 228 to 580 (5), and 484 to 1048
+(7). Episode 7 cleared one Ante; the other three still cleared zero.
+Mean actual Ante clears rose from 0 to 0.25 on this selected subset.
 
 The episode 5 intervention played the 108-chip opener and increased the
 final Boss score from 228 to 580 of 600. Both arms lost with zero Antes
