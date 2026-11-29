@@ -2554,11 +2554,15 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Replay `CABD6245` (episode 8 of the Psychic holdout) with the saved v8
-policy. At the first Ante 2 shop, replace the Blue Joker sale with legal
-END_SHOP, then resume the policy. Compare Small and actual Ante clears.
-Exiting also skips the cash-funded rerolls; record that limitation.
-Keep training paused.
+Replay `CABD6245` with the first Blue Joker retention unchanged and replace
+the second sale (Ante 2 shop after Small, $14) with legal END_SHOP. Resume
+the saved v8 policy and compare Big, Boss, and actual Ante clears against
+the first-retention-only arm. Keep training paused.
+
+The first-retention replay changed the shop sale into END_SHOP, retaining
+Blue Joker and skipping two subsequent rerolls. Control lost Small at
+272/800. The replay cleared Small, sold Blue Joker in the following shop,
+cleared Big, and lost Boss at 290. Both arms cleared one Ante.
 
 First Ante 2 shop audit on the five early losses:
 
