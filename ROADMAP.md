@@ -2554,10 +2554,20 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Run the canonical sampled-plan confirmation at horizon three on both Club
-openers. Check whether both action estimates complete under the existing
-budget and whether stronger sampling distinguishes the two cases. Keep
-production unchanged and the unconditional opening Play retired.
+Trace the three zero-chip Plays on The Psychic in episode 14 of
+`RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2` under the saved v8 control policy.
+Compare the selected card counts, canonical legal candidates, and immediate
+score projections with the realized chips. Use that evidence to determine
+whether the first zero-chip Play came from candidate generation, evaluation,
+or tactical selection. Keep the Club intervention retired.
+
+Club confirmation at horizon three completed all four probes with 32 root
+samples, four child samples, and a 1,000-node limit. On `510514E9`, discard
+versus Play estimated 312.53125 versus 278 chips and 0.234375 versus 0.03125
+clear probability. On `EB1C690C`, the estimates were 417.6015625 versus
+281.90625 chips and 0.375 versus 0.15625 clear probability. Both ranked discard
+first, so the confirmed signal did not separate the gain from the regression.
+No Club schedule or policy change was made.
 
 At horizon five, confirmation used 32 root samples, four child samples,
 and a 1,000-node limit. All four probes (discard and Play on each of
