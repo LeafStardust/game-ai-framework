@@ -2554,12 +2554,19 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Trace the three zero-chip Plays on The Psychic in episode 14 of
-`RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2` under the saved v8 control policy.
-Compare the selected card counts, canonical legal candidates, and immediate
-score projections with the realized chips. Use that evidence to determine
-whether the first zero-chip Play came from candidate generation, evaluation,
-or tactical selection. Keep the Club intervention retired.
+Fix Psychic scoring at the canonical D1 root Play shortlist. Reuse the
+existing Psychic zero-score predicate before literal root ranking so legal
+short Plays cannot receive fictitious chips or a guaranteed-clear rank.
+Preserve short-Play legality and Chicot behavior. Add focused regressions,
+verify CI, and replay episode 14 before considering any wider policy change.
+
+Episode 14 of `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2` spent three discards,
+then played two, two, and three cards for zero chips each. All three narrow
+production beams contained only short Plays. Each position had 56 legal
+five-card Plays, with fully projected best scores of 64, 60, and 144.
+The scorer correctly returned zero for the selected short actions. The
+literal root shortlist bypassed the Psychic scoring predicate and could
+rank those same short Plays as scoring hands. The fourth Play scored 108.
 
 Club confirmation at horizon three completed all four probes with 32 root
 samples, four child samples, and a 1,000-node limit. On `510514E9`, discard
