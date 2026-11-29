@@ -2554,11 +2554,16 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-On `996F117E` (episode 5 of the Psychic holdout), replay the saved v8
-policy with the affordable Castle purchase after buying Zany in the
-first Ante 2 shop. Check whether Castle is retained and earns chips
-before the first played blind ends. Compare the terminal blind and
-actual Antes cleared against the saved-policy control. Keep training paused.
+Benchmark the existing symbolic promotion authority against saved v8 on
+the 16-seed Psychic holdout with shared canonical tactics. Report mean
+actual Antes cleared and paired gains and losses. Use the panel to decide
+whether shop strategy merits further development. Keep training paused.
+
+The `996F117E` Castle batch ran three full variants. Buying Castle and
+resuming v8 sold Zany, kept Castle, and lost Big at 720/1200. Retaining
+both Jokers also lost Big at 720/1200. Retaining both and playing Small
+lost Small at 720/800. Every variant cleared one Ante. Close these
+seed-specific interventions.
 
 The Small-play probe preserved the shop prefix and changed only the
 Ante 2 skip decision. Control took the skip and lost Big at 612/1200.
