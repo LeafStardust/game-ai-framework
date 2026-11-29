@@ -5,7 +5,7 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`.
 
 Last synchronized implementation HEAD:
-`142a7b4b`.
+`c57ce823`.
 
 ## Objective
 
@@ -2554,10 +2554,23 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Benchmark the existing symbolic promotion authority against saved v8 on
-the 16-seed Psychic holdout with shared canonical tactics. Report mean
-actual Antes cleared and paired gains and losses. Use the panel to decide
-whether shop strategy merits further development. Keep training paused.
+Batch-trace the first strategic divergence on the six Psychic holdout
+seeds where the symbolic baseline lost an Ante relative to saved v8.
+Classify each boundary by blind selection, shop purchase, shop exit, or
+another action and record its legal alternatives. Use the combined trace
+to choose a shop-specific comparison. Keep training paused.
+
+The 16-seed paired benchmark used the same canonical tactics for both
+strategies. Saved v8 averaged 1.0 actual Antes cleared; symbolic averaged
+0.625. Symbolic gained on zero seeds, tied ten, and lost one Ante on each
+of `7940127E`, `F7A59559`, `F68F6CF7`, `3D577D74`, `004274D5`, and
+`34F91151`. Keep saved v8 as the strategic control.
+
+The benchmark initially failed because the symbolic promotion decider
+forwarded legal actions its shop scorer cannot value. Commit `c57ce823`
+restricts that input to supported scoring actions and recognizes the
+production pack-skip ID. GitHub Actions run `46258784340` logged
+**4,020 passed, 1,621 deselected**.
 
 The `996F117E` Castle batch ran three full variants. Buying Castle and
 resuming v8 sold Zany, kept Castle, and lost Big at 720/1200. Retaining
