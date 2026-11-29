@@ -2554,9 +2554,11 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Diagnose the scoring-purchase regression on `D4AED897`. Compare the
-original and modified shop choices and Boss-entry rosters before deciding
-whether to revise or retire the rule.
+Test a narrower first-Ante shop intervention on the same sixteen paired
+seeds. Apply the positive scoring-gain purchase only when the unchanged
+policy samples END_SHOP with an empty Joker roster. Preserve its sampled
+Voucher, pack, reroll, and other purchase decisions. Compare actual Ante
+clears against the saved policy and report changes by seed.
 
 The completed holdout used sixteen paired seeds under
 `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2`. In a first-Ante shop
@@ -2577,6 +2579,13 @@ Reward changes remain deferred.
   scoring-purchase rule versus **0.5625** for the saved policy. Two seeds
   gained one clear each, `D4AED897` lost one clear, and thirteen tied.
   Keep the rule diagnostic-only while investigating the regression.
+- On `D4AED897`, the control bought Hieroglyph before Greedy Joker and
+  cleared The Manacle at Ante 0. The broad scoring override bought Greedy
+  Joker before the Voucher decision and subsequently bought Shortcut
+  instead. It cleared The Manacle at Ante 1 but later sold its scoring
+  Jokers and lost The Club at 439. The two arms recorded two and one Boss
+  clears, respectively. Log: `balatro-v8-D4AED897-regression.log` in TEMP.
+  Retire the broad override from production consideration.
 
 - The first eight-seed scoring foothold panel averaged **0.75** Ante
   clears versus **0.625** for the saved policy. Seed `91425073` improved
