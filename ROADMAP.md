@@ -2554,11 +2554,15 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-On `D508A45C`, isolate the Green Joker branch in two bounded full-episode
-replays. First, exit the opening Ante 2 shop without buying or rerolling.
-Second, buy Green and exit at its sale boundary with Green retained.
-Resume v8 after each intervention and compare against the buy-then-sell
-trace and production. Report actual Antes cleared. Keep training paused.
+On `996F117E` (episode 5 of the Psychic holdout), replay the saved v8
+policy with only the Ante 2 Small skip replaced by SELECT_BLIND.
+Preserve the shop prefix and resume v8 afterward. Compare the highest
+blind reached and actual Antes cleared. Keep training paused.
+
+The two `D508A45C` isolation arms each cleared one Ante. Exiting without
+rerolling or buying cleared Small and lost Big at 436/1200. Buying and
+retaining Green lost Small at 464/800. The buy-then-sell arm cleared Small
+and lost Big at 921/1200. Retaining Green offered no gain on this seed.
 
 Buying Green instead of rerolling cost $4, but the saved policy immediately
 sold it. That arm entered Small with $11 and no Joker, cleared Small, and
