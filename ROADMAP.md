@@ -2,7 +2,9 @@
 
 Authoritative development state for Balatro Red Deck / White Stake competence
 in `LeafStardust/game-ai-framework`, branch
-`feat/v1.0-red-white-competence`.
+`feat/balatro-mechanics-coverage`. This temporary branch starts from
+`58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
+coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
 `c57ce823`.
@@ -25,7 +27,7 @@ cleared and report results by strategy. Training remains paused.
 
 For every continuation:
 
-1. Fetch `origin/feat/v1.0-red-white-competence` and read this file from that
+1. Fetch `origin/feat/balatro-mechanics-coverage` and read this file from that
    remote branch before acting.
 2. Treat the latest remote HEAD as authoritative; synchronize the local branch
    without discarding unrelated local changes.
