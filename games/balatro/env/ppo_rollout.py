@@ -7,7 +7,11 @@ from copy import deepcopy
 
 from games.balatro.env.action_encoding import ActionMask, legal_action_mask
 from games.balatro.env.environment import BalatroHeadlessEnvironment
-from games.balatro.env.observation_encoding import EncodedPublicObservation
+from games.balatro.env.observation_encoding import (
+    BLIND_TYPES,
+    PUBLIC_OBSERVATION_SCHEMA,
+    EncodedPublicObservation,
+)
 from games.balatro.env.ppo_contract import (
     PPOContractError,
     PPOPolicyOutput,
@@ -16,9 +20,26 @@ from games.balatro.env.ppo_contract import (
     ppo_training_contract_for_run,
     select_ppo_action,
 )
+from games.balatro.env.state import RunStatus
 
 
 PPOPolicy = Callable[[EncodedPublicObservation, ActionMask], PPOPolicyOutput]
+
+_BLIND_TYPE_INDEX = PUBLIC_OBSERVATION_SCHEMA.feature_names.index("state.blind.type")
+_BOSS_BLIND_VALUE = BLIND_TYPES.index("BOSS") + 1
+
+
+def count_ante_clears(episode: PPORolloutEpisode) -> int:
+    """Count defeated Ante bosses, including wins and revisited Ante numbers."""
+    return sum(
+        decision.action.alias == "SELECT_BLIND"
+        and before.observation is not None
+        and before.observation.values[_BLIND_TYPE_INDEX] == _BOSS_BLIND_VALUE
+        and (after.phase == "SHOP" or after.status is RunStatus.ANTE_8_WIN)
+        for decision, before, after in zip(
+            episode.decisions, episode.boundaries, episode.boundaries[1:]
+        )
+    )
 
 
 def collect_complete_ppo_episode(
