@@ -2554,11 +2554,18 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-On the `775A2208` Gros Michel retention branch, replay the second and
-third Ante 2 Big discards independently with the best immediate Play at
-that decision. Compare each branch to the 921-chip control and report
-whether it clears Big or gains an Ante. Keep production tactics unchanged,
-training paused, and the Club intervention retired.
+Audit the Ante 2 entry inventories across the original Psychic holdout
+panel (`RED-WHITE-PPO-V8-PSYCHIC-HOLDOUT-1`) with the fixed v8 control.
+For each seed that clears Ante 1, record supported scoring Jokers, cash,
+and the ensuing first Ante 2 blind outcome. Use those results to decide
+whether to prioritize developing scoring through the shop or improving
+tactical decisions with the existing build. Keep training paused.
+
+On the `775A2208` Gros Michel retention branch, replacing the second
+Ante 2 Big discard with the 280-chip Play finished at 532/1200.
+Replacing the third with the 256-chip Play finished at 660/1200.
+Control scored 921/1200. All three branches lost Big with one Ante cleared,
+so the single-discard overrides are retired.
 
 The retained Gros Michel scored 1,020 on the first Small Blind hand and
 went extinct at cash-out. The next shop bought a consumable and exited
