@@ -136,6 +136,32 @@ def test_env_r3_double_tags_leave_other_offered_skips_unsupported():
     assert run.serialize() == before
 
 
+@pytest.mark.parametrize(("prior_skips", "copies", "money", "expected"), [
+    (0, 0, 17, 22),
+    (2, 0, -4, 11),
+    (2, 2, 17, 62),
+])
+def test_env_r3_small_skip_tag_pays_for_all_skips_including_this_one(
+    prior_skips, copies, money, expected
+):
+    run = _run(money=money, tag="tag_skip")
+    run.skips = prior_skips
+    run.tags = ["tag_double"] * copies
+    before = run.serialize()
+
+    assert can_skip_blind_exact(run)
+    result = skip_blind_exact(run)
+
+    assert result.public.money == expected
+    assert result.skips == prior_skips + 1
+    assert result.tags == []
+    assert result.public.blind.type is BlindType.BIG
+    progression = result.require_blind_progression_state()
+    assert (progression.small_status, progression.big_status) == ("Skipped", "Select")
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert run.serialize() == before
+
+
 def test_env_r3_skip_blind_rejects_non_run_input():
     with pytest.raises(TypeError, match="HeadlessRunState"):
         can_skip_blind_exact(object())

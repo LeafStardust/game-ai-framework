@@ -16,13 +16,13 @@ from games.balatro.env.blind_requirement import red_white_base_blind_amount
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
-SUPPORTED_IMMEDIATE_SKIP_TAGS = frozenset({"tag_economy"})
+SUPPORTED_IMMEDIATE_SKIP_TAGS = frozenset({"tag_economy", "tag_skip"})
 
 
 def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
-    """Skip a Small Blind carrying the deterministic Economy Tag.
+    """Skip a Small Blind carrying an owned immediate-payout Tag.
 
-    Every pending Double Tag queues one Economy copy before the immediate
+    Every pending Double Tag queues one copy before the immediate
     pass. The next Big Blind's offered Tag must already be retained.
     """
     if not isinstance(run, HeadlessRunState):
@@ -77,9 +77,14 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
     next_run.skips += 1
 
     next_state = next_run.public
-    # The original and its copies each read the balance left by the prior payout.
-    for _ in range(1 + len(next_run.tags)):
-        next_state.money += min(40, max(0, next_state.money))
+    payout_count = 1 + len(next_run.tags)
+    if tag_key == "tag_economy":
+        # Each copy reads the balance left by the prior payout.
+        for _ in range(payout_count):
+            next_state.money += min(40, max(0, next_state.money))
+    else:
+        # Skip Tag (Speed Tag) pays for the current skip as well as prior skips.
+        next_state.money += payout_count * 5 * next_run.skips
     next_run.tags.clear()
     next_requirement = red_white_base_blind_amount(state.ante) * 3 // 2
     next_state.blind_score = next_requirement
