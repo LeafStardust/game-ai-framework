@@ -2554,9 +2554,14 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Identify a public scoring-capability predicate for one first-Ante shop
-intervention. Use the existing Joker mechanics catalog, then test a
-reproducible shop diagnostic against the paused policy on fresh seeds.
+Finish the first-Ante scoring foothold comparison on eight fresh paired
+seeds under `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-1`. In a first-Ante shop
+with an empty Joker roster, the diagnostic arm buys the legal Joker with
+the highest positive direct scoring gain from `JokerBuildValueEvaluator`,
+using public state and cash after purchase. Ties use policy probability then
+action index. Castle and Mail-In Rebate require private initialization and
+are excluded from the probe. Keep normal sampling elsewhere and report
+exact average Ante clears. Log: `balatro-v8-scoring-foothold-1.log` in TEMP.
 The fixed-action replays below establish opportunities, and the earlier
 four-center retention arm tied on its held-out panel.
 The user paused training at 23 batches and 50,191 collected transitions.
