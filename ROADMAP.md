@@ -2554,9 +2554,15 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Inspect the production tactical decisions on the four losses against The Club
-(episodes 0, 2, 5, and 7). Compare the opening discard with available exact
-Play candidates and their immediate scores before choosing a paired replay.
+Run a paired replay of The Club episode 5 with the saved v8 policy. Change only
+the opening tactical decision to the legal Play with the highest immediate
+score under the existing evaluator. Record final chips and clear outcome.
+
+The opening audit found the same safe-pace discard rule in all four Club
+losses. Best immediate Plays scored 16, 44, 108, and 44 chips for episodes
+0, 2, 5, and 7 against a pace target of 150. None had an exact full-blind
+Play plan in the returned candidates. Episode 5 had the strongest opening
+Play and lost with 228 chips, making it the first replay case.
 
 Each first-Boss loss used four hands and three discards against 600 chips.
 Eight runs used all three discards before their first Play.
