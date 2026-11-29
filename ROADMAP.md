@@ -2554,9 +2554,10 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Verify exact average Antes cleared per run for paired policy comparisons.
-Count successful Boss selections, including the terminal clear and bosses
-in revisited Antes. Use the same evaluation seeds across policies.
+Diagnose the paired panel's recurring first-Ante losses on seeds
+`259344F4` and `B7B911A4`. Replay the saved batch-23 policy and inspect
+the first losing blind, preceding shop decisions, and tactical choices
+before proposing one agent change for an eight-batch comparison.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
@@ -2564,8 +2565,11 @@ Reward changes remain deferred.
 
 - `edcf3eb7` adds exact boss-clear counting from rollout boundaries.
   CI run `46229958103` reported **4,018 passed, 1,621 deselected**.
-  Rerun the eight-seed panel with the available paused batch-23 checkpoint
-  and the initial policy. This diagnostic does not extend training.
+  The eight-seed panel measured **0.875 Antes cleared per run** at batch 23
+  versus **0.50** for the initial policy (7 versus 4 total). The trained
+  policy improved on three seeds and tied on five. These are exact Boss
+  clears on a small diagnostic panel. The paired log is
+  `balatro-v8-batch23-ante-clears.log` in TEMP.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
