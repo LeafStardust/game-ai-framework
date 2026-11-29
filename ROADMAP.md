@@ -2554,11 +2554,16 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Extend the observation-v8 pilot on `dd1d89c4` through batch 32 using the
-verified batch-16 checkpoint and the unchanged training contract. Cap this
-extension at 16 additional batches, then repeat the same eight-seed paired
-diagnostic. The production promotion gate requires a completed campaign.
+Verify exact average Antes cleared per run for paired policy comparisons.
+Count successful Boss selections, including the terminal clear and bosses
+in revisited Antes. Use the same evaluation seeds across policies.
+The user paused training at 23 batches and 50,191 collected transitions.
+Keep training stopped. Future comparison experiments use eight batches total
+per setup. The production promotion gate requires a completed campaign.
 Reward changes remain deferred.
+
+- `edcf3eb7` adds exact boss-clear counting from rollout boundaries.
+  Verify CI before rerunning the paired diagnostic with this primary metric.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
