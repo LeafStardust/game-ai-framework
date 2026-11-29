@@ -2554,10 +2554,17 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Trace the intervening shop and Ante 2 Big on the `775A2208` Gros Michel
-retention branch. Check whether Gros Michel was still owned, whether another
-strategic action removed scoring, and how the hand/discard sequence produced
-the 279-chip shortfall. Keep training paused and the Club intervention retired.
+On the `775A2208` Gros Michel retention branch, replay the second and
+third Ante 2 Big discards independently with the best immediate Play at
+that decision. Compare each branch to the 921-chip control and report
+whether it clears Big or gains an Ante. Keep production tactics unchanged,
+training paused, and the Club intervention retired.
+
+The retained Gros Michel scored 1,020 on the first Small Blind hand and
+went extinct at cash-out. The next shop bought a consumable and exited
+with no Joker. Big opened with three five-card discards, at best immediate
+Play projections of 36, 280, and 256 chips against 300-chip pace. The
+four scoring Plays then earned 532, 112, 124, and 153, totaling 921/1200.
 
 The full paired replay on `775A2208` changed one action to END_SHOP at
 the Gros Michel sale boundary, then resumed the saved v8 policy. Control
