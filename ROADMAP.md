@@ -2554,11 +2554,22 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Batch-trace the first strategic divergence on the six Psychic holdout
-seeds where the symbolic baseline lost an Ante relative to saved v8.
-Classify each boundary by blind selection, shop purchase, shop exit, or
-another action and record its legal alternatives. Use the combined trace
-to choose a shop-specific comparison. Keep training paused.
+Batch all six first-shop counterfactuals. Substitute only the symbolic
+action at the first divergence, then resume saved v8. Compare actual
+Antes cleared to the unchanged v8 runs to isolate the impact of the
+first shop decision from subsequent symbolic decisions. Keep training paused.
+
+All first divergences occurred in the shop after Ante 1 Small
+(decision index 1). Alternatives below use the shared legal mask.
+
+| Seed | Cash | Saved v8 | Symbolic | Other legal alternatives |
+| --- | ---: | --- | --- | --- |
+| 7940127E | 8 | Buy Scholar | Exit | Crazy, Buffoon Pack, reroll |
+| F7A59559 | 9 | Reroll | Buy Pluto | Jupiter, Buffoon Pack, exit |
+| F68F6CF7 | 9 | Buy Scholar | Exit | Buffoon Pack, reroll |
+| 3D577D74 | 7 | Buy Devious | Exit | Mad, two Buffoon Packs, reroll |
+| 004274D5 | 8 | Exit | Buy Justice | Raised Fist, Buffoon Pack, reroll |
+| 34F91151 | 8 | Buy Crafty | Exit | Buffoon Pack, reroll |
 
 The 16-seed paired benchmark used the same canonical tactics for both
 strategies. Saved v8 averaged 1.0 actual Antes cleared; symbolic averaged
