@@ -2554,10 +2554,10 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Trace the post-purchase decisions on `B7B911A4` under the purchase ablation
-and compare the Boss-entry roster with the winning fixed-action replay.
-Isolate whether retaining the scoring roster changes the result before
-proposing a production change.
+Test retaining newly bought scoring Jokers for the rest of their purchase
+shop in the first-Ante diagnostic arm. Keep the previous purchase ablation
+and compare against both prior arms on the same eight seeds. Use exact
+average Ante clears and report regressions.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
@@ -2591,6 +2591,11 @@ Reward changes remain deferred.
   all eight seeds at **0.875 Antes cleared per run**. Supernova was bought
   on `B7B911A4`, but the run still lost before its first Ante clear.
   Log: `balatro-v8-scoring-purchase-ablation.log` in TEMP.
+- On `B7B911A4`, the purchase arm bought Supernova, immediately sold it,
+  and entered The Club with Scholar only, scoring 494/600. The fixed
+  replay kept both and scored 919/600. The sale is the only differing
+  action after the identical purchase. Trace:
+  `balatro-v8-roster-ablation-trace.log` in TEMP.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
