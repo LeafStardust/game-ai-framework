@@ -2554,10 +2554,17 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Run a held-out paired headless evaluation of the Psychic root ranking fix
-using the same saved v8 strategic checkpoint for both arms. Record mean
-actual Antes cleared, affected Psychic runs, and per-seed regressions.
-Keep training paused and the Club intervention retired.
+Trace the terminal blind and decisive scoring shortfall on the three
+Psychic-containing holdout seeds `775A2208`, `E935AE41`, and `3D577D74`
+(indices 6, 11, and 12). Determine whether the next diagnostic belongs to
+tactical Play selection or an earlier strategic decision. Keep training
+paused and the Club intervention retired.
+
+The held-out panel `RED-WHITE-PPO-V8-PSYCHIC-HOLDOUT-1` compared the
+pre-fix root ranking against the fixed ranking with the same saved v8
+checkpoint. Both arms cleared 16 Antes across 16 seeds (mean 1.0).
+Three runs reached The Psychic and all three had identical Psychic
+tactical traces. There were zero gains and zero regressions on this panel.
 
 The canonical root ranking fix (`7b8aee83`) reuses the Psychic scoring
 predicate and preserves legal short Plays and Chicot behavior. The two
