@@ -2554,11 +2554,22 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Batch-trace the four zero-Ante runs from the fresh first-shop holdout:
-`3C44B1CA`, `721267C2`, `55E8EE42`, and `0E348202`. Capture their
-terminal blind, score gap, and legal scoring purchases throughout Ante 1.
-Use recurring missed opportunities to select a paired comparison. Keep
-saved v8 as control, make no shop rule change, and keep training paused.
+Batch four paired replays at the final Ante 1 shop on the zero-clear
+seeds. Buy Scholar instead of opening the pack on `3C44B1CA`; exit with
+Vampire instead of selling it on `721267C2`; buy Wily instead of rerolling
+on `55E8EE42`; buy Scary Face instead of Droll on `0E348202`. Change only
+the specified action, then resume v8. Report retention, Boss result, and
+actual Antes cleared. Keep training paused.
+
+All four zero-clear runs lost their first Boss at a 600-chip requirement.
+The trace found these legal final-shop alternatives:
+
+| Seed | Boss | Chips / shortfall | Observed shop decision |
+| --- | --- | --- | --- |
+| 3C44B1CA | The Hook | 380 / 220 | Opened a pack at $9 with affordable Scholar; later bought a consumable |
+| 721267C2 | The Pillar | 504 / 96 | Sold owned Vampire at $4 with legal shop exit |
+| 55E8EE42 | The Window | 568 / 32 | Rerolled at $13 with affordable Wily; later bought Golden |
+| 0E348202 | The Goad | 294 / 306 | Bought Droll at $4 while Scary Face was also affordable |
 
 On the fresh 16-seed panel `RED-WHITE-PPO-V8-FIRST-SHOP-HOLDOUT-1`,
 control and both substitutions averaged 0.9375 actual Antes cleared
