@@ -1572,7 +1572,10 @@ def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
         assert state.blind.reward == 3
         assert state.blind.tag_key == "tag_skip"
         assert state.boss_name is None
-        assert current.legal_actions() == (EnvAction.from_alias("SELECT_BLIND"),)
+        assert current.legal_actions() == (
+            EnvAction.from_alias("SKIP_BLIND"),
+            EnvAction.from_alias("SELECT_BLIND"),
+        )
         for hand_name in state.hand_levels:
             state.hand_levels[hand_name] = 1000
 
