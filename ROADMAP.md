@@ -2554,11 +2554,21 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Inspect the final pre-loss shops on `775A2208` and `3D577D74`. Identify the
-Jokers sold, their supported scoring effects, and their legal retention
-alternatives. If a sale removed usable scoring, replay that exact shop
-boundary with retention and compare the next blind under canonical tactics.
-Keep training paused and the Club intervention retired.
+Run a full-episode paired replay on `775A2208` with the same saved v8 policy.
+At the confirmed Ante 2 shop boundary, end the shop with Gros Michel instead
+of selling it to fund the reroll, then resume the saved policy. Report
+actual Antes cleared and where the counterfactual ends. Keep training
+paused and the Club intervention retired.
+
+The pre-loss shop audit and legal-prefix replays found:
+
+- `775A2208` sold Gros Michel (+15 Mult) at $4 and used the proceeds
+  to reroll without buying. Control lost to Ante 2 Small with 696/800.
+  Retaining Gros Michel and choosing END_SHOP cleared Small and reached
+  the next shop. This branch also skips the otherwise unaffordable reroll.
+- `3D577D74` sold Devious (+100 chips on a qualifying Straight) and Golden
+  ($4 at round end). Selling only Golden, preserving the same consumable
+  purchase, and retaining Devious still lost to Big at 916/1200.
 
 All three Psychic-containing holdout seeds cleared Ante 1 and lost in
 Ante 2. `775A2208` reached 696/800 on Small, `E935AE41` reached 124/1600
