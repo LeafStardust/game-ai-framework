@@ -2554,10 +2554,10 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Test retaining newly bought scoring Jokers for the rest of their purchase
-shop in the first-Ante diagnostic arm. Keep the previous purchase ablation
-and compare against both prior arms on the same eight seeds. Use exact
-average Ante clears and report regressions.
+Validate the first-Ante scoring purchase and same-shop retention arm on
+eight fresh paired seeds under diagnostic root
+`RED-WHITE-PPO-V8-RETENTION-HOLDOUT-1`. Compare exact Ante clears against
+the unchanged saved batch-23 policy before proposing a production change.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
@@ -2596,6 +2596,10 @@ Reward changes remain deferred.
   replay kept both and scored 919/600. The sale is the only differing
   action after the identical purchase. Trace:
   `balatro-v8-roster-ablation-trace.log` in TEMP.
+- Combining the purchase rule with same-shop retention averaged **1.125**
+  Antes cleared versus **0.875** for both preceding arms. All gains came
+  from `B7B911A4` (0 to 2); the other seven seeds tied. This panel informed
+  the intervention. Log: `balatro-v8-scoring-retention-ablation.log` in TEMP.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
