@@ -2554,20 +2554,25 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Finish the first-Ante scoring foothold comparison on eight fresh paired
-seeds under `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-1`. In a first-Ante shop
+Validate the first-Ante scoring foothold comparison on sixteen fresh paired
+seeds under `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2`. In a first-Ante shop
 with an empty Joker roster, the diagnostic arm buys the legal Joker with
 the highest positive direct scoring gain from `JokerBuildValueEvaluator`,
 using public state and cash after purchase. Ties use policy probability then
 action index. Castle and Mail-In Rebate require private initialization and
 are excluded from the probe. Keep normal sampling elsewhere and report
-exact average Ante clears. Log: `balatro-v8-scoring-foothold-1.log` in TEMP.
+exact average Ante clears. Log: `balatro-v8-scoring-foothold-2.log` in TEMP.
 The fixed-action replays below establish opportunities, and the earlier
 four-center retention arm tied on its held-out panel.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
 Reward changes remain deferred.
+
+- The first eight-seed scoring foothold panel averaged **0.75** Ante
+  clears versus **0.625** for the saved policy. Seed `91425073` improved
+  from one clear to two; the other seven tied. The gain is one clear on one
+  seed. Log: `balatro-v8-scoring-foothold-1.log` in TEMP.
 
 - `edcf3eb7` adds exact boss-clear counting from rollout boundaries.
   CI run `46229958103` reported **4,018 passed, 1,621 deselected**.
