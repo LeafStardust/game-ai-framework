@@ -2554,10 +2554,19 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Compare the public scoring coverage of Droll and Scary Face at the
-`0E348202` shop boundary and trace the paired Boss scoring lines.
-Identify the hand patterns and exact Joker activations behind the gain
-before choosing a held-out shop comparison. Keep training paused.
+Screen one fresh 16-seed panel for a legal final Ante 1 shop choice
+where v8 buys Droll and Scary Face is also affordable. Batch paired
+replays on eligible seeds and compare Boss clears and actual Antes
+cleared. If none qualify, record zero coverage and close this
+seed-specific candidate. Keep training paused.
+
+On `0E348202`, the public shop deck had 52 cards, 13 per suit and
+three face cards per suit. Droll's four played hands contained no
+Flush and scored 80, 66, 40, and 108. Scary Face changed the tactical
+line: two discards led to a 396-chip Diamond Flush with one scoring
+face card, followed by a 68-chip Two Pair and 212-chip Straight.
+The 382-chip gain combined Scary Face's activation and a different
+draw and hand sequence. The trace does not isolate a general shop rule.
 
 The four paired replays changed one final-shop action each. On `3C44B1CA`
 Scholar was absent at the Boss and the score stayed 380. Retained Vampire
