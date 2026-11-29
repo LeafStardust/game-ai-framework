@@ -2554,10 +2554,16 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Run a held-out paired panel for the opening-only intervention against
-the first Boss when it is The Club and production opens with a discard.
-Measure mean actual Ante clears across the full panel, report the trigger
-count and per-seed regressions, and keep production unchanged during evaluation.
+Trace the first-Boss tactical decisions for seed `510514E9` (episode 3 of
+`RED-WHITE-PPO-V8-CLUB-OPENING-HOLDOUT-1`) in both arms. Compare the
+opening hand, discard or Play, and subsequent scoring to locate where the
+control gains its clear. The unconditional opening-Play intervention is
+retired after the held-out regression.
+
+The sixteen-seed holdout averaged 0.625 actual Antes cleared in control
+and 0.5625 with the intervention (10 versus 9 total). The rule triggered
+once, on seed `510514E9`, which regressed from one clear to zero. The
+other fifteen seeds never reached the intervention and had identical paths.
 
 On the four selected Club losses, control to intervention Boss chips were
 287 to 312 (episode 0), 454 to 516 (2), 228 to 580 (5), and 484 to 1048
