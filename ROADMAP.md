@@ -2555,9 +2555,14 @@ Completed progress-reward paired evaluation:
 ## Exact active task
 
 On `996F117E` (episode 5 of the Psychic holdout), replay the saved v8
-policy with only the Ante 2 Small skip replaced by SELECT_BLIND.
-Preserve the shop prefix and resume v8 afterward. Compare the highest
-blind reached and actual Antes cleared. Keep training paused.
+policy with the affordable Castle purchase after buying Zany in the
+first Ante 2 shop. Check whether Castle is retained and earns chips
+before the first played blind ends. Compare the terminal blind and
+actual Antes cleared against the saved-policy control. Keep training paused.
+
+The Small-play probe preserved the shop prefix and changed only the
+Ante 2 skip decision. Control took the skip and lost Big at 612/1200.
+Playing Small instead lost at 612/800. Both cleared one Ante.
 
 The two `D508A45C` isolation arms each cleared one Ante. Exiting without
 rerolling or buying cleared Small and lost Big at 436/1200. Buying and
