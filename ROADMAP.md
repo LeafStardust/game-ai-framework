@@ -2554,11 +2554,26 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Inspect the canonical selective search schedule's stopping decision at the
-two Club openers. Identify why search stopped at horizon two and whether a
-bounded deeper diagnostic can obtain comparable public evidence for both
-actions. Keep the production schedule and unconditional opening Play unchanged
-during the diagnostic.
+Audit the canonical sampled-plan confirmation on the two Club horizon-five
+root comparisons. Check whether increased public sampling under the existing
+confirmation budget reproduces each action ordering. Keep the production
+schedule unchanged and the unconditional opening Play retired.
+
+Selective search stopped at horizon two on both seeds because its deepening
+predicate excludes the chosen five-card discards. A diagnostic used the
+canonical root-action probe and public draw model for each discard and Play.
+All eight probes completed within the existing budgets and were sampled.
+
+| Seed | Horizon | Discard expected chips / clear estimate | Play expected chips / clear estimate |
+| --- | ---: | ---: | ---: |
+| `510514E9` | 3 | 423.5 / 0.50 | 314.75 / 0.125 |
+| `510514E9` | 5 | 528 / 0.625 | 622.75 / 0.75 |
+| `EB1C690C` | 3 | 511.5 / 0.625 | 273 / 0.25 |
+| `EB1C690C` | 5 | 612 / 0.75 | 503.5 / 0.50 |
+
+Horizon three favored discarding in both cases. Horizon five favored the
+opposite action from the realized clear on each seed. This comparison gives
+no evidence for widening the production deepening gate by itself.
 
 Both Club openers completed one horizon-two attempt with eight samples and
 18 nodes against a 2,000-node limit. The opening candidates were horizon-one
