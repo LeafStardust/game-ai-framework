@@ -95,6 +95,22 @@ def test_d1_psychic_keeps_short_and_five_card_play_candidates_legal():
     assert any(len(action.cards) == 5 for action in recursive_plays)
 
 
+def test_d1_psychic_root_ranks_scoring_plays_ahead_of_legal_short_plays():
+    state = _state("The Psychic")
+    state.blind = Blind(BlindType.BOSS, 1)
+    short = BalatroAction(PLAY_CARDS, cards=state.hand[:1])
+    planner = D1LiveBlindClearPlanner(play_width=1, discard_width=0, horizon=2)
+
+    assert boss_play_action_is_legal(state, short)
+    assert planner._root_play_priority(state, short)[:2] == (0.0, 0.0)
+    candidates = planner._candidate_actions(state, allow_discards=False)
+    assert len(candidates) == 1
+    assert len(candidates[0].cards) == 5
+
+    state.jokers = [ChicotJoker()]
+    assert planner._root_play_priority(state, short)[0] == 1.0
+
+
 def test_d1_head_uses_validated_head_score_projection_automatically():
     state = _state("The Head")
     ice_cream = IceCreamJoker()

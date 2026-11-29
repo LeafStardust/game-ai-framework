@@ -11,6 +11,7 @@ from games.balatro.d1_hook_search_budget_policy import _active_hook
 from games.balatro.hand import PokerHand
 from games.balatro.hand_evaluator import HandEvaluator
 from games.balatro.hand_rules import hand_rules_for_state
+from games.balatro.live.boss_score_transform import psychic_play_scores_zero
 from games.balatro.live.discard_projection import LiveDiscardJokerProjector
 from games.balatro.live.draw_model import PublicDeckComposition
 from games.balatro.live.draw_outcomes import PublicDrawOutcomeModel
@@ -880,6 +881,9 @@ class LiveBlindClearPlanner:
         ordering, which prevents an uninterruptible projection from consuming the
         entire search budget before node zero is admitted.
         """
+        if psychic_play_scores_zero(state, action.cards):
+            return (0.0, 0.0, 0, -len(action.cards))
+
         ensure_cache = getattr(self.evaluator, "_ensure_outer_d1_cache", None)
         action_key = getattr(self.evaluator, "_action_key", None)
         projection_cache = getattr(self.evaluator, "_outer_d1_projection_cache", None)
