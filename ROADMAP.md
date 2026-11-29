@@ -2554,10 +2554,14 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Replay `CABD6245` with the first Blue Joker retention unchanged and replace
-the second sale (Ante 2 shop after Small, $14) with legal END_SHOP. Resume
-the saved v8 policy and compare Big, Boss, and actual Ante clears against
-the first-retention-only arm. Keep training paused.
+Replay `CABD6245` with Blue Joker retained through the Ante 2 Boss.
+Keep both earlier retention decisions and replace the third sale (shop
+after Big, $22) with legal END_SHOP. Compare Boss chips and actual Ante
+clears against the two-retention arm. Keep training paused.
+
+The two-retention arm cleared Small and Big, then sold Blue Joker in the
+shop after Big. The Boss loss was again 290 chips, so blocking the second
+sale alone did not improve actual Antes cleared (one in both arms).
 
 The first-retention replay changed the shop sale into END_SHOP, retaining
 Blue Joker and skipping two subsequent rerolls. Control lost Small at
