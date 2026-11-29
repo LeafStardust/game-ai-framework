@@ -2554,10 +2554,11 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Replay two held-out shop alternatives. On `A051BEA5`, buy the base Joker
-after the first reroll instead of opening the Buffoon Pack. On
-`B3190461`, preserve Blue Joker and Wrathful Joker through The Club.
-Compare exact Boss outcomes before proposing a policy change.
+Identify a public scoring-capability predicate for one first-Ante shop
+intervention. Use the existing Joker mechanics catalog, then test a
+reproducible shop diagnostic against the paused policy on fresh seeds.
+The fixed-action replays below establish opportunities, and the earlier
+four-center retention arm tied on its held-out panel.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
@@ -2610,6 +2611,12 @@ Reward changes remain deferred.
   with no Jokers (360/600). Wrathful was outside the four-Joker
   retention arm. `CF8DF905` lost the first Small Blind (244/300)
   before any shop. Log: `balatro-v8-holdout-loss-audit.log` in TEMP.
+- On `A051BEA5`, buying the base Joker after the reroll instead of
+  opening a pack cleared The Psychic at 612/600, versus 316/600.
+  On `B3190461`, retaining both Blue Joker and Wrathful Joker and leaving
+  the second shop cleared The Club at 2,155/600, versus 360/600.
+  These were scripted shop changes. Log:
+  `balatro-v8-holdout-shop-replays.log` in TEMP.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
