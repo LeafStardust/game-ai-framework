@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`c57ce823`.
+`8b7023b3`.
 
 ## Objective
 
@@ -94,22 +94,20 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Start the first implementation batch at the canonical Tag skip owner. Compare
-the pinned vanilla skip sequence and immediate payout Tags with the existing
-Small Blind Economy path. Implement related exact payouts when all required
-run counters are owned, with deterministic tests for action admission,
-private progression, payout, and Double copies. Keep other Tags and Big
-skip fail-closed until their respective owners are verified.
+Add the exact run-wide counters needed by Handy and Garbage Tags. Count
+committed Plays and unused discards on successful rounds at their canonical
+owners. Verify snapshot behavior for new runs and fail closed when a legacy
+snapshot lacks the counters. Then wire both Small Blind payouts through the
+existing skip owner and cover action admission, payout, and Double copies.
+Keep Big skips fail-closed.
 
 The mechanics branch bootstrap CI run `46271497600` logged 4,020 passed
 and 1,621 deselected.
 
-Speed Tag Small Blind payout is implemented in `aae70135` with action-mask
-coverage in `7b17a4a8`. CI run `46283096487` logged 4 failed, 4,019 passed,
-and 1,621 deselected. The newly legal action changed two seeded lifecycle
-fixtures. Verify the rerun with those fixtures kept on their original paths
-before marking Speed verified. Handy and Garbage remain pending the exact
-run-wide hands-played and successful-round unused-discard counters.
+Speed Tag Small Blind payout is verified. It pays $5 per skip including
+the current one, with the same payout for each pending Double copy.
+Run `46284288391` logged 4,023 passed and 1,621 deselected after the two
+seeded lifecycle fixtures were kept on their original decision paths.
 
 ## Held work
 
