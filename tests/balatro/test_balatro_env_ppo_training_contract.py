@@ -15,6 +15,7 @@ from games.balatro.env.transition import ShopTransitionEngine
 from games.balatro.env.observation_encoding import (
     JOKER_CENTER_KEYS,
     PUBLIC_OBSERVATION_SCHEMA,
+    TAG_KEYS,
     VOUCHER_KEYS,
 )
 from games.balatro.env.ppo_campaign import (
@@ -281,6 +282,22 @@ def test_env_ppo_rollout_acquires_exact_tarot_merchant(
     ) == wrathful_center
 
 
+def _legacy_lifecycle_inference(run):
+    """Preserve the scripted fixture paths when Speed becomes legal."""
+    infer = PPOActorCritic(run).infer
+    skip = action_index(EnvAction.from_alias("SKIP_BLIND"))
+    speed = TAG_KEYS.index("tag_skip") + 1
+
+    def policy(observation, mask):
+        if mask.values[skip] and _observation_feature(observation, "state.blind.tag") == speed:
+            values = list(mask.values)
+            values[skip] = False
+            mask = replace(mask, values=tuple(values))
+        return infer(observation, mask)
+
+    return policy
+
+
 @pytest.fixture(scope="module")
 def episode_45_with_generated_joker_lifecycles():
     run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
@@ -288,7 +305,7 @@ def episode_45_with_generated_joker_lifecycles():
         make_ppo_training_environment(5),
         run,
         episode_index=45,
-        policy=PPOActorCritic(run).infer,
+        policy=_legacy_lifecycle_inference(run),
     )
 
 
@@ -3056,7 +3073,7 @@ def episode_50_with_hieroglyph():
         make_ppo_training_environment(2),
         run,
         episode_index=50,
-        policy=PPOActorCritic(run).infer,
+        policy=_legacy_lifecycle_inference(run),
     )
 
 

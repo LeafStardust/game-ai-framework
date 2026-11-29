@@ -104,6 +104,13 @@ skip fail-closed until their respective owners are verified.
 The mechanics branch bootstrap CI run `46271497600` logged 4,020 passed
 and 1,621 deselected.
 
+Speed Tag Small Blind payout is implemented in `aae70135` with action-mask
+coverage in `7b17a4a8`. CI run `46283096487` logged 4 failed, 4,019 passed,
+and 1,621 deselected. The newly legal action changed two seeded lifecycle
+fixtures. Verify the rerun with those fixtures kept on their original paths
+before marking Speed verified. Handy and Garbage remain pending the exact
+run-wide hands-played and successful-round unused-discard counters.
+
 ## Held work
 
 - Money Tree live parity remains on hold.
