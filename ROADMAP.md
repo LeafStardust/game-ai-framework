@@ -2554,10 +2554,10 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Validate the first-Ante scoring purchase and same-shop retention arm on
-eight fresh paired seeds under diagnostic root
-`RED-WHITE-PPO-V8-RETENTION-HOLDOUT-1`. Compare exact Ante clears against
-the unchanged saved batch-23 policy before proposing a production change.
+Audit the three held-out seeds with zero Ante clears
+(`A051BEA5`, `B3190461`, and `CF8DF905`). Trace shop decisions and the
+first losing blind to identify a shared, actionable failure before proposing
+another policy change.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
@@ -2600,6 +2600,10 @@ Reward changes remain deferred.
   Antes cleared versus **0.875** for both preceding arms. All gains came
   from `B7B911A4` (0 to 2); the other seven seeds tied. This panel informed
   the intervention. Log: `balatro-v8-scoring-retention-ablation.log` in TEMP.
+- On eight fresh pairs under `RED-WHITE-PPO-V8-RETENTION-HOLDOUT-1`, the
+  retention arm and unchanged batch-23 policy both averaged **0.875 Antes
+  cleared**. All eight pairs tied. Leave the rule diagnostic-only.
+  Log: `balatro-v8-retention-holdout-1.log` in TEMP.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
