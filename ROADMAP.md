@@ -9,10 +9,19 @@ Last synchronized implementation HEAD:
 
 ## Objective
 
-Maximize **P(clear Ante 8 | Red Deck, White Stake, normal mode)** through the
-headless deterministic RL environment. Manual Bond coefficient tuning is
-retired as the primary competence path. Higher stakes and other decks remain
-deferred until Red/White promotion passes.
+Develop the Red Deck / White Stake agent around the
+[Strategy Catalogue](docs/balatro/BALATRO_STRATEGY_CATALOGUE.md) and
+[Strategy Contributions](docs/balatro/BALATRO_STRATEGY_CONTRIBUTIONS.md).
+Use the deterministic headless environment to measure how far each build
+gets. The primary metric is mean actual Antes cleared. Record the distribution
+of Antes cleared and the strategy developed on each run, including runs
+that never form a clear strategy. Ante 8 is a recorded outcome.
+
+Compare changes with saved v8 on matched seed batches and confirm gains on
+fresh seeds. Use repeated gains to decide which strategies to refine and
+reassess when changes stop improving results. A strategy ranking is optional
+and requires enough runs per strategy to interpret it. Keep training paused.
+Higher stakes and other decks are deferred.
 
 ## Required development workflow
 
@@ -2554,11 +2563,16 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Screen one fresh 16-seed panel for a legal final Ante 1 shop choice
-where v8 buys Droll and Scary Face is also affordable. Batch paired
-replays on eligible seeds and compare Boss clears and actual Antes
-cleared. If none qualify, record zero coverage and close this
-seed-specific candidate. Keep training paused.
+Use the strategy books to identify and implement one supported,
+build-aware shop decision in the headless path. Trace the existing Bond
+development and build evaluation owners first. Reuse those owners for
+strategic decisions and run attribution. Record the build's strategy
+and development rank at Ante boundaries and at the end of the run.
+Add deterministic regressions and compare against saved v8 on a paired
+seed batch with identical tactics. Report mean Antes cleared, distribution,
+and seed count and outcomes per strategy. Scope fine-tuning to strategies
+with enough evidence. The seed-specific Droll versus Scary Face screen
+is closed without running it.
 
 On `0E348202`, the public shop deck had 52 cards, 13 per suit and
 three face cards per suit. Droll's four played hands contained no
