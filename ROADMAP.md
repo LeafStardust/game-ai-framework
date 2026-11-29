@@ -2554,12 +2554,20 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Compare the public opening search evidence on Club seeds `510514E9` and
-episode 7 of `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2`, where the intervention
-respectively lost and gained one Ante. Compare the production discard and
-highest-immediate Play using search depth, score projections, clear estimates,
-and budget completion. Use this to decide if the planner can distinguish the
-two cases before drawing. The unconditional opening Play remains retired.
+Inspect the canonical selective search schedule's stopping decision at the
+two Club openers. Identify why search stopped at horizon two and whether a
+bounded deeper diagnostic can obtain comparable public evidence for both
+actions. Keep the production schedule and unconditional opening Play unchanged
+during the diagnostic.
+
+Both Club openers completed one horizon-two attempt with eight samples and
+18 nodes against a 2,000-node limit. The opening candidates were horizon-one
+estimates: discard 0 chips immediately, best Play 104 on `510514E9` and 44
+on `EB1C690C` (episode 7). On the regression seed, the completed search
+favored a Play for 204 expected chips and 0 clear probability. On the gain
+seed it favored a discard for 274.75 expected chips and 0.25 estimated clear
+probability. Only the winning candidate from each attempt was retained, so
+these results provide no paired opening evidence to justify a Play override.
 
 Regression trace for `510514E9`: the production opener discarded five cards
 and retained two tens and a six. Its next three Plays scored 172, 180, and
