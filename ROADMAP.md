@@ -2554,9 +2554,13 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Classify the zero-Ante-clear control runs from the sixteen-seed panel by
-their first losing blind. Separate losses before the first shop from later
-losses, then choose the next diagnostic based on the larger group.
+Audit the nine first-Boss losses from the sixteen-seed control panel.
+Record each Boss, final score versus requirement, and hand/discard use.
+Use those traces to identify the next bounded policy diagnostic.
+
+The loss census replayed all nine zero-Ante control episodes (indices
+0, 1, 2, 5, 6, 7, 13, 14, 15). All nine reached a shop and lost at
+the first Boss. No zero-Ante loss occurred before the first shop.
 
 The completed holdout used sixteen paired seeds under
 `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2`. In a first-Ante shop
