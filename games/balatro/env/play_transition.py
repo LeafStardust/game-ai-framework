@@ -444,6 +444,8 @@ def apply_supported_ordinary_play(
 
     # Vanilla spends the hand before moving highlighted cards into G.play.
     next_state.hands_remaining -= 1
+    if next_run.hands_played is not None:
+        next_run.hands_played += 1
     next_state.hand = [
         card for card in next_state.hand if id(card) not in selected_ids
     ]
@@ -594,6 +596,11 @@ def apply_supported_ordinary_play(
 
     requirement = int(next_state.blind.requirement)
     if next_state.score >= requirement:
+        if next_run.unused_discards is not None:
+            discards = next_state.discards_remaining
+            if type(discards) is not int or discards < 0:
+                raise HeadlessTransitionError("Play requires exact unused discards on clear")
+            next_run.unused_discards += discards
         next_state.phase = "ROUND_EVAL"
         return next_run
 

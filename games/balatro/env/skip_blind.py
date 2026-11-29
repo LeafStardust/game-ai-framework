@@ -16,7 +16,9 @@ from games.balatro.env.blind_requirement import red_white_base_blind_amount
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
-SUPPORTED_IMMEDIATE_SKIP_TAGS = frozenset({"tag_economy", "tag_skip"})
+SUPPORTED_IMMEDIATE_SKIP_TAGS = frozenset(
+    {"tag_economy", "tag_skip", "tag_handy", "tag_garbage"}
+)
 
 
 def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
@@ -49,6 +51,9 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"
         )
+    payout = {"tag_handy": run.hands_played, "tag_garbage": run.unused_discards}
+    if tag_key in payout and payout[tag_key] is None:
+        raise HeadlessTransitionError(f"SKIP_BLIND requires exact run counter for {tag_key}")
 
     progression = run.require_blind_progression_state()
     if progression.blind_ante != state.ante:
@@ -82,9 +87,11 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         # Each copy reads the balance left by the prior payout.
         for _ in range(payout_count):
             next_state.money += min(40, max(0, next_state.money))
-    else:
+    elif tag_key == "tag_skip":
         # Skip Tag (Speed Tag) pays for the current skip as well as prior skips.
         next_state.money += payout_count * 5 * next_run.skips
+    else:
+        next_state.money += payout_count * payout[tag_key]
     next_run.tags.clear()
     next_requirement = red_white_base_blind_amount(state.ante) * 3 // 2
     next_state.blind_score = next_requirement

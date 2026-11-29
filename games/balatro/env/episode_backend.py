@@ -131,6 +131,8 @@ def pristine_red_white_reset(seed: str | int) -> HeadlessRunState:
     run = HeadlessRunState(
         public=state,
         seed=seed,
+        hands_played=0,
+        unused_discards=0,
         blind_progression_state=BlindProgressionState(
             small_status="Select",
             big_status="Upcoming",

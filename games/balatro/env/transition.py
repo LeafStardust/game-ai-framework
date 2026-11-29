@@ -226,6 +226,8 @@ class HeadlessRunState:
     base_reroll_cost: int = 5
     reroll_cost: int = 5
     skips: int = 0
+    hands_played: int | None = None
+    unused_discards: int | None = None
     tags: list[str] = field(default_factory=list)
     pack_choices: list[Any] = field(default_factory=list)
     pack_return_phase: str | None = None
@@ -489,6 +491,10 @@ class HeadlessRunState:
         self._require_nonnegative_int("base_reroll_cost", self.base_reroll_cost)
         self._require_nonnegative_int("reroll_cost", self.reroll_cost)
         self._require_nonnegative_int("skips", self.skips)
+        if self.hands_played is not None:
+            self._require_nonnegative_int("hands_played", self.hands_played)
+        if self.unused_discards is not None:
+            self._require_nonnegative_int("unused_discards", self.unused_discards)
 
     @staticmethod
     def _require_int(name: str, value: Any) -> None:

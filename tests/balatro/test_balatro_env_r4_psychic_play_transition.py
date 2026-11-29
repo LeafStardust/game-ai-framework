@@ -44,3 +44,17 @@ def test_env_r4_psychic_exact_five_card_play_scores_normally_and_can_clear():
     assert len(result.public.hand) == 3
     assert len(result.public.discard_pile) == 5
     assert result.played_pile == []
+
+
+def test_env_r4_cumulative_tag_counters_count_zero_chip_play_and_successful_round():
+    run = _psychic_run(seed="R4-PSYCHIC-TAG-COUNTERS", requirement=1)
+    run.hands_played = 4
+    run.unused_discards = 5
+    run.public.discards_remaining = 2
+
+    zero = apply_supported_ordinary_play(run, (0,))
+    assert (zero.hands_played, zero.unused_discards) == (5, 5)
+    cleared = apply_supported_ordinary_play(zero, range(5))
+    assert cleared.public.phase == "ROUND_EVAL"
+    assert (cleared.hands_played, cleared.unused_discards) == (6, 7)
+    assert (run.hands_played, run.unused_discards) == (4, 5)

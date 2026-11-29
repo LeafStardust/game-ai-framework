@@ -2,6 +2,7 @@ import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import BlindProgressionState
+from games.balatro.env.serialization import restore_headless_run_state
 from games.balatro.env.skip_blind import can_skip_blind_exact, skip_blind_exact
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.state import BalatroState
@@ -167,3 +168,23 @@ def test_env_r3_skip_blind_rejects_non_run_input():
         can_skip_blind_exact(object())
     with pytest.raises(TypeError, match="HeadlessRunState"):
         skip_blind_exact(object())
+
+
+@pytest.mark.parametrize(("tag", "payout"), [("tag_handy", 7), ("tag_garbage", 3)])
+@pytest.mark.parametrize("copies", [0, 2])
+def test_env_r3_counted_tags_require_history_and_pay_each_copy(tag, payout, copies):
+    run = _run(tag=tag)
+    legacy = restore_headless_run_state(run.serialize())
+    assert not can_skip_blind_exact(legacy)
+
+    run.hands_played = 7
+    run.unused_discards = 3
+    run.tags = ["tag_double"] * copies
+    restored = restore_headless_run_state(run.serialize())
+    assert (restored.hands_played, restored.unused_discards) == (7, 3)
+    assert can_skip_blind_exact(restored)
+    result = skip_blind_exact(restored)
+    assert result.public.money == 17 + payout * (copies + 1)
+    assert result.skips == 1
+    assert result.tags == []
+    assert result.rng_snapshot() == restored.rng_snapshot()
