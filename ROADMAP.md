@@ -2554,12 +2554,17 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Batch four paired replays at the final Ante 1 shop on the zero-clear
-seeds. Buy Scholar instead of opening the pack on `3C44B1CA`; exit with
-Vampire instead of selling it on `721267C2`; buy Wily instead of rerolling
-on `55E8EE42`; buy Scary Face instead of Droll on `0E348202`. Change only
-the specified action, then resume v8. Report retention, Boss result, and
-actual Antes cleared. Keep training paused.
+Compare the public scoring coverage of Droll and Scary Face at the
+`0E348202` shop boundary and trace the paired Boss scoring lines.
+Identify the hand patterns and exact Joker activations behind the gain
+before choosing a held-out shop comparison. Keep training paused.
+
+The four paired replays changed one final-shop action each. On `3C44B1CA`
+Scholar was absent at the Boss and the score stayed 380. Retained Vampire
+on `721267C2` and Wily on `55E8EE42` stayed at 504 and 568 chips.
+Scary Face replaced Droll on `0E348202` and cleared The Goad with 676
+chips versus 294 in control. That was the sole Ante gain. The selected
+four-seed mean rose from 0 to 0.25.
 
 All four zero-clear runs lost their first Boss at a 600-chip requirement.
 The trace found these legal final-shop alternatives:
