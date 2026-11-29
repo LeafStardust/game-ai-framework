@@ -2554,10 +2554,15 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Audit the canonical sampled-plan confirmation on the two Club horizon-five
-root comparisons. Check whether increased public sampling under the existing
-confirmation budget reproduces each action ordering. Keep the production
-schedule unchanged and the unconditional opening Play retired.
+Run the canonical sampled-plan confirmation at horizon three on both Club
+openers. Check whether both action estimates complete under the existing
+budget and whether stronger sampling distinguishes the two cases. Keep
+production unchanged and the unconditional opening Play retired.
+
+At horizon five, confirmation used 32 root samples, four child samples,
+and a 1,000-node limit. All four probes (discard and Play on each of
+`510514E9` and `EB1C690C`) exhausted that limit. There is no confirmed
+horizon-five ordering under the production confirmation budget.
 
 Selective search stopped at horizon two on both seeds because its deepening
 predicate excludes the chosen five-card discards. A diagnostic used the
