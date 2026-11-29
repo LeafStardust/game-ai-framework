@@ -2554,12 +2554,19 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Evaluate two independent first-shop substitutions on one fresh 16-seed
-paired panel with saved v8 and unchanged tactics. Test symbolic shop exit
-when v8 would purchase a scoring Joker, and test buying Justice when
-symbolic selects it and v8 would exit. Resume v8 after each substitution.
-Report eligibility, mean actual Antes cleared, and per-seed gains/losses.
-Do not promote either rule from the selected six cases. Keep training paused.
+Batch-trace the four zero-Ante runs from the fresh first-shop holdout:
+`3C44B1CA`, `721267C2`, `55E8EE42`, and `0E348202`. Capture their
+terminal blind, score gap, and legal scoring purchases throughout Ante 1.
+Use recurring missed opportunities to select a paired comparison. Keep
+saved v8 as control, make no shop rule change, and keep training paused.
+
+On the fresh 16-seed panel `RED-WHITE-PPO-V8-FIRST-SHOP-HOLDOUT-1`,
+control and both substitutions averaged 0.9375 actual Antes cleared
+(15 each). The exit rule qualified on two scoring purchases, Zany on
+`3C44B1CA` and Clever on `6E266990`; both tied. The harness also ran an
+out-of-scope Hallucination exit on `C2C79963`, which tied and was
+excluded from scoring eligibility. Justice had zero eligible seeds.
+No seed gained or lost an Ante, and neither substitution was promoted.
 
 In the six selected first-shop counterfactuals, changing only the first
 decision to symbolic reduced total Antes from 9 to 6 (mean 1.5 to 1.0).
