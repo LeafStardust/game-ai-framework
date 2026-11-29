@@ -2554,9 +2554,14 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Run a paired replay of The Club episode 5 with the saved v8 policy. Change only
-the opening tactical decision to the legal Play with the highest immediate
-score under the existing evaluator. Record final chips and clear outcome.
+Replay the other three Club losses (episodes 0, 2, and 7) with the same
+opening-only highest-immediate-Play intervention used on episode 5. Compare
+Boss chips and actual Ante clears to the paired production controls.
+
+The episode 5 intervention played the 108-chip opener and increased the
+final Boss score from 228 to 580 of 600. Both arms lost with zero Antes
+cleared. The 352-chip gain is evidence for extending the paired diagnostic
+across the Club cases; the production tactical rule has not changed.
 
 The opening audit found the same safe-pace discard rule in all four Club
 losses. Best immediate Plays scored 16, 44, 108, and 44 chips for episodes
