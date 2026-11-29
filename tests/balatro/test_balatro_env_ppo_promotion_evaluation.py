@@ -4,7 +4,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from games.balatro.actions import PLAY_CARDS, BalatroAction
+from games.balatro.actions import (
+    BUY_BOOSTER,
+    END_SHOP,
+    PLAY_CARDS,
+    REFRESH_SHOP,
+    SELL_JOKER,
+    SKIP_BOOSTER,
+    BalatroAction,
+)
 from games.balatro.env.environment import BalatroHeadlessEnvironment
 from games.balatro.env.episode_backend import PPOHeadlessBackend
 from games.balatro.env.ppo_campaign import CompletedPPOCampaign
@@ -18,6 +26,7 @@ from games.balatro.env.ppo_contract import (
 from games.balatro.env.ppo_promotion_evaluation import (
     BaselineEpisodeEvidence,
     PPOPromotionEvaluationError,
+    _canonical_symbolic_decider,
     execute_and_publish_ppo_promotion,
     execute_baseline_episode,
 )
@@ -120,6 +129,20 @@ def test_env_ppo_baseline_executor_returns_exact_terminal_trace():
     )
     assert symbolic.status is RunStatus.LOSS
     assert symbolic.action_count == 1
+
+
+def test_env_ppo_symbolic_promotion_passes_only_supported_shop_actions():
+    end_shop = BalatroAction(END_SHOP)
+    buy_booster = BalatroAction(BUY_BOOSTER)
+    skip_booster = BalatroAction(SKIP_BOOSTER)
+
+    assert _canonical_symbolic_decider(
+        SimpleNamespace(phase="SHOP"),
+        (buy_booster, BalatroAction(REFRESH_SHOP), BalatroAction(SELL_JOKER), end_shop),
+    ) is end_shop
+    assert _canonical_symbolic_decider(
+        SimpleNamespace(phase="BUFFOON_PACK"), (skip_booster,)
+    ) is skip_booster
 
 
 def test_env_ppo_atomic_promotion_publishes_complete_run_and_resumes(

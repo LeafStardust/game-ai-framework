@@ -14,7 +14,14 @@ import shutil
 from typing import Any
 from uuid import uuid4
 
-from games.balatro.actions import BalatroAction
+from games.balatro.actions import (
+    BUY_CONSUMABLE,
+    BUY_JOKER,
+    BUY_VOUCHER,
+    END_SHOP,
+    SKIP_BOOSTER,
+    BalatroAction,
+)
 from games.balatro.env.environment import BalatroHeadlessEnvironment
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.episode_backend import PPO_HEADLESS_BACKEND_SCHEMA
@@ -101,16 +108,17 @@ def _canonical_symbolic_decider(
     by_name = {action.name: action for action in actions}
     if "SELECT_BLIND" in by_name:
         return by_name["SELECT_BLIND"]
-    if "END_SHOP" in by_name:
-        candidates = [action for action in actions if action.name != "OPEN_PACK"]
+    if END_SHOP in by_name:
+        scored_actions = {BUY_JOKER, BUY_CONSUMABLE, BUY_VOUCHER, END_SHOP}
+        candidates = [action for action in actions if action.name in scored_actions]
         selected = BalatroShopPolicy().choose_action(state, candidates)
         if selected not in candidates:
             raise SymbolicHeadlessBaselineError(
                 "symbolic shop authority returned a noncandidate action"
             )
         return selected
-    if "SKIP_PACK" in by_name:
-        return by_name["SKIP_PACK"]
+    if SKIP_BOOSTER in by_name:
+        return by_name[SKIP_BOOSTER]
     raise SymbolicHeadlessBaselineError(
         "symbolic promotion authority does not own this strategic boundary"
     )
