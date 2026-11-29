@@ -2554,10 +2554,11 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Audit the strategic shop policy's handling of affordable scoring Jokers
-before the first Boss. Compare its legal-action preferences with the
-counterfactual replays below, then specify one scoring-acquisition change
-for a future eight-batch comparison.
+Test a first-Ante shop decision ablation on the same eight paired seeds.
+Keep the paused batch-23 policy and normal sampling except when its
+highest-probability legal shop action buys an audited scoring Joker.
+Select that purchase directly in the diagnostic arm. Compare exact average
+Antes cleared and report any regressions before proposing a production change.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
@@ -2580,6 +2581,12 @@ Reward changes remain deferred.
   Supernova instead of the consumable scored 919/600 and cleared The Club.
   These targeted replays are saved in
   `balatro-v8-first-ante-counterfactuals.log` in TEMP.
+- The action-probability audit found that the policy already ranked Bull
+  first at 0.4085 and Supernova first at 0.4231 in the relevant shops.
+  Sampling chose END_SHOP (0.1559) and BUY_CONSUMABLE (0.1327),
+  respectively. A stronger purchase prior is premature while these
+  purchases already lead the ranking. Audit log:
+  `balatro-v8-first-ante-shop-policy.log` in TEMP.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
