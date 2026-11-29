@@ -2554,10 +2554,10 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Diagnose the paired panel's recurring first-Ante losses on seeds
-`259344F4` and `B7B911A4`. Replay the saved batch-23 policy and inspect
-the first losing blind, preceding shop decisions, and tactical choices
-before proposing one agent change for an eight-batch comparison.
+Test whether affordable, existing scoring Jokers would change the two
+first-Ante losses on seeds `259344F4` and `B7B911A4`. Replay fixed shop
+alternatives and compare Boss scores and exact clears. Use the result to
+select one agent change for a future eight-batch comparison.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
@@ -2570,6 +2570,11 @@ Reward changes remain deferred.
   policy improved on three seeds and tied on five. These are exact Boss
   clears on a small diagnostic panel. The paired log is
   `balatro-v8-batch23-ante-clears.log` in TEMP.
+- The paused policy entered both losing Boss blinds with no Jokers.
+  `259344F4` passed affordable Bull and Abstract Joker in shop one and
+  scored 356/600 against The Goad. `B7B911A4` bought a consumable and sold
+  Scholar instead of buying the affordable Supernova, then scored 494/600
+  against The Club. Trace in `balatro-v8-first-ante-losses.log` in TEMP.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
