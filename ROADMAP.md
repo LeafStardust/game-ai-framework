@@ -2554,8 +2554,12 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Validate the first-Ante scoring foothold comparison on sixteen fresh paired
-seeds under `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2`. In a first-Ante shop
+Diagnose the scoring-purchase regression on `D4AED897`. Compare the
+original and modified shop choices and Boss-entry rosters before deciding
+whether to revise or retire the rule.
+
+The completed holdout used sixteen paired seeds under
+`RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2`. In a first-Ante shop
 with an empty Joker roster, the diagnostic arm buys the legal Joker with
 the highest positive direct scoring gain from `JokerBuildValueEvaluator`,
 using public state and cash after purchase. Ties use policy probability then
@@ -2568,6 +2572,11 @@ The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
 Reward changes remain deferred.
+
+- The sixteen-seed holdout averaged **0.625** Antes cleared with the
+  scoring-purchase rule versus **0.5625** for the saved policy. Two seeds
+  gained one clear each, `D4AED897` lost one clear, and thirteen tied.
+  Keep the rule diagnostic-only while investigating the regression.
 
 - The first eight-seed scoring foothold panel averaged **0.75** Ante
   clears versus **0.625** for the saved policy. Seed `91425073` improved
