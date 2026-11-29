@@ -2554,11 +2554,9 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Test a narrower first-Ante shop intervention on the same sixteen paired
-seeds. Apply the positive scoring-gain purchase only when the unchanged
-policy samples END_SHOP with an empty Joker roster. Preserve its sampled
-Voucher, pack, reroll, and other purchase decisions. Compare actual Ante
-clears against the saved policy and report changes by seed.
+Classify the zero-Ante-clear control runs from the sixteen-seed panel by
+their first losing blind. Separate losses before the first shop from later
+losses, then choose the next diagnostic based on the larger group.
 
 The completed holdout used sixteen paired seeds under
 `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2`. In a first-Ante shop
@@ -2586,6 +2584,11 @@ Reward changes remain deferred.
   Jokers and lost The Club at 439. The two arms recorded two and one Boss
   clears, respectively. Log: `balatro-v8-D4AED897-regression.log` in TEMP.
   Retire the broad override from production consideration.
+- The narrower rule only considered overriding END_SHOP with an empty
+  first-Ante roster and positive direct scoring gain. It never triggered
+  on the sixteen-seed panel. Both arms averaged **0.5625 Antes cleared**
+  and all pairs tied. Do not promote the rule from this evidence.
+  Log: `balatro-v8-scoring-exit-only.log` in TEMP.
 
 - The first eight-seed scoring foothold panel averaged **0.75** Ante
   clears versus **0.625** for the saved policy. Seed `91425073` improved
