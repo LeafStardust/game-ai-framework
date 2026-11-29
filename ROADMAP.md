@@ -2554,10 +2554,14 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Replay `CABD6245` with Blue Joker retained through the Ante 2 Boss.
-Keep both earlier retention decisions and replace the third sale (shop
-after Big, $22) with legal END_SHOP. Compare Boss chips and actual Ante
-clears against the two-retention arm. Keep training paused.
+Replay `D508A45C` (episode 1 of the Psychic holdout) with the saved v8
+policy. In the first Ante 2 shop, buy the affordable Green Joker instead
+of rerolling, then resume the policy. Record whether it retains the Joker,
+the first blind outcome, and actual Antes cleared. Keep training paused.
+
+Retaining Blue Joker through the Boss on `CABD6245` again cleared Small
+and Big. Boss score improved from 290 to 1,434 and still lost. All
+retention arms cleared one Ante. Close the seed-specific retention probes.
 
 The two-retention arm cleared Small and Big, then sold Blue Joker in the
 shop after Big. The Boss loss was again 290 chips, so blocking the second
