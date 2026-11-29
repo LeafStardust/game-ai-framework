@@ -5,7 +5,7 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`.
 
 Last synchronized implementation HEAD:
-`7bda10df`.
+`142a7b4b`.
 
 ## Objective
 
@@ -2554,11 +2554,18 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Fix Psychic scoring at the canonical D1 root Play shortlist. Reuse the
-existing Psychic zero-score predicate before literal root ranking so legal
-short Plays cannot receive fictitious chips or a guaranteed-clear rank.
-Preserve short-Play legality and Chicot behavior. Add focused regressions,
-verify CI, and replay episode 14 before considering any wider policy change.
+Run a held-out paired headless evaluation of the Psychic root ranking fix
+using the same saved v8 strategic checkpoint for both arms. Record mean
+actual Antes cleared, affected Psychic runs, and per-seed regressions.
+Keep training paused and the Club intervention retired.
+
+The canonical root ranking fix (`7b8aee83`) reuses the Psychic scoring
+predicate and preserves legal short Plays and Chicot behavior. The two
+seeded Joker lifecycle fixtures were synchronized in `142a7b4b`.
+GitHub Actions run `46253828627` logged **4,019 passed, 1,621 deselected**.
+On the original 16-seed panel, episode 14 played four scoring five-card
+hands and gained one Ante clear. All other clear counts matched, moving
+the panel average from 0.5625 to 0.625.
 
 Episode 14 of `RED-WHITE-PPO-V8-SCORING-FOOTHOLD-2` spent three discards,
 then played two, two, and three cards for zero chips each. All three narrow
