@@ -2554,11 +2554,15 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Run a full-episode paired replay on `775A2208` with the same saved v8 policy.
-At the confirmed Ante 2 shop boundary, end the shop with Gros Michel instead
-of selling it to fund the reroll, then resume the saved policy. Report
-actual Antes cleared and where the counterfactual ends. Keep training
-paused and the Club intervention retired.
+Trace the intervening shop and Ante 2 Big on the `775A2208` Gros Michel
+retention branch. Check whether Gros Michel was still owned, whether another
+strategic action removed scoring, and how the hand/discard sequence produced
+the 279-chip shortfall. Keep training paused and the Club intervention retired.
+
+The full paired replay on `775A2208` changed one action to END_SHOP at
+the Gros Michel sale boundary, then resumed the saved v8 policy. Control
+lost Small at 696/800. Retention cleared Small and lost Big at 921/1200.
+Both arms cleared one Ante.
 
 The pre-loss shop audit and legal-prefix replays found:
 
