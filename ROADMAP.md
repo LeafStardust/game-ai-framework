@@ -9,19 +9,17 @@ Last synchronized implementation HEAD:
 
 ## Objective
 
-Develop the Red Deck / White Stake agent around the
-[Strategy Catalogue](docs/balatro/BALATRO_STRATEGY_CATALOGUE.md) and
-[Strategy Contributions](docs/balatro/BALATRO_STRATEGY_CONTRIBUTIONS.md).
-Use the deterministic headless environment to measure how far each build
-gets. The primary metric is mean actual Antes cleared. Record the distribution
-of Antes cleared and the strategy developed on each run, including runs
-that never form a clear strategy. Ante 8 is a recorded outcome.
+Build exact, verified coverage of Balatro's mechanics, starting with everything
+reachable in Red Deck / White Stake and then expanding to other decks and stakes.
+For each mechanic, verify when it is legal, how it changes the game, and what
+the agent can observe and act on. Include interactions that change legality or
+outcomes. Prioritize verified coverage during this phase.
 
-Compare changes with saved v8 on matched seed batches and confirm gains on
-fresh seeds. Use repeated gains to decide which strategies to refine and
-reassess when changes stop improving results. A strategy ranking is optional
-and requires enough runs per strategy to interpret it. Keep training paused.
-Higher stakes and other decks are deferred.
+Keep the [Strategy Catalogue](docs/balatro/BALATRO_STRATEGY_CATALOGUE.md) and
+[Strategy Contributions](docs/balatro/BALATRO_STRATEGY_CONTRIBUTIONS.md) as
+the strategy references. Once the mechanics are available to the agent, use
+run evidence to fine-tune niche decisions. Compare average actual Antes
+cleared and report results by strategy. Training remains paused.
 
 ## Required development workflow
 
@@ -91,16 +89,17 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Exact active task
 
-Use the strategy books to identify and implement one supported,
-build-aware shop decision in the headless path. Trace the existing Bond
-development and build evaluation owners first. Reuse those owners for
-strategic decisions and run attribution. Record the build's strategy
-and development rank at Ante boundaries and at the end of the run.
-Add deterministic regressions and compare against saved v8 on a paired
-seed batch with identical tactics. Report mean Antes cleared, distribution,
-and seed count and outcomes per strategy. Scope fine-tuning to strategies
-with enough evidence. The seed-specific Droll versus Scary Face screen
-is closed without running it.
+Inventory Red Deck / White Stake mechanics against the pinned vanilla source,
+canonical owners, and existing tests. Start with the Joker checklist, then
+cover cards and modifiers, consumables, packs, vouchers, Tags, Bosses, economy,
+and round progression. Record exact support, partial support, and missing
+coverage. For partially supported items, identify the missing stage, such as
+generation, acquisition, effect, lifecycle, or agent observation and action.
+
+Use the inventory to queue a batch of related gaps at their canonical owners.
+Implement exact behavior with focused deterministic regressions, verify CI,
+and update verified coverage at each checkpoint. Defer the prior build-aware
+shop tuning task until mechanics coverage is established.
 
 ## Held work
 
