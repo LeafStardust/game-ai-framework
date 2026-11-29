@@ -2554,11 +2554,19 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Trace the terminal blind and decisive scoring shortfall on the three
-Psychic-containing holdout seeds `775A2208`, `E935AE41`, and `3D577D74`
-(indices 6, 11, and 12). Determine whether the next diagnostic belongs to
-tactical Play selection or an earlier strategic decision. Keep training
-paused and the Club intervention retired.
+Inspect the final pre-loss shops on `775A2208` and `3D577D74`. Identify the
+Jokers sold, their supported scoring effects, and their legal retention
+alternatives. If a sale removed usable scoring, replay that exact shop
+boundary with retention and compare the next blind under canonical tactics.
+Keep training paused and the Club intervention retired.
+
+All three Psychic-containing holdout seeds cleared Ante 1 and lost in
+Ante 2. `775A2208` reached 696/800 on Small, `E935AE41` reached 124/1600
+on The Needle, and `3D577D74` reached 916/1200 on Big. The Small and Big
+losses exhausted four hands and three discards, and each terminal Play
+matched the engine's highest immediate score in its returned candidates.
+Both runs sold Jokers in their final shops. The Needle had one hand and
+ended 1,476 chips short after all three discards.
 
 The held-out panel `RED-WHITE-PPO-V8-PSYCHIC-HOLDOUT-1` compared the
 pre-fix root ranking against the fixed ranking with the same saved v8
