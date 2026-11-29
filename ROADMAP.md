@@ -2554,11 +2554,24 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Prioritize strategic scoring acquisition. Audit the first Ante 2 shop
-on the five runs that lost their first played blind in that Ante.
-Trace legal scoring purchases, sales, rerolls, and any Small skip.
-Identify one concrete affordable alternative for a paired full-episode
-replay before proposing policy changes. Keep training paused.
+Replay `CABD6245` (episode 8 of the Psychic holdout) with the saved v8
+policy. At the first Ante 2 shop, replace the Blue Joker sale with legal
+END_SHOP, then resume the policy. Compare Small and actual Ante clears.
+Exiting also skips the cash-funded rerolls; record that limitation.
+Keep training paused.
+
+First Ante 2 shop audit on the five early losses:
+
+- `CABD6245`: sold Blue Joker at $9, then rerolled twice without buying
+  scoring. Ending the shop would retain the supported deck-size chips.
+- `D508A45C`: rerolled past affordable Green Joker, then bought Wrathful
+  over Scholar. Buying Green is a separate acquisition candidate.
+- `996F117E`: bought Zany, passed on affordable Castle, and skipped
+  Ante 2 Small before losing Big.
+- `775A2208`: sold Gros Michel to reroll without buying. Its full retention
+  replay already cleared Small but gained zero Antes.
+- `85488FB5`: kept Lusty Joker, bought two consumables, and had no legal
+  Joker purchase at the visited shop boundaries.
 
 On `RED-WHITE-PPO-V8-PSYCHIC-HOLDOUT-1`, 13 of 16 runs cleared Ante 1.
 Five lost their first played Ante 2 blind. All five entered that blind
