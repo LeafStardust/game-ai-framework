@@ -2554,10 +2554,10 @@ Completed progress-reward paired evaluation:
 
 ## Exact active task
 
-Audit the three held-out seeds with zero Ante clears
-(`A051BEA5`, `B3190461`, and `CF8DF905`). Trace shop decisions and the
-first losing blind to identify a shared, actionable failure before proposing
-another policy change.
+Replay two held-out shop alternatives. On `A051BEA5`, buy the base Joker
+after the first reroll instead of opening the Buffoon Pack. On
+`B3190461`, preserve Blue Joker and Wrathful Joker through The Club.
+Compare exact Boss outcomes before proposing a policy change.
 The user paused training at 23 batches and 50,191 collected transitions.
 Keep training stopped. Future comparison experiments use eight batches total
 per setup. The production promotion gate requires a completed campaign.
@@ -2604,6 +2604,12 @@ Reward changes remain deferred.
   retention arm and unchanged batch-23 policy both averaged **0.875 Antes
   cleared**. All eight pairs tied. Leave the rule diagnostic-only.
   Log: `balatro-v8-retention-holdout-1.log` in TEMP.
+- Held-out loss audit: `A051BEA5` spent its last $4 on a pack it skipped
+  and scored 316/600 at The Psychic with no Jokers. `B3190461` bought
+  Wrathful Joker, immediately sold it, and ultimately entered The Club
+  with no Jokers (360/600). Wrathful was outside the four-Joker
+  retention arm. `CF8DF905` lost the first Small Blind (244/300)
+  before any shop. Log: `balatro-v8-holdout-loss-audit.log` in TEMP.
 
 - Batch 16 exited with code 0. It collected 34,045 transitions, optimized
   32,768, and retained 1,277. The checkpoint SHA-256 is
