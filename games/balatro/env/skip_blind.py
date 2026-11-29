@@ -3,8 +3,7 @@
 Vanilla acquires the displayed Tag, increments the run skip count, marks the
 current non-Boss blind Skipped, advances to the next blind choice, notifies
 Jokers, and applies Tag contexts.  This owner exposes only outcomes whose entire
-reachable mutation is currently exact.  Unsupported Tags and Big-to-Boss
-progression stay outside the training mask.
+reachable mutation is currently exact. Unsupported Tags stay outside the mask.
 """
 
 from __future__ import annotations
@@ -12,6 +11,7 @@ from __future__ import annotations
 from copy import deepcopy
 
 from games.balatro.blinds.blind import Blind, BlindType
+from games.balatro.env.blind_progression import project_retained_boss_choice
 from games.balatro.env.blind_requirement import red_white_base_blind_amount
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
@@ -22,10 +22,10 @@ SUPPORTED_IMMEDIATE_SKIP_TAGS = frozenset(
 
 
 def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
-    """Skip a Small Blind carrying an owned immediate-payout Tag.
+    """Skip a Small or Big Blind carrying an owned immediate-payout Tag.
 
     Every pending Double Tag queues one copy before the immediate
-    pass. The next Big Blind's offered Tag must already be retained.
+    pass. The next blind choice must already be retained.
     """
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
@@ -33,12 +33,12 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
     state = run.public
     if state.phase != "BLIND_SELECT":
         raise HeadlessTransitionError("SKIP_BLIND requires BLIND_SELECT phase")
-    if state.blind is None or state.blind.type is not BlindType.SMALL:
+    if state.blind is None or state.blind.type not in {BlindType.SMALL, BlindType.BIG}:
         raise HeadlessTransitionError(
-            "exact SKIP_BLIND currently supports Small Blind only"
+            "exact SKIP_BLIND requires Small or Big Blind"
         )
     if state.boss_name is not None:
-        raise HeadlessTransitionError("Small SKIP_BLIND cannot carry Boss state")
+        raise HeadlessTransitionError("ordinary SKIP_BLIND cannot carry Boss state")
     if not run.pending_tags_are_exact():
         raise HeadlessTransitionError(
             "exact SKIP_BLIND does not yet own pre-existing active Tags"
@@ -60,24 +60,32 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError(
             "SKIP_BLIND public Ante conflicts with private progression"
         )
-    if progression.blind_on_deck != "Small" or progression.small_status != "Select":
+    current = state.blind.type.value.title()
+    if progression.blind_on_deck != current or progression.status_for(current) != "Select":
         raise HeadlessTransitionError(
-            "SKIP_BLIND requires selected Small private progression"
+            "SKIP_BLIND requires selected ordinary private progression"
         )
-    if progression.small_tag != tag_key:
+    small = current == "Small"
+    if (progression.small_tag if small else progression.big_tag) != tag_key:
         raise HeadlessTransitionError(
             "SKIP_BLIND public Tag conflicts with private progression"
         )
-    if not progression.big_tag:
+    if small and (not progression.big_tag or progression.big_status != "Upcoming"):
         raise HeadlessTransitionError(
             "SKIP_BLIND requires the generated next Big Blind Tag"
         )
+    if not small and (
+        progression.small_status not in {"Defeated", "Skipped", "Hide"}
+        or progression.boss_status != "Upcoming"
+    ):
+        raise HeadlessTransitionError("Big SKIP_BLIND requires exact Boss progression")
 
     next_run = run.copy()
     next_progression = deepcopy(progression)
-    next_progression.small_status = "Skipped"
-    next_progression.big_status = "Select"
-    next_progression.blind_on_deck = "Big"
+    successor = "Big" if small else "Boss"
+    next_progression.set_status(current, "Skipped")
+    next_progression.set_status(successor, "Select")
+    next_progression.blind_on_deck = successor
     next_run.blind_progression_state = next_progression
     next_run.skips += 1
 
@@ -93,6 +101,10 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
     else:
         next_state.money += payout_count * payout[tag_key]
     next_run.tags.clear()
+    if not small:
+        project_retained_boss_choice(next_run)
+        next_state.blind_score = 0
+        return next_run
     next_requirement = red_white_base_blind_amount(state.ante) * 3 // 2
     next_state.blind_score = next_requirement
     next_state.blind = Blind(

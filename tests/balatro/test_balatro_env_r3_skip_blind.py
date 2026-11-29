@@ -2,6 +2,7 @@ import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import BlindProgressionState
+from games.balatro.env.boss_selection import BossSelectionState
 from games.balatro.env.serialization import restore_headless_run_state
 from games.balatro.env.skip_blind import can_skip_blind_exact, skip_blind_exact
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -188,3 +189,42 @@ def test_env_r3_counted_tags_require_history_and_pay_each_copy(tag, payout, copi
     assert result.skips == 1
     assert result.tags == []
     assert result.rng_snapshot() == restored.rng_snapshot()
+
+
+@pytest.mark.parametrize(("tag", "expected"), [
+    ("tag_economy", 68),
+    ("tag_skip", 47),
+    ("tag_handy", 31),
+    ("tag_garbage", 23),
+])
+def test_env_r3_big_skip_projects_retained_boss_and_pays_each_copy(tag, expected):
+    run = _run()
+    run.public.blind = Blind(BlindType.BIG, 1200, reward=4, tag_key=tag)
+    progression = run.require_blind_progression_state()
+    progression.small_status = "Defeated"
+    progression.big_status = "Select"
+    progression.blind_on_deck = "Big"
+    progression.big_tag = tag
+    run.boss_selection_state = BossSelectionState()
+    assert not can_skip_blind_exact(run)
+    run.boss_selection_state.usage_counts["bl_house"] = 1
+    run.hands_played, run.unused_discards, run.skips = 7, 3, 2
+    run.tags = ["tag_double"]
+    before = run.serialize()
+
+    assert can_skip_blind_exact(run)
+    result = skip_blind_exact(run)
+
+    assert result.public.money == expected
+    assert result.public.boss_name == "The House"
+    assert result.public.blind.type is BlindType.BOSS
+    assert (result.public.blind.requirement, result.public.blind.reward) == (1600, 5)
+    next_progression = result.require_blind_progression_state()
+    assert next_progression.big_status == "Skipped"
+    assert next_progression.boss_status == "Select"
+    assert next_progression.blind_on_deck == "Boss"
+    assert result.skips == 3
+    assert result.tags == []
+    assert result.boss_selection_state == run.boss_selection_state
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert run.serialize() == before

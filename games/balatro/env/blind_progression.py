@@ -273,20 +273,39 @@ def enter_blind_select_progression(
     return next_progression
 
 
+def project_retained_boss_choice(run: "HeadlessRunState") -> None:
+    """Expose the selected Boss on an isolated run without drawing or rerolling."""
+    from games.balatro.blinds.blind import Blind, BlindType
+    from games.balatro.env.blind_requirement import red_white_boss_blind_reward
+    from games.balatro.env.boss_selection import BOSS_KEY_BY_NAME, red_white_boss_requirement
+    from games.balatro.env.transition import HeadlessTransitionError
+
+    progression = run.require_blind_progression_state()
+    boss_name = progression.boss_name
+    selection = run.require_boss_selection_state()
+    boss_key = BOSS_KEY_BY_NAME.get(boss_name)
+    if boss_key is None or selection.usage_counts[boss_key] < 1:
+        raise HeadlessTransitionError(
+            "selected Boss conflicts with retained Boss usage state"
+        )
+    run.public.blind = Blind(
+        BlindType.BOSS,
+        red_white_boss_requirement(boss_name, run.public.ante),
+        reward=red_white_boss_blind_reward(),
+    )
+    run.public.boss_name = boss_name
+
+
 def exit_shop_to_selected_blind(
     run: "HeadlessRunState",
 ) -> "HeadlessRunState":
     """Exit a completed shop into its exact retained next Blind choice."""
     from games.balatro.blinds.blind import Blind, BlindType
     from games.balatro.env.blind_requirement import (
-        red_white_boss_blind_reward,
         red_white_base_blind_amount,
         red_white_nonboss_blind_reward,
     )
-    from games.balatro.env.boss_selection import (
-        BOSS_KEY_BY_NAME,
-        red_white_boss_requirement,
-    )
+    from games.balatro.env.boss_selection import BOSS_KEY_BY_NAME
     from games.balatro.env.tag_selection import ALL_TAG_KEYS
     from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
@@ -388,19 +407,7 @@ def exit_shop_to_selected_blind(
         )
         next_state.boss_name = None
     else:
-        boss_name = next_progression.boss_name
-        selection = next_run.require_boss_selection_state()
-        boss_key = BOSS_KEY_BY_NAME.get(boss_name)
-        if boss_key is None or selection.usage_counts[boss_key] < 1:
-            raise HeadlessTransitionError(
-                "selected Boss conflicts with retained Boss usage state"
-            )
-        next_state.blind = Blind(
-            BlindType.BOSS,
-            red_white_boss_requirement(boss_name, next_state.ante),
-            reward=red_white_boss_blind_reward(),
-        )
-        next_state.boss_name = boss_name
+        project_retained_boss_choice(next_run)
     next_state.shop_jokers.clear()
     next_state.shop_consumables.clear()
     next_state.shop_boosters.clear()
