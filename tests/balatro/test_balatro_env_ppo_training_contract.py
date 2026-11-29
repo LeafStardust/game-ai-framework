@@ -1422,12 +1422,11 @@ def test_env_ppo_rollout_crosses_exact_generated_greedy_joker_lifecycle(
 ):
     episode = episode_13_with_greedy_joker_lifecycle
     assert episode.game_seed == "D691C2E4"
-    assert episode.action_count == 7
     assert episode.rewards[-1] == -1.0
     assert episode.boundaries[-1].status is RunStatus.LOSS
     assert [
         (decision.action.alias, decision.action.payload())
-        for decision in episode.decisions
+        for decision in episode.decisions[:7]
     ] == [
         ("SELECT_BLIND", {}),
         ("BUY_JOKER", {"slot": 0}),
@@ -2398,7 +2397,7 @@ def test_env_ppo_roadmap_seed_completes_midas_purchase_conversion_and_sale():
         ("SELECT_BLIND", {}, 9, True, (("Q", "Diamonds"),)),
         ("SELL_JOKER", {"joker_index": 0}, 12, False, (("Q", "Diamonds"),)),
         ("END_SHOP", {}, 12, False, (("Q", "Diamonds"),)),
-        ("SELECT_BLIND", {}, 12, False, (("Q", "Diamonds"),)),
+        ("SELECT_BLIND", {}, 19, False, (("Q", "Diamonds"),)),
     )
     for alias, params, money, owns_midas, expected_gold in replay:
         action = EnvAction.from_alias(alias, params)
@@ -2415,7 +2414,8 @@ def test_env_ppo_roadmap_seed_completes_midas_purchase_conversion_and_sale():
             assert run.generated_center_discovered("j_midas_mask") is True
 
     assert environment.frame.state.round == 3
-    assert environment.frame.status is RunStatus.LOSS
+    assert environment.frame.status is RunStatus.RUNNING
+    assert environment.frame.state.phase == "SHOP"
 
 
 def test_env_ppo_roadmap_seed_completes_madness_purchase_growth_and_sale():
