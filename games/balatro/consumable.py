@@ -90,7 +90,9 @@ class PlanetCard(Consumable):
         context: ConsumableContext
     ) -> ConsumableContext:
 
-        context.state.hand_levels[self.hand_type] += 1
+        from games.balatro.hand import increase_hand_level
+
+        increase_hand_level(context.state, self.hand_type)
 
         context.data["chips"] = self.chips
         context.data["mult"] = self.mult

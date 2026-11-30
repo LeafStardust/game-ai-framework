@@ -22,6 +22,7 @@ from games.balatro.state import BalatroState
 
 HEADLESS_RUN_STATE_SCHEMA = "balatro-headless-run-state-v4"
 _CARD_ZONE_FIELDS = frozenset({"deck", "owned_deck", "hand", "discard_pile"})
+_OPTIONAL_PROGRESSION_FIELDS = frozenset({"small_orbital_hand", "big_orbital_hand"})
 _UNSUPPORTED_OBJECT_FIELDS = frozenset(
     {
         "jokers",
@@ -302,7 +303,10 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     progression = (
         None
         if run.blind_progression_state is None
-        else _plain_value(asdict(run.blind_progression_state))
+        else _plain_value({
+            key: value for key, value in asdict(run.blind_progression_state).items()
+            if key not in _OPTIONAL_PROGRESSION_FIELDS or value is not None
+        })
     )
     private = {name: _plain_value(getattr(run, name)) for name in _PRIVATE_SCALARS}
     for name in ("hands_played", "unused_discards"):
@@ -441,7 +445,11 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     progression = None
     if progression_payload is not None:
         expected_progression = {field.name for field in fields(BlindProgressionState)}
-        if not isinstance(progression_payload, Mapping) or set(progression_payload) != expected_progression:
+        if (
+            not isinstance(progression_payload, Mapping)
+            or set(progression_payload) - _OPTIONAL_PROGRESSION_FIELDS
+            != expected_progression - _OPTIONAL_PROGRESSION_FIELDS
+        ):
             raise HeadlessTransitionError("invalid blind progression in headless snapshot")
         try:
             progression = BlindProgressionState(**{

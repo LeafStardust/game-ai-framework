@@ -21,6 +21,8 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from games.balatro.hand import PokerHand
+
 if TYPE_CHECKING:
     from games.balatro.env.transition import HeadlessRunState
 
@@ -49,6 +51,8 @@ class BlindProgressionState:
     boss_rerolled: bool = False
     small_tag: str | None = None
     big_tag: str | None = None
+    small_orbital_hand: str | None = None
+    big_orbital_hand: str | None = None
 
     def __post_init__(self) -> None:
         for field_name in ("small_status", "big_status", "boss_status"):
@@ -76,6 +80,15 @@ class BlindProgressionState:
                 raise BlindProgressionError(
                     f"{field_name} must be a non-empty Tag key or None"
                 )
+        for tag, hand in (
+            (self.small_tag, self.small_orbital_hand),
+            (self.big_tag, self.big_orbital_hand),
+        ):
+            if hand is not None and (
+                tag != "tag_orbital" or not isinstance(hand, str)
+                or hand not in PokerHand.__members__
+            ):
+                raise BlindProgressionError("Orbital target must identify a canonical offered hand")
 
     def status_for(self, blind_type: str) -> str:
         normalized = _normalize_blind_type(blind_type)
@@ -225,6 +238,8 @@ def reset_blinds_after_boss_cashout(
     next_progression.boss_rerolled = False
     next_progression.small_tag = None
     next_progression.big_tag = None
+    next_progression.small_orbital_hand = None
+    next_progression.big_orbital_hand = None
     return next_progression
 
 

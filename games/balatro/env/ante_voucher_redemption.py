@@ -120,6 +120,8 @@ def redeem_exact_ante_voucher(
 
     state.ante -= 1
     next_progression.blind_ante -= 1
+    next_progression.small_orbital_hand = None
+    next_progression.big_orbital_hand = None
 
     if key == "v_hieroglyph":
         state.round_reset_hands -= 1

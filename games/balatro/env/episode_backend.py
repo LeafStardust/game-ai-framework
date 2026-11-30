@@ -30,7 +30,12 @@ from games.balatro.env.serialization import (
     restore_headless_run_state,
     serialize_headless_run_state,
 )
-from games.balatro.env.skip_blind import can_skip_blind_exact, offered_tag_payout, skip_blind_exact
+from games.balatro.env.skip_blind import (
+    can_skip_blind_exact,
+    offered_orbital_hand,
+    offered_tag_payout,
+    skip_blind_exact,
+)
 from games.balatro.env.shop_inventory_generation import (
     generate_progression_normal_shop_inventory,
 )
@@ -201,6 +206,9 @@ class PPOHeadlessBackend:
         pending_juggles = run.tags.count("tag_juggle")
         if pending_juggles:
             info["pending_juggle_tags"] = pending_juggles
+        orbital_hand = offered_orbital_hand(run)
+        if orbital_hand is not None:
+            info["offered_orbital_hand"] = orbital_hand
         if state.phase == "GAME_OVER":
             if (
                 state.blind is None

@@ -15,6 +15,7 @@ from games.balatro.env.blind_progression import project_retained_boss_choice
 from games.balatro.env.blind_requirement import red_white_base_blind_amount
 from games.balatro.env.observation_encoding import MAX_HAND_CARDS
 from games.balatro.env.tag_selection import JUGGLE_HAND_SIZE, TagProfileState, acquire_double_tag
+from games.balatro.hand import PokerHand, increase_hand_level
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
@@ -35,6 +36,24 @@ def offered_tag_payout(run: HeadlessRunState) -> int | None:
         return run.hands_played
     if tag == "tag_garbage":
         return run.unused_discards
+    return None
+
+
+def offered_orbital_hand(run: HeadlessRunState) -> str | None:
+    """Expose a retained Orbital target only at its matching blind choice."""
+    state = run.public
+    progression = run.blind_progression_state
+    if (
+        state.phase != "BLIND_SELECT"
+        or progression is None
+        or progression.blind_ante != state.ante
+        or getattr(state.blind, "tag_key", None) != "tag_orbital"
+    ):
+        return None
+    if state.blind.type is BlindType.SMALL and progression.small_tag == "tag_orbital":
+        return progression.small_orbital_hand
+    if state.blind.type is BlindType.BIG and progression.big_tag == "tag_orbital":
+        return progression.big_orbital_hand
     return None
 
 
@@ -64,13 +83,20 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError("SKIP_BLIND requires exact integer money")
 
     tag_key = getattr(state.blind, "tag_key", None)
-    if tag_key not in {"tag_double", "tag_investment", "tag_juggle"} and tag_key not in SUPPORTED_IMMEDIATE_SKIP_TAGS:
+    if tag_key not in {"tag_double", "tag_investment", "tag_juggle", "tag_orbital"} and tag_key not in SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"
         )
     payout = offered_tag_payout(run)
     if tag_key in {"tag_handy", "tag_garbage"} and payout is None:
         raise HeadlessTransitionError(f"SKIP_BLIND requires exact run counter for {tag_key}")
+    orbital_hand = offered_orbital_hand(run) if tag_key == "tag_orbital" else None
+    if tag_key == "tag_orbital":
+        if not isinstance(orbital_hand, str) or orbital_hand not in PokerHand.__members__:
+            raise HeadlessTransitionError("SKIP_BLIND requires an exact retained Orbital target")
+        level = state.hand_levels.get(orbital_hand)
+        if type(level) is not int or level < 1:
+            raise HeadlessTransitionError("SKIP_BLIND requires an exact retained Orbital target")
 
     progression = run.require_blind_progression_state()
     if progression.blind_ante != state.ante:
@@ -123,6 +149,8 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
             next_run.tag_profile_state = TagProfileState(
                 profile.discovered_center_keys | {tag_key}
             )
+        elif tag_key == "tag_orbital":
+            increase_hand_level(next_state, orbital_hand, 3 * payout_count)
         elif tag_key == "tag_economy":
             # Each copy reads the balance left by the prior payout.
             for _ in range(payout_count):

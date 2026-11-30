@@ -18,3 +18,8 @@ class PokerHand(Enum):
     FIVE_OF_A_KIND = "FIVE_OF_A_KIND"
     FLUSH_HOUSE = "FLUSH_HOUSE"
     FLUSH_FIVE = "FLUSH_FIVE"
+
+
+def increase_hand_level(state, hand: str, levels: int = 1) -> None:
+    """Apply a level increase to the canonical hand-level table."""
+    state.hand_levels[hand] += levels

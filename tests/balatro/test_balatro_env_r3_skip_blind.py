@@ -313,3 +313,22 @@ def test_env_r3_juggle_masks_unrepresentable_stacks():
     run.require_blind_progression_state().big_tag = "tag_economy"
     run.tags = ["tag_double"] * 4
     assert not can_skip_blind_exact(run)
+
+
+@pytest.mark.parametrize("copies", [0, 2])
+def test_env_r3_orbital_uses_only_retained_target_without_resampling(copies):
+    run = _run(tag="tag_orbital")
+    assert not can_skip_blind_exact(run)
+    run.require_blind_progression_state().small_orbital_hand = "PAIR"
+    run.tags = ["tag_double"] * copies
+    restored = restore_headless_run_state(run.serialize())
+    assert can_skip_blind_exact(restored)
+
+    result = skip_blind_exact(restored)
+    expected = dict(run.public.hand_levels)
+    expected["PAIR"] += 3 * (copies + 1)
+    assert result.public.hand_levels == expected
+    assert result.skips == 1
+    assert result.tags == []
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert restored.serialize() == run.serialize()
