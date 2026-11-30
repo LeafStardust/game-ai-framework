@@ -152,3 +152,12 @@ def select_normal_tag(
     if selected not in ALL_TAG_KEYS:
         raise TagSelectionError("normal Tag selection produced an unknown key")
     return next_run, selected
+
+
+def acquire_double_tag(run: "HeadlessRunState") -> None:
+    """Append one Double to an isolated run and record its discovery."""
+    profile = run.require_tag_profile_state()
+    run.tags.append("tag_double")
+    run.tag_profile_state = TagProfileState(
+        profile.discovered_center_keys | {"tag_double"}
+    )

@@ -4,6 +4,7 @@ from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import BlindProgressionState
 from games.balatro.env.boss_selection import BossSelectionState
 from games.balatro.env.serialization import restore_headless_run_state
+from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.skip_blind import can_skip_blind_exact, skip_blind_exact
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.state import BalatroState
@@ -80,7 +81,7 @@ def test_env_r3_small_economy_skip_isolates_input_and_consumes_no_rng():
     assert run.rng_snapshot() == before_rng
 
 
-@pytest.mark.parametrize("tag", ["tag_buffoon", "tag_double", "tag_juggle"])
+@pytest.mark.parametrize("tag", ["tag_buffoon", "tag_juggle"])
 def test_env_r3_skip_blind_fails_closed_for_unowned_tag_outcomes(tag):
     run = _run(tag=tag)
 
@@ -129,12 +130,37 @@ def test_env_r3_pending_double_tags_copy_economy_at_the_updated_balance(money, c
     assert run.serialize() == before
 
 
-def test_env_r3_double_tags_leave_other_offered_skips_unsupported():
+def test_env_r3_double_acquisition_requires_retained_tag_profile():
     run = _run(tag="tag_double")
     run.tags = ["tag_double"]
     before = run.serialize()
 
     assert not can_skip_blind_exact(run)
+    assert run.serialize() == before
+
+
+@pytest.mark.parametrize("copies", [0, 2])
+def test_env_r3_double_acquisition_stacks_without_copying_and_survives_restore(copies):
+    run = _run(tag="tag_double")
+    run.tag_profile_state = TagProfileState(frozenset())
+    run.tags = ["tag_double"] * copies
+    run.require_blind_progression_state().big_tag = "tag_skip"
+    run.boss_selection_state = BossSelectionState()
+    run.boss_selection_state.usage_counts["bl_house"] = 1
+    before = run.serialize()
+
+    assert can_skip_blind_exact(run)
+    big = skip_blind_exact(run)
+    assert big.public.money == 17
+    assert big.tags == ["tag_double"] * (copies + 1)
+    assert big.tag_profile_state.discovered_center_keys == {"tag_double"}
+
+    restored = restore_headless_run_state(big.serialize())
+    boss = skip_blind_exact(restored)
+    assert boss.public.boss_name == "The House"
+    assert boss.public.money == 17 + 10 * (copies + 2)
+    assert boss.tags == []
+    assert boss.rng_snapshot() == run.rng_snapshot()
     assert run.serialize() == before
 
 

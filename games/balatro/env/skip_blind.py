@@ -13,6 +13,7 @@ from copy import deepcopy
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import project_retained_boss_choice
 from games.balatro.env.blind_requirement import red_white_base_blind_amount
+from games.balatro.env.tag_selection import acquire_double_tag
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
@@ -22,7 +23,7 @@ SUPPORTED_IMMEDIATE_SKIP_TAGS = frozenset(
 
 
 def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
-    """Skip a Small or Big Blind carrying an owned immediate-payout Tag.
+    """Skip a Small or Big Blind carrying an owned Tag.
 
     Every pending Double Tag queues one copy before the immediate
     pass. The next blind choice must already be retained.
@@ -47,7 +48,7 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError("SKIP_BLIND requires exact integer money")
 
     tag_key = getattr(state.blind, "tag_key", None)
-    if tag_key not in SUPPORTED_IMMEDIATE_SKIP_TAGS:
+    if tag_key != "tag_double" and tag_key not in SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"
         )
@@ -90,17 +91,20 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
     next_run.skips += 1
 
     next_state = next_run.public
-    payout_count = 1 + len(next_run.tags)
-    if tag_key == "tag_economy":
-        # Each copy reads the balance left by the prior payout.
-        for _ in range(payout_count):
-            next_state.money += min(40, max(0, next_state.money))
-    elif tag_key == "tag_skip":
-        # Skip Tag (Speed Tag) pays for the current skip as well as prior skips.
-        next_state.money += payout_count * 5 * next_run.skips
+    if tag_key == "tag_double":
+        # Vanilla Double ignores a newly added Double.
+        acquire_double_tag(next_run)
     else:
-        next_state.money += payout_count * payout[tag_key]
-    next_run.tags.clear()
+        payout_count = 1 + len(next_run.tags)
+        if tag_key == "tag_economy":
+            # Each copy reads the balance left by the prior payout.
+            for _ in range(payout_count):
+                next_state.money += min(40, max(0, next_state.money))
+        elif tag_key == "tag_skip":
+            next_state.money += payout_count * 5 * next_run.skips
+        else:
+            next_state.money += payout_count * payout[tag_key]
+        next_run.tags.clear()
     if not small:
         project_retained_boss_choice(next_run)
         next_state.blind_score = 0

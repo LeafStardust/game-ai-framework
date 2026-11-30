@@ -16,7 +16,7 @@ from games.balatro.env.joker_removal import (
     remove_validated_owned_joker,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
-from games.balatro.env.tag_selection import TagProfileState
+from games.balatro.env.tag_selection import acquire_double_tag
 from games.balatro.events import BalatroEvent, BalatroEventType
 from games.balatro.joker import JokerContext
 from games.balatro.jokers.campfire import CampfireJoker
@@ -109,11 +109,7 @@ def _sell_owned_joker(
             state=next_run.public, trigger="SOLD", data={"sold_joker": sold}
         )
         if sold.apply(context).data.get("double_tag"):
-            profile = next_run.require_tag_profile_state()
-            next_run.tags.append("tag_double")
-            next_run.tag_profile_state = TagProfileState(
-                profile.discovered_center_keys | {"tag_double"}
-            )
+            acquire_double_tag(next_run)
     for joker in next_run.public.jokers:
         if type(joker) is CampfireJoker:
             joker.apply(
