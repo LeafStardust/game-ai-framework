@@ -254,3 +254,23 @@ def test_env_r3_big_skip_projects_retained_boss_and_pays_each_copy(tag, expected
     assert result.boss_selection_state == run.boss_selection_state
     assert result.rng_snapshot() == run.rng_snapshot()
     assert run.serialize() == before
+
+
+def test_env_r3_investment_copies_remain_pending_through_restore_and_other_payout():
+    run = _run(tag="tag_investment")
+    run.tag_profile_state = TagProfileState(frozenset())
+    run.tags = ["tag_investment", "tag_double", "tag_double"]
+    run.require_blind_progression_state().big_tag = "tag_economy"
+    run.boss_selection_state = BossSelectionState()
+    run.boss_selection_state.usage_counts["bl_house"] = 1
+
+    assert can_skip_blind_exact(run)
+    pending = skip_blind_exact(run)
+    assert pending.public.money == 17
+    assert pending.tags == ["tag_investment"] * 4
+    assert pending.tag_profile_state.discovered_center_keys == {"tag_investment"}
+    restored = restore_headless_run_state(pending.serialize())
+    paid = skip_blind_exact(restored)
+    assert paid.tags == pending.tags
+    assert paid.public.money == 34
+    assert paid.rng_snapshot() == run.rng_snapshot()

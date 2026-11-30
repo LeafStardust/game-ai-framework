@@ -2173,7 +2173,8 @@ def test_env_ppo_collector_fails_closed_on_reward_contract_mismatch(
         )
 
 
-def test_env_ppo_pending_double_tags_carry_through_play_shops_and_boss_cashout():
+@pytest.mark.parametrize("investments", [0, 2])
+def test_env_ppo_pending_tags_carry_through_play_shops_and_boss_cashout(investments):
     baseline_backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     pending_backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     baseline = BalatroHeadlessEnvironment(baseline_backend)
@@ -2182,6 +2183,7 @@ def test_env_ppo_pending_double_tags_carry_through_play_shops_and_boss_cashout()
         environment.reset(seed=1)
         backend.run.public.hand_levels["HIGH_CARD"] = 1000
     pending_backend.run.tags = ["tag_double", "tag_double"]
+    pending_backend.run.tags.extend(["tag_investment"] * investments)
 
     for alias in (
         "SELECT_BLIND", "REROLL_SHOP", "END_SHOP", "SELECT_BLIND", "END_SHOP",
@@ -2194,13 +2196,21 @@ def test_env_ppo_pending_double_tags_carry_through_play_shops_and_boss_cashout()
         pending.step(action)
 
         snapshot = pending_backend.run.serialize()
-        assert pending_backend.run.tags == ["tag_double", "tag_double"]
+        before_boss_cashout = pending.frame.state.ante == 1
+        pending_investments = investments if before_boss_cashout else 0
+        assert pending_backend.run.tags == (
+            ["tag_double", "tag_double"] + ["tag_investment"] * pending_investments
+        )
+        assert pending.frame.info.get("pending_investment_tags", 0) == pending_investments
         assert baseline.frame.encoded_observation().values[-1] == 0.0
         assert pending.frame.encoded_observation().values[-1] == 2.0
         restored = PPOHeadlessBackend(_OneCardTacticalPolicy()).restore(pending.serialize())
         assert restored.encoded_observation() == pending.frame.encoded_observation()
         snapshot["private"]["tags"] = []
-        assert snapshot == baseline_backend.run.serialize()
+        if before_boss_cashout or not investments:
+            assert snapshot == baseline_backend.run.serialize()
+        else:
+            assert pending.frame.state.money == baseline.frame.state.money + 25 * investments
 
     assert pending.frame.state.ante == 2
     assert pending.frame.state.phase == "SHOP"

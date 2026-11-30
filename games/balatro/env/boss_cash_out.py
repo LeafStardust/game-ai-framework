@@ -157,7 +157,9 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
     defeated = defeat_supported_boss(round_end_run)
     # The defeat transition restores Crimson Heart's disabled passive interest.
     interest = _round_end_interest_dollars(defeated, money, interest_cap)
-    payout = reward + hands_remaining + joker_dollars + interest
+    investment_dollars = 25 * defeated.tags.count("tag_investment")
+    defeated.tags = [tag for tag in defeated.tags if tag != "tag_investment"]
+    payout = reward + hands_remaining + joker_dollars + interest + investment_dollars
     history_reset = clear_played_this_ante_for_new_ante(defeated)
     next_run = repopulate_round_end_deck(history_reset)
     next_state = next_run.public

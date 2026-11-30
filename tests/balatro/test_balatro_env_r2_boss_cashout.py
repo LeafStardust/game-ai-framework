@@ -41,6 +41,15 @@ def _finish(run: HeadlessRunState, *, score: int = 120, hands: int = 1) -> Headl
     return dealt
 
 
+def test_env_r2_boss_cashout_consumes_investment_without_raising_interest():
+    run = _finish(_boss_round("The Psychic", money=4), hands=1)
+    run.tags = ["tag_investment", "tag_double", "tag_investment"]
+    result = cash_out_supported_boss(run)
+    assert result.public.money == 60
+    assert result.tags == ["tag_double"]
+    assert run.tags == ["tag_investment", "tag_double", "tag_investment"]
+
+
 def _card_signature(card):
     return (
         card.live_id,

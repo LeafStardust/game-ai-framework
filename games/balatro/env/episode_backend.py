@@ -195,6 +195,9 @@ class PPOHeadlessBackend:
             "game_seed": str(run.seed),
             "tactical_actions": tactical_actions,
         }
+        pending_investments = run.tags.count("tag_investment")
+        if pending_investments:
+            info["pending_investment_tags"] = pending_investments
         if state.phase == "GAME_OVER":
             if (
                 state.blind is None
@@ -209,7 +212,7 @@ class PPOHeadlessBackend:
                 status=RunStatus.LOSS,
                 owner=TurnOwner.TERMINAL,
                 info=info,
-                pending_double_tags=len(run.tags),
+                pending_double_tags=run.tags.count("tag_double"),
             )
         if state.phase == "ROUND_EVAL":
             require_ante_8_win_boundary(run)
@@ -218,7 +221,7 @@ class PPOHeadlessBackend:
                 status=RunStatus.ANTE_8_WIN,
                 owner=TurnOwner.TERMINAL,
                 info=info,
-                pending_double_tags=len(run.tags),
+                pending_double_tags=run.tags.count("tag_double"),
             )
         if state.phase not in {"BLIND_SELECT", "SHOP", "BUFFOON_PACK"}:
             raise HeadlessTransitionError(
@@ -229,7 +232,7 @@ class PPOHeadlessBackend:
             status=RunStatus.RUNNING,
             owner=TurnOwner.AGENT,
             info=info,
-            pending_double_tags=len(run.tags),
+            pending_double_tags=run.tags.count("tag_double"),
             pack_choices=tuple(run.pack_choices),
             pack_choices_remaining=run.pack_choices_remaining,
         )
