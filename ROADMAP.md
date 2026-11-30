@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`00fe509a`.
+`d7f3930e`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: c57ce823. GitHub Actions run 46258784340
-  logged 4,020 passed and 1,621 deselected.
+- Last verified implementation: d7f3930e. GitHub Actions run 46399228032
+  logged 4,053 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,11 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Top-up Tag's immediate Common Joker generation. Verify the vanilla
-draw stream, available-slot behavior, generation suppression, and acquisition
-callbacks. Reuse the canonical Joker generation and acquisition owners.
-Cover Double copies and leave unsupported generated combinations unavailable.
-Keep training paused.
+Audit Uncommon and Rare Tags together. Verify vanilla shop entry and offer
+placement, forced rarity streams, pricing, and Double copies. Reuse the
+canonical shop generation and Tag owners. Leave unsupported generated offers
+unavailable. Keep training paused.
+
+Top-up Tag is verified. Each copy generates up to two Common Jokers directly
+into vacant slots using the Top-up streams and canonical acquisition callbacks.
+A full inventory consumes no Joker RNG. Unsupported generated combinations
+stay outside the action mask. CI run `46399228032` logged 4,053 passed and
+1,621 deselected.
 
 Boss Tag is verified for Small and Big skips. Each copy rerolls for free
 through the canonical Boss stream, retains previous usage counts, and sets
