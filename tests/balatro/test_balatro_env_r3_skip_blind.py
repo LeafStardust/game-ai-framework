@@ -2,7 +2,7 @@ import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import BlindProgressionState, activate_selected_blind_progression
-from games.balatro.env.boss_selection import BossSelectionState
+from games.balatro.env.boss_selection import BossSelectionState, select_normal_boss
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.ordinary_round_resolution import resolve_supported_ordinary_round
 from games.balatro.env.play_transition import apply_supported_ordinary_play
@@ -332,3 +332,41 @@ def test_env_r3_orbital_uses_only_retained_target_without_resampling(copies):
     assert result.tags == []
     assert result.rng_snapshot() == run.rng_snapshot()
     assert restored.serialize() == run.serialize()
+
+
+@pytest.mark.parametrize("big", [False, True])
+@pytest.mark.parametrize("copies", [0, 2])
+def test_env_r3_boss_tag_copies_reroll_sequentially_without_payment(big, copies):
+    run = _run(tag="tag_boss")
+    progression = run.require_blind_progression_state()
+    if big:
+        progression.small_status = "Defeated"
+        progression.big_status = "Select"
+        progression.blind_on_deck = "Big"
+        progression.big_tag = "tag_boss"
+        run.public.blind = Blind(BlindType.BIG, 1200, reward=4, tag_key="tag_boss")
+    run.tag_profile_state = TagProfileState(frozenset())
+    run.tags = ["tag_double"] * copies
+    assert not can_skip_blind_exact(run)
+    run.boss_selection_state = BossSelectionState()
+    run.boss_selection_state.usage_counts["bl_house"] = 1
+
+    expected, selection = run, run.boss_selection_state
+    for _ in range(copies + 1):
+        expected, selection, boss = select_normal_boss(expected, selection, ante=2)
+
+    before = run.serialize()
+    assert can_skip_blind_exact(run)
+    result = restore_headless_run_state(skip_blind_exact(run).serialize())
+    successor = result.require_blind_progression_state()
+    assert successor.blind_on_deck == ("Boss" if big else "Big")
+    assert successor.boss_name == boss.boss_name
+    assert successor.boss_rerolled
+    assert result.public.boss_name == (boss.boss_name if big else None)
+    assert result.public.money == 17
+    assert result.skips == 1
+    assert result.tags == []
+    assert result.boss_selection_state == selection
+    assert sum(selection.usage_counts.values()) == 2 + copies
+    assert result.rng_snapshot() == expected.rng_snapshot()
+    assert run.serialize() == before

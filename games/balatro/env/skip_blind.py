@@ -13,6 +13,11 @@ from copy import deepcopy
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import project_retained_boss_choice
 from games.balatro.env.blind_requirement import red_white_base_blind_amount
+from games.balatro.env.boss_selection import (
+    BOSS_KEY_BY_NAME,
+    BossSelectionError,
+    select_normal_boss,
+)
 from games.balatro.env.observation_encoding import MAX_HAND_CARDS, MAX_SHOP_VOUCHERS
 from games.balatro.env.tag_selection import JUGGLE_HAND_SIZE, TagProfileState, acquire_double_tag
 from games.balatro.hand import PokerHand, increase_hand_level
@@ -84,7 +89,7 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
 
     tag_key = getattr(state.blind, "tag_key", None)
     deferred = {"tag_investment", "tag_juggle", "tag_d_six", "tag_coupon", "tag_voucher"}
-    if tag_key not in deferred | {"tag_double", "tag_orbital"} | SUPPORTED_IMMEDIATE_SKIP_TAGS:
+    if tag_key not in deferred | {"tag_double", "tag_orbital", "tag_boss"} | SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"
         )
@@ -156,6 +161,29 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
             )
         elif tag_key == "tag_orbital":
             increase_hand_level(next_state, orbital_hand, 3 * payout_count)
+        elif tag_key == "tag_boss":
+            selection = next_run.require_boss_selection_state()
+            boss_key = BOSS_KEY_BY_NAME.get(next_progression.boss_name)
+            if boss_key is None or selection.usage_counts[boss_key] < 1:
+                raise HeadlessTransitionError("Boss Tag requires an exact retained Boss choice")
+            profile = next_run.require_tag_profile_state()
+            next_run.tag_profile_state = TagProfileState(
+                profile.discovered_center_keys | {tag_key}
+            )
+            # Vanilla's reroll callback starts another blind-choice pass.
+            # Each Double copy rerolls through the same stream and usage pool.
+            for _ in range(payout_count):
+                try:
+                    next_run, selection, boss = select_normal_boss(
+                        next_run, selection, ante=state.ante
+                    )
+                except BossSelectionError as exc:
+                    raise HeadlessTransitionError(str(exc)) from exc
+                next_run.boss_selection_state = selection
+                next_progression = next_run.require_blind_progression_state()
+                next_progression.boss_name = boss.boss_name
+                next_progression.boss_rerolled = True
+            next_state = next_run.public
         elif tag_key == "tag_economy":
             # Each copy reads the balance left by the prior payout.
             for _ in range(payout_count):
