@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`3a0e8b8d`.
+`089d3f0b`.
 
 ## Objective
 
@@ -94,11 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Double Tag acquisition at the canonical skip owner. Verify its retained
-state, whether existing Double Tags copy another Double, and how pending
-copies survive blind and shop boundaries before the next supported Tag.
-Implement the verified path with deterministic progression, snapshot, and
-payout regressions. Keep unrelated Tag effects fail-closed.
+Implement Investment Tag across the canonical skip and Boss cash-out owners.
+Verify vanilla acquisition, Double copies, ordinary-round persistence, and
+Boss payout ordering relative to interest and shop generation. Add deterministic
+regressions for payout and consumption, including snapshot continuation.
+Keep unrelated Tag effects fail-closed.
+
+Double Tag acquisition is verified. It adds one pending tag, keeps existing
+Double Tags, and survives snapshot restore until a supported payout consumes it.
+CI run `46340643285` logged 4,033 passed and 1,621 deselected.
 
 Big-to-Boss skips are verified for Economy, Speed, Handy, and Garbage.
 The transition reuses the retained Boss choice without consuming RNG.
