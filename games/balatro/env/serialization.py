@@ -282,6 +282,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
 
     public_payload: dict[str, Any] = {}
     for name, value in vars(run.public).items():
+        if name == "temporary_tag_hand_size" and value == 0:
+            continue
         if name in _CARD_ZONE_FIELDS:
             public_payload[name] = refs(value)
         elif name == "blind":
@@ -370,9 +372,13 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         return [cards[index] for index in value]
 
     public_payload = payload["public"]
-    expected_public = set(vars(BalatroState()))
-    if not isinstance(public_payload, Mapping) or set(public_payload) != expected_public:
+    optional_public = {"temporary_tag_hand_size"}
+    expected_public = set(vars(BalatroState())) - optional_public
+    if not isinstance(public_payload, Mapping) or set(public_payload) - optional_public != expected_public:
         raise HeadlessTransitionError("headless public snapshot fields are incomplete")
+    temporary_hand_size = public_payload.get("temporary_tag_hand_size", 0)
+    if type(temporary_hand_size) is not int or temporary_hand_size < 0 or temporary_hand_size % 3:
+        raise HeadlessTransitionError("invalid temporary Tag hand size in headless snapshot")
     state = BalatroState()
     for name, value in public_payload.items():
         if name in _CARD_ZONE_FIELDS:

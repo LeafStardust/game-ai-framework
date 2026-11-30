@@ -51,6 +51,7 @@ class BalatroState(GameState):
         self.owned_deck: list[BalatroCard] | None = None
         self.hand: list[BalatroCard] = []
         self.hand_size: int = 8
+        self.temporary_tag_hand_size: int = 0
         self.ectoplasm_hand_size_penalty: int = 1
         self.hands_remaining: int = 4
         self.round_reset_hands_observed: bool = False
@@ -162,6 +163,7 @@ class BalatroState(GameState):
         new_state.owned_deck = self.owned_deck.copy() if self.owned_deck is not None else None
         new_state.hand = self.hand.copy()
         new_state.hand_size = self.hand_size
+        new_state.temporary_tag_hand_size = self.temporary_tag_hand_size
         new_state.ectoplasm_hand_size_penalty = self.ectoplasm_hand_size_penalty
         new_state.hands_remaining = self.hands_remaining
         new_state.round_reset_hands_observed = self.round_reset_hands_observed

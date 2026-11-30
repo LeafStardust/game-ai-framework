@@ -13,7 +13,8 @@ from copy import deepcopy
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import project_retained_boss_choice
 from games.balatro.env.blind_requirement import red_white_base_blind_amount
-from games.balatro.env.tag_selection import TagProfileState, acquire_double_tag
+from games.balatro.env.observation_encoding import MAX_HAND_CARDS
+from games.balatro.env.tag_selection import JUGGLE_HAND_SIZE, TagProfileState, acquire_double_tag
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
@@ -63,7 +64,7 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError("SKIP_BLIND requires exact integer money")
 
     tag_key = getattr(state.blind, "tag_key", None)
-    if tag_key not in {"tag_double", "tag_investment"} and tag_key not in SUPPORTED_IMMEDIATE_SKIP_TAGS:
+    if tag_key not in {"tag_double", "tag_investment", "tag_juggle"} and tag_key not in SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"
         )
@@ -112,11 +113,15 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
     else:
         payout_count = 1 + next_run.tags.count("tag_double")
         next_run.tags = [tag for tag in next_run.tags if tag != "tag_double"]
-        if tag_key == "tag_investment":
+        if tag_key in {"tag_investment", "tag_juggle"}:
+            if tag_key == "tag_juggle" and state.hand_size + JUGGLE_HAND_SIZE * (
+                next_run.tags.count("tag_juggle") + payout_count
+            ) > MAX_HAND_CARDS:
+                raise HeadlessTransitionError("Juggle exceeds the supported hand capacity")
             profile = next_run.require_tag_profile_state()
-            next_run.tags.extend(["tag_investment"] * payout_count)
+            next_run.tags.extend([tag_key] * payout_count)
             next_run.tag_profile_state = TagProfileState(
-                profile.discovered_center_keys | {"tag_investment"}
+                profile.discovered_center_keys | {tag_key}
             )
         elif tag_key == "tag_economy":
             # Each copy reads the balance left by the prior payout.

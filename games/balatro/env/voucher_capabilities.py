@@ -308,7 +308,7 @@ def expected_red_deck_tactical_hand_size(state: BalatroState) -> int | None:
         for joker in jugglers
     ):
         return None
-    return base + len(jugglers)
+    return base + len(jugglers) + state.temporary_tag_hand_size
 
 
 def expected_red_deck_round_resources_for_vouchers(

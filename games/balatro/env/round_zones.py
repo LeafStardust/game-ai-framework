@@ -167,6 +167,8 @@ def repopulate_round_end_deck(run: HeadlessRunState) -> HeadlessRunState:
         next_run.draw_pile.append(card)
 
     next_state.deck = sorted(next_run.draw_pile, key=_public_card_sort_key)
+    next_state.hand_size -= next_state.temporary_tag_hand_size
+    next_state.temporary_tag_hand_size = 0
     return next_run
 
 

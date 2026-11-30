@@ -1,8 +1,12 @@
 import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
-from games.balatro.env.blind_progression import BlindProgressionState
+from games.balatro.env.blind_progression import BlindProgressionState, activate_selected_blind_progression
 from games.balatro.env.boss_selection import BossSelectionState
+from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.ordinary_round_resolution import resolve_supported_ordinary_round
+from games.balatro.env.play_transition import apply_supported_ordinary_play
+from games.balatro.env.select_blind import select_blind_exact
 from games.balatro.env.serialization import restore_headless_run_state
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.skip_blind import can_skip_blind_exact, skip_blind_exact
@@ -81,7 +85,7 @@ def test_env_r3_small_economy_skip_isolates_input_and_consumes_no_rng():
     assert run.rng_snapshot() == before_rng
 
 
-@pytest.mark.parametrize("tag", ["tag_buffoon", "tag_juggle"])
+@pytest.mark.parametrize("tag", ["tag_buffoon", "tag_coupon"])
 def test_env_r3_skip_blind_fails_closed_for_unowned_tag_outcomes(tag):
     run = _run(tag=tag)
 
@@ -274,3 +278,36 @@ def test_env_r3_investment_copies_remain_pending_through_restore_and_other_payou
     assert paid.tags == pending.tags
     assert paid.public.money == 34
     assert paid.rng_snapshot() == run.rng_snapshot()
+
+
+def test_env_r3_juggle_double_applies_to_next_deal_and_expires_at_round_end():
+    run = pristine_red_white_reset("JUGGLE")
+    run.public.blind.tag_key = "tag_juggle"
+    run.require_blind_progression_state().small_tag = "tag_juggle"
+    run.tags = ["tag_double"]
+    run.public.hand_levels["HIGH_CARD"] = 1000
+
+    pending = skip_blind_exact(run)
+    assert pending.tags == ["tag_juggle", "tag_juggle"]
+    assert pending.public.hand_size == 8
+    restored = restore_headless_run_state(pending.serialize())
+    dealt = select_blind_exact(activate_selected_blind_progression(restored))
+    assert dealt.public.hand_size == len(dealt.public.hand) == 14
+    assert dealt.public.temporary_tag_hand_size == 6
+    assert dealt.tags == []
+    dealt = restore_headless_run_state(dealt.serialize())
+    won = apply_supported_ordinary_play(dealt, (0,))
+    shop = resolve_supported_ordinary_round(
+        won, won.require_blind_progression_state()
+    ).run
+    assert shop.public.phase == "SHOP"
+    assert shop.public.hand_size == 8
+    assert shop.public.temporary_tag_hand_size == 0
+
+
+def test_env_r3_juggle_masks_unrepresentable_stacks():
+    run = pristine_red_white_reset("JUGGLE-LIMIT")
+    run.public.blind.tag_key = "tag_juggle"
+    run.require_blind_progression_state().small_tag = "tag_juggle"
+    run.tags = ["tag_double"] * 4
+    assert not can_skip_blind_exact(run)

@@ -213,6 +213,22 @@ def deal_supported_round_start(run: HeadlessRunState) -> HeadlessRunState:
     next_state = next_run.public
     next_order = next_run.require_playing_card_order()
 
+    from games.balatro.env.observation_encoding import MAX_HAND_CARDS
+    from games.balatro.env.tag_selection import JUGGLE_HAND_SIZE
+
+    if next_state.temporary_tag_hand_size:
+        raise HeadlessTransitionError("round-start deal requires expired Tag hand-size bonuses")
+    juggle_bonus = JUGGLE_HAND_SIZE * next_run.tags.count("tag_juggle")
+    if juggle_bonus:
+        capacity = next_run.opening_draw_capacity or next_state.hand_size
+        if capacity + juggle_bonus > MAX_HAND_CARDS:
+            raise HeadlessTransitionError("Juggle exceeds the supported hand capacity")
+        next_state.temporary_tag_hand_size = juggle_bonus
+        next_state.hand_size += juggle_bonus
+        if next_run.opening_draw_capacity is not None:
+            next_run.opening_draw_capacity += juggle_bonus
+        next_run.tags = [tag for tag in next_run.tags if tag != "tag_juggle"]
+
     if infer_base_original_suit and next_state.owned_deck is None:
         next_state.owned_deck = list(next_order)
 
