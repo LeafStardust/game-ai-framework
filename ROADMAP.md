@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`941e1ec0`.
+`08ef4234`.
 
 ## Objective
 
@@ -94,11 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Extend the versioned action and observation schemas for extra Voucher offers,
-preserving existing slot indices. Then wire Voucher Tag acquisition and
-Double copies into the shop after the ordinary offer and before the final
-Coupon pass. Verify sequential suppression, legal redemption and snapshot
-continuation. Keep training paused.
+Audit Boss Tag in the pinned vanilla blind-choice pass. Verify when each
+copy triggers and which Boss RNG and usage counters it changes. Reuse the
+canonical Boss selection and choice owners; test Small and Big skips,
+Double copies, and snapshot continuation. Keep training paused.
+
+Voucher Tag is verified for up to two extra offers. Observation v10 and
+action v2 append the new slots and preserve existing indices. Extra offers
+are generated after the ordinary Voucher and before Coupon. Larger stacks
+stay outside the action mask. CI run `46386581960` logged 4,047 passed and
+1,621 deselected after updating the shared rollout fixture to the new width.
 
 Voucher Tag's generation owner is verified. It uses `Voucher_fromtag` and
 its resample nodes, suppresses visible offers in their original pool positions,
