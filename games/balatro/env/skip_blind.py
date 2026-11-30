@@ -19,6 +19,7 @@ from games.balatro.env.boss_selection import (
     select_normal_boss,
 )
 from games.balatro.env.observation_encoding import MAX_HAND_CARDS, MAX_SHOP_VOUCHERS
+from games.balatro.env.shop_joker_generation import apply_top_up_exact
 from games.balatro.env.tag_selection import JUGGLE_HAND_SIZE, TagProfileState, acquire_double_tag
 from games.balatro.hand import PokerHand, increase_hand_level
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -89,7 +90,7 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
 
     tag_key = getattr(state.blind, "tag_key", None)
     deferred = {"tag_investment", "tag_juggle", "tag_d_six", "tag_coupon", "tag_voucher"}
-    if tag_key not in deferred | {"tag_double", "tag_orbital", "tag_boss"} | SUPPORTED_IMMEDIATE_SKIP_TAGS:
+    if tag_key not in deferred | {"tag_double", "tag_orbital", "tag_boss", "tag_top_up"} | SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"
         )
@@ -161,6 +162,13 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
             )
         elif tag_key == "tag_orbital":
             increase_hand_level(next_state, orbital_hand, 3 * payout_count)
+        elif tag_key == "tag_top_up":
+            profile = next_run.require_tag_profile_state()
+            next_run.tag_profile_state = TagProfileState(
+                profile.discovered_center_keys | {tag_key}
+            )
+            next_run = apply_top_up_exact(next_run, payout_count)
+            next_state = next_run.public
         elif tag_key == "tag_boss":
             selection = next_run.require_boss_selection_state()
             boss_key = BOSS_KEY_BY_NAME.get(next_progression.boss_name)

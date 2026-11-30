@@ -698,53 +698,24 @@ class ShopTransitionEngine:
             return open_paid_buffoon_pack_exact(run, slot)
         if action.alias == "BUY_JOKER":
             source_item = state.shop_jokers[slot]
-            purchased = source_item
-            from games.balatro.env.shop_items import (
-                GeneratedShopJokerItem,
-                materialize_generated_shop_joker_for_acquisition,
-            )
+            from games.balatro.env.shop_items import GeneratedShopJokerItem
 
             if type(source_item) is GeneratedShopJokerItem:
-                purchased = materialize_generated_shop_joker_for_acquisition(
-                    source_item,
-                    castle_suit=next_run.castle_suit,
-                    mail_rebate_rank=next_run.mail_rebate_rank,
-                )
-                discovered = next_run.generated_center_discovered(
-                    source_item.center_key
-                )
-                if discovered is not source_item.discovered:
-                    raise HeadlessTransitionError(
-                        "generated Joker discovery authority drifted"
-                    )
-                if not discovered:
-                    if next_run.tag_profile_state is None:
-                        raise HeadlessTransitionError(
-                            "generated Joker discovery requires exact Tag profile"
-                        )
-                    from games.balatro.env.tag_selection import TagProfileState
-
-                    next_run.generation_discovery[source_item.center_key] = True
-                    next_run.tag_profile_state = TagProfileState(
-                        next_run.tag_profile_state.discovered_center_keys
-                        | {source_item.center_key}
-                    )
+                price = self._price(source_item)
+                if price < 0 or state.money < price:
+                    raise HeadlessTransitionError("shop item is not affordable")
+                self.acquire_generated_joker(next_run, source_item)
+                state.money -= price
+                state.shop_jokers.pop(slot)
+                return next_run
             if next_run.joker_order_state is not None:
                 try:
-                    next_run.joker_order_state.acquire(purchased, state.jokers)
+                    next_run.joker_order_state.acquire(source_item, state.jokers)
                 except JokerOrderError as exc:
                     raise HeadlessTransitionError(
                         "cannot retain exact Joker order for purchase"
                     ) from exc
-            if purchased is source_item:
-                self._buy(state, state.shop_jokers, state.jokers, slot)
-            else:
-                price = self._price(source_item)
-                if price < 0 or state.money < price:
-                    raise HeadlessTransitionError("shop item is not affordable")
-                state.money -= price
-                state.shop_jokers.pop(slot)
-                state.jokers.append(purchased)
+            self._buy(state, state.shop_jokers, state.jokers, slot)
             self._apply_joker_acquisition_effects(state, state.jokers[-1])
             return next_run
         if action.alias == "BUY_CONSUMABLE":
@@ -786,6 +757,31 @@ class ShopTransitionEngine:
             self._apply_voucher_redemption_effects(state, key)
             return next_run
         raise HeadlessTransitionError(f"unimplemented shop transition: {action.alias}")
+
+    @classmethod
+    def acquire_generated_joker(cls, run: HeadlessRunState, item: Any) -> None:
+        """Install an exact generated Joker on an isolated run."""
+        from games.balatro.env.shop_items import materialize_generated_shop_joker_for_acquisition
+        from games.balatro.env.tag_selection import TagProfileState
+
+        if not cls._joker_acquisition_is_exact(run, item):
+            raise HeadlessTransitionError("generated Joker acquisition is not exact")
+        joker = materialize_generated_shop_joker_for_acquisition(
+            item, castle_suit=run.castle_suit, mail_rebate_rank=run.mail_rebate_rank,
+        )
+        if not item.discovered:
+            profile = run.require_tag_profile_state()
+            run.generation_discovery[item.center_key] = True
+            run.tag_profile_state = TagProfileState(
+                profile.discovered_center_keys | {item.center_key}
+            )
+        if run.joker_order_state is not None:
+            try:
+                run.joker_order_state.acquire(joker, run.public.jokers)
+            except JokerOrderError as exc:
+                raise HeadlessTransitionError("cannot retain exact generated Joker order") from exc
+        run.public.jokers.append(joker)
+        cls._apply_joker_acquisition_effects(run.public, joker)
 
     @staticmethod
     def _joker_acquisition_is_exact(run: HeadlessRunState, item: Any) -> bool:

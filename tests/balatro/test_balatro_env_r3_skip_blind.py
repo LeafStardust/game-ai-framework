@@ -370,3 +370,45 @@ def test_env_r3_boss_tag_copies_reroll_sequentially_without_payment(big, copies)
     assert sum(selection.usage_counts.values()) == 2 + copies
     assert result.rng_snapshot() == expected.rng_snapshot()
     assert run.serialize() == before
+
+
+def _top_up_run(seed):
+    run = pristine_red_white_reset(seed)
+    progression = run.require_blind_progression_state()
+    run.public.ante = progression.blind_ante = 2
+    run.public.blind.tag_key = progression.small_tag = "tag_top_up"
+    progression.big_tag = "tag_top_up"
+    run.public.shop_inflation_observed = True
+    return run
+
+
+def test_env_r3_top_up_double_fills_only_vacant_slots_on_owned_area_streams():
+    run = _top_up_run(1)
+    run.public.joker_slots = 3
+    run.tags = ["tag_double"]
+    before = run.serialize()
+
+    assert can_skip_blind_exact(run)
+    result = skip_blind_exact(run)
+    centers = [joker.center for joker in result.public.jokers]
+    assert centers == ["j_crafty", "j_crazy", "j_raised_fist"]
+    assert result.public.money == run.public.money
+    assert result.tags == []
+    assert set(result.rng.nodes) - set(run.rng.nodes) >= {"Joker1top2", "editop2"}
+    assert "rarity2top" not in result.rng.nodes
+    assert "etperpoll2" not in result.rng.nodes
+    assert not set(centers) & {record["key"] for record in result.public.joker_generation_pools["1"]}
+    assert run.serialize() == before
+
+    full = skip_blind_exact(result)
+    assert [joker.center for joker in full.public.jokers] == centers
+    assert full.rng_snapshot() == result.rng_snapshot()
+
+
+def test_env_r3_top_up_masks_unsupported_draw_without_consuming_rng():
+    run = _top_up_run(2)
+    before = run.serialize()
+    assert not can_skip_blind_exact(run)
+    with pytest.raises(HeadlessTransitionError, match="acquisition is not exact"):
+        skip_blind_exact(run)
+    assert run.serialize() == before

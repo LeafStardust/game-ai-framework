@@ -70,3 +70,51 @@ def generate_ordinary_shop_joker_descriptor(
         edition=edition_poll.edition,
         resamples=center_poll.resamples,
     )
+
+
+def generate_top_up_joker_descriptor(run: HeadlessRunState) -> OrdinaryShopJokerDescriptor:
+    """Generate one forced-Common Joker directly into the owned area."""
+    center = poll_base_shop_joker_center_from_state(run, 1, key_append="top")
+    base_cost = joker_center_cost_from_state(center.run, 1, center.center_key)
+    edition = poll_base_shop_joker_edition(center.run, key_append="top")
+    return OrdinaryShopJokerDescriptor(
+        run=edition.run,
+        center_key=center.center_key,
+        rarity=1,
+        base_cost=base_cost,
+        edition=edition.edition,
+        resamples=center.resamples,
+    )
+
+
+def apply_top_up_exact(run: HeadlessRunState, copies: int) -> HeadlessRunState:
+    """Fill up to two vacant Joker slots per Top-up copy without charging cash."""
+    from games.balatro.env.shop_generation_state import suppress_visible_shop_jokers_from_generation_pool
+    from games.balatro.env.shop_items import GeneratedShopJokerItem
+    from games.balatro.env.shop_pricing import vanilla_card_cost
+    from games.balatro.env.transition import HeadlessTransitionError, ShopTransitionEngine
+
+    state = run.public
+    if type(state.joker_slots) is not int or state.joker_slots < 0:
+        raise HeadlessTransitionError("Top-up requires exact Joker slot capacity")
+    count = min(copies * 2, max(0, state.joker_slots - len(state.jokers)))
+    if count and not (state.shop_inflation_observed and state.shop_discount_percent_observed):
+        raise HeadlessTransitionError("Top-up requires exact pricing modifiers")
+    for _ in range(count):
+        descriptor = generate_top_up_joker_descriptor(run)
+        item = GeneratedShopJokerItem(
+            center_key=descriptor.center_key,
+            rarity=descriptor.rarity,
+            base_cost=descriptor.base_cost,
+            edition=descriptor.edition,
+            price=vanilla_card_cost(
+                descriptor.base_cost,
+                edition=descriptor.edition,
+                inflation=state.shop_inflation,
+                discount_percent=state.shop_discount_percent,
+            ),
+            discovered=descriptor.run.generated_center_discovered(descriptor.center_key),
+        )
+        run = suppress_visible_shop_jokers_from_generation_pool(descriptor.run, (item,))
+        ShopTransitionEngine.acquire_generated_joker(run, item)
+    return run
