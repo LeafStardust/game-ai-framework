@@ -224,6 +224,7 @@ class HeadlessRunState:
     boss_discards_sub: int | None = None
     boss_hand_size_sub: int | None = None
     base_reroll_cost: int = 5
+    d6_reroll_count: int | None = None
     reroll_cost: int = 5
     skips: int = 0
     hands_played: int | None = None
@@ -489,6 +490,8 @@ class HeadlessRunState:
                             "generated shop item disagrees with discovery authority"
                         )
         self._require_nonnegative_int("base_reroll_cost", self.base_reroll_cost)
+        if self.d6_reroll_count is not None:
+            self._require_nonnegative_int("d6_reroll_count", self.d6_reroll_count)
         self._require_nonnegative_int("reroll_cost", self.reroll_cost)
         self._require_nonnegative_int("skips", self.skips)
         if self.hands_played is not None:
@@ -560,6 +563,7 @@ class HeadlessRunState:
         supported = {"tag_double", "tag_investment"}
         if self.public.phase in {"BLIND_SELECT", "DRAW_TO_HAND"}:
             supported.add("tag_juggle")
+        supported.add("tag_d_six")
         return all(tag in supported for tag in self.tags)
 
     def require_tag_profile_state(self) -> "TagProfileState":

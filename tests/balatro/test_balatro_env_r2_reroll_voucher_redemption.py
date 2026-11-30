@@ -226,6 +226,19 @@ def test_env_r2_paid_reroll_uses_voucher_reduced_current_cost_and_preserves_base
     assert second.run.public.money == 13
 
 
+def test_env_r2_d6_voucher_reduces_display_price_without_resetting_reroll_count():
+    run = _generated_run_with_surplus()
+    run.d6_reroll_count = 2
+    run.reroll_cost = 2
+    run.public.shop_vouchers = [_voucher("v_reroll_glut")]
+
+    bought = redeem_exact_reroll_voucher(run, 0)
+    assert (bought.base_reroll_cost, bought.reroll_cost, bought.d6_reroll_count) == (1, 0, 2)
+    result = reroll_base_main_shop(bought)
+    assert (result.previous_cost, result.next_cost) == (0, 3)
+    assert result.run.public.money == bought.public.money
+
+
 def test_env_r2_headless_reroll_cost_fields_reject_bool_and_negative_values():
     state = BalatroState()
     state.deck_name = "RED"

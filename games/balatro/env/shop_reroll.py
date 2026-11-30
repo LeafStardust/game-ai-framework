@@ -10,8 +10,9 @@ Pinned vanilla order for ``G.FUNCS.reroll_shop`` is:
 6. resolve owned Joker reroll callbacks.
 
 The owned boundary covers ordinary paid rerolls with exact Voucher-derived base
-reroll cost and main-shop capacity. Bankruptcy, free-reroll and Tag temporary
-modifiers remain blocked. Inventory RNG is delegated to ``generate_base_main_shop``.
+reroll cost and main-shop capacity, including the temporary D6 base.
+Credit Card and Chaos free-reroll states remain blocked.
+Inventory RNG is delegated to ``generate_base_main_shop``.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionErr
 from games.balatro.env.voucher_capabilities import (
     expected_base_reroll_cost_for_vouchers,
     expected_main_shop_slots_for_vouchers,
+    reroll_cost_is_exact,
     shop_generation_vouchers_are_exact,
 )
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
@@ -83,13 +85,13 @@ def validate_paid_base_reroll(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError(
             "persistent reroll cost does not match current Voucher ownership"
         )
-    if type(run.reroll_cost) is not int or run.reroll_cost < run.base_reroll_cost:
+    if not reroll_cost_is_exact(run.base_reroll_cost, run.reroll_cost, run.d6_reroll_count):
         raise HeadlessTransitionError(
             "paid reroll requires an exact current cost without temporary/free modifiers"
         )
     if type(state.money) is not int:
         raise HeadlessTransitionError("paid reroll requires exact integer money")
-    if state.money < run.reroll_cost:
+    if run.reroll_cost and state.money < run.reroll_cost:
         raise HeadlessTransitionError("cannot afford paid shop reroll")
 
     expected_slots = expected_main_shop_slots_for_vouchers(state)
@@ -118,7 +120,11 @@ def reroll_base_main_shop(run: HeadlessRunState) -> PaidBaseShopReroll:
     previous_cost = run.reroll_cost
     next_run = run.copy()
     next_run.public.money -= previous_cost
-    next_run.reroll_cost = previous_cost + 1
+    if next_run.d6_reroll_count is None:
+        next_run.reroll_cost = previous_cost + 1
+    else:
+        next_run.d6_reroll_count += 1
+        next_run.reroll_cost = next_run.d6_reroll_count
 
     existing_boosters = list(next_run.public.shop_boosters)
     existing_vouchers = list(next_run.public.shop_vouchers)

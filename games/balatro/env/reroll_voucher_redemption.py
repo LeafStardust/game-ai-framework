@@ -19,6 +19,7 @@ from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionErr
 from games.balatro.env.voucher_capabilities import (
     EXACT_REROLL_COST_VOUCHER_KEYS,
     expected_base_reroll_cost_for_vouchers,
+    reroll_cost_is_exact,
     shop_generation_vouchers_are_exact,
 )
 
@@ -79,7 +80,7 @@ def _validated_reroll_voucher(
         raise HeadlessTransitionError(
             "persistent reroll cost does not match current Voucher ownership"
         )
-    if type(run.reroll_cost) is not int or run.reroll_cost < run.base_reroll_cost:
+    if not reroll_cost_is_exact(run.base_reroll_cost, run.reroll_cost, run.d6_reroll_count):
         raise HeadlessTransitionError(
             "current reroll cost contains an unowned temporary/free modifier"
         )
@@ -123,7 +124,7 @@ def redeem_exact_reroll_voucher(
         raise HeadlessTransitionError(
             "reroll Voucher produced inconsistent persistent reroll state"
         )
-    if next_run.reroll_cost < next_run.base_reroll_cost:
+    if not reroll_cost_is_exact(next_run.base_reroll_cost, next_run.reroll_cost, next_run.d6_reroll_count):
         raise HeadlessTransitionError(
             "reroll Voucher produced inconsistent current reroll state"
         )

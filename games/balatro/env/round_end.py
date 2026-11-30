@@ -19,6 +19,7 @@ from games.balatro.env.transition import (
 )
 from games.balatro.env.voucher_capabilities import (
     expected_base_reroll_cost_for_vouchers,
+    reroll_cost_is_exact,
     expected_interest_cap_for_vouchers,
     expected_joker_edition_rate_for_vouchers,
     expected_planet_rate_for_vouchers,
@@ -266,7 +267,7 @@ def _require_exact_voucher_shop_state(
         raise HeadlessTransitionError(
             "persistent reroll cost does not match Voucher ownership"
         )
-    if type(run.reroll_cost) is not int or run.reroll_cost < run.base_reroll_cost:
+    if not reroll_cost_is_exact(run.base_reroll_cost, run.reroll_cost, run.d6_reroll_count):
         raise HeadlessTransitionError(
             "ordinary cash-out does not own temporary/free reroll modifiers"
         )
@@ -401,6 +402,7 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
 
     next_run.base_reroll_cost = base_reroll
     next_run.reroll_cost = base_reroll
+    next_run.d6_reroll_count = None
 
     next_state.shop_jokers.clear()
     next_state.shop_consumables.clear()

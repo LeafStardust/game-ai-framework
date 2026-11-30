@@ -309,7 +309,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         })
     )
     private = {name: _plain_value(getattr(run, name)) for name in _PRIVATE_SCALARS}
-    for name in ("hands_played", "unused_discards"):
+    for name in ("hands_played", "unused_discards", "d6_reroll_count"):
         counter = getattr(run, name)
         if counter is not None:
             private[name] = counter
@@ -426,7 +426,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "gros_michel_extinct",
         "pack_choices",
-        "hands_played", "unused_discards",
+        "hands_played", "unused_discards", "d6_reroll_count",
     }
     if not isinstance(private, Mapping) or set(private) - optional_fields != set(_PRIVATE_SCALARS):
         raise HeadlessTransitionError("invalid private fields in headless snapshot")

@@ -109,6 +109,7 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
         state,
         base_reroll_cost=run.base_reroll_cost,
         reroll_cost=run.reroll_cost,
+        d6_reroll_count=run.d6_reroll_count,
         boss_hand_size_sub=run.boss_hand_size_sub,
         blind_ante=(
             None
@@ -178,6 +179,7 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
     # Reroll Surplus/Glut are redemption-time mutations only; cash-out validates
     # their persisted base and does not apply either Voucher a second time.
     next_run.reroll_cost = next_run.base_reroll_cost
+    next_run.d6_reroll_count = None
     next_state.shop_jokers.clear()
     next_state.shop_consumables.clear()
     next_state.shop_boosters.clear()

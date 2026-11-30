@@ -2216,3 +2216,40 @@ def test_env_ppo_pending_tags_carry_through_play_shops_and_boss_cashout(investme
 
     assert pending.frame.state.ante == 2
     assert pending.frame.state.phase == "SHOP"
+
+
+def test_env_ppo_d6_double_activates_once_per_shop_and_restores_price():
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=1)
+    run = backend.run
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    run.public.blind.tag_key = "tag_d_six"
+    progression = run.require_blind_progression_state()
+    progression.small_tag = "tag_d_six"
+    progression.big_tag = "tag_economy"
+    run.tags = ["tag_double"]
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert backend.run.tags == ["tag_d_six", "tag_d_six"]
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert backend.run.tags == ["tag_d_six"]
+    assert env.frame.info["reroll_cost"] == 0
+
+    env.restore(env.serialize())
+    cash = env.frame.state.money
+    env.step(EnvAction.from_alias("REROLL_SHOP"))
+    assert env.frame.state.money == cash
+    assert env.frame.info["reroll_cost"] == 1
+    env.step(EnvAction.from_alias("REROLL_SHOP"))
+    assert env.frame.state.money == cash - 1
+    assert env.frame.info["reroll_cost"] == 2
+    assert backend.run.tags == ["tag_d_six"]
+
+    env.step(EnvAction.from_alias("END_SHOP"))
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert backend.run.tags == []
+    assert env.frame.info["reroll_cost"] == 0
+    env.step(EnvAction.from_alias("END_SHOP"))
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert backend.run.d6_reroll_count is None
+    assert backend.run.reroll_cost == backend.run.base_reroll_cost == 5

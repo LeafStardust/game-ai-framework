@@ -119,6 +119,15 @@ def blind_start_vouchers_are_exact(state: BalatroState) -> bool:
     return _owned_supported_vouchers(state) is not None
 
 
+def reroll_cost_is_exact(base: int, cost: int, d6_count: int | None) -> bool:
+    """Validate the ordinary price or the retained temporary D6 price."""
+    if type(cost) is not int:
+        return False
+    if d6_count is None:
+        return cost >= base
+    return type(d6_count) is int and 0 <= cost <= d6_count
+
+
 def boss_cash_out_vouchers_are_exact(
     state: BalatroState,
     *,
@@ -126,6 +135,7 @@ def boss_cash_out_vouchers_are_exact(
     reroll_cost: object,
     boss_hand_size_sub: object,
     blind_ante: object,
+    d6_reroll_count: int | None = None,
 ) -> bool:
     """Return whether owned Vouchers are exact at Boss cash-out/shop entry."""
     if not isinstance(state, BalatroState):
@@ -215,8 +225,7 @@ def boss_cash_out_vouchers_are_exact(
         and float(planet) == expected_planet_rate
         and type(base_reroll_cost) is int
         and base_reroll_cost == expected_reroll_cost
-        and type(reroll_cost) is int
-        and reroll_cost >= base_reroll_cost
+        and reroll_cost_is_exact(base_reroll_cost, reroll_cost, d6_reroll_count)
     )
 
 

@@ -83,7 +83,7 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError("SKIP_BLIND requires exact integer money")
 
     tag_key = getattr(state.blind, "tag_key", None)
-    if tag_key not in {"tag_double", "tag_investment", "tag_juggle", "tag_orbital"} and tag_key not in SUPPORTED_IMMEDIATE_SKIP_TAGS:
+    if tag_key not in {"tag_double", "tag_investment", "tag_juggle", "tag_orbital", "tag_d_six"} and tag_key not in SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"
         )
@@ -139,7 +139,7 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
     else:
         payout_count = 1 + next_run.tags.count("tag_double")
         next_run.tags = [tag for tag in next_run.tags if tag != "tag_double"]
-        if tag_key in {"tag_investment", "tag_juggle"}:
+        if tag_key in {"tag_investment", "tag_juggle", "tag_d_six"}:
             if tag_key == "tag_juggle" and state.hand_size + JUGGLE_HAND_SIZE * (
                 next_run.tags.count("tag_juggle") + payout_count
             ) > MAX_HAND_CARDS:

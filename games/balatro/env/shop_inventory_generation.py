@@ -194,6 +194,12 @@ def generate_normal_shop_inventory(
     # cannot mutate the caller's state or RNG.
     voucher_pool_from_observed_state(run)
 
+    if "tag_d_six" in run.tags and run.d6_reroll_count is None:
+        run = run.copy()
+        run.tags.remove("tag_d_six")
+        run.d6_reroll_count = 0
+        run.reroll_cost = 0
+
     main = generate_base_main_shop(run)
     voucher_run, voucher = generate_observed_normal_shop_voucher(main.run)
     if first_shop:
