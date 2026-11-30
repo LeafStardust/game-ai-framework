@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v8"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v9"
 MAX_OBSERVED_BUFFOON_CHOICES = 2
 
 PHASES = (
@@ -180,6 +180,7 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(_slot_names("discard", MAX_DISCARD_CARDS, _CARD_FIELDS, start=_LEGACY_DECK_SLOTS))
     names.extend(_slot_names("pack.jokers", MAX_OBSERVED_BUFFOON_CHOICES, _SHOP_ITEM_FIELDS))
     names.extend(("pack.choices_remaining", "tags.pending_double_count"))
+    names.extend(("tags.pending_investment_count", "tags.offered_payout.present", "tags.offered_payout"))
     return tuple(names)
 
 
@@ -512,6 +513,12 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         JOKER_CENTER_KEYS, "JOKER",
     ))
     values.extend((float(frame.pack_choices_remaining), float(frame.pending_double_tags)))
+    payout = frame.offered_tag_payout
+    values.extend((
+        float(frame.pending_investment_tags),
+        float(payout is not None),
+        float(payout if payout is not None else 0),
+    ))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

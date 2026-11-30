@@ -170,12 +170,12 @@ class PPOActorCritic:
         """Extend the v3 initializer without perturbing existing feature weights.
 
         Observation v4 adds two present/value pairs to each of six Joker slots.
-        Observation v6 appends permanent-deck and discard slots. v7 appends the Double Tag count.
+        Later versions append deck, discard, pack, and Tag features.
         Existing deterministic corpora retain their exact untrained policy while
         the zero-initialized new rows remain trainable. Older checkpoints still
         fail closed because their first-layer shape is smaller.
         """
-        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v8":
+        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v9":
             raise PPOContractError("PPO model observation initializer is not versioned")
         feature_names = PUBLIC_OBSERVATION_SCHEMA.feature_names
         added_suffixes = (
@@ -192,12 +192,13 @@ class PPOActorCritic:
         if len(added_indices) != 24:
             raise PPOContractError("PPO v4 Joker observation expansion drifted")
         if (
-            len(feature_names) != 3338
+            len(feature_names) != 3341
             or feature_names[2480] != "owned_deck.52.present"
             or feature_names[3320] != "pack.jokers.0.present"
-            or feature_names[-1] != "tags.pending_double_count"
+            or feature_names[3337] != "tags.pending_double_count"
+            or feature_names[-1] != "tags.offered_payout"
         ):
-            raise PPOContractError("PPO v8 observation expansion drifted")
+            raise PPOContractError("PPO v9 observation expansion drifted")
         legacy_indices = tuple(
             index for index in range(2480) if index not in added_indices
         )

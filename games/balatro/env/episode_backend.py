@@ -30,7 +30,7 @@ from games.balatro.env.serialization import (
     restore_headless_run_state,
     serialize_headless_run_state,
 )
-from games.balatro.env.skip_blind import can_skip_blind_exact, skip_blind_exact
+from games.balatro.env.skip_blind import can_skip_blind_exact, offered_tag_payout, skip_blind_exact
 from games.balatro.env.shop_inventory_generation import (
     generate_progression_normal_shop_inventory,
 )
@@ -213,6 +213,7 @@ class PPOHeadlessBackend:
                 owner=TurnOwner.TERMINAL,
                 info=info,
                 pending_double_tags=run.tags.count("tag_double"),
+                pending_investment_tags=pending_investments,
             )
         if state.phase == "ROUND_EVAL":
             require_ante_8_win_boundary(run)
@@ -222,6 +223,7 @@ class PPOHeadlessBackend:
                 owner=TurnOwner.TERMINAL,
                 info=info,
                 pending_double_tags=run.tags.count("tag_double"),
+                pending_investment_tags=pending_investments,
             )
         if state.phase not in {"BLIND_SELECT", "SHOP", "BUFFOON_PACK"}:
             raise HeadlessTransitionError(
@@ -233,6 +235,8 @@ class PPOHeadlessBackend:
             owner=TurnOwner.AGENT,
             info=info,
             pending_double_tags=run.tags.count("tag_double"),
+            pending_investment_tags=pending_investments,
+            offered_tag_payout=offered_tag_payout(run),
             pack_choices=tuple(run.pack_choices),
             pack_choices_remaining=run.pack_choices_remaining,
         )

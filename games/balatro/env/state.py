@@ -38,6 +38,8 @@ class EnvStateFrame:
     pending_double_tags: int = 0
     pack_choices: tuple[Any, ...] = ()
     pack_choices_remaining: int = 0
+    pending_investment_tags: int = 0
+    offered_tag_payout: int | None = None
 
     def __post_init__(self) -> None:
         if type(self.pack_choices_remaining) is not int or not (
@@ -48,6 +50,14 @@ class EnvStateFrame:
             raise ValueError("visible Joker pack choices require a Buffoon phase")
         if type(self.pending_double_tags) is not int or self.pending_double_tags < 0:
             raise ValueError("pending Double Tags require a nonnegative integer count")
+        if type(self.pending_investment_tags) is not int or self.pending_investment_tags < 0:
+            raise ValueError("pending Investment Tags require a nonnegative integer count")
+        if self.offered_tag_payout is not None and (
+            self.state.phase != "BLIND_SELECT"
+            or type(self.offered_tag_payout) is not int
+            or self.offered_tag_payout < 0
+        ):
+            raise ValueError("offered Tag payout requires an exact blind-choice value")
         if self.status.terminal and self.owner is not TurnOwner.TERMINAL:
             raise ValueError("terminal frame must be owned by TERMINAL")
         if not self.status.terminal and self.owner is TurnOwner.TERMINAL:

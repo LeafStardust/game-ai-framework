@@ -22,6 +22,21 @@ SUPPORTED_IMMEDIATE_SKIP_TAGS = frozenset(
 )
 
 
+def offered_tag_payout(run: HeadlessRunState) -> int | None:
+    """Return the visible variable cash amount for one copy of the offered Tag."""
+    state = run.public
+    if state.phase != "BLIND_SELECT":
+        return None
+    tag = getattr(state.blind, "tag_key", None)
+    if tag == "tag_skip":
+        return 5 * (run.skips + 1)
+    if tag == "tag_handy":
+        return run.hands_played
+    if tag == "tag_garbage":
+        return run.unused_discards
+    return None
+
+
 def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
     """Skip a Small or Big Blind carrying an owned Tag.
 
@@ -52,8 +67,8 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"
         )
-    payout = {"tag_handy": run.hands_played, "tag_garbage": run.unused_discards}
-    if tag_key in payout and payout[tag_key] is None:
+    payout = offered_tag_payout(run)
+    if tag_key in {"tag_handy", "tag_garbage"} and payout is None:
         raise HeadlessTransitionError(f"SKIP_BLIND requires exact run counter for {tag_key}")
 
     progression = run.require_blind_progression_state()
@@ -107,10 +122,8 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
             # Each copy reads the balance left by the prior payout.
             for _ in range(payout_count):
                 next_state.money += min(40, max(0, next_state.money))
-        elif tag_key == "tag_skip":
-            next_state.money += payout_count * 5 * next_run.skips
         else:
-            next_state.money += payout_count * payout[tag_key]
+            next_state.money += payout_count * payout
     if not small:
         project_retained_boss_choice(next_run)
         next_state.blind_score = 0

@@ -2203,8 +2203,9 @@ def test_env_ppo_pending_tags_carry_through_play_shops_and_boss_cashout(investme
             ["tag_double", "tag_double"] + ["tag_investment"] * pending_investments
         )
         assert pending.frame.info.get("pending_investment_tags", 0) == pending_investments
-        assert baseline.frame.encoded_observation().values[-1] == 0.0
-        assert pending.frame.encoded_observation().values[-1] == 2.0
+        assert baseline.frame.encoded_observation().values[-4] == 0.0
+        assert pending.frame.encoded_observation().values[-4] == 2.0
+        assert pending.frame.encoded_observation().values[-3] == float(pending_investments)
         restored = PPOHeadlessBackend(_OneCardTacticalPolicy()).restore(pending.serialize())
         assert restored.encoded_observation() == pending.frame.encoded_observation()
         snapshot["private"]["tags"] = []
