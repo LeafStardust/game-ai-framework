@@ -38,7 +38,7 @@ def _episode(run, episode_index, *, length=257):
     mask_values = [False] * PPO_TRAINING_CONTRACT.action_size
     mask_values[selected] = True
     mask = ActionMask(PUBLIC_ACTION_VERSION, tuple(mask_values))
-    probabilities = tuple(1.0 if index == selected else 0.0 for index in range(27))
+    probabilities = tuple(float(allowed) for allowed in mask.values)
     observation_values = [0.0] * PPO_TRAINING_CONTRACT.observation_size
     observation_values[0] = float(episode_index % 8)
     observation = EncodedPublicObservation(
