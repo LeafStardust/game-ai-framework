@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`65ac5493`.
+`f9e16639`.
 
 ## Objective
 
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Coupon Tag acquisition and the shop final pass. Implement exact
-coupon pricing and consumption at the canonical shop owners. Verify which
-offers become free, reroll replacement, retained pack offers, Double
-copies, and snapshot continuation. Keep training paused.
+Audit Voucher Tag's extra shop offer. Verify its separate RNG stream,
+eligibility, suppression and ordering relative to the ordinary Voucher.
+Extend the versioned action and observation surfaces for the verified
+extra offers before admitting them. Cover Double copies and snapshot
+continuation. Keep training paused.
+
+Coupon is verified. One copy per shop makes the original main offers and
+Boosters free. Vouchers retain their price. Rerolls replace the free main
+offers and preserve the free Boosters. CI run `46376690568` logged 4,045
+passed and 1,621 deselected after preserving the seeded Droll lifecycle fixture.
 
 D6 is verified. One copy activates per shop, starting rerolls at $0 and
 then advancing by $1. Reroll Vouchers can lower the displayed price without
