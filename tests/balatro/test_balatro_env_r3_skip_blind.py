@@ -109,7 +109,7 @@ def test_env_r3_skip_blind_fails_closed_for_big_boss_and_inconsistent_state():
     assert not can_skip_blind_exact(run)
 
     run = _run()
-    run.tags.extend(("tag_double", "tag_juggle"))
+    run.tags.extend(("tag_double", "tag_coupon"))
     assert not can_skip_blind_exact(run)
 
 
@@ -284,6 +284,7 @@ def test_env_r3_juggle_double_applies_to_next_deal_and_expires_at_round_end():
     run = pristine_red_white_reset("JUGGLE")
     run.public.blind.tag_key = "tag_juggle"
     run.require_blind_progression_state().small_tag = "tag_juggle"
+    run.require_blind_progression_state().big_tag = "tag_economy"
     run.tags = ["tag_double"]
     run.public.hand_levels["HIGH_CARD"] = 1000
 
@@ -309,5 +310,6 @@ def test_env_r3_juggle_masks_unrepresentable_stacks():
     run = pristine_red_white_reset("JUGGLE-LIMIT")
     run.public.blind.tag_key = "tag_juggle"
     run.require_blind_progression_state().small_tag = "tag_juggle"
+    run.require_blind_progression_state().big_tag = "tag_economy"
     run.tags = ["tag_double"] * 4
     assert not can_skip_blind_exact(run)

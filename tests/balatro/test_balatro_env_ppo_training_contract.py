@@ -283,13 +283,13 @@ def test_env_ppo_rollout_acquires_exact_tarot_merchant(
 
 
 def _legacy_lifecycle_inference(run):
-    """Preserve the scripted fixture paths when Speed becomes legal."""
+    """Preserve the scripted fixture paths as new Tag skips become legal."""
     infer = PPOActorCritic(run).infer
     skip = action_index(EnvAction.from_alias("SKIP_BLIND"))
-    speed = TAG_KEYS.index("tag_skip") + 1
+    added_tags = {TAG_KEYS.index(tag) + 1 for tag in ("tag_skip", "tag_juggle")}
 
     def policy(observation, mask):
-        if mask.values[skip] and _observation_feature(observation, "state.blind.tag") == speed:
+        if mask.values[skip] and _observation_feature(observation, "state.blind.tag") in added_tags:
             values = list(mask.values)
             values[skip] = False
             mask = replace(mask, values=tuple(values))

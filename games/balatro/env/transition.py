@@ -557,7 +557,10 @@ class HeadlessRunState:
 
     def pending_tags_are_exact(self) -> bool:
         """Retain exact pending copies, payouts, and hand-size bonuses."""
-        return all(tag in {"tag_double", "tag_investment", "tag_juggle"} for tag in self.tags)
+        supported = {"tag_double", "tag_investment"}
+        if self.public.phase in {"BLIND_SELECT", "DRAW_TO_HAND"}:
+            supported.add("tag_juggle")
+        return all(tag in supported for tag in self.tags)
 
     def require_tag_profile_state(self) -> "TagProfileState":
         if self.tag_profile_state is None:
