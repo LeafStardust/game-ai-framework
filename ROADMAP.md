@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`e8018050`.
+`869758c1`.
 
 ## Objective
 
@@ -94,12 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit the public observation needed to value supported Tags. Identify where
-vanilla presents pending Investment and the Speed, Handy, and Garbage payout
-inputs. Add exact public features through the versioned observation owner,
-preserving unknown history instead of encoding it as an observed zero.
-Add deterministic observation and schema-compatibility regressions.
-Keep training paused.
+Audit Juggle Tag acquisition and the next-blind hand-size lifecycle against
+vanilla. Implement the exact supported slice through the skip, blind-start,
+and round cleanup owners. Cover Double copies, the drawn hand capacity,
+duration and restoration, and snapshot continuation. Keep training paused.
+
+Observation v9 has 3,341 features. It preserves the v8 feature prefix and
+adds pending Investment count and the offered Speed, Handy, or Garbage
+payout with a presence flag. Saved v8 policies require their original schema.
+CI run `46358421425` logged 4,037 passed and 1,621 deselected.
 
 Investment Tag is verified for Small and Big skips. Copies persist across
 ordinary rounds and pay $25 each at Boss cash-out without increasing that
