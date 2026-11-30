@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`089d3f0b`.
+`e8018050`.
 
 ## Objective
 
@@ -94,11 +94,17 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement Investment Tag across the canonical skip and Boss cash-out owners.
-Verify vanilla acquisition, Double copies, ordinary-round persistence, and
-Boss payout ordering relative to interest and shop generation. Add deterministic
-regressions for payout and consumption, including snapshot continuation.
-Keep unrelated Tag effects fail-closed.
+Audit the public observation needed to value supported Tags. Identify where
+vanilla presents pending Investment and the Speed, Handy, and Garbage payout
+inputs. Add exact public features through the versioned observation owner,
+preserving unknown history instead of encoding it as an observed zero.
+Add deterministic observation and schema-compatibility regressions.
+Keep training paused.
+
+Investment Tag is verified for Small and Big skips. Copies persist across
+ordinary rounds and pay $25 each at Boss cash-out without increasing that
+cash-out's interest. Pending Investment count is available in backend info.
+CI run `46357022057` logged 4,036 passed and 1,621 deselected.
 
 Double Tag acquisition is verified. It adds one pending tag, keeps existing
 Double Tags, and survives snapshot restore until a supported payout consumes it.
