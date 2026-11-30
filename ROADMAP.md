@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`08ef4234`.
+`00fe509a`.
 
 ## Objective
 
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Boss Tag in the pinned vanilla blind-choice pass. Verify when each
-copy triggers and which Boss RNG and usage counters it changes. Reuse the
-canonical Boss selection and choice owners; test Small and Big skips,
-Double copies, and snapshot continuation. Keep training paused.
+Audit Top-up Tag's immediate Common Joker generation. Verify the vanilla
+draw stream, available-slot behavior, generation suppression, and acquisition
+callbacks. Reuse the canonical Joker generation and acquisition owners.
+Cover Double copies and leave unsupported generated combinations unavailable.
+Keep training paused.
+
+Boss Tag is verified for Small and Big skips. Each copy rerolls for free
+through the canonical Boss stream, retains previous usage counts, and sets
+the rerolled flag. The public Boss choice is updated when it is selected.
+CI run `46391597223` logged 4,051 passed and 1,621 deselected.
 
 Voucher Tag is verified for up to two extra offers. Observation v10 and
 action v2 append the new slots and preserve existing indices. Extra offers
