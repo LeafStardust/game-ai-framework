@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Collection
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from games.balatro.blinds.blind import BlindType
 from games.balatro.env.shop_booster_generation import (
@@ -213,6 +213,22 @@ def generate_normal_shop_inventory(
             voucher_run,
             banned_center_keys=banned_booster_keys,
         )
+    if "tag_coupon" in boosters.run.tags:
+        boosters.run.tags.remove("tag_coupon")
+        state = boosters.run.public
+        state.shop_jokers = [
+            replace(item, price=0, coupon_original_price=item.price)
+            for item in state.shop_jokers
+        ]
+        state.shop_consumables = [
+            replace(item, price=0, coupon_original_price=item.price)
+            for item in state.shop_consumables
+        ]
+        state.shop_boosters = [
+            replace(item, price=0, coupon_original_price=item.price)
+            for item in state.shop_boosters
+        ]
+        boosters = replace(boosters, items=tuple(state.shop_boosters))
     return GeneratedNormalShopInventory(
         run=boosters.run,
         main=main,

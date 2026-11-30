@@ -50,6 +50,7 @@ class GeneratedShopConsumableItem:
     base_cost: int
     price: int
     discovered: bool | None = None
+    coupon_original_price: int | None = None
 
     @property
     def kind(self) -> str:

@@ -63,6 +63,10 @@ def _validate_paid_buffoon_offer(run: HeadlessRunState, slot: int) -> GeneratedS
     price = vanilla_card_cost(
         4, edition=None, inflation=0, discount_percent=state.shop_discount_percent,
     )
+    if item.coupon_original_price is not None:
+        if type(item.coupon_original_price) is not int or item.coupon_original_price < 1:
+            raise HeadlessTransitionError("Buffoon Coupon price is not exact")
+        price = 0
     discovery = run.generated_center_discovered(item.center_key)
     if (
         type(item.price) is not int or item.price != price

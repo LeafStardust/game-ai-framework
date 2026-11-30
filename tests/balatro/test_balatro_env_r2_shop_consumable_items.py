@@ -172,7 +172,7 @@ def test_env_r2_consumable_materialization_rejects_unowned_voucher_or_tag_effect
         materialize_base_shop_consumable_descriptor(descriptor)
 
     run = _run()
-    run.tags = ["tag_coupon"]
+    run.tags = ["tag_ethereal"]
     descriptor = OrdinaryShopConsumableDescriptor(
         run=run,
         card_type="Tarot",

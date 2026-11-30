@@ -203,7 +203,7 @@ STRATEGIC_ACTION_CONTRACTS: tuple[StrategicActionContract, ...] = (
         CapabilityStatus.SUPPORTED,
         SKIP_BLIND_LEGALITY_OWNER,
         SKIP_BLIND_EXECUTION_OWNER,
-        "Exact Small or Big Blind skip with Economy, Speed, Handy, Garbage, Double, Investment, Juggle, or D6.",
+        "Exact ordinary Blind skip for Tags admitted by the canonical skip owner.",
     ),
     StrategicActionContract(
         "SELECT_BLIND",

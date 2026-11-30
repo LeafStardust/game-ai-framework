@@ -1831,3 +1831,10 @@ def test_env_r2_unsupported_generated_joker_materialization_fails_closed(item):
     assert EnvAction.from_alias("BUY_JOKER", {"slot": 0}) not in (
         ShopTransitionEngine().legal_actions(inserted)
     )
+def test_env_r2_coupon_joker_uses_original_price_for_sale_value():
+    offer = GeneratedShopJokerItem(
+        "j_gros_michel", 1, 5, None, 0, True, coupon_original_price=5,
+    )
+    joker = materialize_generated_shop_joker_for_acquisition(offer)
+    assert joker.cost == 5
+    assert joker.sell_cost == 2

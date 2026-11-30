@@ -88,6 +88,7 @@ class GeneratedShopJokerItem:
     edition: str | None
     price: int
     discovered: bool | None = None
+    coupon_original_price: int | None = None
 
     @property
     def kind(self) -> str:
@@ -414,7 +415,12 @@ def materialize_generated_shop_joker_for_acquisition(
         raise HeadlessTransitionError("generated Joker base cost must be exact")
     if item.edition is not None:
         raise HeadlessTransitionError("generated Joker edition is not materializable")
-    if type(item.price) is not int or item.price < 1:
+    original_price = item.coupon_original_price
+    if original_price is None:
+        original_price = item.price
+    elif item.price != 0:
+        raise HeadlessTransitionError("couponed Joker must have a zero purchase price")
+    if type(item.price) is not int or type(original_price) is not int or original_price < 1:
         raise HeadlessTransitionError("generated Joker price must be exact")
     if not isinstance(item.discovered, bool):
         raise HeadlessTransitionError("generated Joker discovery state must be exact")
@@ -432,8 +438,8 @@ def materialize_generated_shop_joker_for_acquisition(
     joker.rarity = item.rarity
     joker.edition = None
     joker.base_cost = item.base_cost
-    joker.cost = item.price
-    joker.sell_cost = vanilla_card_sell_cost(item.price)
+    joker.cost = original_price
+    joker.sell_cost = vanilla_card_sell_cost(original_price)
     # Vanilla ``Card:add_to_deck`` discovers the center as part of acquisition.
     joker.discovered = True
     joker.eternal = False

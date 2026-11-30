@@ -131,7 +131,7 @@ def test_env_r2_base_shop_type_poll_requires_exact_unmodified_shop_boundary():
         poll_base_shop_card_type(run)
 
     run = _run()
-    run.tags.append("tag_coupon")
+    run.tags.append("tag_ethereal")
     with pytest.raises(HeadlessTransitionError, match="Tag"):
         poll_base_shop_card_type(run)
 

@@ -188,13 +188,21 @@ def _shop_item_payload(item: Any, expected_kind: str) -> dict[str, Any]:
             f"headless snapshot requires exact generated {expected_kind} metadata"
         )
     _validate_shop_item(item, expected_kind)
+    payload = asdict(item)
+    if payload.get("coupon_original_price") is None:
+        payload.pop("coupon_original_price", None)
     return {
         "type": expected_kind,
-        "fields": _plain_value(asdict(item)),
+        "fields": _plain_value(payload),
     }
 
 
 def _validate_shop_item(item: Any, kind: str) -> None:
+    original_price = getattr(item, "coupon_original_price", None)
+    if original_price is not None and (
+        type(original_price) is not int or original_price < 1 or item.price != 0
+    ):
+        raise HeadlessTransitionError("generated Coupon price is invalid")
     if not isinstance(item.center_key, str) or not item.center_key:
         raise HeadlessTransitionError("generated shop center key is invalid")
     for name in ("base_cost", "price"):
@@ -232,12 +240,13 @@ def _validate_shop_item(item: Any, kind: str) -> None:
 def _restore_shop_item(value: Any, expected_kind: str) -> Any:
     item_type = _SHOP_ITEM_TYPES[expected_kind]
     expected_fields = {field.name for field in fields(item_type)}
+    optional_fields = expected_fields & {"coupon_original_price"}
     if (
         not isinstance(value, Mapping)
         or set(value) != {"type", "fields"}
         or value["type"] != expected_kind
         or not isinstance(value["fields"], Mapping)
-        or set(value["fields"]) != expected_fields
+        or set(value["fields"]) - optional_fields != expected_fields - optional_fields
     ):
         raise HeadlessTransitionError("invalid generated shop item record")
     try:

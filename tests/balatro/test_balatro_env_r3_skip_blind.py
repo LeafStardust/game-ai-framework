@@ -85,7 +85,7 @@ def test_env_r3_small_economy_skip_isolates_input_and_consumes_no_rng():
     assert run.rng_snapshot() == before_rng
 
 
-@pytest.mark.parametrize("tag", ["tag_buffoon", "tag_coupon"])
+@pytest.mark.parametrize("tag", ["tag_buffoon", "tag_ethereal"])
 def test_env_r3_skip_blind_fails_closed_for_unowned_tag_outcomes(tag):
     run = _run(tag=tag)
 
@@ -109,7 +109,7 @@ def test_env_r3_skip_blind_fails_closed_for_big_boss_and_inconsistent_state():
     assert not can_skip_blind_exact(run)
 
     run = _run()
-    run.tags.extend(("tag_double", "tag_coupon"))
+    run.tags.extend(("tag_double", "tag_ethereal"))
     assert not can_skip_blind_exact(run)
 
 

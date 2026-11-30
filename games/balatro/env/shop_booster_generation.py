@@ -131,6 +131,7 @@ class GeneratedShopBoosterItem:
     choices: int
     booster_position: int
     discovered: bool | None = None
+    coupon_original_price: int | None = None
 
     @property
     def kind(self) -> str:

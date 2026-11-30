@@ -11,7 +11,7 @@ or lifecycle-incomplete purchases remain unavailable.
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -563,7 +563,7 @@ class HeadlessRunState:
         supported = {"tag_double", "tag_investment"}
         if self.public.phase in {"BLIND_SELECT", "DRAW_TO_HAND"}:
             supported.add("tag_juggle")
-        supported.add("tag_d_six")
+        supported.update({"tag_d_six", "tag_coupon"})
         return all(tag in supported for tag in self.tags)
 
     def require_tag_profile_state(self) -> "TagProfileState":
@@ -749,6 +749,10 @@ class ShopTransitionEngine:
             return next_run
         if action.alias == "BUY_CONSUMABLE":
             self._buy(state, state.shop_consumables, state.consumables, slot)
+            item = state.consumables[-1]
+            original_price = getattr(item, "coupon_original_price", None)
+            if original_price is not None:
+                state.consumables[-1] = replace(item, price=original_price, coupon_original_price=None)
             return next_run
         if action.alias == "BUY_VOUCHER":
             item = state.shop_vouchers[slot]

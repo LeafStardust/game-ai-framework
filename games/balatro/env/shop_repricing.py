@@ -84,30 +84,19 @@ def reprice_exact_generated_shop(
     next_run = run.copy()
     next_state = next_run.public
 
-    next_state.shop_jokers = [
-        replace(
-            item,
-            price=vanilla_card_cost(
-                item.base_cost,
-                edition=item.edition,
-                inflation=next_state.shop_inflation,
-                discount_percent=discount_percent,
-            ),
+    def reprice_main_offer(item):
+        price = vanilla_card_cost(
+            item.base_cost,
+            edition=getattr(item, "edition", None),
+            inflation=next_state.shop_inflation,
+            discount_percent=discount_percent,
         )
-        for item in next_state.shop_jokers
-    ]
-    next_state.shop_consumables = [
-        replace(
-            item,
-            price=vanilla_card_cost(
-                item.base_cost,
-                edition=None,
-                inflation=next_state.shop_inflation,
-                discount_percent=discount_percent,
-            ),
-        )
-        for item in next_state.shop_consumables
-    ]
+        if item.coupon_original_price is not None:
+            return replace(item, coupon_original_price=price)
+        return replace(item, price=price)
+
+    next_state.shop_jokers = [reprice_main_offer(item) for item in next_state.shop_jokers]
+    next_state.shop_consumables = [reprice_main_offer(item) for item in next_state.shop_consumables]
     next_state.shop_vouchers = [
         replace(
             item,

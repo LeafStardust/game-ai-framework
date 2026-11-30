@@ -2253,3 +2253,42 @@ def test_env_ppo_d6_double_activates_once_per_shop_and_restores_price():
     env.step(EnvAction.from_alias("SELECT_BLIND"))
     assert backend.run.d6_reroll_count is None
     assert backend.run.reroll_cost == backend.run.base_reroll_cost == 5
+
+
+def test_env_ppo_coupon_prices_survive_restore_and_follow_each_offer():
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=1)
+    run = backend.run
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    run.public.blind.tag_key = "tag_coupon"
+    progression = run.require_blind_progression_state()
+    progression.small_tag = "tag_coupon"
+    progression.big_tag = "tag_economy"
+    run.tags = ["tag_double"]
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert backend.run.tags == ["tag_coupon", "tag_coupon"]
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert backend.run.tags == ["tag_coupon"]
+    state = env.frame.state
+    assert state.shop_jokers or state.shop_consumables
+    assert all(item.price == 0 for item in (
+        state.shop_jokers + state.shop_consumables + state.shop_boosters
+    ))
+    assert all(item.price > 0 for item in state.shop_vouchers)
+
+    env.restore(env.serialize())
+    original_boosters = tuple(env.frame.state.shop_boosters)
+    env.step(EnvAction.from_alias("REROLL_SHOP"))
+    state = env.frame.state
+    assert all(item.price > 0 for item in state.shop_jokers + state.shop_consumables)
+    assert tuple(state.shop_boosters) == original_boosters
+    cash = state.money
+    env.step(EnvAction.from_alias("OPEN_PACK", {"slot": 0}))
+    assert env.frame.state.money == cash
+    env.step(EnvAction.from_alias("SKIP_PACK"))
+    assert backend.run.tags == ["tag_coupon"]
+    env.step(EnvAction.from_alias("END_SHOP"))
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert backend.run.tags == []
+    assert all(item.price == 0 for item in env.frame.state.shop_boosters)
