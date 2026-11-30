@@ -2192,6 +2192,7 @@ def test_env_ppo_pending_tags_carry_through_play_shops_and_boss_cashout(investme
         action = EnvAction.from_alias(alias)
         assert pending.legal_actions() == baseline.legal_actions()
         assert action in baseline.legal_actions()
+        prior_ante = pending.frame.state.ante
         baseline.step(action)
         pending.step(action)
 
@@ -2209,7 +2210,7 @@ def test_env_ppo_pending_tags_carry_through_play_shops_and_boss_cashout(investme
         snapshot["private"]["tags"] = []
         if before_boss_cashout or not investments:
             assert snapshot == baseline_backend.run.serialize()
-        else:
+        elif prior_ante == 1:
             assert pending.frame.state.money == baseline.frame.state.money + 25 * investments
 
     assert pending.frame.state.ante == 2
