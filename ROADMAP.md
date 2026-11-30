@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`0f527033`.
+`65ac5493`.
 
 ## Objective
 
@@ -94,10 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit D6 Tag at the skip, shop start, and reroll cost owners. Verify when
-vanilla consumes it, how reroll prices advance, and when the temporary
-price expires. Implement the exact shared path with deterministic tests
-including Double copies, Vouchers, and snapshot continuation. Keep training paused.
+Audit Coupon Tag acquisition and the shop final pass. Implement exact
+coupon pricing and consumption at the canonical shop owners. Verify which
+offers become free, reroll replacement, retained pack offers, Double
+copies, and snapshot continuation. Keep training paused.
+
+D6 is verified. One copy activates per shop, starting rerolls at $0 and
+then advancing by $1. Reroll Vouchers can lower the displayed price without
+resetting the D6 counter. Later shops return to persistent pricing when
+no copy remains. CI run `46372622347` logged 4,043 passed and 1,621 deselected.
 
 Orbital's retained-target effect is verified. Each copy adds three levels
 to the same displayed hand without drawing RNG at skip time. Generated
