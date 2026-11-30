@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`869758c1`.
+`97cdc238`.
 
 ## Objective
 
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Juggle Tag acquisition and the next-blind hand-size lifecycle against
-vanilla. Implement the exact supported slice through the skip, blind-start,
-and round cleanup owners. Cover Double copies, the drawn hand capacity,
-duration and restoration, and snapshot continuation. Keep training paused.
+Audit Orbital Tag's displayed hand selection, retained RNG and target state,
+and immediate hand-level effect against vanilla. Implement only an exact
+targeted skip with Double copies and snapshot continuation. Use the existing
+hand-level owner. Keep training paused.
+
+Juggle Tag is verified for ordinary skips. Each copy adds three cards of
+capacity for the next played blind and expires on round cleanup. Stacks
+beyond the current hand representation are unavailable. Pending count is
+exposed in backend info. CI run `46362529124` logged 4,039 passed and
+1,621 deselected after tightening the phase guard and updating fixtures.
 
 Observation v9 has 3,341 features. It preserves the v8 feature prefix and
 adds pending Investment count and the offered Speed, Handy, or Garbage
