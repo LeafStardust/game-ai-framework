@@ -138,7 +138,7 @@ def test_env_ppo_training_design_is_frozen_and_binds_every_input_contract():
 
     assert contract.version == PPO_TRAINING_CONTRACT_VERSION
     assert contract.algorithm == "clipped_ppo"
-    assert (contract.observation_size, contract.action_size) == (3341, 27)
+    assert (contract.observation_size, contract.action_size) == (3357, 29)
     assert contract.reward_contract == "balatro-red-white-sparse-terminal-reward-v1"
     assert contract.training_seed_policy == "derived_non_holdout_game_seeds"
     assert contract.rollout_episode_schema == PPO_ROLLOUT_EPISODE_SCHEMA
@@ -2004,7 +2004,7 @@ def test_env_ppo_trace_seed_buys_diet_cola_and_carries_its_double_tag():
         after = environment._backend.run
         assert after.public.money == money
         assert after.tags == ["tag_double"] * tags
-        assert environment.frame.encoded_observation().values[-4] == float(tags)
+        assert environment.frame.encoded_observation().values[3337] == float(tags)
         if alias == "SELL_JOKER":
             assert after.public.jokers == []
             assert after.rng_snapshot() == rng

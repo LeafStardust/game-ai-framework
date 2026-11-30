@@ -18,7 +18,7 @@ from games.balatro.env.observation_encoding import (
 from games.balatro.env_contract import training_action_contracts
 
 
-PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v1"
+PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v2"
 MAX_PACK_CHOICES = 4
 
 
@@ -59,7 +59,7 @@ class PublicActionEncodingError(ValueError):
 
 _PARAMETERIZED_CAPACITIES = {
     "BUY_JOKER": ("slot", MAX_SHOP_JOKERS),
-    "BUY_VOUCHER": ("slot", MAX_SHOP_VOUCHERS),
+    "BUY_VOUCHER": ("slot", 1),
     "BUY_CONSUMABLE": ("slot", MAX_SHOP_CONSUMABLES),
     "OPEN_PACK": ("slot", MAX_SHOP_BOOSTERS),
     "SELL_JOKER": ("joker_index", MAX_JOKERS),
@@ -79,6 +79,9 @@ def _build_slots() -> tuple[ActionSlot, ...]:
         )
         for payload in payloads:
             slots.append(ActionSlot(len(slots), contract.alias, contract.action_id, tuple(payload.items())))
+    voucher_id = next(slot.action_id for slot in slots if slot.alias == "BUY_VOUCHER")
+    for slot in range(1, MAX_SHOP_VOUCHERS):
+        slots.append(ActionSlot(len(slots), "BUY_VOUCHER", voucher_id, (("slot", slot),)))
     return tuple(slots)
 
 

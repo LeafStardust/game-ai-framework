@@ -20,6 +20,7 @@ from games.balatro.env.shop_voucher_generation import voucher_pool_from_observed
 from games.balatro.env.shop_voucher_items import (
     GeneratedShopVoucherItem,
     generate_observed_normal_shop_voucher,
+    generate_observed_tag_shop_voucher,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
@@ -213,9 +214,14 @@ def generate_normal_shop_inventory(
             voucher_run,
             banned_center_keys=banned_booster_keys,
         )
-    if "tag_coupon" in boosters.run.tags:
-        boosters.run.tags.remove("tag_coupon")
-        state = boosters.run.public
+    final_run = boosters.run
+    for _ in range(final_run.tags.count("tag_voucher")):
+        final_run, _ = generate_observed_tag_shop_voucher(final_run)
+        final_run.tags.remove("tag_voucher")
+
+    if "tag_coupon" in final_run.tags:
+        final_run.tags.remove("tag_coupon")
+        state = final_run.public
         state.shop_jokers = [
             replace(item, price=0, coupon_original_price=item.price)
             for item in state.shop_jokers
@@ -228,7 +234,8 @@ def generate_normal_shop_inventory(
             replace(item, price=0, coupon_original_price=item.price)
             for item in state.shop_boosters
         ]
-        boosters = replace(boosters, items=tuple(state.shop_boosters))
+    if final_run is not boosters.run or tuple(final_run.public.shop_boosters) != boosters.items:
+        boosters = replace(boosters, run=final_run, items=tuple(final_run.public.shop_boosters))
     return GeneratedNormalShopInventory(
         run=boosters.run,
         main=main,

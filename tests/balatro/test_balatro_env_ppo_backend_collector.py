@@ -2203,9 +2203,9 @@ def test_env_ppo_pending_tags_carry_through_play_shops_and_boss_cashout(investme
             ["tag_double", "tag_double"] + ["tag_investment"] * pending_investments
         )
         assert pending.frame.info.get("pending_investment_tags", 0) == pending_investments
-        assert baseline.frame.encoded_observation().values[-4] == 0.0
-        assert pending.frame.encoded_observation().values[-4] == 2.0
-        assert pending.frame.encoded_observation().values[-3] == float(pending_investments)
+        assert baseline.frame.encoded_observation().values[3337] == 0.0
+        assert pending.frame.encoded_observation().values[3337] == 2.0
+        assert pending.frame.encoded_observation().values[3338] == float(pending_investments)
         restored = PPOHeadlessBackend(_OneCardTacticalPolicy()).restore(pending.serialize())
         assert restored.encoded_observation() == pending.frame.encoded_observation()
         snapshot["private"]["tags"] = []
@@ -2292,3 +2292,39 @@ def test_env_ppo_coupon_prices_survive_restore_and_follow_each_offer():
     env.step(EnvAction.from_alias("SELECT_BLIND"))
     assert backend.run.tags == []
     assert all(item.price == 0 for item in env.frame.state.shop_boosters)
+
+
+def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=1)
+    run = backend.run
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    run.public.blind.tag_key = "tag_voucher"
+    progression = run.require_blind_progression_state()
+    progression.small_tag = "tag_voucher"
+    progression.big_tag = "tag_economy"
+    run.tags = ["tag_double", "tag_double"]
+    skip = EnvAction.from_alias("SKIP_BLIND")
+    assert skip not in env.legal_actions()
+    run.tags.pop()
+    env.step(skip)
+    assert backend.run.tags == ["tag_voucher", "tag_voucher"]
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+
+    keys = [item.center_key for item in env.frame.state.shop_vouchers]
+    assert len(keys) == len(set(keys)) == 3
+    assert backend.run.tags == []
+    encoded = env.frame.encoded_observation()
+    env.restore(env.serialize())
+    assert env.frame.encoded_observation() == encoded
+    for slot in (1, 2):
+        assert encoded.values[3341 + 8 * (slot - 1)] == 1.0
+    extra = next(
+        action for action in env.legal_actions()
+        if action.alias == "BUY_VOUCHER" and action.payload()["slot"] > 0
+    )
+    key = keys[extra.payload()["slot"]]
+    env.step(extra)
+    assert key in env.frame.state.vouchers
+    assert key not in [item.center_key for item in env.frame.state.shop_vouchers]

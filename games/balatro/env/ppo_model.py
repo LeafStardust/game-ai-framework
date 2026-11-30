@@ -155,7 +155,10 @@ class PPOActorCritic:
             "b1": np.zeros(sizes[1], dtype=np.float64),
             "w2": self._xavier(rng, sizes[1], sizes[2]),
             "b2": np.zeros(sizes[2], dtype=np.float64),
-            "policy_w": self._xavier(rng, sizes[2], contract.action_size),
+            "policy_w": np.pad(
+                self._xavier(rng, sizes[2], 27),
+                ((0, 0), (0, contract.action_size - 27)),
+            ),
             "policy_b": np.zeros(contract.action_size, dtype=np.float64),
             "value_w": self._xavier(rng, sizes[2], 1),
             "value_b": np.zeros(1, dtype=np.float64),
@@ -175,7 +178,7 @@ class PPOActorCritic:
         the zero-initialized new rows remain trainable. Older checkpoints still
         fail closed because their first-layer shape is smaller.
         """
-        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v9":
+        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v10":
             raise PPOContractError("PPO model observation initializer is not versioned")
         feature_names = PUBLIC_OBSERVATION_SCHEMA.feature_names
         added_suffixes = (
@@ -192,13 +195,14 @@ class PPOActorCritic:
         if len(added_indices) != 24:
             raise PPOContractError("PPO v4 Joker observation expansion drifted")
         if (
-            len(feature_names) != 3341
+            len(feature_names) != 3357
             or feature_names[2480] != "owned_deck.52.present"
             or feature_names[3320] != "pack.jokers.0.present"
             or feature_names[3337] != "tags.pending_double_count"
-            or feature_names[-1] != "tags.offered_payout"
+            or feature_names[3340] != "tags.offered_payout"
+            or feature_names[3341] != "shop.vouchers.1.present"
         ):
-            raise PPOContractError("PPO v9 observation expansion drifted")
+            raise PPOContractError("PPO v10 observation expansion drifted")
         legacy_indices = tuple(
             index for index in range(2480) if index not in added_indices
         )

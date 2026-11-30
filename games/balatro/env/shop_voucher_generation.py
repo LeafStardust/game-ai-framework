@@ -3,8 +3,8 @@
 Vanilla obtains an authoritative source-position pool from
 ``get_current_pool('Voucher')``. Every original Voucher position remains present
 as either its center key or ``UNAVAILABLE``. If every original position is
-unavailable, vanilla appends its Blank Voucher fallback. That fallback
-case is outside the current observed-catalogue boundary.
+unavailable, vanilla replaces the pool with Blank Voucher. The Tag path can
+use that fallback when its immutable metadata is retained.
 
 Normal run Voucher selection performs ``pseudorandom_element`` with
 ``pseudoseed('Voucher')`` and retries unavailable positions with
@@ -70,7 +70,7 @@ def _validated_voucher_pool(pool: Sequence[str]) -> tuple[str, ...]:
     if available == 0:
         raise HeadlessTransitionError(
             "Voucher pool must contain an available/fallback center; "
-            "all-ineligible input requires vanilla j_joker fallback"
+            "all-ineligible input requires vanilla Blank Voucher fallback"
         )
     return tuple(result)
 
@@ -178,6 +178,9 @@ def poll_observed_tag_voucher_key(run: HeadlessRunState) -> NormalVoucherPoll:
     visible = {getattr(item, "center_key", None) for item in state.shop_vouchers}
     if any(not isinstance(key, str) or not key.startswith("v_") for key in visible):
         raise HeadlessTransitionError("Voucher Tag requires exact visible Voucher centers")
-    return _poll_voucher_key(
-        run, tuple(_UNAVAILABLE if key in visible else key for key in pool), _TAG_POOL_KEY,
-    )
+    eligible = tuple(_UNAVAILABLE if key in visible else key for key in pool)
+    if all(key == _UNAVAILABLE for key in eligible):
+        if not any(record["key"] == "v_blank" for record in state.voucher_generation_pool):
+            raise HeadlessTransitionError("Voucher Tag pool has no available/fallback metadata")
+        eligible = ("v_blank",)
+    return _poll_voucher_key(run, eligible, _TAG_POOL_KEY)

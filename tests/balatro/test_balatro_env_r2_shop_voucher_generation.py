@@ -118,8 +118,9 @@ def test_env_r2_voucher_tag_resamples_visible_offers_on_its_own_stream():
     assert len(state.shop_vouchers) == 1
 
     state.shop_vouchers.append(GeneratedShopVoucherItem("v_blank", 10, 10))
-    with pytest.raises(HeadlessTransitionError, match="available/fallback"):
-        poll_observed_tag_voucher_key(run)
+    fallback = poll_observed_tag_voucher_key(run)
+    assert fallback.center_key == "v_blank"
+    assert fallback.resamples == 0
     assert run.rng_snapshot() == before
 
 

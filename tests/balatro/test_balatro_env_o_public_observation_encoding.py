@@ -56,7 +56,7 @@ def test_env_o_schema_is_versioned_fixed_and_ordered():
     assert PUBLIC_OBSERVATION_SCHEMA.version == PUBLIC_OBSERVATION_VERSION
     assert encoded.schema_version == PUBLIC_OBSERVATION_VERSION
     assert encoded.shape == PUBLIC_OBSERVATION_SCHEMA.shape
-    assert encoded.shape == (3341,)
+    assert encoded.shape == (3357,)
     assert PUBLIC_OBSERVATION_SCHEMA.feature_names[:5] == (
         "frame.status", "frame.owner", "state.phase", "state.money", "state.ante"
     )
@@ -92,9 +92,9 @@ def test_env_o_tag_payout_distinguishes_unknown_from_observed_zero():
     unknown = replace(frame, pending_investment_tags=2).encoded_observation()
     zero = replace(frame, pending_investment_tags=2, offered_tag_payout=0).encoded_observation()
     positive = replace(frame, offered_tag_payout=15).encoded_observation()
-    assert unknown.values[-3:] == (2.0, 0.0, 0.0)
-    assert zero.values[-3:] == (2.0, 1.0, 0.0)
-    assert positive.values[-3:] == (0.0, 1.0, 15.0)
+    assert unknown.values[3338:3341] == (2.0, 0.0, 0.0)
+    assert zero.values[3338:3341] == (2.0, 1.0, 0.0)
+    assert positive.values[3338:3341] == (0.0, 1.0, 15.0)
 
 
 @pytest.mark.parametrize(("attribute", "prefix"), [
@@ -127,8 +127,8 @@ def test_env_o_v6_encodes_held_spectral_identity_in_existing_slots():
 
     encoded = encode_public_observation(frame)
 
-    assert encoded.shape == (3341,)
-    assert encoded.schema_version == "balatro-red-white-public-observation-v9"
+    assert encoded.shape == (3357,)
+    assert encoded.schema_version == "balatro-red-white-public-observation-v10"
     assert _at(encoded, "consumables.0.category") == 3.0
     assert _at(encoded, "consumables.0.center") == 35 + VANILLA_SPECTRAL_CENTER_ORDER.index("c_cryptid")
 

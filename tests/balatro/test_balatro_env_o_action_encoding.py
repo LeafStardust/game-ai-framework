@@ -20,14 +20,18 @@ from games.balatro.state import BalatroState
 
 def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert PUBLIC_ACTION_SCHEMA.version == PUBLIC_ACTION_VERSION
-    assert PUBLIC_ACTION_SCHEMA.shape == (27,)
+    assert PUBLIC_ACTION_SCHEMA.shape == (29,)
     assert [(slot.index, slot.alias, slot.params) for slot in PUBLIC_ACTION_SCHEMA.slots[:4]] == [
         (0, "END_SHOP", ()),
         (1, "BUY_JOKER", (("slot", 0),)),
         (2, "BUY_JOKER", (("slot", 1),)),
         (3, "BUY_JOKER", (("slot", 2),)),
     ]
-    assert [slot.alias for slot in PUBLIC_ACTION_SCHEMA.slots[-2:]] == ["SKIP_BLIND", "SELECT_BLIND"]
+    assert [slot.alias for slot in PUBLIC_ACTION_SCHEMA.slots[25:27]] == ["SKIP_BLIND", "SELECT_BLIND"]
+    assert [
+        action_index(EnvAction.from_alias("BUY_VOUCHER", {"slot": slot}))
+        for slot in (0, 1, 2)
+    ] == [4, 27, 28]
 
 
 def test_env_o_action_indices_round_trip_parameterized_slots():

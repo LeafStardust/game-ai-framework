@@ -13,7 +13,7 @@ from copy import deepcopy
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import project_retained_boss_choice
 from games.balatro.env.blind_requirement import red_white_base_blind_amount
-from games.balatro.env.observation_encoding import MAX_HAND_CARDS
+from games.balatro.env.observation_encoding import MAX_HAND_CARDS, MAX_SHOP_VOUCHERS
 from games.balatro.env.tag_selection import JUGGLE_HAND_SIZE, TagProfileState, acquire_double_tag
 from games.balatro.hand import PokerHand, increase_hand_level
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -83,7 +83,7 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError("SKIP_BLIND requires exact integer money")
 
     tag_key = getattr(state.blind, "tag_key", None)
-    deferred = {"tag_investment", "tag_juggle", "tag_d_six", "tag_coupon"}
+    deferred = {"tag_investment", "tag_juggle", "tag_d_six", "tag_coupon", "tag_voucher"}
     if tag_key not in deferred | {"tag_double", "tag_orbital"} | SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"
@@ -141,6 +141,10 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         payout_count = 1 + next_run.tags.count("tag_double")
         next_run.tags = [tag for tag in next_run.tags if tag != "tag_double"]
         if tag_key in deferred:
+            if tag_key == "tag_voucher" and (
+                next_run.tags.count("tag_voucher") + payout_count >= MAX_SHOP_VOUCHERS
+            ):
+                raise HeadlessTransitionError("Voucher Tag exceeds the supported shop slots")
             if tag_key == "tag_juggle" and state.hand_size + JUGGLE_HAND_SIZE * (
                 next_run.tags.count("tag_juggle") + payout_count
             ) > MAX_HAND_CARDS:

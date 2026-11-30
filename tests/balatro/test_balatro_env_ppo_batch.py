@@ -107,8 +107,8 @@ def test_env_ppo_batch_assembles_exact_stream_slices_and_restores_carryover():
     assert assembler.next_episode_indices == tuple(range(8, 16))
     batch = assembler.assemble()
 
-    assert batch.observations.shape == (2048, 3341)
-    assert batch.action_masks.shape == (2048, 27)
+    assert batch.observations.shape == (2048, 3357)
+    assert batch.action_masks.shape == (2048, 29)
     assert batch.action_indices.shape == (2048,)
     assert batch.episode_indices.tolist() == [
         stream for stream in range(8) for _ in range(256)
@@ -187,7 +187,7 @@ def test_env_ppo_batch_rejects_cross_run_episode_and_tampered_carryover():
     assembler.add_episode(_episode(run, 0, length=1))
     snapshot = assembler.serialize()
     tampered = deepcopy(snapshot)
-    tampered["streams"][0][0]["action_mask"] = [False] * 27
+    tampered["streams"][0][0]["action_mask"] = [False] * 29
     with pytest.raises(PPOContractError, match="action mask is malformed"):
         PPOBatchAssembler.restore(run, tampered)
 

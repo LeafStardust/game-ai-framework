@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v9"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v10"
 MAX_OBSERVED_BUFFOON_CHOICES = 2
 
 PHASES = (
@@ -66,7 +66,7 @@ MAX_CONSUMABLES = 3
 MAX_SHOP_JOKERS = 3
 MAX_SHOP_CONSUMABLES = 3
 MAX_SHOP_BOOSTERS = 2
-MAX_SHOP_VOUCHERS = 1
+MAX_SHOP_VOUCHERS = 3
 
 _JOKER_STATE_FIELDS = (
     "active", "chip_mod", "chips", "destroyed", "discarded_cards", "dollars",
@@ -172,7 +172,7 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(_slot_names("shop.jokers", MAX_SHOP_JOKERS, _SHOP_ITEM_FIELDS))
     names.extend(_slot_names("shop.consumables", MAX_SHOP_CONSUMABLES, _SHOP_ITEM_FIELDS))
     names.extend(_slot_names("shop.boosters", MAX_SHOP_BOOSTERS, _SHOP_ITEM_FIELDS))
-    names.extend(_slot_names("shop.vouchers", MAX_SHOP_VOUCHERS, _SHOP_ITEM_FIELDS))
+    names.extend(_slot_names("shop.vouchers", 1, _SHOP_ITEM_FIELDS))
     names.extend(f"pool.joker.{key}" for key in JOKER_CENTER_KEYS)
     names.extend(f"pool.consumable.{key}" for key in CONSUMABLE_CENTER_KEYS)
     names.extend(f"pool.voucher.{key}" for key in VOUCHER_KEYS)
@@ -181,6 +181,7 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(_slot_names("pack.jokers", MAX_OBSERVED_BUFFOON_CHOICES, _SHOP_ITEM_FIELDS))
     names.extend(("pack.choices_remaining", "tags.pending_double_count"))
     names.extend(("tags.pending_investment_count", "tags.offered_payout.present", "tags.offered_payout"))
+    names.extend(_slot_names("shop.vouchers", MAX_SHOP_VOUCHERS, _SHOP_ITEM_FIELDS, start=1))
     return tuple(names)
 
 
@@ -494,7 +495,8 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     values.extend(_fixed_shop(state.shop_jokers, MAX_SHOP_JOKERS, "shop.jokers", JOKER_CENTER_KEYS, "JOKER"))
     values.extend(_fixed_shop(state.shop_consumables, MAX_SHOP_CONSUMABLES, "shop.consumables", CONSUMABLE_CENTER_KEYS, "CONSUMABLE"))
     values.extend(_fixed_shop(state.shop_boosters, MAX_SHOP_BOOSTERS, "shop.boosters", PACK_CENTER_KEYS, "BOOSTER"))
-    values.extend(_fixed_shop(state.shop_vouchers, MAX_SHOP_VOUCHERS, "shop.vouchers", VOUCHER_KEYS, "VOUCHER"))
+    vouchers = _fixed_shop(state.shop_vouchers, MAX_SHOP_VOUCHERS, "shop.vouchers", VOUCHER_KEYS, "VOUCHER")
+    values.extend(vouchers[:len(_SHOP_ITEM_FIELDS)])
     values.extend(_pool_mask(state.joker_generation_pool_observed, state.joker_generation_pools, JOKER_CENTER_KEYS, "Joker pool"))
     values.extend(_pool_mask(state.consumable_generation_pool_observed, state.consumable_generation_pools, CONSUMABLE_CENTER_KEYS, "consumable pool"))
     values.extend(
@@ -519,6 +521,7 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         float(payout is not None),
         float(payout if payout is not None else 0),
     ))
+    values.extend(vouchers[len(_SHOP_ITEM_FIELDS):])
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")
