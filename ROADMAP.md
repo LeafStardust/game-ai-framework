@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`97cdc238`.
+`0f527033`.
 
 ## Objective
 
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Orbital Tag's displayed hand selection, retained RNG and target state,
-and immediate hand-level effect against vanilla. Implement only an exact
-targeted skip with Double copies and snapshot continuation. Use the existing
-hand-level owner. Keep training paused.
+Audit D6 Tag at the skip, shop start, and reroll cost owners. Verify when
+vanilla consumes it, how reroll prices advance, and when the temporary
+price expires. Implement the exact shared path with deterministic tests
+including Double copies, Vouchers, and snapshot continuation. Keep training paused.
+
+Orbital's retained-target effect is verified. Each copy adds three levels
+to the same displayed hand without drawing RNG at skip time. Generated
+offers stay unavailable until vanilla's Lua `pairs(G.GAME.hands)` ordering
+and cached per-Ante, per-blind `orbital` stream can be reproduced exactly.
+CI run `46364374317` logged 4,041 passed and 1,621 deselected.
 
 Juggle Tag is verified for ordinary skips. Each copy adds three cards of
 capacity for the next played blind and expires on round cleanup. Stacks
