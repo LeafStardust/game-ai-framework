@@ -14,7 +14,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from games.balatro.env.shop_pricing import vanilla_card_cost
-from games.balatro.env.shop_voucher_generation import poll_observed_normal_voucher_key
+from games.balatro.env.shop_voucher_generation import (
+    NormalVoucherPoll,
+    poll_observed_normal_voucher_key,
+    poll_observed_tag_voucher_key,
+)
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
@@ -54,11 +58,11 @@ def describe_observed_normal_shop_voucher(
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
 
-    # ``poll_observed_normal_voucher_key`` validates the complete observed
-    # catalogue before advancing RNG.  Re-read that same canonical catalogue only
-    # to attach immutable center metadata to the selected key.
-    poll = poll_observed_normal_voucher_key(run)
-    records = run.public.voucher_generation_pool
+    return _describe_polled_voucher(poll_observed_normal_voucher_key(run))
+
+
+def _describe_polled_voucher(poll: NormalVoucherPoll) -> OrdinaryShopVoucherDescriptor:
+    records = poll.run.public.voucher_generation_pool
 
     matches = [record for record in records if record.get("key") == poll.center_key]
     if len(matches) != 1:
@@ -144,3 +148,13 @@ def generate_observed_normal_shop_voucher(
     descriptor = describe_observed_normal_shop_voucher(run)
     priced_run, item = materialize_normal_shop_voucher_descriptor(descriptor)
     return insert_generated_shop_voucher_item(priced_run, item), item
+
+
+def generate_observed_tag_shop_voucher(
+    run: HeadlessRunState,
+) -> tuple[HeadlessRunState, GeneratedShopVoucherItem]:
+    """Append one Tag Voucher after offers already published in this shop."""
+    descriptor = _describe_polled_voucher(poll_observed_tag_voucher_key(run))
+    priced_run, item = materialize_normal_shop_voucher_descriptor(descriptor)
+    priced_run.public.shop_vouchers.append(item)
+    return priced_run, item

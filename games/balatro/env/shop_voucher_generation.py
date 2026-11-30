@@ -1,17 +1,15 @@
-"""Exact normal ``get_next_voucher_key(false)`` selection primitive.
+"""Exact Voucher selection through the admitted vanilla source pools.
 
 Vanilla obtains an authoritative source-position pool from
 ``get_current_pool('Voucher')``. Every original Voucher position remains present
 as either its center key or ``UNAVAILABLE``. If every original position is
-unavailable, pinned vanilla's generic empty-pool fallback appends ``j_joker``.
-That pathological non-Voucher result is outside the exact normal Voucher shop
-publication boundary here, so an all-ineligible observed catalogue fails closed
-*before* RNG advances rather than inventing ``v_blank``.
+unavailable, vanilla appends its Blank Voucher fallback. That fallback
+case is outside the current observed-catalogue boundary.
 
 Normal run Voucher selection performs ``pseudorandom_element`` with
 ``pseudoseed('Voucher')`` and retries unavailable positions with
-``Voucher_resample2``, ``Voucher_resample3``, etc. Voucher Tag deliberately uses
-the different ``Voucher_fromtag`` key and is outside this boundary.
+``Voucher_resample2``, ``Voucher_resample3``, etc. Voucher Tag uses
+``Voucher_fromtag`` and excludes current shop offers in place.
 """
 
 from __future__ import annotations
@@ -24,6 +22,7 @@ from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionErr
 
 _UNAVAILABLE = "UNAVAILABLE"
 _NORMAL_POOL_KEY = "Voucher"
+_TAG_POOL_KEY = "Voucher_fromtag"
 _OBSERVED_RECORD_FIELDS = {
     "key",
     "cost",
@@ -131,6 +130,12 @@ def poll_normal_voucher_key(
     pool: Sequence[str],
 ) -> NormalVoucherPoll:
     """Select the exact normal current-round Voucher from a canonical source pool."""
+    return _poll_voucher_key(run, pool, _NORMAL_POOL_KEY)
+
+
+def _poll_voucher_key(
+    run: HeadlessRunState, pool: Sequence[str], pool_key: str,
+) -> NormalVoucherPoll:
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
 
@@ -139,7 +144,7 @@ def poll_normal_voucher_key(
     # Validate before copying/advancing RNG so malformed observed catalogues are
     # a zero-side-effect failure boundary.
     next_run = run.copy()
-    index = next_run.rng.pseudorandom_element_index(len(validated), _NORMAL_POOL_KEY)
+    index = next_run.rng.pseudorandom_element_index(len(validated), pool_key)
     center = validated[index]
     source_it = 1
     resamples = 0
@@ -148,7 +153,7 @@ def poll_normal_voucher_key(
         resamples += 1
         index = next_run.rng.pseudorandom_element_index(
             len(validated),
-            f"{_NORMAL_POOL_KEY}_resample{source_it}",
+            f"{pool_key}_resample{source_it}",
         )
         center = validated[index]
 
@@ -162,3 +167,17 @@ def poll_normal_voucher_key(
 def poll_observed_normal_voucher_key(run: HeadlessRunState) -> NormalVoucherPoll:
     """Select a normal Voucher directly from the strict observed catalogue."""
     return poll_normal_voucher_key(run, voucher_pool_from_observed_state(run))
+
+
+def poll_observed_tag_voucher_key(run: HeadlessRunState) -> NormalVoucherPoll:
+    """Poll the Tag stream after suppressing offers already visible in this shop."""
+    pool = voucher_pool_from_observed_state(run)
+    state = run.public
+    if state.phase != "SHOP" or not state.shop_active:
+        raise HeadlessTransitionError("Voucher Tag requires active SHOP")
+    visible = {getattr(item, "center_key", None) for item in state.shop_vouchers}
+    if any(not isinstance(key, str) or not key.startswith("v_") for key in visible):
+        raise HeadlessTransitionError("Voucher Tag requires exact visible Voucher centers")
+    return _poll_voucher_key(
+        run, tuple(_UNAVAILABLE if key in visible else key for key in pool), _TAG_POOL_KEY,
+    )
