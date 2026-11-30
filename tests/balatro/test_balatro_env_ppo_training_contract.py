@@ -286,7 +286,7 @@ def _legacy_lifecycle_inference(run):
     """Preserve the scripted fixture paths as new Tag skips become legal."""
     infer = PPOActorCritic(run).infer
     skip = action_index(EnvAction.from_alias("SKIP_BLIND"))
-    added_tags = {TAG_KEYS.index(tag) + 1 for tag in ("tag_skip", "tag_juggle")}
+    added_tags = {TAG_KEYS.index(tag) + 1 for tag in ("tag_skip", "tag_juggle", "tag_coupon")}
 
     def policy(observation, mask):
         if mask.values[skip] and _observation_feature(observation, "state.blind.tag") in added_tags:
