@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`d7f3930e`.
+`7cf59ba8`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: d7f3930e. GitHub Actions run 46399228032
-  logged 4,053 passed and 1,621 deselected.
+- Last verified implementation: 7cf59ba8. GitHub Actions run 46923611813
+  logged 4,056 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Uncommon and Rare Tags together. Verify vanilla shop entry and offer
-placement, forced rarity streams, pricing, and Double copies. Reuse the
-canonical shop generation and Tag owners. Leave unsupported generated offers
-unavailable. Keep training paused.
+Audit the Foil, Holographic, Polychrome, and Negative shop Tags together.
+Verify which shop offers they can modify, their order relative to forced
+Joker creation and rerolls, pricing, and Double copies. Keep unsupported
+edition acquisitions unavailable. Keep training paused.
+
+Uncommon and Rare Tags are verified. They replace main-shop slots in Tag
+order, use forced-rarity Joker streams, and set purchase price to zero while
+retaining the original price for sell value. Unused copies persist through
+rerolls, and the empty-pool Joker fallback retains its Common rarity.
+CI run `46923611813` logged 4,056 passed and 1,621 deselected.
 
 Top-up Tag is verified. Each copy generates up to two Common Jokers directly
 into vacant slots using the Top-up streams and canonical acquisition callbacks.
