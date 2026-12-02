@@ -2333,6 +2333,30 @@ def test_env_ppo_double_rarity_tag_replaces_main_slots_and_preserves_coupon_pric
     assert all(item.price > 0 for item in state.shop_jokers + state.shop_consumables)
 
 
+def test_env_ppo_rarity_tags_keep_order_and_preserve_unused_copy_for_reroll():
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=1)
+    run = backend.run
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    run.public.joker_generation_pools["2"] = []
+    run.tags = ["tag_uncommon", "tag_rare", "tag_uncommon"]
+
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    fallback, rare = env.frame.state.shop_jokers
+    assert (fallback.center_key, fallback.rarity, fallback.base_cost, fallback.price) == (
+        "j_joker", 1, 2, 0,
+    )
+    assert rare.rarity == 3 and rare.price == 0
+    assert backend.run.tags == ["tag_uncommon"]
+
+    env.step(EnvAction.from_alias("REROLL_SHOP"))
+    fallback = env.frame.state.shop_jokers[0]
+    assert (fallback.center_key, fallback.rarity, fallback.price) == ("j_joker", 1, 0)
+    assert backend.run.tags == []
+    assert "cdt1" in backend.run.rng.nodes
+
+
 def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)

@@ -70,7 +70,7 @@ def generate_ordinary_shop_joker_descriptor(
     return OrdinaryShopJokerDescriptor(
         run=edition_poll.run,
         center_key=center_poll.center_key,
-        rarity=rarity,
+        rarity=1 if center_poll.center_key == "j_joker" else rarity,
         base_cost=base_cost,
         edition=edition_poll.edition,
         resamples=center_poll.resamples,
