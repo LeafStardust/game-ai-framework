@@ -89,7 +89,10 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError("SKIP_BLIND requires exact integer money")
 
     tag_key = getattr(state.blind, "tag_key", None)
-    deferred = {"tag_investment", "tag_juggle", "tag_d_six", "tag_coupon", "tag_voucher"}
+    deferred = {
+        "tag_investment", "tag_juggle", "tag_d_six", "tag_coupon", "tag_voucher",
+        "tag_uncommon", "tag_rare",
+    }
     if tag_key not in deferred | {"tag_double", "tag_orbital", "tag_boss", "tag_top_up"} | SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"

@@ -2294,6 +2294,45 @@ def test_env_ppo_coupon_prices_survive_restore_and_follow_each_offer():
     assert all(item.price == 0 for item in env.frame.state.shop_boosters)
 
 
+@pytest.mark.parametrize("tag,rarity,stream", [
+    ("tag_uncommon", 2, "uta"),
+    ("tag_rare", 3, "rta"),
+])
+def test_env_ppo_double_rarity_tag_replaces_main_slots_and_preserves_coupon_price(
+    tag, rarity, stream,
+):
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=1)
+    run = backend.run
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    run.public.blind.tag_key = tag
+    progression = run.require_blind_progression_state()
+    progression.small_tag = tag
+    progression.big_tag = "tag_economy"
+    run.tags = ["tag_coupon", "tag_double"]
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert backend.run.tags == ["tag_coupon", tag, tag]
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    state = env.frame.state
+    assert backend.run.tags == []
+    assert len(state.shop_jokers) == 2
+    assert len({item.center_key for item in state.shop_jokers}) == 2
+    assert not state.shop_consumables
+    assert all(item.rarity == rarity and item.price == 0 for item in state.shop_jokers)
+    assert all(item.coupon_original_price > 0 for item in state.shop_jokers)
+    nodes = backend.run.rng.nodes
+    assert {f"Joker{rarity}{stream}1", f"edi{stream}1", "etperpoll1"} <= nodes.keys()
+    assert "cdt1" not in nodes
+    assert f"rarity1{stream}" not in nodes
+
+    env.restore(env.serialize())
+    env.step(EnvAction.from_alias("REROLL_SHOP"))
+    assert "cdt1" in backend.run.rng.nodes
+    state = env.frame.state
+    assert all(item.price > 0 for item in state.shop_jokers + state.shop_consumables)
+
+
 def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)

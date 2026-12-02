@@ -223,7 +223,7 @@ def poll_base_main_shop_types(run: HeadlessRunState) -> ShopMainTypeSequence:
 
 
 def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) -> None:
-    if key_append == "sho":
+    if key_append in {"sho", "uta", "rta"}:
         _validate_base_shop_boundary(run)
         return
     if key_append == "top" and isinstance(run, HeadlessRunState):

@@ -10,7 +10,9 @@ mechanics-critical generation catalogue advances in source order.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+
+from games.balatro.env.joker_centers import vanilla_joker_pool
 
 from games.balatro.env.shop_consumable_generation_state import (
     eligible_consumable_records_from_state,
@@ -102,6 +104,24 @@ def _preflight_main_shop_generation(run: HeadlessRunState) -> None:
 def _generate_one_main_shop_item(
     run: HeadlessRunState,
 ) -> tuple[HeadlessRunState, GeneratedMainShopItem]:
+    for tag in run.tags:
+        if tag not in {"tag_uncommon", "tag_rare"}:
+            continue
+        run = run.copy()
+        run.tags.remove(tag)
+        if tag == "tag_rare":
+            pool = set(vanilla_joker_pool(3))
+            if pool <= {joker.center for joker in run.public.jokers}:
+                continue
+            rarity, stream = 3, "rta"
+        else:
+            rarity, stream = 2, "uta"
+        descriptor = generate_ordinary_shop_joker_descriptor(
+            run, key_append=stream, forced_rarity=rarity,
+        )
+        generated, item = materialize_shop_joker_descriptor(descriptor)
+        return generated, replace(item, price=0, coupon_original_price=item.price)
+
     type_poll = poll_base_shop_card_type(run)
     if type_poll.card_type == "Joker":
         descriptor = generate_ordinary_shop_joker_descriptor(type_poll.run)

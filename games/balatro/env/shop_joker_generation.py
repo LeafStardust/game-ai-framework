@@ -45,17 +45,22 @@ def generate_ordinary_shop_joker_descriptor(
     run: HeadlessRunState,
     *,
     key_append: str = "sho",
+    forced_rarity: int | None = None,
 ) -> OrdinaryShopJokerDescriptor:
     """Generate one source-ordered ordinary base-shop Joker descriptor."""
-    rarity_poll = poll_base_shop_joker_rarity(run, key_append=key_append)
+    if forced_rarity is None:
+        rarity_poll = poll_base_shop_joker_rarity(run, key_append=key_append)
+        run, rarity = rarity_poll.run, rarity_poll.rarity
+    else:
+        rarity = forced_rarity
     center_poll = poll_base_shop_joker_center_from_state(
-        rarity_poll.run,
-        rarity_poll.rarity,
+        run,
+        rarity,
         key_append=key_append,
     )
     base_cost = joker_center_cost_from_state(
         center_poll.run,
-        rarity_poll.rarity,
+        rarity,
         center_poll.center_key,
     )
     pre_edition_run = center_poll.run.copy()
@@ -65,7 +70,7 @@ def generate_ordinary_shop_joker_descriptor(
     return OrdinaryShopJokerDescriptor(
         run=edition_poll.run,
         center_key=center_poll.center_key,
-        rarity=rarity_poll.rarity,
+        rarity=rarity,
         base_cost=base_cost,
         edition=edition_poll.edition,
         resamples=center_poll.resamples,

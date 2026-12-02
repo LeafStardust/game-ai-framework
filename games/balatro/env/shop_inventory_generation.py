@@ -223,6 +223,7 @@ def generate_normal_shop_inventory(
         final_run.tags.remove("tag_coupon")
         state = final_run.public
         state.shop_jokers = [
+            item if item.coupon_original_price is not None else
             replace(item, price=0, coupon_original_price=item.price)
             for item in state.shop_jokers
         ]

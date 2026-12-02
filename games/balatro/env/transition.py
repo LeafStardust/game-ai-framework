@@ -563,7 +563,7 @@ class HeadlessRunState:
         supported = {"tag_double", "tag_investment"}
         if self.public.phase in {"BLIND_SELECT", "DRAW_TO_HAND"}:
             supported.add("tag_juggle")
-        supported.update({"tag_d_six", "tag_coupon", "tag_voucher"})
+        supported.update({"tag_d_six", "tag_coupon", "tag_voucher", "tag_uncommon", "tag_rare"})
         return all(tag in supported for tag in self.tags)
 
     def require_tag_profile_state(self) -> "TagProfileState":
