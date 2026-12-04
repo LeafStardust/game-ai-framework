@@ -48,14 +48,14 @@ _VANILLA_RANK_CODE = {
     "A": "A",
 }
 
-_VANILLA_BASE_CREATION_ORDER = tuple(
+VANILLA_BASE_CREATION_ORDER = tuple(
     (rank, suit)
     for suit in sorted(_VANILLA_SUIT_CODE, key=_VANILLA_SUIT_CODE.get)
     for rank in sorted(_VANILLA_RANK_CODE, key=_VANILLA_RANK_CODE.get)
 )
-_VANILLA_BASE_IDENTITIES = frozenset(_VANILLA_BASE_CREATION_ORDER)
+_VANILLA_BASE_IDENTITIES = frozenset(VANILLA_BASE_CREATION_ORDER)
 
-BASE_DECK_CARD_COUNT = len(_VANILLA_BASE_CREATION_ORDER)
+BASE_DECK_CARD_COUNT = len(VANILLA_BASE_CREATION_ORDER)
 MAX_DNA_DECK_CARDS = BASE_DECK_CARD_COUNT + 30
 
 
@@ -65,7 +65,7 @@ def has_bounded_base_copy_order(
     """Validate retained base survivors followed by distinct copy objects."""
     if type(removed_base_six_suits) is not tuple:
         return False
-    expected = _VANILLA_BASE_CREATION_ORDER
+    expected = VANILLA_BASE_CREATION_ORDER
     if removed_base_six_suits:
         if (
             any(type(suit) is not str or suit not in _VANILLA_SUIT_CODE

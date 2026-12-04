@@ -1,7 +1,7 @@
 import pytest
 
 from games.balatro.env.shop_generation import (
-    _joker_edition_from_roll,
+    edition_from_roll,
     poll_base_shop_joker_edition,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -20,33 +20,33 @@ def _run(seed: str = "EDITION") -> HeadlessRunState:
 
 
 def test_env_r2_base_shop_joker_edition_threshold_order_matches_vanilla():
-    assert _joker_edition_from_roll(0.9971, 1.0) == "Negative"
-    assert _joker_edition_from_roll(0.997, 1.0) == "Polychrome"
-    assert _joker_edition_from_roll(0.9941, 1.0) == "Polychrome"
-    assert _joker_edition_from_roll(0.994, 1.0) == "Holographic"
-    assert _joker_edition_from_roll(0.9801, 1.0) == "Holographic"
-    assert _joker_edition_from_roll(0.98, 1.0) == "Foil"
-    assert _joker_edition_from_roll(0.9601, 1.0) == "Foil"
-    assert _joker_edition_from_roll(0.96, 1.0) is None
+    assert edition_from_roll(0.9971, 1.0) == "Negative"
+    assert edition_from_roll(0.997, 1.0) == "Polychrome"
+    assert edition_from_roll(0.9941, 1.0) == "Polychrome"
+    assert edition_from_roll(0.994, 1.0) == "Holographic"
+    assert edition_from_roll(0.9801, 1.0) == "Holographic"
+    assert edition_from_roll(0.98, 1.0) == "Foil"
+    assert edition_from_roll(0.9601, 1.0) == "Foil"
+    assert edition_from_roll(0.96, 1.0) is None
 
 
 def test_env_r2_edition_rate_scales_nonnegative_thresholds_but_not_negative():
     # At base rate this value is below the Foil threshold; Hone makes it Foil.
-    assert _joker_edition_from_roll(0.94, 1.0) is None
-    assert _joker_edition_from_roll(0.94, 2.0) == "Foil"
+    assert edition_from_roll(0.94, 1.0) is None
+    assert edition_from_roll(0.94, 2.0) == "Foil"
 
     # Glow Up widens the Holographic threshold further.
-    assert _joker_edition_from_roll(0.93, 2.0) == "Foil"
-    assert _joker_edition_from_roll(0.93, 4.0) == "Holographic"
+    assert edition_from_roll(0.93, 2.0) == "Foil"
+    assert edition_from_roll(0.93, 4.0) == "Holographic"
 
     # Negative is tested first and its threshold is deliberately unscaled.
-    assert _joker_edition_from_roll(0.998, 1.0) == "Negative"
-    assert _joker_edition_from_roll(0.998, 4.0) == "Negative"
+    assert edition_from_roll(0.998, 1.0) == "Negative"
+    assert edition_from_roll(0.998, 4.0) == "Negative"
 
 
 def test_env_r2_negative_threshold_is_not_scaled_by_edition_rate():
-    assert _joker_edition_from_roll(0.998, 0.0) == "Negative"
-    assert _joker_edition_from_roll(0.996, 0.0) is None
+    assert edition_from_roll(0.998, 0.0) == "Negative"
+    assert edition_from_roll(0.996, 0.0) is None
 
 
 def test_env_r2_base_shop_joker_edition_is_deterministic_and_isolates_input_rng():

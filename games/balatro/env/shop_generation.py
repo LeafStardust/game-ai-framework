@@ -119,8 +119,10 @@ def _joker_rarity_from_roll(roll: float) -> int:
     return 3 if value > 0.95 else 2 if value > 0.7 else 1
 
 
-def _joker_edition_from_roll(roll: float, edition_rate: float) -> str | None:
-    """Map vanilla ``poll_edition`` for an ordinary shop Joker.
+def edition_from_roll(
+    roll: float, edition_rate: float, *, allow_negative: bool = True,
+) -> str | None:
+    """Map the non-guaranteed vanilla ``poll_edition`` thresholds.
 
     This is the non-guaranteed, ``_mod=1``, Negative-allowed path used by
     ``create_card(..., key_append='sho')``. Source ordering is significant:
@@ -139,7 +141,7 @@ def _joker_edition_from_roll(roll: float, edition_rate: float) -> str | None:
     if rate < 0.0:
         raise ValueError("edition_rate cannot be negative")
 
-    if value > 1.0 - 0.003:
+    if allow_negative and value > 1.0 - 0.003:
         return "Negative"
     if value > 1.0 - 0.006 * rate:
         return "Polychrome"
@@ -328,5 +330,5 @@ def poll_base_shop_joker_edition(
     roll = next_run.rng.random(f"edi{key_append}{run.public.ante}")
     return ShopJokerEditionPoll(
         next_run,
-        _joker_edition_from_roll(roll, exact_rate),
+        edition_from_roll(roll, exact_rate),
     )
