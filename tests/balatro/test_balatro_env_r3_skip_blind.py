@@ -85,12 +85,18 @@ def test_env_r3_small_economy_skip_isolates_input_and_consumes_no_rng():
     assert run.rng_snapshot() == before_rng
 
 
-@pytest.mark.parametrize("tag", ["tag_buffoon", "tag_ethereal"])
-def test_env_r3_skip_blind_fails_closed_for_unowned_tag_outcomes(tag):
-    run = _run(tag=tag)
+def test_env_r3_skip_blind_fails_closed_for_unowned_tag_outcomes():
+    run = _run(tag="tag_ethereal")
 
     assert not can_skip_blind_exact(run)
     with pytest.raises(HeadlessTransitionError, match="Tag outcome is not exact"):
+        skip_blind_exact(run)
+
+
+def test_env_r3_buffoon_tag_requires_authoritative_pack_profile():
+    run = _run(tag="tag_buffoon")
+    assert not can_skip_blind_exact(run)
+    with pytest.raises(HeadlessTransitionError, match="exact Tag profile state is unavailable"):
         skip_blind_exact(run)
 
 
