@@ -74,7 +74,10 @@ from games.balatro.jokers.dna import DNAJoker
 from games.balatro.jokers.sixth_sense import SixthSenseJoker, sixth_sense_destroys
 from games.balatro.jokers.runner import RunnerJoker
 from games.balatro.env.dna_copy import append_dna_copy
-from games.balatro.env.card_order import has_bounded_base_copy_order
+from games.balatro.env.card_order import (
+    EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
+    has_bounded_base_copy_order,
+)
 from games.balatro.env.card_removal import remove_played_six
 from games.balatro.jokers.vampire import VampireJoker
 from games.balatro.hand import PokerHand
@@ -147,7 +150,7 @@ def _require_plain_base_cards(
 
     for card in order:
         if (
-            card.enhancement not in (None, "Gold")
+            card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
             or card.edition is not None
             or card.seal is not None
             or card.permanent_bonus != 0

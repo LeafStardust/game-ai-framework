@@ -13,7 +13,11 @@ from dataclasses import replace
 
 from games.balatro.card import BalatroCard
 from games.balatro.env.actions import EnvAction
-from games.balatro.env.card_order import MAX_DNA_DECK_CARDS, has_bounded_base_copy_order
+from games.balatro.env.card_order import (
+    EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
+    MAX_DNA_DECK_CARDS,
+    has_bounded_base_copy_order,
+)
 from games.balatro.env.joker_order import JokerOrderError
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 from games.balatro.env.shop_consumable_generation_state import (
@@ -275,7 +279,8 @@ def _validate_standard_pick(run: HeadlessRunState, index: int) -> None:
         raise HeadlessTransitionError("Standard Pack pick requires an exact offer")
     card = run.pack_choices[index]
     if (
-        type(card) is not BalatroCard or card.enhancement not in (None, "Gold")
+        type(card) is not BalatroCard
+        or card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
         or card.edition is not None or card.seal is not None or card.face_down
         or card.debuffed or card.forced_selection or card.permanent_bonus != 0
     ):

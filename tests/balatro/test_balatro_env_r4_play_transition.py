@@ -22,19 +22,35 @@ from games.balatro.consumable import PlanetCard
 from games.balatro.tarots import Fool
 
 
-def _play_run(*, seed="R4-PLAY", requirement=9999, hands_remaining=4):
+def _play_run(*, seed="R4-PLAY", requirement=9999, hands_remaining=4, enhancement=None):
     state = BalatroState()
     state.deck_name = "RED"
     state.stake_name = "WHITE"
     state.phase = "DRAW_TO_HAND"
     state.blind = Blind(BlindType.SMALL, requirement)
     state.hands_remaining = hands_remaining
+    if enhancement is not None:
+        for card in state.deck:
+            card.enhancement = enhancement
     run = HeadlessRunState(public=state, seed=seed)
     return deal_supported_round_start(run)
 
 
 def _card_signature(card):
     return (card.rank, card.suit)
+
+
+@pytest.mark.parametrize(("enhancement", "extra_chips", "mult"), [
+    ("Bonus", 30, 1),
+    ("Mult", 0, 5),
+])
+def test_env_r4_deals_and_scores_enhanced_high_card(enhancement, extra_chips, mult):
+    run = _play_run(enhancement=enhancement)
+    selected = run.public.hand[0]
+    assert selected.enhancement == enhancement
+    result = apply_supported_ordinary_play(run, (0,))
+    assert result.public.score == (5 + BalatroScorer.RANK_CHIPS[selected.rank] + extra_chips) * mult
+    assert result.public.discard_pile[-1].enhancement == enhancement
 
 
 def test_env_r4_flash_card_scores_stored_mult_without_changing_it():

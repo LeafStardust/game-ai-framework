@@ -17,7 +17,10 @@ fails closed before RNG advances.
 from __future__ import annotations
 
 from games.balatro.card import BalatroCard
-from games.balatro.env.card_order import has_bounded_base_copy_order
+from games.balatro.env.card_order import (
+    EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
+    has_bounded_base_copy_order,
+)
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
@@ -56,20 +59,23 @@ _ORIGINAL_SUIT_NOMINAL = frozenset({0.001, 0.002, 0.003, 0.004})
 def _can_infer_base_original_suit_nominals(
     cards: list[BalatroCard],
     *,
-    allow_gold: bool = True,
+    allow_enhancements: bool = True,
     removed_base_six_suits: tuple[str, ...] = (),
 ) -> bool:
     """Prove original-suit nominals from the exact base identities.
 
-    Blind debuffs and Midas's Gold conversion leave original suits and base
-    identities intact. A pristine check continues to exclude Gold.
+    Admitted enhancements and blind debuffs preserve base identities and
+    original suits. A pristine check excludes all enhancements.
     """
     if not has_bounded_base_copy_order(cards, removed_base_six_suits) or (
-        not allow_gold and (len(cards) != 52 or removed_base_six_suits)
+        not allow_enhancements and (len(cards) != 52 or removed_base_six_suits)
     ):
         return False
     return all(
-        (card.enhancement is None or (allow_gold and card.enhancement == "Gold"))
+        (
+            card.enhancement is None
+            or (allow_enhancements and card.enhancement in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS)
+        )
         and card.edition is None
         and card.seal is None
         and card.permanent_bonus == 0
@@ -80,7 +86,7 @@ def _can_infer_base_original_suit_nominals(
 
 
 def _is_provably_pristine_base_order(cards: list[BalatroCard]) -> bool:
-    return _can_infer_base_original_suit_nominals(cards, allow_gold=False) and all(
+    return _can_infer_base_original_suit_nominals(cards, allow_enhancements=False) and all(
         not card.debuffed for card in cards
     )
 

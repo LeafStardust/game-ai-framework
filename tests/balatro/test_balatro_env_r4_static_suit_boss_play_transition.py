@@ -22,6 +22,7 @@ def _static_suit_run(
     *,
     seed: str,
     vouchers: tuple[str, ...] = (),
+    enhancement: str | None = None,
 ) -> HeadlessRunState:
     state = BalatroState()
     state.deck_name = "RED"
@@ -40,6 +41,9 @@ def _static_suit_run(
     state.hand_size = 8 + int("v_paint_brush" in vouchers) + int(
         "v_palette" in vouchers
     )
+    if enhancement is not None:
+        for card in state.deck:
+            card.enhancement = enhancement
     return start_supported_static_suit_debuff_boss(
         HeadlessRunState(public=state, seed=seed)
     )
@@ -74,6 +78,16 @@ def test_env_r4_static_suit_boss_play_scores_base_without_debuffed_card_chips(
     assert result.public.discard_pile[-1].debuffed is True
     assert result.rng_snapshot() == before_rng
     assert sum(card.debuffed for card in result.require_playing_card_order()) == 13
+
+
+@pytest.mark.parametrize("enhancement", ["Bonus", "Mult"])
+def test_env_r4_static_suit_boss_suppresses_enhancement_effects(enhancement):
+    run = _static_suit_run("The Head", seed="R4-The Head-0", enhancement=enhancement)
+    index = next(index for index, card in enumerate(run.public.hand) if card.debuffed)
+    assert run.public.hand[index].enhancement == enhancement
+    result = apply_supported_ordinary_play(run, (index,))
+    assert result.public.score == 5
+    assert result.public.discard_pile[-1].enhancement == enhancement
 
 
 def test_env_r4_static_suit_boss_clean_card_keeps_ordinary_rank_chips():

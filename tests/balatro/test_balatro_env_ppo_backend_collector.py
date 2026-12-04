@@ -2495,6 +2495,26 @@ def test_env_ppo_standard_tag_retains_two_picks_and_queues_its_double():
     assert len(backend.run.require_playing_card_order()) == 55
 
 
+@pytest.mark.parametrize(("seed", "slot", "enhancement"), [(36, 1, "Bonus"), (6, 3, "Mult")])
+def test_env_ppo_standard_tag_picks_bonus_and_mult(seed, slot, enhancement):
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=seed)
+    run = backend.run
+    progression = run.require_blind_progression_state()
+    run.public.ante = progression.blind_ante = 2
+    run.public.blind.tag_key = progression.small_tag = "tag_standard"
+    progression.big_tag = "tag_economy"
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert env.frame.pack_choices[slot].enhancement == enhancement
+    env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": slot}))
+    env.step(EnvAction.from_alias("SKIP_PACK"))
+    env.restore(env.serialize())
+    assert backend.run.require_playing_card_order()[-1].enhancement == enhancement
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert backend.run.require_playing_card_order()[-1].enhancement == enhancement
+
+
 def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)
