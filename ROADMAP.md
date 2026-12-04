@@ -94,9 +94,23 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Charm, Meteor, Standard, and Ethereal Tag entry against the canonical
-pack owner. Verify variant authority and identify the first exact pack-family
-transition to admit. Keep unsupported choices unavailable and training paused.
+Implement the Mega Standard Pack offer generator first. Verify the seeded
+Base/Enhanced choice, enhancement and card identity, edition, and seal
+streams for all five offers. Keep Standard Tag unavailable until all five
+offers can be observed and acted on and the two-pick transition owns deck
+insertion and pack return. Keep training paused.
+
+The remaining pack Tag entry audit found:
+
+- Standard opens fixed `p_standard_mega_1` with five playing cards and two
+  picks. Its generation is seeded. The current pack action schema has four
+  slots, and the observation and pick paths cover Buffoon Jokers only.
+- Ethereal opens fixed `p_spectral_normal_1` with two Spectrals and one pick.
+  It needs Spectral pack generation, hand draw and cleanup, and immediate
+  Spectral use. Held Spectral generation alone does not cover these effects.
+- Charm and Meteor open five-offer, two-pick Mega Arcana and Mega Celestial
+  Packs. Both choose the center variant with unkeyed `math.random(1,2)`.
+  Exact center discovery requires variant authority as well as family support.
 
 Buffoon Tag opens the fixed free Mega Buffoon Pack at the next blind choice.
 Each pack shows four Jokers and allows two picks through the existing
