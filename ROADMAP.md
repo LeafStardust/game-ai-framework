@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`87411f06`.
+`3677be81`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 87411f06. GitHub Actions run 47401300215
-  logged 4,106 passed and 1,621 deselected.
+- Last verified implementation: 3677be81. GitHub Actions run 47405636285
+  logged 4,111 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Purple Seal end to end. Verify Tarot creation on voluntary and
-The Hook discards, the shared `8ba` RNG stream, capacity and callback
-ordering, debuffs, and Standard Pack acquisition. Keep unsupported
-combinations unavailable and training paused.
+Audit Wild enhancement end to end. Verify suit membership during flush
+classification, scoring, suit-debuff Bosses, and existing Joker callbacks.
+Admit Standard Pack acquisition only after those paths are exact.
+Keep unsupported combinations unavailable and training paused.
+
+Purple Seal is verified for Standard Pack picks, voluntary and Hook
+discards, debuff suppression, and capacity reservations. Both discard paths
+use the canonical Tarot identity stream shared with 8 Ball. Strategic
+Tarot use and held-consumable snapshots remain outside the admitted paths.
+CI run `47405636285` logged 4,111 passed and 1,621 deselected.
 
 Blue Seal is verified for Standard Pack picks, ordinary and Boss cash-out,
 and shop use of the forced-key Planet. Active held seals and Mime
