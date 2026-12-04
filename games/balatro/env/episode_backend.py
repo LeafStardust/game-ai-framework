@@ -241,7 +241,7 @@ class PPOHeadlessBackend:
                 pending_double_tags=run.tags.count("tag_double"),
                 pending_investment_tags=pending_investments,
             )
-        if state.phase not in {"BLIND_SELECT", "SHOP", "BUFFOON_PACK"}:
+        if state.phase not in {"BLIND_SELECT", "SHOP", "BUFFOON_PACK", "STANDARD_PACK"}:
             raise HeadlessTransitionError(
                 "backend exposed a non-strategic nonterminal boundary"
             )
@@ -271,7 +271,7 @@ class PPOHeadlessBackend:
             return ()
         if run.public.phase == "SHOP":
             return ShopTransitionEngine().legal_actions(run)
-        if run.public.phase == "BUFFOON_PACK":
+        if run.public.phase in {"BUFFOON_PACK", "STANDARD_PACK"}:
             return PackTransitionEngine().legal_actions(run)
         actions: list[EnvAction] = []
         if can_skip_blind_exact(run):
@@ -349,7 +349,7 @@ class PPOHeadlessBackend:
         tactical_actions = self._tactical_actions
         if run.public.phase == "SHOP":
             next_run = ShopTransitionEngine().step(run, action)
-        elif run.public.phase == "BUFFOON_PACK":
+        elif run.public.phase in {"BUFFOON_PACK", "STANDARD_PACK"}:
             next_run = PackTransitionEngine().step(run, action)
         elif action.alias == "SKIP_BLIND":
             next_run = skip_blind_exact(run)

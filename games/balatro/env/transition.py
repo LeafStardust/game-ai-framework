@@ -564,15 +564,18 @@ class HeadlessRunState:
 
         supported = {"tag_double", "tag_investment"}
         if self.public.phase in {"BLIND_SELECT", "DRAW_TO_HAND"} or (
-            self.public.phase == "BUFFOON_PACK" and self.pack_return_phase == "BLIND_SELECT"
+            self.public.phase in {"BUFFOON_PACK", "STANDARD_PACK"}
+            and self.pack_return_phase == "BLIND_SELECT"
         ):
             supported.add("tag_juggle")
         supported.update({
             "tag_d_six", "tag_coupon", "tag_voucher", "tag_uncommon", "tag_rare",
             *SHOP_EDITION_TAGS,
         })
-        if self.public.phase in {"BLIND_SELECT", "BUFFOON_PACK"}:
-            supported.add("tag_buffoon")
+        if self.public.phase in {"BLIND_SELECT", "BUFFOON_PACK", "STANDARD_PACK"}:
+            from games.balatro.env.pack import PACK_TAG_KEYS
+
+            supported.update(PACK_TAG_KEYS)
         return all(tag in supported for tag in self.tags)
 
     def require_tag_profile_state(self) -> "TagProfileState":

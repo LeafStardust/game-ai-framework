@@ -2452,6 +2452,49 @@ def test_env_ppo_buffoon_tag_resolves_double_pack_after_two_picks():
     assert backend.run.tags == ["tag_juggle"]
 
 
+def test_env_ppo_standard_tag_retains_two_picks_and_queues_its_double():
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=3)
+    run = backend.run
+    progression = run.require_blind_progression_state()
+    run.public.ante = progression.blind_ante = 2
+    run.public.blind.tag_key = progression.small_tag = "tag_standard"
+    progression.big_tag = "tag_economy"
+    run.tags = ["tag_double"]
+    run.public.shop_inflation_observed = True
+    cash = run.public.money
+
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert env.frame.state.phase == "STANDARD_PACK"
+    assert env.frame.pack_choices_remaining == 2
+    assert len(env.frame.pack_choices) == 5
+    assert backend.run.tags == ["tag_standard"]
+    assert backend.run.generated_center_discovered("p_standard_mega_1")
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1}) not in env.legal_actions()
+    env.restore(env.serialize())
+
+    for index, rank in ((3, "6"), (2, "7")):
+        env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": index}))
+        state = backend.run.public
+        added = state.owned_deck[-1]
+        assert state.deck[-1] is backend.run.require_playing_card_order()[-1] is added
+        assert added.rank == rank
+        assert added.played_this_ante_observed and not added.played_this_ante
+        env.restore(env.serialize())
+
+    assert env.frame.pack_choices_remaining == 2
+    assert len(env.frame.pack_choices) == 5
+    assert backend.run.tags == []
+    env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 4}))
+    assert env.frame.pack_choices_remaining == 1
+    env.step(EnvAction.from_alias("SKIP_PACK"))
+    assert env.frame.state.phase == "BLIND_SELECT"
+    assert env.frame.state.blind.type is BlindType.BIG
+    assert env.frame.state.money == cash
+    assert len(backend.run.require_playing_card_order()) == 55
+
+
 def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)

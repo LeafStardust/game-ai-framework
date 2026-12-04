@@ -19,7 +19,7 @@ from games.balatro.env.boss_selection import (
     select_normal_boss,
 )
 from games.balatro.env.observation_encoding import MAX_HAND_CARDS, MAX_SHOP_VOUCHERS
-from games.balatro.env.pack import open_tag_buffoon_pack_exact
+from games.balatro.env.pack import PACK_TAG_KEYS, open_pending_tag_pack_exact
 from games.balatro.env.shop_joker_generation import apply_top_up_exact
 from games.balatro.env.tag_selection import (
     JUGGLE_HAND_SIZE, SHOP_EDITION_TAGS, TagProfileState, acquire_double_tag,
@@ -94,7 +94,7 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
     tag_key = getattr(state.blind, "tag_key", None)
     deferred = {
         "tag_investment", "tag_juggle", "tag_d_six", "tag_coupon", "tag_voucher",
-        "tag_uncommon", "tag_rare", "tag_buffoon", *SHOP_EDITION_TAGS,
+        "tag_uncommon", "tag_rare", *PACK_TAG_KEYS, *SHOP_EDITION_TAGS,
     }
     if tag_key not in deferred | {"tag_double", "tag_orbital", "tag_boss", "tag_top_up"} | SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
@@ -216,8 +216,8 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
             reward=4,
             tag_key=next_progression.big_tag,
         )
-    if tag_key == "tag_buffoon":
-        return open_tag_buffoon_pack_exact(next_run)
+    if tag_key in PACK_TAG_KEYS:
+        return open_pending_tag_pack_exact(next_run)
     return next_run
 
 

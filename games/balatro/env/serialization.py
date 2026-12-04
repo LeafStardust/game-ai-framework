@@ -262,7 +262,9 @@ def _restore_shop_item(value: Any, expected_kind: str) -> Any:
     return item
 
 
-def _generated_buffoon_shape_is_exact(phase, origin, picks, size) -> bool:
+def _generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
+    if phase == "STANDARD_PACK":
+        return origin == "BLIND_SELECT" and (picks, size) in {(2, 5), (1, 4)}
     return phase == "BUFFOON_PACK" and (
         (origin == "SHOP" and (picks, size) == (1, 2))
         or (origin == "BLIND_SELECT" and (picks, size) in {(2, 4), (1, 3)})
@@ -272,12 +274,14 @@ def _generated_buffoon_shape_is_exact(phase, origin, picks, size) -> bool:
 def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
+    standard_pack = run.public.phase == "STANDARD_PACK"
+    item_type = BalatroCard if standard_pack else GeneratedShopJokerItem
     if run.pack_choices and (
-        not _generated_buffoon_shape_is_exact(
+        not _generated_pack_shape_is_exact(
             run.public.phase, run.pack_return_phase, run.pack_choices_remaining,
             len(run.pack_choices),
         )
-        or any(type(item) is not GeneratedShopJokerItem for item in run.pack_choices)
+        or any(type(item) is not item_type for item in run.pack_choices)
     ):
         raise HeadlessTransitionError("headless snapshot does not yet support pack-choice objects")
     for name in _UNSUPPORTED_OBJECT_FIELDS:
@@ -342,7 +346,10 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     if run.gros_michel_extinct:
         private["gros_michel_extinct"] = True
     if run.pack_choices:
-        private["pack_choices"] = [_shop_item_payload(item, "JOKER") for item in run.pack_choices]
+        private["pack_choices"] = [
+            _card_payload(item) if standard_pack else _shop_item_payload(item, "JOKER")
+            for item in run.pack_choices
+        ]
     return {
         "schema": HEADLESS_RUN_STATE_SCHEMA,
         "seed": run.seed,
@@ -361,6 +368,12 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     }
 
 
+def _restore_card(record: Any, card_fields: set[str]) -> BalatroCard:
+    if not isinstance(record, Mapping) or set(record) != card_fields:
+        raise HeadlessTransitionError("invalid card record in headless snapshot")
+    return BalatroCard(**{key: _restore_plain(value) for key, value in record.items()})
+
+
 def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     if not isinstance(payload, Mapping) or payload.get("schema") != HEADLESS_RUN_STATE_SCHEMA:
         raise HeadlessTransitionError("unsupported headless run-state snapshot schema")
@@ -377,9 +390,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     card_fields = {field.name for field in fields(BalatroCard)}
     cards: list[BalatroCard] = []
     for record in card_payloads:
-        if not isinstance(record, Mapping) or set(record) != card_fields:
-            raise HeadlessTransitionError("invalid card record in headless snapshot")
-        cards.append(BalatroCard(**{key: _restore_plain(value) for key, value in record.items()}))
+        cards.append(_restore_card(record, card_fields))
 
     def card_refs(value: Any) -> list[BalatroCard] | None:
         if value is None:
@@ -451,12 +462,12 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     pack_payload = private.get("pack_choices", [])
     if "pack_choices" in private and (
         not isinstance(pack_payload, list)
-        or not _generated_buffoon_shape_is_exact(
+        or not _generated_pack_shape_is_exact(
             state.phase, private["pack_return_phase"], private["pack_choices_remaining"],
             len(pack_payload),
         )
     ):
-        raise HeadlessTransitionError("invalid generated Buffoon pack snapshot")
+        raise HeadlessTransitionError("invalid generated pack snapshot")
     progression_payload = payload["blind_progression"]
     progression = None
     if progression_payload is not None:
@@ -487,7 +498,11 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
             draw_pile=card_refs(zones["draw_pile"]) or [],
             discard_pile=card_refs(zones["discard_pile"]) or [],
             played_pile=card_refs(zones["played_pile"]) or [],
-            pack_choices=[_restore_shop_item(item, "JOKER") for item in pack_payload],
+            pack_choices=[
+                _restore_card(item, card_fields) if state.phase == "STANDARD_PACK"
+                else _restore_shop_item(item, "JOKER")
+                for item in pack_payload
+            ],
             **{key: _restore_plain(value) for key, value in private.items() if key != "pack_choices"},
         )
     except (TypeError, ValueError) as exc:
