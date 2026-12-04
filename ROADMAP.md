@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`7cf59ba8`.
+`a45b9bcb`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 7cf59ba8. GitHub Actions run 46923611813
-  logged 4,056 passed and 1,621 deselected.
+- Last verified implementation: a45b9bcb. GitHub Actions run 47262358576
+  logged 4,061 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit the Foil, Holographic, Polychrome, and Negative shop Tags together.
-Verify which shop offers they can modify, their order relative to forced
-Joker creation and rerolls, pricing, and Double copies. Keep unsupported
-edition acquisitions unavailable. Keep training paused.
+Audit Orbital Tag target generation and retention. Verify the seeded target
+streams and timing for Small and Big Blinds, including rerolls and Double
+copies. Reuse the existing Tag, blind progression, and hand-level owners.
+Keep unknown targets unavailable and training paused.
+
+Foil, Holographic, Polychrome, and Negative Tag offers are verified. Each
+copy applies to an eligible unedited Joker, including a forced-rarity
+offer, and makes it free at the shop. Copies wait through ineligible
+offers and survive rerolls. Edition purchases remain guarded.
+CI run `47262358576` logged 4,061 passed and 1,621 deselected.
 
 Uncommon and Rare Tags are verified. They replace main-shop slots in Tag
 order, use forced-rarity Joker streams, and set purchase price to zero while
