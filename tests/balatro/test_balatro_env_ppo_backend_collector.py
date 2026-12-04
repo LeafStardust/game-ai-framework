@@ -2558,6 +2558,7 @@ def test_env_ppo_standard_tag_retains_two_picks_and_queues_its_double():
     (3, 0, "Steel", None, None), (12, 1, None, None, "Red"),
     (4, 2, None, None, "Gold"),
     (14, 0, None, None, "Blue"),
+    (1, 4, None, None, "Purple"),
 ])
 def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement, edition, seal):
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
@@ -2582,6 +2583,51 @@ def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement,
     assert backend.run.require_playing_card_order()[-1].enhancement == enhancement
     assert backend.run.require_playing_card_order()[-1].edition == edition
     assert backend.run.require_playing_card_order()[-1].seal == seal
+
+
+@pytest.mark.parametrize("slots", [0, 1, 2])
+def test_env_ppo_purple_discard_uses_eight_ball_stream_with_capacity(slots):
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.select_blind import select_blind_exact
+    from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = pristine_red_white_reset(24)
+    run.public.shop_inflation_observed = True
+    run = select_blind_exact(activate_selected_blind_progression(run))
+    run.public.consumable_slots = slots
+    for card in run.public.hand[:3]:
+        card.seal = "Purple"
+    run.public.hand[1].debuffed = True
+
+    expected = run
+    for _ in range(slots):
+        expected = generate_held_tarot(expected, key_append="8ba")
+    result = apply_supported_tactical_discard(run, (2, 1, 0))
+
+    assert result.public.consumables == expected.public.consumables
+    assert result.rng_snapshot() == expected.rng_snapshot()
+    assert len(result.public.consumables) == slots
+    assert len(result.public.hand) == 8
+    assert run.public.consumables == []
+
+
+def test_env_ppo_hook_forced_discards_create_purple_seal_tarots():
+    backend = PPOHeadlessBackend(_FiveCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=24)
+    backend.run.public.hand_levels["HIGH_CARD"] = 1000
+    for _ in range(2):
+        env.step(EnvAction.from_alias("SELECT_BLIND"))
+        env.step(EnvAction.from_alias("END_SHOP"))
+    assert env.frame.state.boss_name == "The Hook"
+    for card in backend.run.require_playing_card_order():
+        card.seal = "Purple"
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert len(env.frame.state.consumables) == 2
+    assert all(item.card_type == "Tarot" for item in env.frame.state.consumables)
+    assert "Tarot8ba1" in backend.run.rng.nodes
+    assert backend.run.unused_discards == 9
 
 
 def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():

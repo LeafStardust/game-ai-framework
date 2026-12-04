@@ -170,7 +170,7 @@ def test_env_r2_hook_candidate_seal_lifecycle_fails_closed_without_rng_mutation(
     started = start_supported_start_inert_boss(_hook_run())
     played = list(started.public.hand[:5])
     candidate = started.public.hand[5]
-    candidate.seal = "Purple"
+    candidate.seal = "Unknown"
     before_rng = started.rng_snapshot()
 
     with pytest.raises(HeadlessTransitionError, match="sealed discard candidates"):

@@ -284,8 +284,7 @@ def apply_supported_tactical_discard(
     Boss redraw behavior, Fish's explicit face-up post-discard draw, Wheel's
     keyed per-card facing draw, Mark's deterministic face-card draw, The
     Psychic, and The Manacle's exact active hand-size reduction. It rejects
-    unowned Boss redraws, unsupported Joker discard callbacks, and Purple-seal
-    generation.
+    unowned Boss redraws and unsupported discard callbacks.
     """
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
@@ -309,20 +308,19 @@ def apply_supported_tactical_discard(
     require_exact_selecting_hand_zones(run)
 
     selected = [state.hand[index] for index in indices]
-    if any(str(getattr(card, "seal", "") or "").upper() == "PURPLE" for card in selected):
+    from games.balatro.env.card_order import EXACT_PLAYING_CARD_SEALS
+    from games.balatro.env.discard_callbacks import apply_discard_callbacks
+
+    if any(card.seal not in EXACT_PLAYING_CARD_SEALS for card in selected):
         raise HeadlessTransitionError(
-            "R4 baseline discard does not yet own Purple Seal generation"
+            "R4 baseline discard does not own all selected seals"
         )
 
     next_run = run.copy()
+    next_run = apply_discard_callbacks(next_run, [next_run.public.hand[index] for index in indices])
     next_state = next_run.public
     next_selected = [next_state.hand[index] for index in indices]
     selected_ids = {id(card) for card in next_selected}
-
-    if next_state.jokers:
-        from games.balatro.env.discard_callbacks import apply_discard_callbacks
-
-        apply_discard_callbacks(next_run, next_selected)
 
     # Vanilla moves cards in hand-area order to the discard tail.
     next_state.hand = [card for card in next_state.hand if id(card) not in selected_ids]

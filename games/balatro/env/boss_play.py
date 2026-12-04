@@ -180,10 +180,12 @@ def _apply_hook_forced_discards(
     # boundary, so retain that relative order for the physical discard area.
     visible_rank = {id(card): index for index, card in enumerate(next_state.hand)}
     forced.sort(key=lambda card: visible_rank[id(card)])
-    if next_state.jokers:
-        from games.balatro.env.discard_callbacks import apply_discard_callbacks
+    from games.balatro.env.discard_callbacks import apply_discard_callbacks
 
-        apply_discard_callbacks(next_run, forced)
+    indices = [visible_rank[id(card)] for card in forced]
+    next_run = apply_discard_callbacks(next_run, forced)
+    next_state = next_run.public
+    forced = [next_state.hand[index] for index in indices]
     forced_ids = {id(card) for card in forced}
     next_state.hand = [card for card in next_state.hand if id(card) not in forced_ids]
     next_state.discard_pile.extend(forced)

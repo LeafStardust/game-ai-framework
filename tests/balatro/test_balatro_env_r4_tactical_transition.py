@@ -128,12 +128,12 @@ def test_env_r4_baseline_discard_rejects_invalid_visible_indices(indices, messag
     assert _state_signature(run) == before
 
 
-def test_env_r4_baseline_discard_fails_closed_on_purple_seal_generation():
+def test_env_r4_baseline_discard_fails_closed_without_purple_seal_authority():
     run = _dealt_run()
     run.public.hand[0].seal = "Purple"
     before = _state_signature(run)
 
-    with pytest.raises(HeadlessTransitionError, match="Purple Seal"):
+    with pytest.raises(HeadlessTransitionError, match="Tarot/Planet generation pool"):
         apply_supported_tactical_discard(run, (0,))
 
     assert _state_signature(run) == before
