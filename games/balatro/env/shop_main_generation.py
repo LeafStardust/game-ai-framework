@@ -35,6 +35,8 @@ from games.balatro.env.shop_items import (
     materialize_shop_joker_descriptor,
 )
 from games.balatro.env.shop_joker_generation import generate_ordinary_shop_joker_descriptor
+from games.balatro.env.shop_pricing import vanilla_card_cost
+from games.balatro.env.tag_selection import SHOP_EDITION_TAGS
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import (
     expected_main_shop_slots_for_vouchers,
@@ -101,7 +103,7 @@ def _preflight_main_shop_generation(run: HeadlessRunState) -> None:
     eligible_consumable_records_from_state(run, "Planet")
 
 
-def _generate_one_main_shop_item(
+def _generate_unmodified_main_shop_item(
     run: HeadlessRunState,
 ) -> tuple[HeadlessRunState, GeneratedMainShopItem]:
     for tag in run.tags:
@@ -135,6 +137,29 @@ def _generate_one_main_shop_item(
     raise HeadlessTransitionError(
         f"base main-shop type is not owned: {type_poll.card_type}"
     )
+
+
+def _generate_one_main_shop_item(
+    run: HeadlessRunState,
+) -> tuple[HeadlessRunState, GeneratedMainShopItem]:
+    generated, item = _generate_unmodified_main_shop_item(run)
+    if not isinstance(item, GeneratedShopJokerItem) or item.edition is not None:
+        return generated, item
+
+    for tag in generated.tags:
+        edition = SHOP_EDITION_TAGS.get(tag)
+        if edition is None:
+            continue
+        state = generated.public
+        price = vanilla_card_cost(
+            item.base_cost,
+            edition=edition,
+            inflation=state.shop_inflation,
+            discount_percent=state.shop_discount_percent,
+        )
+        generated.tags.remove(tag)
+        return generated, replace(item, edition=edition, price=0, coupon_original_price=price)
+    return generated, item
 
 
 def _insert_generated_main_item(

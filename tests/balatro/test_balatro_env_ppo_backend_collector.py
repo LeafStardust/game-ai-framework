@@ -2357,6 +2357,56 @@ def test_env_ppo_rarity_tags_keep_order_and_preserve_unused_copy_for_reroll():
     assert "cdt1" in backend.run.rng.nodes
 
 
+@pytest.mark.parametrize("tag,edition,surcharge", [
+    ("tag_foil", "Foil", 2),
+    ("tag_holo", "Holographic", 3),
+    ("tag_polychrome", "Polychrome", 5),
+    ("tag_negative", "Negative", 5),
+])
+def test_env_ppo_double_edition_tag_modifies_forced_shop_jokers(tag, edition, surcharge):
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=1)
+    run = backend.run
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    run.public.blind.tag_key = tag
+    progression = run.require_blind_progression_state()
+    progression.small_tag = tag
+    progression.big_tag = "tag_economy"
+    run.tags = ["tag_uncommon", "tag_uncommon", "tag_double"]
+
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert backend.run.tags == ["tag_uncommon", "tag_uncommon", tag, tag]
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert backend.run.tags == []
+    assert len(env.frame.state.shop_jokers) == 2
+    for slot, item in enumerate(env.frame.state.shop_jokers):
+        assert (item.rarity, item.edition, item.price) == (2, edition, 0)
+        assert item.coupon_original_price == item.base_cost + surcharge
+        assert EnvAction.from_alias("BUY_JOKER", {"slot": slot}) not in env.legal_actions()
+
+
+def test_env_ppo_edition_tags_wait_for_unedited_jokers_and_keep_order_on_reroll():
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=14)
+    backend.run.public.hand_levels["HIGH_CARD"] = 1000
+    backend.run.tags = ["tag_holo", "tag_foil"]
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert backend.run.tags == ["tag_holo", "tag_foil"]
+    assert len(env.frame.state.shop_consumables) == 1
+    (natural,) = env.frame.state.shop_jokers
+    assert (natural.center_key, natural.edition, natural.price) == ("j_space", "Foil", 7)
+
+    env.restore(env.serialize())
+    env.step(EnvAction.from_alias("REROLL_SHOP"))
+    assert backend.run.tags == []
+    assert [
+        (item.center_key, item.edition, item.price)
+        for item in env.frame.state.shop_jokers
+    ] == [("j_credit_card", "Holographic", 0), ("j_gift", "Foil", 0)]
+
+
 def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)

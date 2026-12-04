@@ -19,6 +19,12 @@ if TYPE_CHECKING:
     from games.balatro.env.transition import HeadlessRunState
 
 JUGGLE_HAND_SIZE = 3
+SHOP_EDITION_TAGS = {
+    "tag_foil": "Foil",
+    "tag_holo": "Holographic",
+    "tag_polychrome": "Polychrome",
+    "tag_negative": "Negative",
+}
 
 
 @dataclass(frozen=True)

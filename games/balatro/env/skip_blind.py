@@ -20,7 +20,9 @@ from games.balatro.env.boss_selection import (
 )
 from games.balatro.env.observation_encoding import MAX_HAND_CARDS, MAX_SHOP_VOUCHERS
 from games.balatro.env.shop_joker_generation import apply_top_up_exact
-from games.balatro.env.tag_selection import JUGGLE_HAND_SIZE, TagProfileState, acquire_double_tag
+from games.balatro.env.tag_selection import (
+    JUGGLE_HAND_SIZE, SHOP_EDITION_TAGS, TagProfileState, acquire_double_tag,
+)
 from games.balatro.hand import PokerHand, increase_hand_level
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
@@ -91,7 +93,7 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
     tag_key = getattr(state.blind, "tag_key", None)
     deferred = {
         "tag_investment", "tag_juggle", "tag_d_six", "tag_coupon", "tag_voucher",
-        "tag_uncommon", "tag_rare",
+        "tag_uncommon", "tag_rare", *SHOP_EDITION_TAGS,
     }
     if tag_key not in deferred | {"tag_double", "tag_orbital", "tag_boss", "tag_top_up"} | SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
