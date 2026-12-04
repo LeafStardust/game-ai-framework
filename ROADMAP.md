@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Orbital Tag target generation and retention. Verify the seeded target
-streams and timing for Small and Big Blinds, including rerolls and Double
-copies. Reuse the existing Tag, blind progression, and hand-level owners.
-Keep unknown targets unavailable and training paused.
+Audit Buffoon Tag's free Mega Buffoon Pack against the existing headless pack
+owner. Verify opening timing, variant authority, pick count, and Double copies.
+Keep unsupported pack paths unavailable and training paused.
+
+Orbital target generation is held for runtime ordering authority. Vanilla
+builds the visible-hand pool with Lua `pairs` and caches a draw from the
+shared `orbital` stream by Ante and blind type when building the blind-choice
+UI, even for choices without an Orbital Tag. A run seed alone does not
+establish the pool order. The retained-target path remains verified and
+unknown targets stay outside the action mask.
 
 Foil, Holographic, Polychrome, and Negative Tag offers are verified. Each
 copy applies to an eligible unedited Joker, including a forced-rarity
@@ -189,6 +195,8 @@ seeded lifecycle fixtures were kept on their original decision paths.
 
 ## Held work
 
+- Orbital target generation requires authoritative runtime pool order and
+  blind-choice cache timing before headless seeded generation can be enabled.
 - Money Tree live parity remains on hold.
 - Training remains paused. If training is explicitly resumed for a short
   comparison, use eight batches per setup.
