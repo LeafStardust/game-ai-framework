@@ -22,16 +22,16 @@ from games.balatro.consumable import PlanetCard
 from games.balatro.tarots import Fool
 
 
-def _play_run(*, seed="R4-PLAY", requirement=9999, hands_remaining=4, enhancement=None):
+def _play_run(*, seed="R4-PLAY", requirement=9999, hands_remaining=4, enhancement=None, edition=None):
     state = BalatroState()
     state.deck_name = "RED"
     state.stake_name = "WHITE"
     state.phase = "DRAW_TO_HAND"
     state.blind = Blind(BlindType.SMALL, requirement)
     state.hands_remaining = hands_remaining
-    if enhancement is not None:
-        for card in state.deck:
-            card.enhancement = enhancement
+    for card in state.deck:
+        card.enhancement = enhancement
+        card.edition = edition
     run = HeadlessRunState(public=state, seed=seed)
     return deal_supported_round_start(run)
 
@@ -51,6 +51,23 @@ def test_env_r4_deals_and_scores_enhanced_high_card(enhancement, extra_chips, mu
     result = apply_supported_ordinary_play(run, (0,))
     assert result.public.score == (5 + BalatroScorer.RANK_CHIPS[selected.rank] + extra_chips) * mult
     assert result.public.discard_pile[-1].enhancement == enhancement
+
+
+@pytest.mark.parametrize(("edition", "extra_chips", "extra_mult"), [
+    ("Foil", 50, 0), ("Holographic", 0, 10),
+])
+def test_env_r4_deals_and_scores_playing_card_editions(edition, extra_chips, extra_mult):
+    run = _play_run(enhancement="Bonus", edition=edition)
+    selected = run.public.hand[0]
+    chips = BalatroScorer.RANK_CHIPS[selected.rank] + 30 + extra_chips
+    result = apply_supported_ordinary_play(run, (0,))
+    assert result.public.score == (5 + chips) * (1 + extra_mult)
+    assert result.public.discard_pile[-1].edition == edition
+
+    # Exercise the scorer's repeat path independently of headless seal admission.
+    selected.seal = "Red"
+    repeated = BalatroScorer().score(PokerHand.HIGH_CARD, cards=[selected], include_card_chips=True)
+    assert (repeated.chips, repeated.mult) == (5 + 2 * chips, 1 + 2 * extra_mult)
 
 
 def test_env_r4_flash_card_scores_stored_mult_without_changing_it():
@@ -252,7 +269,7 @@ def test_env_r4_ordinary_play_final_hand_failure_enters_game_over_without_redraw
     "field, value",
     [
         ("enhancement", "Lucky"),
-        ("edition", "Foil"),
+        ("edition", "Polychrome"),
         ("seal", "Red"),
         ("permanent_bonus", 1),
         ("debuffed", True),

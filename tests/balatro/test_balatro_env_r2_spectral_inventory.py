@@ -187,11 +187,15 @@ def test_env_r2_sixth_sense_scores_then_removes_six_and_respects_spectral_room(f
     assert len(run.public.owned_deck) == 52
 
 
-@pytest.mark.parametrize(("enhancement", "score"), [("Bonus", 41), ("Mult", 55)])
-def test_env_r2_dna_copies_enhanced_six_before_sixth_sense_removes_source(enhancement, score):
+@pytest.mark.parametrize(("enhancement", "edition", "score"), [
+    ("Bonus", None, 41), ("Mult", None, 55),
+    (None, "Foil", 61), (None, "Holographic", 121),
+])
+def test_env_r2_dna_copies_modified_six_before_sixth_sense_removes_source(enhancement, edition, score):
     run = _sixth_sense_dealt_run()
     source = run.public.hand[3]
     source.enhancement = enhancement
+    source.edition = edition
     dna = DNAJoker()
     dna.center = "j_dna"
     run.public.jokers.append(dna)
@@ -202,6 +206,7 @@ def test_env_r2_dna_copies_enhanced_six_before_sixth_sense_removes_source(enhanc
     assert result.removed_base_six_suits == ("Hearts",)
     copied = result.require_playing_card_order()[-1]
     assert (copied.rank, copied.suit, copied.enhancement) == ("6", "Hearts", enhancement)
+    assert copied.edition == edition
     assert any(card is copied for card in result.public.hand)
     assert result.public.consumables == [GeneratedHeldSpectral("c_ouija", 4)]
 

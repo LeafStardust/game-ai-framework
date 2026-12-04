@@ -6,6 +6,7 @@ from games.balatro.card import BalatroCard
 from games.balatro.env.boss_debuffs import require_pillar_history_debuff_state
 from games.balatro.env.card_order import (
     MAX_DNA_DECK_CARDS,
+    EXACT_PLAYING_CARD_EDITIONS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
 )
@@ -32,7 +33,7 @@ def append_dna_copy(run: HeadlessRunState, source: BalatroCard) -> BalatroCard:
         raise HeadlessTransitionError("DNA requires a retained deck within its copy bound")
     if (
         source.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
-        or source.edition is not None
+        or source.edition not in EXACT_PLAYING_CARD_EDITIONS
         or source.seal is not None
         or source.permanent_bonus != 0
         or source.forced_selection

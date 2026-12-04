@@ -4,6 +4,7 @@ from games.balatro.card import BalatroCard
 from games.balatro.env.boss_debuffs import require_pillar_history_debuff_state
 from games.balatro.env.card_order import (
     BASE_DECK_CARD_COUNT,
+    EXACT_PLAYING_CARD_EDITIONS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
 )
@@ -25,7 +26,7 @@ def remove_played_six(run: HeadlessRunState, source: BalatroCard) -> None:
         or run.played_pile[0] is not source
         or source.rank != "6"
         or source.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
-        or source.edition is not None
+        or source.edition not in EXACT_PLAYING_CARD_EDITIONS
         or source.seal is not None
         or source.permanent_bonus != 0
         or source.forced_selection
