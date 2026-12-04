@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`34ee8c73`.
+`da82a09a`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 34ee8c73. GitHub Actions run 47309364340
-  logged 4,067 passed and 1,621 deselected.
+- Last verified implementation: da82a09a. GitHub Actions run 47353059031
+  logged 4,075 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Bonus and Mult playing-card enhancements end to end. Verify that the
-canonical deal, play, scoring, and Boss owners preserve their exact effects.
-Admit their Standard Pack picks only after those paths are covered. Keep
-unsupported combinations unavailable and training paused.
+Audit Foil and Holographic playing-card editions end to end. Verify per-card
+scoring and retriggers, Boss debuffs, dealing, and acquisition. Admit Standard
+Pack picks only after those paths are covered. Keep unsupported combinations
+unavailable and training paused.
+
+Bonus and Mult are verified for unsealed, unedited Standard Pack picks and
+headless deal and play. They add 30 chips or 4 Mult when scored and are
+suppressed on Boss-debuffed cards. DNA and Sixth Sense preserve the copy and
+removal outcomes. CI run `47353059031` logged 4,075 passed and 1,621 deselected.
 
 Standard Tag opens the fixed free Mega Standard Pack. Each copy offers five
 cards and two picks, and Double copies open sequentially. Supported Base
