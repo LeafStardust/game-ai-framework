@@ -16,6 +16,7 @@ from games.balatro.hand import PokerHand
 from games.balatro.hand_evaluator import HandEvaluator
 from games.balatro.jokers.shortcut import ShortcutJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
+from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.scoring import BalatroScorer
 from games.balatro.state import BalatroState
 from games.balatro.consumable import PlanetCard
@@ -68,6 +69,23 @@ def test_env_r4_deals_and_scores_playing_card_editions(edition, extra_chips, ext
     selected.seal = "Red"
     repeated = BalatroScorer().score(PokerHand.HIGH_CARD, cards=[selected], include_card_chips=True)
     assert (repeated.chips, repeated.mult) == (5 + 2 * chips, 1 + 2 * extra_mult)
+
+
+def test_env_r4_polychrome_mult_resolves_before_joker_addition_and_on_each_trigger():
+    run = _play_run(enhancement="Mult", edition="Polychrome")
+    joker = FlatMultJoker()
+    joker.center = "j_joker"
+    run.public.jokers = [joker]
+    selected = run.public.hand[0]
+    rank_chips = BalatroScorer.RANK_CHIPS[selected.rank]
+
+    result = apply_supported_ordinary_play(run, (0,))
+    assert result.public.score == int((5 + rank_chips) * 11.5)
+    assert result.public.discard_pile[-1].edition == "Polychrome"
+
+    selected.seal = "Red"
+    repeated = BalatroScorer().score(PokerHand.HIGH_CARD, cards=[selected], include_card_chips=True)
+    assert (repeated.chips, repeated.mult) == (5 + 2 * rank_chips, 17.25)
 
 
 def test_env_r4_flash_card_scores_stored_mult_without_changing_it():
@@ -269,7 +287,7 @@ def test_env_r4_ordinary_play_final_hand_failure_enters_game_over_without_redraw
     "field, value",
     [
         ("enhancement", "Lucky"),
-        ("edition", "Polychrome"),
+        ("edition", "Negative"),
         ("seal", "Red"),
         ("permanent_bonus", 1),
         ("debuffed", True),

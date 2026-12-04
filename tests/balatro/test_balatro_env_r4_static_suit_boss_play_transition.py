@@ -91,7 +91,7 @@ def test_env_r4_static_suit_boss_suppresses_enhancement_effects(enhancement):
     assert result.public.discard_pile[-1].enhancement == enhancement
 
 
-@pytest.mark.parametrize("edition", ["Foil", "Holographic"])
+@pytest.mark.parametrize("edition", ["Foil", "Holographic", "Polychrome"])
 def test_env_r4_static_suit_boss_suppresses_playing_card_editions(edition):
     run = _static_suit_run("The Head", seed="R4-The Head-0", edition=edition)
     index = next(index for index, card in enumerate(run.public.hand) if card.debuffed)
