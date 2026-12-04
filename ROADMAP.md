@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`e1417cf0`.
+`023be5fc`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: e1417cf0. GitHub Actions run 47371546186
-  logged 4,087 passed and 1,621 deselected.
+- Last verified implementation: 023be5fc. GitHub Actions run 47377274443
+  logged 4,091 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit the Steel enhancement end to end. Verify held-card scoring order,
-Boss debuffs, deal and redraw, and existing copy and removal callbacks.
-Admit Standard Pack picks after those paths are covered. Keep unsupported
-combinations unavailable and training paused.
+Audit Red Seal end to end. Verify played and held retriggers, Gold-card
+payouts, Boss debuffs, deck lifecycle, and Standard Pack acquisition.
+Keep unsupported seal combinations unavailable and training paused.
+
+Steel is verified for unsealed Standard Pack picks, deal and redraw, and
+held-card scoring in hand order, including Raised Fist and Boss debuffs.
+DNA copies the enhancement and Sixth Sense removes the original six.
+CI run `47377274443` logged 4,091 passed and 1,621 deselected.
 
 Playing-card Polychrome is verified for unsealed Standard Pack picks,
 headless deal and play, Boss debuffs, DNA, and Sixth Sense. The scorer
