@@ -100,6 +100,15 @@ def test_env_r4_static_suit_boss_suppresses_playing_card_editions(edition):
     assert result.public.discard_pile[-1].edition == edition
 
 
+def test_env_r4_static_suit_boss_disables_only_debuffed_held_steel():
+    run = _static_suit_run("The Head", seed="R4-The Head-0", enhancement="Steel")
+    index = next(index for index, card in enumerate(run.public.hand) if card.debuffed)
+    active_held = sum(not card.debuffed for card in run.public.hand)
+    assert 0 < active_held < len(run.public.hand) - 1
+    result = apply_supported_ordinary_play(run, (index,))
+    assert result.public.score == int(5 * 1.5 ** active_held)
+
+
 def test_env_r4_static_suit_boss_clean_card_keeps_ordinary_rank_chips():
     run = _run_with_debuffed_hand_card("The Head")
     selected_index = next(

@@ -2499,6 +2499,7 @@ def test_env_ppo_standard_tag_retains_two_picks_and_queues_its_double():
     (36, 1, "Bonus", None), (6, 3, "Mult", None),
     (4, 4, None, "Foil"), (9, 4, None, "Holographic"),
     ("POLY-11", 3, None, "Polychrome"),
+    (3, 0, "Steel", None),
 ])
 def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement, edition):
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())

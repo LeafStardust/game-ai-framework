@@ -17,6 +17,7 @@ from games.balatro.hand_evaluator import HandEvaluator
 from games.balatro.jokers.shortcut import ShortcutJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
+from games.balatro.jokers.raised_fist import RaisedFistJoker
 from games.balatro.scoring import BalatroScorer
 from games.balatro.state import BalatroState
 from games.balatro.consumable import PlanetCard
@@ -86,6 +87,24 @@ def test_env_r4_polychrome_mult_resolves_before_joker_addition_and_on_each_trigg
     selected.seal = "Red"
     repeated = BalatroScorer().score(PokerHand.HIGH_CARD, cards=[selected], include_card_chips=True)
     assert (repeated.chips, repeated.mult) == (5 + 2 * rank_chips, 17.25)
+
+
+def test_env_r4_steel_resolves_in_held_card_order_before_redraw():
+    run = _play_run(seed="R4-RAISED-FIST", enhancement="Steel")
+    joker = RaisedFistJoker()
+    joker.center = "j_raised_fist"
+    run.public.jokers = [joker]
+    selected, *held = run.public.hand
+    lowest = RaisedFistJoker.lowest_held_target(held)
+    index = next(i for i, card in enumerate(held) if card is lowest)
+    rank_chips = BalatroScorer.RANK_CHIPS[lowest.rank]
+    expected_mult = 1.5 ** len(held) + 2 * rank_chips * 1.5 ** (len(held) - index - 1)
+
+    result = apply_supported_ordinary_play(run, (0,))
+    assert result.public.score == int((5 + BalatroScorer.RANK_CHIPS[selected.rank]) * expected_mult)
+    assert len(result.public.hand) == 8
+    assert all(card.enhancement == "Steel" for card in result.public.hand)
+    assert result.public.discard_pile[-1].enhancement == "Steel"
 
 
 def test_env_r4_flash_card_scores_stored_mult_without_changing_it():
