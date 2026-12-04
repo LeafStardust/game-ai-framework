@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`36c5b598`.
+`3c0b93ff`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 36c5b598. GitHub Actions run 47388567408
-  logged 4,095 passed and 1,621 deselected.
+- Last verified implementation: 3c0b93ff. GitHub Actions run 47392309513
+  logged 4,099 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Gold Seal end to end. Implement the scored-card cash payout in its
-canonical owner and verify Boss debuffs, retriggers, interest timing,
-and Standard Pack acquisition. Keep unsupported combinations unavailable
-and training paused.
+Audit Blue Seal end to end. Verify held-card Planet creation from the last
+played hand, consumable capacity and retriggers, Boss debuffs, and both
+cash-out paths. Admit Standard Pack acquisition after those paths are exact.
+Keep unsupported combinations unavailable and training paused.
+
+Gold Seal is verified for Standard Pack acquisition and pays $3 per scored
+trigger. Debuffed and non-scoring cards pay nothing. The queued payment
+settles after hand scoring and before cash-out interest.
+CI run `47392309513` logged 4,099 passed and 1,621 deselected.
 
 Red Seal is verified for Standard Pack acquisition, played-card edition
 retriggers, held Steel and Gold effects, Boss debuffs, and deck lifecycle.
