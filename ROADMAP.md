@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`0ace1184`.
+`dcc7b880`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 0ace1184. GitHub Actions run 47275281292
-  logged 4,063 passed and 1,621 deselected.
+- Last verified implementation: dcc7b880. GitHub Actions run 47294935467
+  logged 4,065 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,11 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement the Mega Standard Pack offer generator first. Verify the seeded
-Base/Enhanced choice, enhancement and card identity, edition, and seal
-streams for all five offers. Keep Standard Tag unavailable until all five
-offers can be observed and acted on and the two-pick transition owns deck
-insertion and pack return. Keep training paused.
+Add public observation and action support for all five Standard Pack offers.
+Append the card features and fifth pick to the existing schema prefixes.
+Verify face-up identity and modifiers, slot order, and fail-closed capacity.
+Keep Standard Tag unavailable until the two-pick transition owns permanent
+deck insertion and pack return. Keep training paused.
+
+Mega Standard offer generation is verified for Red Deck / White Stake.
+It produces five seeded Base or Enhanced cards with rank, suit, edition,
+and seal, using the voucher-adjusted edition rate and excluding Negative.
+CI run `47294935467` logged 4,065 passed and 1,621 deselected.
 
 The remaining pack Tag entry audit found:
 
