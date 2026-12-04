@@ -56,7 +56,7 @@ def test_env_o_schema_is_versioned_fixed_and_ordered():
     assert PUBLIC_OBSERVATION_SCHEMA.version == PUBLIC_OBSERVATION_VERSION
     assert encoded.schema_version == PUBLIC_OBSERVATION_VERSION
     assert encoded.shape == PUBLIC_OBSERVATION_SCHEMA.shape
-    assert encoded.shape == (3357,)
+    assert encoded.shape == (3373,)
     assert PUBLIC_OBSERVATION_SCHEMA.feature_names[:5] == (
         "frame.status", "frame.owner", "state.phase", "state.money", "state.ante"
     )
@@ -64,6 +64,25 @@ def test_env_o_schema_is_versioned_fixed_and_ordered():
     assert _at(encoded, "state.blind.requirement") == 300.0
     assert _at(encoded, "hand.0.rank") == 13.0
     assert _at(encoded, "jokers.0.present") == 1.0
+
+
+def test_env_o_mega_buffoon_choices_append_to_v10_prefix():
+    frame = _frame()
+    frame.state.phase = "BUFFOON_PACK"
+    options = tuple(
+        GeneratedShopJokerItem(key, 1, 4, None, 4)
+        for key in ("j_joker", "j_jolly", "j_zany", "j_mad")
+    )
+    two = replace(frame, pack_choices=options[:2], pack_choices_remaining=2)
+    four = replace(two, pack_choices=options)
+
+    short = two.encoded_observation()
+    full = four.encoded_observation()
+    assert full.values[:3357] == short.values[:3357]
+    assert short.values[3357:] == (0.0,) * 16
+    for slot, item in enumerate(options):
+        assert _at(full, f"pack.jokers.{slot}.present") == 1.0
+        assert _at(full, f"pack.jokers.{slot}.center") == JOKER_CENTER_KEYS.index(item.center_key) + 1
 
 
 def test_env_o_tag_features_preserve_the_legacy_prefix():
@@ -127,8 +146,8 @@ def test_env_o_v6_encodes_held_spectral_identity_in_existing_slots():
 
     encoded = encode_public_observation(frame)
 
-    assert encoded.shape == (3357,)
-    assert encoded.schema_version == "balatro-red-white-public-observation-v10"
+    assert encoded.shape == (3373,)
+    assert encoded.schema_version == "balatro-red-white-public-observation-v11"
     assert _at(encoded, "consumables.0.category") == 3.0
     assert _at(encoded, "consumables.0.center") == 35 + VANILLA_SPECTRAL_CENTER_ORDER.index("c_cryptid")
 

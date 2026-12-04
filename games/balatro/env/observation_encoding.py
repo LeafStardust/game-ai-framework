@@ -28,8 +28,9 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v10"
-MAX_OBSERVED_BUFFOON_CHOICES = 2
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v11"
+MAX_OBSERVED_BUFFOON_CHOICES = 4
+_LEGACY_BUFFOON_CHOICES = 2
 
 PHASES = (
     "ROUND_START", "BLIND_SELECT", "DRAW_TO_HAND", "SELECTING_HAND", "SHOP",
@@ -178,10 +179,14 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(f"pool.voucher.{key}" for key in VOUCHER_KEYS)
     names.extend(_slot_names("owned_deck", MAX_OWNED_CARDS, _CARD_FIELDS, start=_LEGACY_DECK_SLOTS))
     names.extend(_slot_names("discard", MAX_DISCARD_CARDS, _CARD_FIELDS, start=_LEGACY_DECK_SLOTS))
-    names.extend(_slot_names("pack.jokers", MAX_OBSERVED_BUFFOON_CHOICES, _SHOP_ITEM_FIELDS))
+    names.extend(_slot_names("pack.jokers", _LEGACY_BUFFOON_CHOICES, _SHOP_ITEM_FIELDS))
     names.extend(("pack.choices_remaining", "tags.pending_double_count"))
     names.extend(("tags.pending_investment_count", "tags.offered_payout.present", "tags.offered_payout"))
     names.extend(_slot_names("shop.vouchers", MAX_SHOP_VOUCHERS, _SHOP_ITEM_FIELDS, start=1))
+    names.extend(_slot_names(
+        "pack.jokers", MAX_OBSERVED_BUFFOON_CHOICES, _SHOP_ITEM_FIELDS,
+        start=_LEGACY_BUFFOON_CHOICES,
+    ))
     return tuple(names)
 
 
@@ -510,10 +515,12 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     )
     values.extend(owned[legacy_card_width:])
     values.extend(discard[legacy_card_width:])
-    values.extend(_fixed_shop(
+    pack = _fixed_shop(
         list(frame.pack_choices), MAX_OBSERVED_BUFFOON_CHOICES, "pack.jokers",
         JOKER_CENTER_KEYS, "JOKER",
-    ))
+    )
+    legacy_pack_width = _LEGACY_BUFFOON_CHOICES * len(_SHOP_ITEM_FIELDS)
+    values.extend(pack[:legacy_pack_width])
     values.extend((float(frame.pack_choices_remaining), float(frame.pending_double_tags)))
     payout = frame.offered_tag_payout
     values.extend((
@@ -522,6 +529,7 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         float(payout if payout is not None else 0),
     ))
     values.extend(vouchers[len(_SHOP_ITEM_FIELDS):])
+    values.extend(pack[legacy_pack_width:])
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")
