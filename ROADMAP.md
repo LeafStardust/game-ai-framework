@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`bfbd65b6`.
+`e1417cf0`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: bfbd65b6. GitHub Actions run 47357869124
-  logged 4,083 passed and 1,621 deselected.
+- Last verified implementation: e1417cf0. GitHub Actions run 47371546186
+  logged 4,087 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Polychrome playing-card editions end to end. Verify multiplicative
-ordering with later additive effects, per-card retriggers, Boss debuffs,
-dealing, and acquisition. Admit Standard Pack picks only after those paths
-are covered. Keep unsupported combinations unavailable and training paused.
+Audit the Steel enhancement end to end. Verify held-card scoring order,
+Boss debuffs, deal and redraw, and existing copy and removal callbacks.
+Admit Standard Pack picks after those paths are covered. Keep unsupported
+combinations unavailable and training paused.
+
+Playing-card Polychrome is verified for unsealed Standard Pack picks,
+headless deal and play, Boss debuffs, DNA, and Sixth Sense. The scorer
+applies ×1.5 on each valid scoring trigger before later additive effects.
+CI run `47371546186` logged 4,087 passed and 1,621 deselected.
 
 Foil and Holographic playing cards are verified for unsealed Standard Pack
 picks with admitted enhancements, headless deal and play, and Boss debuffs.
