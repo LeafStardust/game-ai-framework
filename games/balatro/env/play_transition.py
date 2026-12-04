@@ -76,6 +76,7 @@ from games.balatro.jokers.runner import RunnerJoker
 from games.balatro.env.dna_copy import append_dna_copy
 from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
+    EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
 )
@@ -153,7 +154,7 @@ def _require_plain_base_cards(
         if (
             card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
             or card.edition not in EXACT_PLAYING_CARD_EDITIONS
-            or card.seal is not None
+            or card.seal not in EXACT_PLAYING_CARD_SEALS
             or card.permanent_bonus != 0
             or card.forced_selection
         ):

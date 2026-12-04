@@ -19,6 +19,7 @@ from __future__ import annotations
 from games.balatro.card import BalatroCard
 from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
+    EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
 )
@@ -78,7 +79,7 @@ def _can_infer_base_original_suit_nominals(
             or (allow_modifiers and card.enhancement in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS)
         )
         and (card.edition is None or (allow_modifiers and card.edition in EXACT_PLAYING_CARD_EDITIONS))
-        and card.seal is None
+        and (card.seal is None or (allow_modifiers and card.seal in EXACT_PLAYING_CARD_SEALS))
         and card.permanent_bonus == 0
         and not card.forced_selection
         and card.original_suit_nominal is None

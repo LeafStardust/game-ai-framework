@@ -24,7 +24,10 @@ from games.balatro.consumable import PlanetCard
 from games.balatro.tarots import Fool
 
 
-def _play_run(*, seed="R4-PLAY", requirement=9999, hands_remaining=4, enhancement=None, edition=None):
+def _play_run(
+    *, seed="R4-PLAY", requirement=9999, hands_remaining=4,
+    enhancement=None, edition=None, seal=None,
+):
     state = BalatroState()
     state.deck_name = "RED"
     state.stake_name = "WHITE"
@@ -34,6 +37,7 @@ def _play_run(*, seed="R4-PLAY", requirement=9999, hands_remaining=4, enhancemen
     for card in state.deck:
         card.enhancement = enhancement
         card.edition = edition
+        card.seal = seal
     run = HeadlessRunState(public=state, seed=seed)
     return deal_supported_round_start(run)
 
@@ -66,7 +70,7 @@ def test_env_r4_deals_and_scores_playing_card_editions(edition, extra_chips, ext
     assert result.public.score == (5 + chips) * (1 + extra_mult)
     assert result.public.discard_pile[-1].edition == edition
 
-    # Exercise the scorer's repeat path independently of headless seal admission.
+    # Check the edition on both scoring triggers.
     selected.seal = "Red"
     repeated = BalatroScorer().score(PokerHand.HIGH_CARD, cards=[selected], include_card_chips=True)
     assert (repeated.chips, repeated.mult) == (5 + 2 * chips, 1 + 2 * extra_mult)
@@ -105,6 +109,18 @@ def test_env_r4_steel_resolves_in_held_card_order_before_redraw():
     assert len(result.public.hand) == 8
     assert all(card.enhancement == "Steel" for card in result.public.hand)
     assert result.public.discard_pile[-1].enhancement == "Steel"
+
+
+def test_env_r4_red_seal_repeats_played_edition_and_held_steel_before_redraw():
+    run = _play_run(requirement=999_999, enhancement="Steel", edition="Foil", seal="Red")
+    selected = run.public.hand[0]
+    rank_chips = BalatroScorer.RANK_CHIPS[selected.rank]
+    active_held = len(run.public.hand) - 1
+    result = apply_supported_ordinary_play(run, (0,))
+    assert result.public.score == int((5 + 2 * (rank_chips + 50)) * 1.5 ** (2 * active_held))
+    assert len(result.public.hand) == 8
+    assert all(card.seal == "Red" for card in result.public.hand)
+    assert result.public.discard_pile[-1].seal == "Red"
 
 
 def test_env_r4_flash_card_scores_stored_mult_without_changing_it():
@@ -307,7 +323,7 @@ def test_env_r4_ordinary_play_final_hand_failure_enters_game_over_without_redraw
     [
         ("enhancement", "Lucky"),
         ("edition", "Negative"),
-        ("seal", "Red"),
+        ("seal", "Blue"),
         ("permanent_bonus", 1),
         ("debuffed", True),
         ("forced_selection", True),

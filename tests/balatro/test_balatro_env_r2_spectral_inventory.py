@@ -187,17 +187,20 @@ def test_env_r2_sixth_sense_scores_then_removes_six_and_respects_spectral_room(f
     assert len(run.public.owned_deck) == 52
 
 
-@pytest.mark.parametrize(("enhancement", "edition", "score"), [
-    ("Bonus", None, 41), ("Mult", None, 55),
-    (None, "Foil", 61), (None, "Holographic", 121),
-    (None, "Polychrome", 16),
-    ("Steel", None, 16),
+@pytest.mark.parametrize(("enhancement", "edition", "seal", "score"), [
+    ("Bonus", None, None, 41), ("Mult", None, None, 55),
+    (None, "Foil", None, 61), (None, "Holographic", None, 121),
+    (None, "Polychrome", None, 16),
+    ("Steel", None, None, 16), ("Steel", None, "Red", 38),
 ])
-def test_env_r2_dna_copies_modified_six_before_sixth_sense_removes_source(enhancement, edition, score):
+def test_env_r2_dna_copies_modified_six_before_sixth_sense_removes_source(
+    enhancement, edition, seal, score,
+):
     run = _sixth_sense_dealt_run()
     source = run.public.hand[3]
     source.enhancement = enhancement
     source.edition = edition
+    source.seal = seal
     dna = DNAJoker()
     dna.center = "j_dna"
     run.public.jokers.append(dna)
@@ -209,6 +212,7 @@ def test_env_r2_dna_copies_modified_six_before_sixth_sense_removes_source(enhanc
     copied = result.require_playing_card_order()[-1]
     assert (copied.rank, copied.suit, copied.enhancement) == ("6", "Hearts", enhancement)
     assert copied.edition == edition
+    assert copied.seal == seal
     assert any(card is copied for card in result.public.hand)
     assert result.public.consumables == [GeneratedHeldSpectral("c_ouija", 4)]
 

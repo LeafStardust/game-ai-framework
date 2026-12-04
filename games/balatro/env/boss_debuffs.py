@@ -19,6 +19,7 @@ from __future__ import annotations
 from games.balatro.env.card_order import (
     BASE_DECK_CARD_COUNT,
     EXACT_PLAYING_CARD_EDITIONS,
+    EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
 )
@@ -52,7 +53,7 @@ def _require_exact_base_permanent_cards(
         card.live_id is not None
         or card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
         or card.edition not in EXACT_PLAYING_CARD_EDITIONS
-        or card.seal is not None
+        or card.seal not in EXACT_PLAYING_CARD_SEALS
         or card.permanent_bonus != 0
         or card.forced_selection
         or card.original_suit_nominal is not None

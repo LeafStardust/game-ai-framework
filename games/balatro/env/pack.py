@@ -15,6 +15,7 @@ from games.balatro.card import BalatroCard
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
+    EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     MAX_DNA_DECK_CARDS,
     has_bounded_base_copy_order,
@@ -282,7 +283,7 @@ def _validate_standard_pick(run: HeadlessRunState, index: int) -> None:
     if (
         type(card) is not BalatroCard
         or card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
-        or card.edition not in EXACT_PLAYING_CARD_EDITIONS or card.seal is not None or card.face_down
+        or card.edition not in EXACT_PLAYING_CARD_EDITIONS or card.seal not in EXACT_PLAYING_CARD_SEALS or card.face_down
         or card.debuffed or card.forced_selection or card.permanent_bonus != 0
     ):
         raise HeadlessTransitionError("Standard Pack card modifiers are not fully owned")

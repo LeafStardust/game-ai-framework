@@ -2495,13 +2495,13 @@ def test_env_ppo_standard_tag_retains_two_picks_and_queues_its_double():
     assert len(backend.run.require_playing_card_order()) == 55
 
 
-@pytest.mark.parametrize(("seed", "slot", "enhancement", "edition"), [
-    (36, 1, "Bonus", None), (6, 3, "Mult", None),
-    (4, 4, None, "Foil"), (9, 4, None, "Holographic"),
-    ("POLY-11", 3, None, "Polychrome"),
-    (3, 0, "Steel", None),
+@pytest.mark.parametrize(("seed", "slot", "enhancement", "edition", "seal"), [
+    (36, 1, "Bonus", None, None), (6, 3, "Mult", None, None),
+    (4, 4, None, "Foil", None), (9, 4, None, "Holographic", None),
+    ("POLY-11", 3, None, "Polychrome", None),
+    (3, 0, "Steel", None, None), (12, 1, None, None, "Red"),
 ])
-def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement, edition):
+def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement, edition, seal):
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)
     env.reset(seed=seed)
@@ -2513,14 +2513,17 @@ def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement,
     env.step(EnvAction.from_alias("SKIP_BLIND"))
     assert env.frame.pack_choices[slot].enhancement == enhancement
     assert env.frame.pack_choices[slot].edition == edition
+    assert env.frame.pack_choices[slot].seal == seal
     env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": slot}))
     env.step(EnvAction.from_alias("SKIP_PACK"))
     env.restore(env.serialize())
     assert backend.run.require_playing_card_order()[-1].enhancement == enhancement
     assert backend.run.require_playing_card_order()[-1].edition == edition
+    assert backend.run.require_playing_card_order()[-1].seal == seal
     env.step(EnvAction.from_alias("SELECT_BLIND"))
     assert backend.run.require_playing_card_order()[-1].enhancement == enhancement
     assert backend.run.require_playing_card_order()[-1].edition == edition
+    assert backend.run.require_playing_card_order()[-1].seal == seal
 
 
 def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
