@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`da82a09a`.
+`bfbd65b6`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: da82a09a. GitHub Actions run 47353059031
-  logged 4,075 passed and 1,621 deselected.
+- Last verified implementation: bfbd65b6. GitHub Actions run 47357869124
+  logged 4,083 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Foil and Holographic playing-card editions end to end. Verify per-card
-scoring and retriggers, Boss debuffs, dealing, and acquisition. Admit Standard
-Pack picks only after those paths are covered. Keep unsupported combinations
-unavailable and training paused.
+Audit Polychrome playing-card editions end to end. Verify multiplicative
+ordering with later additive effects, per-card retriggers, Boss debuffs,
+dealing, and acquisition. Admit Standard Pack picks only after those paths
+are covered. Keep unsupported combinations unavailable and training paused.
+
+Foil and Holographic playing cards are verified for unsealed Standard Pack
+picks with admitted enhancements, headless deal and play, and Boss debuffs.
+The scorer applies +50 chips or +10 Mult per scoring trigger. DNA copies
+the edition and Sixth Sense still removes the original played six.
+CI run `47357869124` logged 4,083 passed and 1,621 deselected.
 
 Bonus and Mult are verified for unsealed, unedited Standard Pack picks and
 headless deal and play. They add 30 chips or 4 Mult when scored and are
