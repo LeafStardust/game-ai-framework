@@ -115,7 +115,7 @@ def test_env_r2_plant_rejects_preexisting_unknown_debuff_and_permanent_mutation(
     assert run.rng_snapshot() == before_rng
 
     run = _run()
-    run.public.deck[0].enhancement = "Bonus"
+    run.public.deck[0].enhancement = "Glass"
     before_rng = run.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="modified playing cards"):
         start_supported_plant(run)
