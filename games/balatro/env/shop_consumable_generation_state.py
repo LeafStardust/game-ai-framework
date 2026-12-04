@@ -16,6 +16,8 @@ by the authoritative observed records and are never guessed.
 
 from __future__ import annotations
 
+from copy import deepcopy
+
 from games.balatro.env.consumable_centers import vanilla_consumable_center_order
 from games.balatro.env.consumable_generation import poll_held_tarot_center
 from games.balatro.env.shop_consumable_items import (
@@ -27,6 +29,7 @@ from games.balatro.env.shop_pricing import vanilla_card_cost
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import expected_shop_discount_percent_for_vouchers
+from games.balatro.planets import PLANET_CARDS
 
 
 _REQUIRED_TYPES = ("Tarot", "Planet")
@@ -358,6 +361,40 @@ def generate_held_tarot(run: HeadlessRunState, *, key_append: str) -> HeadlessRu
     )
     pools["Tarot"] = [record for key, record in records.items() if key != center]
     next_run.public.consumable_generation_pools = pools
+    next_run.generation_discovery[center] = True
+    next_run.tag_profile_state = TagProfileState(profile.discovered_center_keys | {center})
+    return next_run
+
+
+def generate_held_planets_for_hand(
+    run: HeadlessRunState, hand_type: str, count: int,
+) -> HeadlessRunState:
+    """Create reserved forced-key Planets without a pool draw or duplicate check."""
+    state = run.public
+    prototype = next((card for card in PLANET_CARDS.values() if card.hand_type == hand_type), None)
+    if prototype is None:
+        raise HeadlessTransitionError("Blue Seal requires an exact last played hand")
+    center = _PLANET_NAME_TO_KEY[prototype.name]
+    profile = run.tag_profile_state
+    if (
+        profile is None or type(run.generated_center_discovered(center)) is not bool
+        or state.shop_inflation_observed is not True
+        or state.shop_discount_percent_observed is not True
+        or state.shop_discount_percent != expected_shop_discount_percent_for_vouchers(state)
+    ):
+        raise HeadlessTransitionError("Blue Seal requires exact Planet discovery and pricing authority")
+
+    price = vanilla_card_cost(
+        3, edition=None, inflation=state.shop_inflation, discount_percent=state.shop_discount_percent,
+    )
+    planets = [deepcopy(prototype) for _ in range(count)]
+    for planet in planets:
+        planet.center_key = center
+        planet.base_cost = 3
+        planet.price = price
+        planet.discovered = True
+    next_run = suppress_visible_shop_consumables_from_generation_pool(run, planets)
+    next_run.public.consumables.extend(planets)
     next_run.generation_discovery[center] = True
     next_run.tag_profile_state = TagProfileState(profile.discovered_center_keys | {center})
     return next_run

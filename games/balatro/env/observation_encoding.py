@@ -51,6 +51,7 @@ TAG_KEYS = tuple(sorted(ALL_TAG_KEYS))
 VOUCHER_KEYS = VANILLA_VOUCHER_CENTER_KEYS
 JOKER_CENTER_KEYS = tuple(center.key for center in VANILLA_JOKER_CENTERS)
 CONSUMABLE_CENTER_KEYS = (*VANILLA_TAROT_CENTER_ORDER, *VANILLA_PLANET_CENTER_ORDER)
+_PLANET_NAME_BY_CENTER = {f"c_{key.lower()}": card.name for key, card in PLANET_CARDS.items()}
 PACK_CENTER_KEYS = tuple(
     f"p_{family}_{size}_{variant}"
     for family in ("arcana", "celestial", "standard", "buffoon", "spectral")
@@ -456,7 +457,11 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         _index(state.boss_blind_only_hand, HAND_KEYS, "state.boss_blind_only_hand", optional=True),
         _index(state.round_most_played_hand, HAND_KEYS, "state.round_most_played_hand", optional=True),
         _index(state.last_played_hand, HAND_KEYS, "state.last_played_hand", optional=True),
-        _index(state.last_tarot_planet, tuple(TAROT_CARDS) + tuple(card.name for card in PLANET_CARDS.values()), "state.last_tarot_planet", optional=True),
+        _index(
+            _PLANET_NAME_BY_CENTER.get(state.last_tarot_planet, state.last_tarot_planet),
+            tuple(TAROT_CARDS) + tuple(_PLANET_NAME_BY_CENTER.values()),
+            "state.last_tarot_planet", optional=True,
+        ),
         _number(len(state.deck), "state.deck_remaining"),
         _number(state.hand_size, "state.hand_size"),
         _number(state.ectoplasm_hand_size_penalty, "state.ectoplasm_hand_size_penalty"),

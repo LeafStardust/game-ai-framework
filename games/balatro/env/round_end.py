@@ -150,6 +150,26 @@ def _held_gold_dollars(run: HeadlessRunState) -> int:
     )
 
 
+def apply_round_end_blue_seals(run: HeadlessRunState) -> HeadlessRunState:
+    """Reserve free slots for active Blue Seals and their Mime retriggers."""
+    from games.balatro.env.shop_consumable_generation_state import generate_held_planets_for_hand
+
+    state = run.public
+    seals = [card for card in state.hand if card.seal == "Blue" and not card.debuffed]
+    if not seals:
+        return run
+    if type(state.consumable_slots) is not int or state.consumable_slots < 0:
+        raise HeadlessTransitionError("Blue Seal requires exact consumable capacity")
+    room = state.consumable_slots - len(state.consumables)
+    if room <= 0:
+        return run
+    mime = sum(
+        type(joker) is MimeJoker and not getattr(joker, "debuffed", False)
+        for joker in state.jokers
+    )
+    return generate_held_planets_for_hand(run, state.last_played_hand, min(room, len(seals) * (1 + mime)))
+
+
 def apply_round_end_egg_growth(run: HeadlessRunState) -> None:
     from games.balatro.env.shop_pricing import reprice_held_egg
 
@@ -352,7 +372,7 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
 
     money += _held_gold_dollars(run)
     interest = _round_end_interest_dollars(run, money, interest_cap)
-    round_end_run = run.copy()
+    round_end_run = apply_round_end_blue_seals(run.copy())
     apply_round_end_egg_growth(round_end_run)
     round_end_run = apply_round_end_gros_michel_extinction(round_end_run)
     joker_dollars = _round_end_joker_dollars(round_end_run)

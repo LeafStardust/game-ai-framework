@@ -1493,6 +1493,62 @@ def test_env_ppo_sparse_terminal_reward_contract_is_exact():
         sparse_terminal_reward("LOSS")
 
 
+@pytest.mark.parametrize(("round_number", "count"), [(1, 2), (3, 1)])
+def test_env_ppo_blue_seals_create_and_use_last_hand_planets_after_cashout(round_number, count):
+    backend = PPOHeadlessBackend(_FiveCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=24)
+    backend.run.public.hand_levels["HIGH_CARD"] = 1000
+    backend.run.public.shop_inflation_observed = True
+    for _ in range(round_number - 1):
+        env.step(EnvAction.from_alias("SELECT_BLIND"))
+        env.step(EnvAction.from_alias("END_SHOP"))
+    for card in backend.run.require_playing_card_order():
+        card.seal = "Blue"
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    planets = env.frame.state.consumables
+    assert len({id(card) for card in planets}) == count
+    assert [card.center_key for card in planets] == ["c_pluto"] * count
+    assert backend.run.generated_center_discovered("c_pluto") is True
+    assert "c_pluto" not in {
+        record["key"] for record in env.frame.state.consumable_generation_pools["Planet"]
+    }
+    assert not any(key.startswith("Planetblusl") for key in backend.run.rng.nodes)
+    for expected in range(1001, 1001 + count):
+        env.step(EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0}))
+        assert env.frame.state.hand_levels["HIGH_CARD"] == expected
+        env.frame.encoded_observation()
+    assert "c_pluto" in {
+        record["key"] for record in env.frame.state.consumable_generation_pools["Planet"]
+    }
+
+
+@pytest.mark.parametrize(("debuffed", "slots", "expected"), [
+    (False, 2, 2), (True, 2, 1), (False, 1, 1), (False, 0, 0),
+])
+def test_env_ppo_blue_seal_mime_retriggers_respect_capacity(debuffed, slots, expected):
+    from games.balatro.env.round_end import apply_round_end_blue_seals
+    from games.balatro.jokers.mime import MimeJoker
+
+    run = pristine_red_white_reset(24)
+    run.public.shop_inflation_observed = True
+    run.public.last_played_hand = "PAIR"
+    run.public.consumable_slots = slots
+    cards = run.public.deck[:2]
+    for card in cards:
+        card.seal = "Blue"
+    cards[1].debuffed = True
+    run.public.hand = cards
+    mime = MimeJoker()
+    mime.debuffed = debuffed
+    run.public.jokers = [mime]
+
+    result = apply_round_end_blue_seals(run)
+    assert [planet.center_key for planet in result.public.consumables] == ["c_mercury"] * expected
+    assert run.public.consumables == []
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
 def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
     backend = PPOHeadlessBackend(_FiveCardTacticalPolicy())
     environment = BalatroHeadlessEnvironment(backend)
@@ -2501,6 +2557,7 @@ def test_env_ppo_standard_tag_retains_two_picks_and_queues_its_double():
     ("POLY-11", 3, None, "Polychrome", None),
     (3, 0, "Steel", None, None), (12, 1, None, None, "Red"),
     (4, 2, None, None, "Gold"),
+    (14, 0, None, None, "Blue"),
 ])
 def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement, edition, seal):
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())

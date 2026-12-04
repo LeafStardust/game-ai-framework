@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from games.balatro.actions import PLAY_CARDS, BalatroAction
 from games.balatro.boss_trigger import boss_blind_disabled_by_owned_jokers
+from games.balatro.env.card_order import EXACT_PLAYING_CARD_SEALS
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
@@ -142,7 +143,7 @@ def _apply_hook_forced_discards(
         raise HeadlessTransitionError("Hook candidate positions cannot contain duplicates")
 
     candidates = [state.hand[index] for index in candidate_hand_indices]
-    if any(getattr(card, "seal", None) is not None for card in candidates):
+    if any(getattr(card, "seal", None) not in EXACT_PLAYING_CARD_SEALS for card in candidates):
         raise HeadlessTransitionError(
             "Hook press-play with sealed discard candidates is not yet owned"
         )

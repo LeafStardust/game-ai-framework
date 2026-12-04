@@ -362,7 +362,7 @@ def test_env_r4_ordinary_play_final_hand_failure_enters_game_over_without_redraw
     [
         ("enhancement", "Lucky"),
         ("edition", "Negative"),
-        ("seal", "Blue"),
+        ("seal", "Purple"),
         ("permanent_bonus", 1),
         ("debuffed", True),
         ("forced_selection", True),

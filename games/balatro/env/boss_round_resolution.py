@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from games.balatro.env.blind_progression import (
+    BlindProgressionError,
     BlindProgressionState,
     finalize_won_round_progression,
 )
@@ -64,6 +65,8 @@ def resolve_supported_boss_round(
         raise TypeError("boss_selection must be BossSelectionState")
     if not isinstance(tag_profile, TagProfileState):
         raise TypeError("tag_profile must be TagProfileState")
+    if run.tag_profile_state is not None and run.tag_profile_state != tag_profile:
+        raise BlindProgressionError("explicit Tag profile conflicts with retained run authority")
 
     progressed_run, progressed_state = finalize_won_round_progression(
         run,
@@ -75,7 +78,7 @@ def resolve_supported_boss_round(
         paid_run,
         progressed_state,
         boss_selection,
-        tag_profile,
+        paid_run.tag_profile_state or tag_profile,
     )
 
     return BossRoundResolution(
