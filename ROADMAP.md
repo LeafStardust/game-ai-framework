@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`ce7f0ee2`.
+`0ace1184`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: ce7f0ee2. GitHub Actions run 47273516642
-  logged 4,062 passed and 1,621 deselected.
+- Last verified implementation: 0ace1184. GitHub Actions run 47275281292
+  logged 4,063 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,15 +94,19 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Buffoon Tag's free Mega Buffoon Pack against the existing headless pack
-owner. Verify opening timing, variant authority, pick count, and Double copies.
-Keep unsupported pack paths unavailable and training paused.
+Audit Charm, Meteor, Standard, and Ethereal Tag entry against the canonical
+pack owner. Verify variant authority and identify the first exact pack-family
+transition to admit. Keep unsupported choices unavailable and training paused.
+
+Buffoon Tag opens the fixed free Mega Buffoon Pack at the next blind choice.
+Each pack shows four Jokers and allows two picks through the existing
+acquisition guards. Double copies open sequentially. Snapshots support the
+generated pack before acquisition subject to the existing owned-Joker limit.
+CI run `47275281292` logged 4,063 passed and 1,621 deselected.
 
 Observation v11 extends the v10 prefix from 3,357 to 3,373 features with
 the two additional Mega Buffoon Joker slots. Existing action indices are
 unchanged. CI run `47273516642` logged 4,062 passed and 1,621 deselected.
-Buffoon Tag transitions are pushed. Run `47275281292` gates the corrected
-fail-closed fixture after the prior run rejected its obsolete expectation.
 
 Orbital target generation is held for runtime ordering authority. Vanilla
 builds the visible-hand pool with Lua `pairs` and caches a draw from the
