@@ -39,6 +39,7 @@ from games.balatro.env.transition import _EXACT_R1_JOKER_ACQUISITION_TYPES
 PACK_PHASES = frozenset(
     {"BUFFOON_PACK", "PLANET_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "TAROT_PACK"}
 )
+TAG_BUFFOON_CENTER = "p_buffoon_mega_1"
 
 
 def _validate_paid_buffoon_offer(run: HeadlessRunState, slot: int) -> GeneratedShopBoosterItem:
@@ -91,6 +92,33 @@ def can_open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> bool:
 def open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
     """Open an ordinary paid Buffoon pack with authoritative profile state."""
     item = _validate_paid_buffoon_offer(run, slot)
+    next_run = run.copy()
+    next_run.public.money -= item.price
+    next_run.public.shop_boosters.pop(slot)
+    return _open_buffoon(next_run, item.center_key, item.pack_size, item.choices)
+
+
+def open_tag_buffoon_pack_exact(run: HeadlessRunState) -> HeadlessRunState:
+    state = run.public
+    if (
+        state.phase != "BLIND_SELECT" or state.shop_active or state.hand
+        or run.pack_choices or run.pack_return_phase is not None or run.pack_choices_remaining
+        or "tag_buffoon" not in run.tags or not run.pending_tags_are_exact()
+        or not shop_pricing_vouchers_are_exact(state)
+        or state.shop_inflation_observed is not True or state.shop_inflation != 0
+        or type(run.generated_center_discovered(TAG_BUFFOON_CENTER)) is not bool
+        or run.tag_profile_state is None
+    ):
+        raise HeadlessTransitionError("Tag Buffoon opening requires exact blind-choice state")
+    eligible_joker_keys_from_state(run, 1)
+    next_run = run.copy()
+    next_run.tags.remove("tag_buffoon")
+    return _open_buffoon(next_run, TAG_BUFFOON_CENTER, 4, 2)
+
+
+def _open_buffoon(
+    run: HeadlessRunState, center_key: str, pack_size: int, picks: int,
+) -> HeadlessRunState:
     state = run.public
     hallucinations = [joker for joker in state.jokers if type(joker) is HallucinationJoker]
     if hallucinations:
@@ -103,15 +131,13 @@ def open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRu
         ):
             raise HeadlessTransitionError("Buffoon opening requires exact Hallucination state")
     next_run = run.copy()
-    next_run.public.money -= item.price
-    next_run.public.shop_boosters.pop(slot)
     next_run.public.phase = "BUFFOON_PACK"
     next_run.public.shop_active = False
-    next_run.pack_return_phase = "SHOP"
-    next_run.pack_choices_remaining = 1
-    next_run.generation_discovery[item.center_key] = True
+    next_run.pack_return_phase = state.phase
+    next_run.pack_choices_remaining = picks
+    next_run.generation_discovery[center_key] = True
     next_run.tag_profile_state = TagProfileState(
-        next_run.tag_profile_state.discovered_center_keys | {item.center_key}
+        next_run.tag_profile_state.discovered_center_keys | {center_key}
     )
     reserved_tarots = 0
     available = state.consumable_slots - len(state.consumables) if hallucinations else 0
@@ -123,7 +149,7 @@ def open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRu
         ):
             reserved_tarots += 1
 
-    for _ in range(item.pack_size):
+    for _ in range(pack_size):
         descriptor = generate_ordinary_shop_joker_descriptor(next_run, key_append="buf")
         option = GeneratedShopJokerItem(
             descriptor.center_key, descriptor.rarity, descriptor.base_cost,
@@ -162,7 +188,7 @@ def validate_choose_pack_option_exact(
     run: HeadlessRunState,
     option_index: int,
 ) -> None:
-    """Validate a one-pick Buffoon choice with inventory-only Joker lifecycle."""
+    """Validate a Buffoon choice with inventory-only Joker lifecycle."""
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
     state = run.public
@@ -174,9 +200,12 @@ def validate_choose_pack_option_exact(
         raise HeadlessTransitionError(
             "CHOOSE_PACK_OPTION requires authoritative pack return phase"
         )
-    if run.pack_choices_remaining != 1:
+    if not (
+        run.pack_choices_remaining == 1
+        or (run.pack_return_phase == "BLIND_SELECT" and run.pack_choices_remaining == 2)
+    ):
         raise HeadlessTransitionError(
-            "CHOOSE_PACK_OPTION currently requires an exact final pack choice"
+            "CHOOSE_PACK_OPTION requires an exact remaining pick count"
         )
     if isinstance(option_index, bool) or not isinstance(option_index, int):
         raise HeadlessTransitionError("pack option index must be an exact integer")
@@ -227,7 +256,7 @@ def choose_pack_option_exact(
         joker = materialize_generated_shop_joker_for_acquisition(
             offered, castle_suit=run.castle_suit, mail_rebate_rank=run.mail_rebate_rank,
         )
-    if next_run.public.joker_generation_pool_observed:
+    if next_run.public.joker_generation_pool_observed and next_run.pack_choices_remaining == 1:
         # Live used_jokers suppression covers every visible Buffoon option while
         # the pack is open. Closing the pack re-admits each unchosen Joker; the
         # acquired Joker remains suppressed by ownership.
@@ -253,12 +282,11 @@ def choose_pack_option_exact(
             next_run.tag_profile_state = TagProfileState(
                 next_run.tag_profile_state.discovered_center_keys | {offered.center_key}
             )
-    next_run.public.phase = next_run.pack_return_phase
-    next_run.public.shop_active = next_run.pack_return_phase == "SHOP"
-    next_run.pack_choices.clear()
-    next_run.pack_choices_remaining = 0
-    next_run.pack_return_phase = None
-    return next_run
+    next_run.pack_choices.pop(option_index)
+    next_run.pack_choices_remaining -= 1
+    if next_run.pack_choices_remaining:
+        return next_run
+    return _close_pack(next_run)
 
 
 def can_skip_pack_exact(run: HeadlessRunState) -> bool:
@@ -281,11 +309,17 @@ def skip_pack_exact(run: HeadlessRunState) -> HeadlessRunState:
     for joker in next_run.public.jokers:
         if type(joker) is RedCardJoker:
             joker.mult += 3
+    return _close_pack(next_run)
+
+
+def _close_pack(next_run: HeadlessRunState) -> HeadlessRunState:
     next_run.public.phase = next_run.pack_return_phase
     next_run.public.shop_active = next_run.pack_return_phase == "SHOP"
     next_run.pack_choices.clear()
     next_run.pack_choices_remaining = 0
     next_run.pack_return_phase = None
+    if next_run.public.phase == "BLIND_SELECT" and "tag_buffoon" in next_run.tags:
+        return open_tag_buffoon_pack_exact(next_run)
     return next_run
 
 

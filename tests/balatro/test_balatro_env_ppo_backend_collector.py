@@ -2407,6 +2407,51 @@ def test_env_ppo_edition_tags_wait_for_unedited_jokers_and_keep_order_on_reroll(
     ] == [("j_credit_card", "Holographic", 0), ("j_gift", "Foil", 0)]
 
 
+def test_env_ppo_buffoon_tag_resolves_double_pack_after_two_picks():
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=1)
+    run = backend.run
+    progression = run.require_blind_progression_state()
+    run.public.ante = progression.blind_ante = 2
+    run.public.blind.tag_key = progression.small_tag = "tag_buffoon"
+    progression.big_tag = "tag_economy"
+    run.tags = ["tag_double", "tag_juggle"]
+    run.public.shop_inflation_observed = True
+    cash = run.public.money
+
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert env.frame.state.phase == "BUFFOON_PACK"
+    assert backend.run.tags == ["tag_juggle", "tag_buffoon"]
+    assert backend.run.generated_center_discovered("p_buffoon_mega_1")
+    assert env.frame.pack_choices_remaining == 2
+    assert [item.center_key for item in env.frame.pack_choices] == [
+        "j_blue_joker", "j_sixth_sense", "j_lusty_joker", "j_ceremonial",
+    ]
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 3}) not in env.legal_actions()
+    assert env.frame.state.money == cash
+    env.restore(env.serialize())
+
+    first = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
+    env.step(first)
+    assert env.frame.pack_choices_remaining == 1
+    assert [item.center_key for item in env.frame.pack_choices] == [
+        "j_sixth_sense", "j_lusty_joker", "j_ceremonial",
+    ]
+    assert backend.run.tags == ["tag_juggle", "tag_buffoon"]
+    env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1}))
+    assert env.frame.pack_choices_remaining == 2
+    assert backend.run.tags == ["tag_juggle"]
+    assert len(env.frame.pack_choices) == 4
+    assert [joker.center for joker in env.frame.state.jokers] == ["j_blue_joker", "j_lusty_joker"]
+
+    env.step(EnvAction.from_alias("SKIP_PACK"))
+    assert env.frame.state.phase == "BLIND_SELECT"
+    assert env.frame.state.blind.type is BlindType.BIG
+    assert env.frame.state.money == cash
+    assert backend.run.tags == ["tag_juggle"]
+
+
 def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)

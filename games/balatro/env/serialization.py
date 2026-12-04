@@ -262,14 +262,21 @@ def _restore_shop_item(value: Any, expected_kind: str) -> Any:
     return item
 
 
+def _generated_buffoon_shape_is_exact(phase, origin, picks, size) -> bool:
+    return phase == "BUFFOON_PACK" and (
+        (origin == "SHOP" and (picks, size) == (1, 2))
+        or (origin == "BLIND_SELECT" and (picks, size) in {(2, 4), (1, 3)})
+    )
+
+
 def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
     if run.pack_choices and (
-        run.public.phase != "BUFFOON_PACK"
-        or run.pack_return_phase != "SHOP"
-        or run.pack_choices_remaining != 1
-        or len(run.pack_choices) != 2
+        not _generated_buffoon_shape_is_exact(
+            run.public.phase, run.pack_return_phase, run.pack_choices_remaining,
+            len(run.pack_choices),
+        )
         or any(type(item) is not GeneratedShopJokerItem for item in run.pack_choices)
     ):
         raise HeadlessTransitionError("headless snapshot does not yet support pack-choice objects")
@@ -444,10 +451,10 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     pack_payload = private.get("pack_choices", [])
     if "pack_choices" in private and (
         not isinstance(pack_payload, list)
-        or len(pack_payload) != 2
-        or state.phase != "BUFFOON_PACK"
-        or private["pack_return_phase"] != "SHOP"
-        or private["pack_choices_remaining"] != 1
+        or not _generated_buffoon_shape_is_exact(
+            state.phase, private["pack_return_phase"], private["pack_choices_remaining"],
+            len(pack_payload),
+        )
     ):
         raise HeadlessTransitionError("invalid generated Buffoon pack snapshot")
     progression_payload = payload["blind_progression"]
