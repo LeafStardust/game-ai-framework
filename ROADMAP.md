@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`4994f024`.
+`34ee8c73`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 4994f024. GitHub Actions run 47296916872
-  logged 4,066 passed and 1,621 deselected.
+- Last verified implementation: 34ee8c73. GitHub Actions run 47309364340
+  logged 4,067 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,15 +94,22 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement Standard Tag's fixed free Mega Standard Pack transition. Verify
-two picks, insertion into both the draw pile and permanent playing-card order,
-pack return, and Double copies. Preserve exact playing-card-added callbacks
-or mask unsupported combinations. Keep training paused.
+Audit Bonus and Mult playing-card enhancements end to end. Verify that the
+canonical deal, play, scoring, and Boss owners preserve their exact effects.
+Admit their Standard Pack picks only after those paths are covered. Keep
+unsupported combinations unavailable and training paused.
+
+Standard Tag opens the fixed free Mega Standard Pack. Each copy offers five
+cards and two picks, and Double copies open sequentially. Supported Base
+and Gold picks enter the draw pile and permanent deck in creation order.
+Snapshots preserve the open pack and remaining picks. Other modifiers,
+Hallucination opening, and Hologram acquisition callbacks stay guarded.
+CI run `47309364340` logged 4,067 passed and 1,621 deselected.
 
 Observation v12 appends five ordered face-up Standard Pack card slots to
 the v11 prefix (3,443 features). Action v3 appends the fifth pack pick at
-index 29 without shifting earlier actions. Standard Tag entry remains
-unavailable. CI run `47296916872` logged 4,066 passed and 1,621 deselected.
+index 29 without shifting earlier actions. CI run `47296916872` logged
+4,066 passed and 1,621 deselected.
 
 Mega Standard offer generation is verified for Red Deck / White Stake.
 It produces five seeded Base or Enhanced cards with rank, suit, edition,
