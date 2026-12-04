@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`023be5fc`.
+`36c5b598`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 023be5fc. GitHub Actions run 47377274443
-  logged 4,091 passed and 1,621 deselected.
+- Last verified implementation: 36c5b598. GitHub Actions run 47388567408
+  logged 4,095 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,9 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Red Seal end to end. Verify played and held retriggers, Gold-card
-payouts, Boss debuffs, deck lifecycle, and Standard Pack acquisition.
-Keep unsupported seal combinations unavailable and training paused.
+Audit Gold Seal end to end. Implement the scored-card cash payout in its
+canonical owner and verify Boss debuffs, retriggers, interest timing,
+and Standard Pack acquisition. Keep unsupported combinations unavailable
+and training paused.
+
+Red Seal is verified for Standard Pack acquisition, played-card edition
+retriggers, held Steel and Gold effects, Boss debuffs, and deck lifecycle.
+DNA preserves the seal when copying a card. CI run `47388567408` logged
+4,095 passed and 1,621 deselected.
 
 Steel is verified for unsealed Standard Pack picks, deal and redraw, and
 held-card scoring in hand order, including Raised Fist and Boss debuffs.
