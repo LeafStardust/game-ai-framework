@@ -112,6 +112,14 @@ def test_env_r4_static_suit_boss_disables_only_debuffed_held_steel(seal, trigger
     assert result.public.score == int(5 * 1.5 ** (active_held * triggers))
 
 
+def test_env_r4_static_suit_boss_suppresses_gold_seal_payout():
+    run = _static_suit_run("The Head", seed="R4-The Head-0", seal="Gold")
+    for debuffed in (True, False):
+        index = next(i for i, card in enumerate(run.public.hand) if card.debuffed is debuffed)
+        result = apply_supported_ordinary_play(run, (index,))
+        assert result.public.money == run.public.money + (0 if debuffed else 3)
+
+
 def test_env_r4_static_suit_boss_clean_card_keeps_ordinary_rank_chips():
     run = _run_with_debuffed_hand_card("The Head")
     selected_index = next(

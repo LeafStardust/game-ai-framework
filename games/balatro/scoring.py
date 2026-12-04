@@ -55,6 +55,7 @@ class HandScore:
     chips: int
     mult: int
     x_mult: float = 1.0
+    scored_card_dollars: int = 0
 
     @property
     def total(self) -> int:
@@ -323,8 +324,7 @@ class BalatroScorer:
                 for _ in range(
                     self._played_card_trigger_count(card, extra_retriggers)
                 ):
-                    score.chips += self.card_chip_value(card)
-                    self._apply_single_card_modifier(
+                    self._apply_scored_card_trigger(
                         score,
                         card,
                         resolve_random_effects=resolve_random_effects,
@@ -346,8 +346,7 @@ class BalatroScorer:
                 extra_retriggers,
             )
             for _ in range(trigger_count):
-                score.chips += self.card_chip_value(card)
-                self._apply_single_card_modifier(
+                self._apply_scored_card_trigger(
                     score,
                     card,
                     resolve_random_effects=resolve_random_effects,
@@ -374,6 +373,12 @@ class BalatroScorer:
                 for joker in on_scored_jokers:
                     context = joker.apply(context)
                     self._fold_x_mult(context.score)
+
+    def _apply_scored_card_trigger(self, score, card, *, resolve_random_effects):
+        score.chips += self.card_chip_value(card)
+        if getattr(card, "seal", None) == "Gold":
+            score.scored_card_dollars += 3
+        self._apply_single_card_modifier(score, card, resolve_random_effects=resolve_random_effects)
 
     def _apply_held_phase(
         self,

@@ -5,6 +5,7 @@ import pytest
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.deal import deal_supported_round_start
 from games.balatro.env.play_transition import apply_supported_ordinary_play
+from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
 from games.balatro.env.serialization import serialize_headless_run_state
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_items import (
@@ -121,6 +122,44 @@ def test_env_r4_red_seal_repeats_played_edition_and_held_steel_before_redraw():
     assert len(result.public.hand) == 8
     assert all(card.seal == "Red" for card in result.public.hand)
     assert result.public.discard_pile[-1].seal == "Red"
+
+
+def test_env_r4_gold_seal_pays_after_scoring_and_before_interest():
+    run = _play_run(requirement=1, seal="Gold")
+    run.public.money = 4
+    run.public.shop_discount_percent_observed = True
+    run.public.round_reset_hands_observed = True
+    run.public.round_reset_hands = 4
+    run.public.round_reset_discards_observed = True
+    run.public.round_reset_discards = 3
+    run.public.jokers = [
+        materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_bull", 2, 6, None, 6, False),
+        )
+    ]
+    rank_chips = BalatroScorer.RANK_CHIPS[run.public.hand[0].rank]
+    baseline = run.copy()
+    for card in baseline.public.hand:
+        card.seal = None
+
+    result = apply_supported_ordinary_play(run, (0,))
+    ordinary = apply_supported_ordinary_play(baseline, (0,))
+    assert result.public.money == 7
+    assert run.public.money == ordinary.public.money == 4
+    assert result.public.score == ordinary.public.score == 5 + rank_chips + 8
+    assert cash_out_baseline_ordinary_blind(result).public.money == (
+        cash_out_baseline_ordinary_blind(ordinary).public.money + 4
+    )
+
+
+def test_env_r4_gold_seal_pays_once_per_scoring_trigger_only():
+    run = _play_run(seal="Gold")
+    selected, *held = run.public.hand
+    result = BalatroScorer().score(
+        PokerHand.HIGH_CARD, state=run.public, cards=[selected, held[-1]],
+        include_card_chips=True, joker_data={"retrigger_played_cards": 1},
+    )
+    assert result.scored_card_dollars == 6
 
 
 def test_env_r4_flash_card_scores_stored_mult_without_changing_it():

@@ -581,6 +581,9 @@ def apply_supported_ordinary_play(
             joker_data=joker_data,
         )
         next_state.score += hand_score.total
+        # Vanilla queues ease_dollars during evaluation and settles it after scoring.
+        if hand_score.scored_card_dollars:
+            next_state.money += hand_score.scored_card_dollars
         if reserved_tarots:
             for _ in range(reserved_tarots):
                 next_run = generate_held_tarot(next_run, key_append="8ba")
