@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`dcc7b880`.
+`4994f024`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: dcc7b880. GitHub Actions run 47294935467
-  logged 4,065 passed and 1,621 deselected.
+- Last verified implementation: 4994f024. GitHub Actions run 47296916872
+  logged 4,066 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,11 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Add public observation and action support for all five Standard Pack offers.
-Append the card features and fifth pick to the existing schema prefixes.
-Verify face-up identity and modifiers, slot order, and fail-closed capacity.
-Keep Standard Tag unavailable until the two-pick transition owns permanent
-deck insertion and pack return. Keep training paused.
+Implement Standard Tag's fixed free Mega Standard Pack transition. Verify
+two picks, insertion into both the draw pile and permanent playing-card order,
+pack return, and Double copies. Preserve exact playing-card-added callbacks
+or mask unsupported combinations. Keep training paused.
+
+Observation v12 appends five ordered face-up Standard Pack card slots to
+the v11 prefix (3,443 features). Action v3 appends the fifth pack pick at
+index 29 without shifting earlier actions. Standard Tag entry remains
+unavailable. CI run `47296916872` logged 4,066 passed and 1,621 deselected.
 
 Mega Standard offer generation is verified for Red Deck / White Stake.
 It produces five seeded Base or Enhanced cards with rank, suit, edition,
