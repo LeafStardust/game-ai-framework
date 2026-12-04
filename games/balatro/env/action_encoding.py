@@ -18,8 +18,9 @@ from games.balatro.env.observation_encoding import (
 from games.balatro.env_contract import training_action_contracts
 
 
-PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v2"
-MAX_PACK_CHOICES = 4
+PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v3"
+MAX_PACK_CHOICES = 5
+_LEGACY_PACK_CHOICES = 4
 
 
 @dataclass(frozen=True)
@@ -63,7 +64,7 @@ _PARAMETERIZED_CAPACITIES = {
     "BUY_CONSUMABLE": ("slot", MAX_SHOP_CONSUMABLES),
     "OPEN_PACK": ("slot", MAX_SHOP_BOOSTERS),
     "SELL_JOKER": ("joker_index", MAX_JOKERS),
-    "CHOOSE_PACK_OPTION": ("option_index", MAX_PACK_CHOICES),
+    "CHOOSE_PACK_OPTION": ("option_index", _LEGACY_PACK_CHOICES),
     "USE_CONSUMABLE": ("consumable_index", MAX_CONSUMABLES),
 }
 
@@ -82,6 +83,9 @@ def _build_slots() -> tuple[ActionSlot, ...]:
     voucher_id = next(slot.action_id for slot in slots if slot.alias == "BUY_VOUCHER")
     for slot in range(1, MAX_SHOP_VOUCHERS):
         slots.append(ActionSlot(len(slots), "BUY_VOUCHER", voucher_id, (("slot", slot),)))
+    pack_id = next(slot.action_id for slot in slots if slot.alias == "CHOOSE_PACK_OPTION")
+    for option in range(_LEGACY_PACK_CHOICES, MAX_PACK_CHOICES):
+        slots.append(ActionSlot(len(slots), "CHOOSE_PACK_OPTION", pack_id, (("option_index", option),)))
     return tuple(slots)
 
 

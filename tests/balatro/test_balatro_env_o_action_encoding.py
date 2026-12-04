@@ -20,7 +20,7 @@ from games.balatro.state import BalatroState
 
 def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert PUBLIC_ACTION_SCHEMA.version == PUBLIC_ACTION_VERSION
-    assert PUBLIC_ACTION_SCHEMA.shape == (29,)
+    assert PUBLIC_ACTION_SCHEMA.shape == (30,)
     assert [(slot.index, slot.alias, slot.params) for slot in PUBLIC_ACTION_SCHEMA.slots[:4]] == [
         (0, "END_SHOP", ()),
         (1, "BUY_JOKER", (("slot", 0),)),
@@ -32,6 +32,9 @@ def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
         action_index(EnvAction.from_alias("BUY_VOUCHER", {"slot": slot}))
         for slot in (0, 1, 2)
     ] == [4, 27, 28]
+    fifth = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 4})
+    assert action_index(fifth) == 29
+    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,)
 
 
 def test_env_o_action_indices_round_trip_parameterized_slots():
@@ -93,7 +96,7 @@ def test_env_o_terminal_empty_mask_returns_all_zero_without_rescue_action():
     "action",
     [
         EnvAction.from_alias("BUY_JOKER", {"slot": 3}),
-        EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 4}),
+        EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 5}),
         EnvAction.from_alias("END_SHOP", {"slot": 0}),
     ],
 )

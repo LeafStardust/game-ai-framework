@@ -178,7 +178,7 @@ class PPOActorCritic:
         the zero-initialized new rows remain trainable. Older checkpoints still
         fail closed because their first-layer shape is smaller.
         """
-        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v11":
+        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v12":
             raise PPOContractError("PPO model observation initializer is not versioned")
         feature_names = PUBLIC_OBSERVATION_SCHEMA.feature_names
         added_suffixes = (
@@ -195,15 +195,16 @@ class PPOActorCritic:
         if len(added_indices) != 24:
             raise PPOContractError("PPO v4 Joker observation expansion drifted")
         if (
-            len(feature_names) != 3373
+            len(feature_names) != 3443
             or feature_names[2480] != "owned_deck.52.present"
             or feature_names[3320] != "pack.jokers.0.present"
             or feature_names[3337] != "tags.pending_double_count"
             or feature_names[3340] != "tags.offered_payout"
             or feature_names[3341] != "shop.vouchers.1.present"
             or feature_names[3357] != "pack.jokers.2.present"
+            or feature_names[3373] != "pack.cards.0.present"
         ):
-            raise PPOContractError("PPO v11 observation expansion drifted")
+            raise PPOContractError("PPO v12 observation expansion drifted")
         legacy_indices = tuple(
             index for index in range(2480) if index not in added_indices
         )

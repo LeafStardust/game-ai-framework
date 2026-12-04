@@ -28,8 +28,9 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v11"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v12"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
+MAX_OBSERVED_STANDARD_CHOICES = 5
 _LEGACY_BUFFOON_CHOICES = 2
 
 PHASES = (
@@ -187,6 +188,7 @@ def _build_feature_names() -> tuple[str, ...]:
         "pack.jokers", MAX_OBSERVED_BUFFOON_CHOICES, _SHOP_ITEM_FIELDS,
         start=_LEGACY_BUFFOON_CHOICES,
     ))
+    names.extend(_slot_names("pack.cards", MAX_OBSERVED_STANDARD_CHOICES, _CARD_FIELDS))
     return tuple(names)
 
 
@@ -515,8 +517,12 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     )
     values.extend(owned[legacy_card_width:])
     values.extend(discard[legacy_card_width:])
+    standard_choices = list(frame.pack_choices) if state.phase == "STANDARD_PACK" else []
+    if any(not isinstance(card, BalatroCard) or card.face_down for card in standard_choices):
+        raise PublicObservationEncodingError("Standard Pack offers must be face-up playing cards")
     pack = _fixed_shop(
-        list(frame.pack_choices), MAX_OBSERVED_BUFFOON_CHOICES, "pack.jokers",
+        [] if state.phase == "STANDARD_PACK" else list(frame.pack_choices),
+        MAX_OBSERVED_BUFFOON_CHOICES, "pack.jokers",
         JOKER_CENTER_KEYS, "JOKER",
     )
     legacy_pack_width = _LEGACY_BUFFOON_CHOICES * len(_SHOP_ITEM_FIELDS)
@@ -530,6 +536,7 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     ))
     values.extend(vouchers[len(_SHOP_ITEM_FIELDS):])
     values.extend(pack[legacy_pack_width:])
+    values.extend(_fixed_cards(standard_choices, MAX_OBSERVED_STANDARD_CHOICES, "pack.cards"))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

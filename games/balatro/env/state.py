@@ -46,8 +46,8 @@ class EnvStateFrame:
             0 <= self.pack_choices_remaining <= len(self.pack_choices)
         ):
             raise ValueError("remaining pack picks require exact visible choices")
-        if self.pack_choices and self.state.phase != "BUFFOON_PACK":
-            raise ValueError("visible Joker pack choices require a Buffoon phase")
+        if self.pack_choices and self.state.phase not in {"BUFFOON_PACK", "STANDARD_PACK"}:
+            raise ValueError("visible pack choices require a supported pack phase")
         if type(self.pending_double_tags) is not int or self.pending_double_tags < 0:
             raise ValueError("pending Double Tags require a nonnegative integer count")
         if type(self.pending_investment_tags) is not int or self.pending_investment_tags < 0:
