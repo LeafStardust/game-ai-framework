@@ -6,13 +6,16 @@ from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_consumable_generation_state import (
+    forced_held_consumable_price,
+    generate_forced_held_consumables,
     restore_removed_shop_consumables_to_generation_pool,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.planets import PLANET_CARDS
-from games.balatro.tarots import Hermit, Temperance
+from games.balatro.tarots import Fool, Hermit, Temperance
 
 
 _PLANET_KEY_BY_NAME = {
@@ -21,6 +24,7 @@ _PLANET_KEY_BY_NAME = {
 }
 _USE_PHASES = frozenset({"SHOP", "SELECTING_HAND"})
 _ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
+_SUPPORTED_TAROTS = {**_ECONOMY_TAROTS, "c_fool": Fool}
 
 
 def validate_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> None:
@@ -89,6 +93,10 @@ def use_planet_exact(run: HeadlessRunState, consumable_index: int) -> HeadlessRu
 def _record_consumable_use(run: HeadlessRunState, key: str, category: str) -> None:
     state = run.public
     state.last_tarot_planet = key
+    if run.generation_discovery is not None and key in run.generation_discovery:
+        run.generation_discovery[key] = True
+        if run.tag_profile_state is not None:
+            run.tag_profile_state = TagProfileState(run.tag_profile_state.discovered_center_keys | {key})
     run.consumable_usage_counts[key] = run.consumable_usage_counts.get(key, 0) + 1
     for total_key in (category, "tarot_planet", "all"):
         run.consumable_usage_totals[total_key] = (
@@ -102,14 +110,23 @@ def _restore_consumed_center(run: HeadlessRunState, item) -> HeadlessRunState:
     return run
 
 
-def _economy_tarot_key(run: HeadlessRunState, index: int) -> str:
+def _supported_tarot_key(run: HeadlessRunState, index: int) -> str:
     item = _require_held_consumable(run, index)
     if type(item) is GeneratedShopConsumableItem and item.card_type == "Tarot":
         key = item.center_key
     else:
-        key = next((key for key, kind in _ECONOMY_TAROTS.items() if type(item) is kind), None)
-    if key not in _ECONOMY_TAROTS:
+        key = next((key for key, kind in _SUPPORTED_TAROTS.items() if type(item) is kind), None)
+    if key not in _SUPPORTED_TAROTS:
         raise HeadlessTransitionError("held Tarot effect is not exact")
+    if key == "c_fool":
+        state = run.public
+        target = state.last_tarot_planet
+        if not isinstance(target, str) or target == "c_fool":
+            raise HeadlessTransitionError("The Fool requires an exact last Tarot or Planet")
+        if type(state.consumable_slots) is not int or len(state.consumables) > state.consumable_slots:
+            raise HeadlessTransitionError("The Fool requires an exact inventory slot")
+        forced_held_consumable_price(run, target)
+        return key
     if type(run.public.money) is not int:
         raise HeadlessTransitionError("economy Tarot requires exact money")
     if key == "c_temperance" and any(
@@ -123,10 +140,13 @@ def _economy_tarot_key(run: HeadlessRunState, index: int) -> str:
 def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
     if type(_require_held_consumable(run, index)) is PlanetCard:
         return use_planet_exact(run, index)
-    key = _economy_tarot_key(run, index)
+    key = _supported_tarot_key(run, index)
     next_run = run.copy()
     item = next_run.public.consumables.pop(index)
-    _ECONOMY_TAROTS[key]().use(ConsumableContext(state=next_run.public))
+    if key == "c_fool":
+        next_run = generate_forced_held_consumables(next_run, next_run.public.last_tarot_planet)
+    else:
+        _ECONOMY_TAROTS[key]().use(ConsumableContext(state=next_run.public))
     _record_consumable_use(next_run, key, "tarot")
     for joker in next_run.public.jokers:
         if type(joker) is FortuneTellerJoker:
@@ -139,7 +159,7 @@ def _can_use_supported_consumable(run: HeadlessRunState, index: int) -> bool:
         if type(_require_held_consumable(run, index)) is PlanetCard:
             validate_use_planet_exact(run, index)
         else:
-            _economy_tarot_key(run, index)
+            _supported_tarot_key(run, index)
     except (TypeError, HeadlessTransitionError):
         return False
     return True

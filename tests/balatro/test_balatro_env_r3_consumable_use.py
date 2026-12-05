@@ -138,3 +138,49 @@ def test_env_r3_economy_tarot_masks_missing_sell_cost_and_unowned_tarot():
     run = _run()
     run.public.consumables = [create_tarot("Temperance"), create_tarot("The Fool")]
     assert ConsumableTransitionEngine().legal_actions(run) == ()
+
+
+@pytest.mark.parametrize("target", ["c_hermit", "c_pluto"])
+def test_env_r3_fool_reuses_its_full_inventory_slot_without_rng(target):
+    run = pristine_red_white_reset(24)
+    fool = GeneratedShopConsumableItem("Tarot", "c_fool", 3, 3, False)
+    existing = (
+        create_planet("PLUTO") if target == "c_pluto"
+        else GeneratedShopConsumableItem("Tarot", target, 3, 3)
+    )
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (fool, existing))
+    state = run.public
+    state.phase = "SHOP"
+    state.shop_active = True
+    state.shop_inflation_observed = True
+    state.last_tarot_planet = target
+    state.consumables = [fool, existing]
+    run.consumable_usage_counts[target] = 1
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+
+    result = ShopTransitionEngine().step(run, action)
+
+    assert len(result.public.consumables) == len(state.consumables) == 2
+    copy = result.public.consumables[-1]
+    assert copy.center_key == target
+    assert copy.discovered and result.generated_center_discovered(target)
+    assert result.generated_center_discovered("c_fool")
+    assert result.public.last_tarot_planet == "c_fool"
+    assert state.last_tarot_planet == target
+    assert result.consumable_usage_counts == {target: 1, "c_fool": 1}
+    assert result.consumable_usage_totals == {"tarot": 1, "tarot_planet": 1, "all": 1}
+    pools = result.public.consumable_generation_pools
+    assert "c_fool" in {item["key"] for item in pools["Tarot"]}
+    assert all(item["key"] != target for pool in pools.values() for item in pool)
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
+@pytest.mark.parametrize("target", [None, "c_fool", "c_soul"])
+def test_env_r3_fool_masks_missing_recursive_and_spectral_targets(target):
+    run = pristine_red_white_reset(24)
+    run.public.phase = "SHOP"
+    run.public.shop_active = True
+    run.public.shop_inflation_observed = True
+    run.public.last_tarot_planet = target
+    run.public.consumables = [create_tarot("The Fool")]
+    assert ConsumableTransitionEngine().legal_actions(run) == ()

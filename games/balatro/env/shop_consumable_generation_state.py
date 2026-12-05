@@ -79,6 +79,7 @@ _SECRET_PLANET_HAND_TYPES = {
     "c_ceres": "FLUSH_HOUSE",
     "c_eris": "FLUSH_FIVE",
 }
+_PLANET_BY_CENTER = {_PLANET_NAME_TO_KEY[card.name]: card for card in PLANET_CARDS.values()}
 
 
 def _validate_observed_consumable_generation_pools(
@@ -370,11 +371,18 @@ def generate_held_planets_for_hand(
     run: HeadlessRunState, hand_type: str, count: int,
 ) -> HeadlessRunState:
     """Create reserved forced-key Planets without a pool draw or duplicate check."""
-    state = run.public
     prototype = next((card for card in PLANET_CARDS.values() if card.hand_type == hand_type), None)
     if prototype is None:
         raise HeadlessTransitionError("Blue Seal requires an exact last played hand")
-    center = _PLANET_NAME_TO_KEY[prototype.name]
+    return generate_forced_held_consumables(run, _PLANET_NAME_TO_KEY[prototype.name], count)
+
+
+def forced_held_consumable_price(run: HeadlessRunState, center: str) -> int:
+    """Validate exact forced-key Tarot or Planet creation and price inputs."""
+    if center not in _PLANET_BY_CENTER and center not in vanilla_consumable_center_order("Tarot"):
+        raise HeadlessTransitionError("forced held consumable center is not exact")
+    _validate_observed_consumable_generation_pools(run)
+    state = run.public
     profile = run.tag_profile_state
     if (
         profile is None or type(run.generated_center_discovered(center)) is not bool
@@ -382,21 +390,40 @@ def generate_held_planets_for_hand(
         or state.shop_discount_percent_observed is not True
         or state.shop_discount_percent != expected_shop_discount_percent_for_vouchers(state)
     ):
-        raise HeadlessTransitionError("Blue Seal requires exact Planet discovery and pricing authority")
+        raise HeadlessTransitionError("forced held consumable requires exact discovery and pricing authority")
 
-    price = vanilla_card_cost(
+    return vanilla_card_cost(
         3, edition=None, inflation=state.shop_inflation, discount_percent=state.shop_discount_percent,
     )
-    planets = [deepcopy(prototype) for _ in range(count)]
-    for planet in planets:
-        planet.center_key = center
-        planet.base_cost = 3
-        planet.price = price
-        planet.discovered = True
-    next_run = suppress_visible_shop_consumables_from_generation_pool(run, planets)
-    next_run.public.consumables.extend(planets)
+
+
+def generate_forced_held_consumables(
+    run: HeadlessRunState, center: str, count: int = 1,
+) -> HeadlessRunState:
+    """Create held cards by center key without a pool draw or duplicate check."""
+    state = run.public
+    if (
+        type(count) is not int or count < 1 or type(state.consumable_slots) is not int
+        or len(state.consumables) + count > state.consumable_slots
+    ):
+        raise HeadlessTransitionError("forced held consumable requires open inventory")
+    price = forced_held_consumable_price(run, center)
+    prototype = _PLANET_BY_CENTER.get(center)
+    items = []
+    for _ in range(count):
+        if prototype is None:
+            item = GeneratedShopConsumableItem("Tarot", center, 3, price, discovered=True)
+        else:
+            item = deepcopy(prototype)
+            item.center_key = center
+            item.base_cost = 3
+            item.price = price
+            item.discovered = True
+        items.append(item)
+    next_run = suppress_visible_shop_consumables_from_generation_pool(run, items)
+    next_run.public.consumables.extend(items)
     next_run.generation_discovery[center] = True
-    next_run.tag_profile_state = TagProfileState(profile.discovered_center_keys | {center})
+    next_run.tag_profile_state = TagProfileState(run.tag_profile_state.discovered_center_keys | {center})
     return next_run
 
 
