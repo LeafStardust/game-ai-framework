@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`5b248be6`.
+`f7107661`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 5b248be6. GitHub Actions run 47495798744
-  logged 4,144 passed and 1,621 deselected.
+- Last verified implementation: f7107661. GitHub Actions run 47497907278
+  logged 4,148 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,17 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit strategic use of Judgement. Verify seeded Joker identity and edition,
-vacant slots, discovery, duplicate suppression, and acquisition callbacks.
-Reuse the existing Joker generation and acquisition owners. Keep unsupported
-results unavailable and training paused.
+Audit Wraith as the first strategic held Spectral use. Verify forced-Rare
+generation, edition and duplicate suppression, vacant slots, the money
+reset, and Spectral usage history. Reuse the owned Joker acquisition path
+and keep unsupported results unavailable. Keep training paused.
+
+Judgement is verified for held shop use. It generates one free Joker with
+the seeded Judgement rarity, identity, and edition streams and skips the
+shop sticker roll. Discovery, duplicate suppression, and acquisition
+callbacks use the shared owners. Full inventory and unsupported results
+stay outside the action mask.
+CI run `47497907278` logged 4,148 passed and 1,621 deselected.
 
 The Emperor and The High Priestess are verified for held shop use. Each
 generates up to two cards through its own Tarot or Planet stream, subject
