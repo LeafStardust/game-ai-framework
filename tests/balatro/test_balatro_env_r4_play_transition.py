@@ -187,6 +187,23 @@ def test_env_r4_wild_scores_both_suit_jokers():
     assert result.public.score == (5 + rank_chips) * 7
 
 
+def test_env_r4_single_stone_scores_at_its_played_position_without_a_rank():
+    stone = BalatroCard("K", "Clubs", enhancement="Stone", edition="Polychrome")
+    king = BalatroCard("K", "Hearts", enhancement="Mult")
+    evaluator = HandEvaluator()
+    scorer = BalatroScorer()
+    cards = [stone, king]
+    assert evaluator.evaluate(cards) is PokerHand.HIGH_CARD
+    assert evaluator.scoring_cards(PokerHand.HIGH_CARD, cards)[0] is stone
+    forward = scorer.score(PokerHand.HIGH_CARD, cards=cards, include_card_chips=True)
+    reverse = scorer.score(PokerHand.HIGH_CARD, cards=cards[::-1], include_card_chips=True)
+    assert (forward.chips, forward.mult) == (65, 5.5)
+    assert (reverse.chips, reverse.mult) == (65, 7.5)
+    stone.debuffed = True
+    debuffed = scorer.score(PokerHand.HIGH_CARD, cards=cards, include_card_chips=True)
+    assert (debuffed.chips, debuffed.mult) == (15, 5)
+
+
 def test_env_r4_flash_card_scores_stored_mult_without_changing_it():
     run = _play_run()
     joker = FlashCardJoker()

@@ -218,9 +218,9 @@ class HandEvaluator:
         else:
             selected = regular
 
-        selected_ids = {id(card) for card in selected}
-        selected.extend(card for card in stones if id(card) not in selected_ids)
-        return selected
+        if not stones:
+            return selected
+        return self._union_in_played_order(played, selected, stones)
 
     def _flush_cards(self, cards: list[BalatroCard], rules: dict) -> list[BalatroCard]:
         required = max(1, int(rules.get("flush_size", 5) or 5))
