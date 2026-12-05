@@ -3,6 +3,7 @@ from itertools import combinations
 import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
+from games.balatro.card import BalatroCard
 from games.balatro.env.deal import deal_supported_round_start
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
@@ -160,6 +161,30 @@ def test_env_r4_gold_seal_pays_once_per_scoring_trigger_only():
         include_card_chips=True, joker_data={"retrigger_played_cards": 1},
     )
     assert result.scored_card_dollars == 6
+
+
+def test_env_r4_wild_flush_uses_base_suit_when_debuffed():
+    wild = BalatroCard("Q", "Clubs", enhancement="Wild")
+    hearts = [BalatroCard(rank, "Hearts") for rank in ("2", "5", "8", "K")]
+    evaluator = HandEvaluator()
+    assert evaluator.evaluate([*hearts, wild]) is PokerHand.FLUSH
+    wild.debuffed = True
+    assert evaluator.evaluate([*hearts, wild]) is PokerHand.HIGH_CARD
+    clubs = [BalatroCard(card.rank, "Clubs") for card in hearts]
+    assert evaluator.evaluate([*clubs, wild]) is PokerHand.FLUSH
+
+
+def test_env_r4_wild_scores_both_suit_jokers():
+    run = _play_run(enhancement="Wild")
+    run.public.jokers = [
+        materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem(center, 1, 5, None, 5, False),
+        )
+        for center in ("j_lusty_joker", "j_greedy_joker")
+    ]
+    rank_chips = BalatroScorer.RANK_CHIPS[run.public.hand[0].rank]
+    result = apply_supported_ordinary_play(run, (0,))
+    assert result.public.score == (5 + rank_chips) * 7
 
 
 def test_env_r4_flash_card_scores_stored_mult_without_changing_it():

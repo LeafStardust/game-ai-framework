@@ -281,10 +281,16 @@ class HandEvaluator:
         return [card for card in list(cards or []) if not self._is_stone(card)]
 
     @staticmethod
-    def _matches_suit(card: BalatroCard, suit: str, rules: dict) -> bool:
+    def _matches_suit(
+        card: BalatroCard, suit: str, rules: dict, *,
+        flush_calc: bool = True, bypass_debuff: bool = False,
+    ) -> bool:
+        debuffed = bool(getattr(card, "debuffed", False))
+        if debuffed and not (flush_calc or bypass_debuff):
+            return False
         if getattr(card, "enhancement", None) == "Stone":
             return False
-        if getattr(card, "enhancement", None) == "Wild":
+        if getattr(card, "enhancement", None) == "Wild" and (not debuffed or not flush_calc):
             return True
 
         actual = str(getattr(card, "suit", ""))

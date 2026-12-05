@@ -192,6 +192,7 @@ def test_env_r2_sixth_sense_scores_then_removes_six_and_respects_spectral_room(f
     (None, "Foil", None, 61), (None, "Holographic", None, 121),
     (None, "Polychrome", None, 16),
     ("Steel", None, None, 16), ("Steel", None, "Red", 38),
+    ("Wild", None, None, 11),
 ])
 def test_env_r2_dna_copies_modified_six_before_sixth_sense_removes_source(
     enhancement, edition, seal, score,

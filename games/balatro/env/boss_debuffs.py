@@ -23,6 +23,7 @@ from games.balatro.env.card_order import (
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
 )
+from games.balatro.hand_rules import card_matches_suit, hand_rules_for_state
 
 from games.balatro.card import BalatroCard
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -95,8 +96,9 @@ def apply_static_suit_boss_debuff(run: HeadlessRunState) -> HeadlessRunState:
     _require_exact_base_permanent_cards(run, label="static suit Boss debuff")
 
     next_run = run.copy()
+    rules = hand_rules_for_state(next_run.public)
     for card in next_run.require_playing_card_order():
-        card.debuffed = card.suit == suit
+        card.debuffed = card_matches_suit(card, suit, rules, bypass_debuff=True)
     return next_run
 
 
@@ -111,7 +113,8 @@ def require_static_suit_boss_debuff_state(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError(
             "static suit Boss state requires exact base permanent-card set"
         )
-    if any(card.debuffed is not (card.suit == suit) for card in cards):
+    rules = hand_rules_for_state(run.public)
+    if any(card.debuffed is not card_matches_suit(card, suit, rules, bypass_debuff=True) for card in cards):
         raise HeadlessTransitionError(
             "static suit Boss state has incomplete or unowned card debuffs"
         )

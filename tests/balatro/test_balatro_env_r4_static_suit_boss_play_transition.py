@@ -120,6 +120,14 @@ def test_env_r4_static_suit_boss_suppresses_gold_seal_payout():
         assert result.public.money == run.public.money + (0 if debuffed else 3)
 
 
+@pytest.mark.parametrize(("boss_name", "suit"), STATIC_SUIT_BOSSES)
+def test_env_r4_wild_debuffed_by_each_static_suit_boss(boss_name, suit):
+    run = _static_suit_run(boss_name, seed="R4-WILD-BOSS", enhancement="Wild")
+    assert all(card.debuffed for card in run.require_playing_card_order())
+    index = next(i for i, card in enumerate(run.public.hand) if card.suit != suit)
+    assert apply_supported_ordinary_play(run, (index,)).public.score == 5
+
+
 def test_env_r4_static_suit_boss_clean_card_keeps_ordinary_rank_chips():
     run = _run_with_debuffed_hand_card("The Head")
     selected_index = next(

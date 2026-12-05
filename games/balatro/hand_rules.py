@@ -22,9 +22,11 @@ def card_is_face(card, rules: dict | None = None) -> bool:
     return str(getattr(card, "rank", "")) in {"J", "Q", "K"}
 
 
-def card_matches_suit(card, suit: str, rules: dict | None = None) -> bool:
+def card_matches_suit(card, suit: str, rules: dict | None = None, *, bypass_debuff: bool = False) -> bool:
     """Return whether one public card counts as ``suit`` under passive rules."""
-    return HandEvaluator._matches_suit(card, suit, dict(rules or {}))
+    return HandEvaluator._matches_suit(
+        card, suit, dict(rules or {}), flush_calc=False, bypass_debuff=bypass_debuff,
+    )
 
 
 def hand_rules_for_state(state) -> dict:
