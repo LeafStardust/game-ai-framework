@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`695fbc28`.
+`06433252`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 695fbc28. GitHub Actions run 47513684309
-  logged 4,162 passed and 1,621 deselected.
+- Last verified implementation: 06433252. GitHub Actions run 47515057927
+  logged 4,168 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,9 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement public observation for Ethereal's temporary hand and two ordered
-Spectral offers, including the Soul and Black Hole. Keep Ethereal Tag
-unavailable until immediate Spectral use is also owned. Keep training paused.
+Implement Black Hole as the first immediate-use Spectral Pack effect at
+the canonical consumable owner. Verify all poker hands gain one level,
+Spectral usage is recorded, and held consumables and Tarot/Planet history
+are preserved. Keep Ethereal Tag unavailable and training paused.
+
+Observation v13 exposes the temporary hand and both ordered Spectral
+offers, including the Soul and Black Hole. The two new features require
+a v13-compatible model. CI run `47515057927` logged 4,168 passed and 1,621 deselected.
 
 The temporary hand draw and return are verified for a retained pre-blind
 physical deck. Round-end cleanup now prepends returned cards in vanilla
