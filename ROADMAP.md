@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`5b98c442`.
+`330c036b`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 5b98c442. GitHub Actions run 47518356039
-  logged 4,170 passed and 1,621 deselected.
+- Last verified implementation: 330c036b. GitHub Actions run 47519461801
+  logged 4,173 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement immediate Wraith from Ethereal's Spectral Pack using the same
-canonical effect as held Wraith. Verify the forced Rare draw, cash reset,
-vacant-slot guard, and held inventory preservation. Keep Ethereal Tag
-unavailable and training paused.
+Implement The Soul's immediate effect from Ethereal's Spectral Pack.
+Verify the Legendary pool and its separate center and edition streams,
+the vacant-slot guard, and held inventory preservation. Admit only exact
+Legendary acquisitions. Keep Ethereal Tag unavailable and training paused.
+
+Pack and held Wraith now share the verified Rare Joker effect. Pack use
+resets cash, records Spectral use, and keeps held inventory intact.
+CI run `47519461801` logged 4,173 passed and 1,621 deselected.
 
 Black Hole's immediate effect is verified. It levels all 12 poker hands
 and records Spectral use and discovery while preserving held inventory and
