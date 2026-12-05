@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`06433252`.
+`5b98c442`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 06433252. GitHub Actions run 47515057927
-  logged 4,168 passed and 1,621 deselected.
+- Last verified implementation: 5b98c442. GitHub Actions run 47518356039
+  logged 4,170 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement Black Hole as the first immediate-use Spectral Pack effect at
-the canonical consumable owner. Verify all poker hands gain one level,
-Spectral usage is recorded, and held consumables and Tarot/Planet history
-are preserved. Keep Ethereal Tag unavailable and training paused.
+Implement immediate Wraith from Ethereal's Spectral Pack using the same
+canonical effect as held Wraith. Verify the forced Rare draw, cash reset,
+vacant-slot guard, and held inventory preservation. Keep Ethereal Tag
+unavailable and training paused.
+
+Black Hole's immediate effect is verified. It levels all 12 poker hands
+and records Spectral use and discovery while preserving held inventory and
+Tarot/Planet history. CI run `47518356039` logged 4,170 passed and 1,621 deselected.
 
 Observation v13 exposes the temporary hand and both ordered Spectral
 offers, including the Soul and Black Hole. The two new features require
