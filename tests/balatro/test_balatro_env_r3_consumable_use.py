@@ -184,3 +184,37 @@ def test_env_r3_fool_masks_missing_recursive_and_spectral_targets(target):
     run.public.last_tarot_planet = target
     run.public.consumables = [create_tarot("The Fool")]
     assert ConsumableTransitionEngine().legal_actions(run) == ()
+
+
+@pytest.mark.parametrize(("seed", "center", "full", "created", "nodes"), [
+    (2, "c_emperor", False, ["c_justice", "c_lovers"], {"Tarotemp1", "Tarotemp1_resample2"}),
+    (24, "c_emperor", True, ["c_chariot"], {"Tarotemp1"}),
+    (24, "c_high_priestess", False, ["c_pluto", "c_uranus"], {"Planetpri1"}),
+    (24, "c_high_priestess", True, ["c_pluto"], {"Planetpri1"}),
+])
+def test_env_r3_generator_tarots_fill_freed_slots_in_seeded_order(seed, center, full, created, nodes):
+    run = pristine_red_white_reset(seed)
+    items = [GeneratedShopConsumableItem("Tarot", center, 3, 3)]
+    if full:
+        items.append(GeneratedShopConsumableItem("Tarot", "c_fool", 3, 3))
+    run = suppress_visible_shop_consumables_from_generation_pool(run, items)
+    state = run.public
+    state.phase = "SHOP"
+    state.shop_active = True
+    state.shop_inflation_observed = True
+    state.consumables = items
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+
+    result = ShopTransitionEngine().step(run, action)
+
+    assert [item.center_key for item in result.public.consumables] == (
+        ["c_fool"] * int(full) + created
+    )
+    assert set(result.rng.nodes) - set(run.rng.nodes) == nodes
+    assert result.public.last_tarot_planet == center
+    assert result.consumable_usage_counts == {center: 1}
+    pools = result.public.consumable_generation_pools
+    assert center in {item["key"] for item in pools["Tarot"]}
+    assert not set(created).intersection(item["key"] for pool in pools.values() for item in pool)
+    assert all(result.generated_center_discovered(key) for key in created)
+    assert len(run.public.consumables) == 1 + int(full)

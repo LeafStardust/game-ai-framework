@@ -18,8 +18,11 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from games.balatro.env.consumable_centers import vanilla_consumable_center_order
-from games.balatro.env.consumable_generation import poll_held_tarot_center
+from games.balatro.env.consumable_centers import (
+    current_consumable_pool_from_eligible_keys,
+    vanilla_consumable_center_order,
+)
+from games.balatro.env.consumable_generation import poll_consumable_center, poll_held_tarot_center
 from games.balatro.env.shop_consumable_items import (
     GeneratedShopConsumableItem,
     OrdinaryShopConsumableDescriptor,
@@ -301,7 +304,13 @@ def eligible_consumable_records_from_state(
 
 
 def require_held_tarot_authority(run: HeadlessRunState) -> dict[str, list[dict]]:
-    """Validate the observed pool and inventory needed for 8 Ball Tarot creation."""
+    """Validate the observed pool and inventory needed for held Tarot creation."""
+    return require_held_consumable_generation_authority(run, "Tarot")
+
+
+def require_held_consumable_generation_authority(
+    run: HeadlessRunState, card_type: str,
+) -> dict[str, list[dict]]:
     pools = _validate_observed_consumable_generation_pools(run)
     state = run.public
     if (
@@ -310,7 +319,7 @@ def require_held_tarot_authority(run: HeadlessRunState) -> dict[str, list[dict]]
         or _showman_present(run)
         or not run.pending_tags_are_exact()
     ):
-        raise HeadlessTransitionError("Held Tarot generation requires exact open inventory")
+        raise HeadlessTransitionError(f"Held {card_type} generation requires exact open inventory")
     discount = expected_shop_discount_percent_for_vouchers(state)
     if (
         discount is None
@@ -319,26 +328,26 @@ def require_held_tarot_authority(run: HeadlessRunState) -> dict[str, list[dict]]
         or state.shop_discount_percent != discount
         or state.shop_inflation_observed is not True
     ):
-        raise HeadlessTransitionError("Held Tarot generation requires exact price inputs")
-    records = {record["key"]: record for record in pools["Tarot"]}
+        raise HeadlessTransitionError(f"Held {card_type} generation requires exact price inputs")
+    records = {record["key"]: record for record in pools[card_type]}
     visible = set()
     for item in (*state.consumables, *state.shop_consumables):
         record = _visible_consumable_record(item)
         if record is None:
             category = getattr(item, "category", getattr(item, "card_type", ""))
             if category not in ("Spectral", "SPECTRAL"):
-                raise HeadlessTransitionError("Held Tarot generation requires exact visible consumable identities")
-        elif record["type"] == "Tarot":
+                raise HeadlessTransitionError(f"Held {card_type} generation requires exact visible consumable identities")
+        elif record["type"] == card_type:
             visible.add(record["key"])
     if records.keys() & visible:
-        raise HeadlessTransitionError("Held Tarot pool contains a visible duplicate")
+        raise HeadlessTransitionError(f"Held {card_type} pool contains a visible duplicate")
     profile = run.tag_profile_state
     if profile is None or any(
         type(run.generated_center_discovered(key)) is not bool
         or run.generated_center_discovered(key) != (key in profile.discovered_center_keys)
-        for key in vanilla_consumable_center_order("Tarot")
+        for key in vanilla_consumable_center_order(card_type)
     ):
-        raise HeadlessTransitionError("Held Tarot generation requires profile discovery authority")
+        raise HeadlessTransitionError(f"Held {card_type} generation requires profile discovery authority")
     return pools
 
 
@@ -365,6 +374,20 @@ def generate_held_tarot(run: HeadlessRunState, *, key_append: str) -> HeadlessRu
     next_run.generation_discovery[center] = True
     next_run.tag_profile_state = TagProfileState(profile.discovered_center_keys | {center})
     return next_run
+
+
+def generate_high_priestess_planet(run: HeadlessRunState) -> HeadlessRunState:
+    """Draw one non-soulable Planet from the High Priestess stream."""
+    pools = require_held_consumable_generation_authority(run, "Planet")
+    ante = run.public.ante
+    if type(ante) is not int:
+        raise HeadlessTransitionError("Held Planet generation requires an exact integer Ante")
+    pool = current_consumable_pool_from_eligible_keys(
+        "Planet", {record["key"] for record in pools["Planet"]},
+    )
+    next_run = run.copy()
+    center, _ = poll_consumable_center(next_run.rng, pool, f"Planetpri{ante}")
+    return generate_forced_held_consumables(next_run, center)
 
 
 def generate_held_planets_for_hand(

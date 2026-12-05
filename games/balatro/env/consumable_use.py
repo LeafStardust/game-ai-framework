@@ -8,6 +8,9 @@ from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_consumable_generation_state import (
     forced_held_consumable_price,
     generate_forced_held_consumables,
+    generate_held_tarot,
+    generate_high_priestess_planet,
+    require_held_consumable_generation_authority,
     restore_removed_shop_consumables_to_generation_pool,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -15,7 +18,7 @@ from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.planets import PLANET_CARDS
-from games.balatro.tarots import Fool, Hermit, Temperance
+from games.balatro.tarots import Emperor, Fool, Hermit, HighPriestess, Temperance
 
 
 _PLANET_KEY_BY_NAME = {
@@ -24,7 +27,10 @@ _PLANET_KEY_BY_NAME = {
 }
 _USE_PHASES = frozenset({"SHOP", "SELECTING_HAND"})
 _ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
-_SUPPORTED_TAROTS = {**_ECONOMY_TAROTS, "c_fool": Fool}
+_GENERATION_TAROTS = {"c_emperor": "Tarot", "c_high_priestess": "Planet"}
+_SUPPORTED_TAROTS = {
+    **_ECONOMY_TAROTS, "c_fool": Fool, "c_emperor": Emperor, "c_high_priestess": HighPriestess,
+}
 
 
 def validate_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> None:
@@ -118,6 +124,9 @@ def _supported_tarot_key(run: HeadlessRunState, index: int) -> str:
         key = next((key for key, kind in _SUPPORTED_TAROTS.items() if type(item) is kind), None)
     if key not in _SUPPORTED_TAROTS:
         raise HeadlessTransitionError("held Tarot effect is not exact")
+    if key in _GENERATION_TAROTS:
+        require_held_consumable_generation_authority(run, _GENERATION_TAROTS[key])
+        return key
     if key == "c_fool":
         state = run.public
         target = state.last_tarot_planet
@@ -145,6 +154,15 @@ def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> Headles
     item = next_run.public.consumables.pop(index)
     if key == "c_fool":
         next_run = generate_forced_held_consumables(next_run, next_run.public.last_tarot_planet)
+    elif key in _GENERATION_TAROTS:
+        # The used card leaves its slot before creation and remains in use
+        # until the queued draws finish, so its center stays suppressed.
+        state = next_run.public
+        for _ in range(min(2, state.consumable_slots - len(state.consumables))):
+            if key == "c_emperor":
+                next_run = generate_held_tarot(next_run, key_append="emp")
+            else:
+                next_run = generate_high_priestess_planet(next_run)
     else:
         _ECONOMY_TAROTS[key]().use(ConsumableContext(state=next_run.public))
     _record_consumable_use(next_run, key, "tarot")
