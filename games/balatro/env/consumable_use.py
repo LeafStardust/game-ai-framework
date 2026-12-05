@@ -9,6 +9,7 @@ from games.balatro.env.shop_joker_generation import (
     acquire_generated_owned_joker,
     generate_ordinary_shop_joker_descriptor,
 )
+from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, require_held_spectral_authority
 from games.balatro.env.shop_consumable_generation_state import (
     forced_held_consumable_price,
     generate_forced_held_consumables,
@@ -103,13 +104,15 @@ def use_planet_exact(run: HeadlessRunState, consumable_index: int) -> HeadlessRu
 
 def _record_consumable_use(run: HeadlessRunState, key: str, category: str) -> None:
     state = run.public
-    state.last_tarot_planet = key
+    if category in {"tarot", "planet"}:
+        state.last_tarot_planet = key
     if run.generation_discovery is not None and key in run.generation_discovery:
         run.generation_discovery[key] = True
         if run.tag_profile_state is not None:
             run.tag_profile_state = TagProfileState(run.tag_profile_state.discovered_center_keys | {key})
     run.consumable_usage_counts[key] = run.consumable_usage_counts.get(key, 0) + 1
-    for total_key in (category, "tarot_planet", "all"):
+    totals = (category, "all") if category == "spectral" else (category, "tarot_planet", "all")
+    for total_key in totals:
         run.consumable_usage_totals[total_key] = (
             run.consumable_usage_totals.get(total_key, 0) + 1
         )
@@ -156,7 +159,10 @@ def _supported_tarot_key(run: HeadlessRunState, index: int) -> str:
 
 
 def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
-    if type(_require_held_consumable(run, index)) is PlanetCard:
+    held = _require_held_consumable(run, index)
+    if type(held) is GeneratedHeldSpectral:
+        return _use_wraith_exact(run, index, held)
+    if type(held) is PlanetCard:
         return use_planet_exact(run, index)
     key = _supported_tarot_key(run, index)
     next_run = run.copy()
@@ -185,10 +191,32 @@ def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> Headles
     return _restore_consumed_center(next_run, item)
 
 
+def _use_wraith_exact(run: HeadlessRunState, index: int, item: GeneratedHeldSpectral) -> HeadlessRunState:
+    state = run.public
+    if item.center_key != "c_wraith":
+        raise HeadlessTransitionError("held Spectral effect is not exact")
+    if type(state.joker_slots) is not int or len(state.jokers) >= state.joker_slots:
+        raise HeadlessTransitionError("Wraith requires a vacant Joker slot")
+    if type(state.money) is not int:
+        raise HeadlessTransitionError("Wraith requires exact money")
+    require_held_spectral_authority(run)
+
+    next_run = run.copy()
+    next_run.public.consumables.pop(index)
+    descriptor = generate_ordinary_shop_joker_descriptor(next_run, key_append="wra", forced_rarity=3)
+    next_run = acquire_generated_owned_joker(descriptor)
+    next_run.public.money = 0
+    _record_consumable_use(next_run, item.center_key, "spectral")
+    return next_run
+
+
 def _can_use_supported_consumable(run: HeadlessRunState, index: int) -> bool:
     try:
-        if type(_require_held_consumable(run, index)) is PlanetCard:
+        item = _require_held_consumable(run, index)
+        if type(item) is PlanetCard:
             validate_use_planet_exact(run, index)
+        elif type(item) is GeneratedHeldSpectral:
+            _use_wraith_exact(run, index, item)
         elif _supported_tarot_key(run, index) == "c_judgement":
             use_supported_consumable_exact(run, index)
     except (TypeError, HeadlessTransitionError):

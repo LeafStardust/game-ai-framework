@@ -238,7 +238,7 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
         ):
             raise HeadlessTransitionError("Top-up requires an exact blind-choice boundary")
         return
-    if key_append == "jud" and isinstance(run, HeadlessRunState):
+    if key_append in {"jud", "wra"} and isinstance(run, HeadlessRunState):
         state = run.public
         require_exact_normal_shop_ante(state)
         if (
@@ -246,7 +246,7 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
             or not shop_generation_vouchers_are_exact(state)
             or not run.pending_tags_are_exact()
         ):
-            raise HeadlessTransitionError("Judgement requires exact Joker generation modifiers")
+            raise HeadlessTransitionError("Held consumable requires exact Joker generation modifiers")
         return
     if key_append != "buf" or not isinstance(run, HeadlessRunState):
         raise HeadlessTransitionError("unsupported Joker generation boundary")

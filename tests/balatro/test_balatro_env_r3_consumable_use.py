@@ -11,6 +11,7 @@ from games.balatro.env.shop_consumable_generation_state import (
     suppress_visible_shop_consumables_from_generation_pool,
 )
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+from games.balatro.env.spectral_inventory import GeneratedHeldSpectral
 from games.balatro.env.state import EnvStateFrame
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, ShopTransitionEngine
 from games.balatro.jokers.constellation import ConstellationJoker
@@ -260,3 +261,35 @@ def test_env_r3_judgement_masks_unsupported_center_edition_and_full_slots(seed, 
     assert ConsumableTransitionEngine().legal_actions(run) == ()
     assert run.rng_snapshot() == before
     assert len(run.public.consumables) == 1
+
+
+@pytest.mark.parametrize("cash", [-9, 0, 12])
+def test_env_r3_wraith_draws_forced_rare_and_resets_cash(cash):
+    run = _judgement_run(1)
+    run.public.consumables = [GeneratedHeldSpectral("c_wraith", 4)]
+    run.public.money = cash
+    run.public.last_tarot_planet = "c_hermit"
+    result = ShopTransitionEngine().step(run, EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0}))
+    assert [joker.center for joker in result.public.jokers] == ["j_dna"]
+    assert result.public.money == 0
+    assert result.public.consumables == []
+    assert result.public.last_tarot_planet == "c_hermit"
+    assert result.consumable_usage_counts == {"c_wraith": 1}
+    assert result.consumable_usage_totals == {"spectral": 1, "all": 1}
+    assert result.generated_center_discovered("c_wraith")
+    assert result.generated_center_discovered("j_dna")
+    assert "j_dna" not in {record["key"] for record in result.public.joker_generation_pools["3"]}
+    assert set(result.rng.nodes) - set(run.rng.nodes) == {"Joker3wra1", "Joker3wra1_resample2", "ediwra1"}
+    assert run.public.money == cash and len(run.public.consumables) == 1
+
+
+@pytest.mark.parametrize(("seed", "slots", "center"), [
+    (2, 5, "c_wraith"), (53, 5, "c_wraith"), (1, 0, "c_wraith"), (1, 5, "c_ankh"),
+])
+def test_env_r3_wraith_fails_closed_without_advancing_rng(seed, slots, center):
+    run = _judgement_run(seed)
+    run.public.joker_slots = slots
+    run.public.consumables = [GeneratedHeldSpectral(center, 4)]
+    before = run.rng_snapshot()
+    assert ConsumableTransitionEngine().legal_actions(run) == ()
+    assert run.rng_snapshot() == before
