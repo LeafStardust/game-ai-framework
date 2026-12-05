@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`4df31c27`.
+`5cf91be6`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 4df31c27. GitHub Actions run 47463599246
-  logged 4,119 passed and 1,621 deselected.
+- Last verified implementation: 5cf91be6. GitHub Actions run 47466065942
+  logged 4,120 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Stone enhancement end to end. Verify rankless and suitless
-classification, always-scoring chip effects, deal and redraw ordering,
-Boss debuffs, and card callbacks before admitting Standard Pack picks.
+Audit Glass enhancement end to end. Verify scoring and retrigger order,
+the seeded break check on scoring cards, and permanent-card removal in all
+relevant zones. Admit Standard Pack picks only after those paths are exact.
 Keep unsupported combinations unavailable and training paused.
+
+The evaluator preserves each Stone card's played position in scoring order.
+The deterministic single-Stone regression covers rank comparison, chip
+bonus, edition order, and debuff suppression. Stone acquisition remains
+held. CI run `47466065942` logged 4,120 passed and 1,621 deselected.
 
 Wild is verified for Standard Pack picks, flush classification, suited
 Joker scoring, and all four suit-debuff Bosses. Debuffed Wild cards use
@@ -283,6 +288,10 @@ Run `46284288391` logged 4,023 passed and 1,621 deselected after the two
 seeded lifecycle fixtures were kept on their original decision paths.
 
 ## Held work
+
+- Stone acquisition needs exact coverage for vanilla's unkeyed random
+  negative IDs in rank comparisons between Stone cards, along with Boss
+  face checks, card callbacks, and standard-offer identity visibility.
 
 - Orbital target generation requires authoritative runtime pool order and
   blind-choice cache timing before headless seeded generation can be enabled.
