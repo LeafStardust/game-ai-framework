@@ -226,11 +226,11 @@ class Hermit(TarotCard):
         super().__init__("The Hermit")
 
     def can_use(self, context: ConsumableContext) -> bool:
-        return context.state.money > 0
+        return True
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         money_before = context.state.money
-        gain = min(money_before, 20)
+        gain = max(0, min(money_before, 20))
         context.state.money += gain
         context.data["money_before"] = money_before
         context.data["money_after"] = context.state.money
@@ -362,11 +362,11 @@ class Temperance(TarotCard):
         super().__init__("Temperance")
 
     def can_use(self, context: ConsumableContext) -> bool:
-        return bool(context.state.jokers)
+        return True
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         total = sum(
-            max(0, int(getattr(joker, "sell_value", 0)))
+            max(0, int(getattr(joker, "sell_cost", getattr(joker, "sell_value", 0))))
             for joker in context.state.jokers
         )
         gain = min(total, 50)

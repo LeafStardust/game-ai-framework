@@ -52,6 +52,9 @@ VOUCHER_KEYS = VANILLA_VOUCHER_CENTER_KEYS
 JOKER_CENTER_KEYS = tuple(center.key for center in VANILLA_JOKER_CENTERS)
 CONSUMABLE_CENTER_KEYS = (*VANILLA_TAROT_CENTER_ORDER, *VANILLA_PLANET_CENTER_ORDER)
 _PLANET_NAME_BY_CENTER = {f"c_{key.lower()}": card.name for key, card in PLANET_CARDS.items()}
+_LAST_CONSUMABLE_NAME_BY_CENTER = (
+    dict(zip(VANILLA_TAROT_CENTER_ORDER, TAROT_CARDS, strict=True)) | _PLANET_NAME_BY_CENTER
+)
 PACK_CENTER_KEYS = tuple(
     f"p_{family}_{size}_{variant}"
     for family in ("arcana", "celestial", "standard", "buffoon", "spectral")
@@ -458,7 +461,7 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         _index(state.round_most_played_hand, HAND_KEYS, "state.round_most_played_hand", optional=True),
         _index(state.last_played_hand, HAND_KEYS, "state.last_played_hand", optional=True),
         _index(
-            _PLANET_NAME_BY_CENTER.get(state.last_tarot_planet, state.last_tarot_planet),
+            _LAST_CONSUMABLE_NAME_BY_CENTER.get(state.last_tarot_planet, state.last_tarot_planet),
             tuple(TAROT_CARDS) + tuple(_PLANET_NAME_BY_CENTER.values()),
             "state.last_tarot_planet", optional=True,
         ),

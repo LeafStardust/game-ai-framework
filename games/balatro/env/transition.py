@@ -678,9 +678,9 @@ class ShopTransitionEngine:
         params = action.payload()
 
         if action.alias == "USE_CONSUMABLE":
-            from games.balatro.env.consumable_use import use_planet_exact
+            from games.balatro.env.consumable_use import use_supported_consumable_exact
 
-            return use_planet_exact(run, params.get("consumable_index"))
+            return use_supported_consumable_exact(run, params.get("consumable_index"))
 
         if action.alias == "SELL_JOKER":
             from games.balatro.env.joker_sale import sell_joker_exact

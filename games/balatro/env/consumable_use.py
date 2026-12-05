@@ -4,43 +4,30 @@ from __future__ import annotations
 
 from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
+from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_consumable_generation_state import (
     restore_removed_shop_consumables_to_generation_pool,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.jokers.constellation import ConstellationJoker
+from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.planets import PLANET_CARDS
+from games.balatro.tarots import Hermit, Temperance
 
 
 _PLANET_KEY_BY_NAME = {
     planet.name: f"c_{name.lower()}"
     for name, planet in PLANET_CARDS.items()
 }
-_PLANET_USE_PHASES = frozenset({"SHOP", "SELECTING_HAND"})
+_USE_PHASES = frozenset({"SHOP", "SELECTING_HAND"})
+_ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
 
 
 def validate_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> None:
-    if not isinstance(run, HeadlessRunState):
-        raise TypeError("run must be HeadlessRunState")
+    planet = _require_held_consumable(run, consumable_index)
     state = run.public
-    if state.phase not in _PLANET_USE_PHASES:
-        raise HeadlessTransitionError(
-            "exact Planet use requires active SHOP or SELECTING_HAND"
-        )
-    if state.phase == "SHOP" and not state.shop_active:
-        raise HeadlessTransitionError("exact Planet use requires active SHOP")
-    if not run.consumable_usage_observed:
-        raise HeadlessTransitionError("Planet use requires authoritative usage history")
-    if isinstance(consumable_index, bool) or not isinstance(consumable_index, int):
-        raise HeadlessTransitionError("consumable index must be an exact integer")
-    if consumable_index < 0 or consumable_index >= len(state.consumables):
-        raise HeadlessTransitionError("consumable index is out of range")
-
-    planet = state.consumables[consumable_index]
     if type(planet) is not PlanetCard:
         raise HeadlessTransitionError("exact USE_CONSUMABLE currently supports Planet cards only")
-    if getattr(planet, "debuffed", False):
-        raise HeadlessTransitionError("debuffed Planet cannot be used")
     if planet.name not in _PLANET_KEY_BY_NAME:
         raise HeadlessTransitionError("Planet identity is not canonical")
     level = state.hand_levels.get(planet.hand_type)
@@ -49,6 +36,31 @@ def validate_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> N
     context = ConsumableContext(state=state)
     if not planet.can_use(context):
         raise HeadlessTransitionError("Planet cannot be used in current state")
+
+
+def _require_held_consumable(run: HeadlessRunState, consumable_index: int):
+    if not isinstance(run, HeadlessRunState):
+        raise TypeError("run must be HeadlessRunState")
+    state = run.public
+    if state.phase not in _USE_PHASES:
+        raise HeadlessTransitionError(
+            "exact consumable use requires active SHOP or SELECTING_HAND"
+        )
+    if state.phase == "SHOP" and not state.shop_active:
+        raise HeadlessTransitionError("exact consumable use requires active SHOP")
+    if run.played_pile:
+        raise HeadlessTransitionError("consumable use requires an empty played pile")
+    if not run.consumable_usage_observed:
+        raise HeadlessTransitionError("consumable use requires authoritative usage history")
+    if isinstance(consumable_index, bool) or not isinstance(consumable_index, int):
+        raise HeadlessTransitionError("consumable index must be an exact integer")
+    if consumable_index < 0 or consumable_index >= len(state.consumables):
+        raise HeadlessTransitionError("consumable index is out of range")
+
+    item = state.consumables[consumable_index]
+    if getattr(item, "debuffed", False):
+        raise HeadlessTransitionError("debuffed consumable cannot be used")
+    return item
 
 
 def can_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> bool:
@@ -67,23 +79,70 @@ def use_planet_exact(run: HeadlessRunState, consumable_index: int) -> HeadlessRu
     key = _PLANET_KEY_BY_NAME[planet.name]
 
     planet.use(ConsumableContext(state=state))
-    state.last_tarot_planet = key
-    next_run.consumable_usage_counts[key] = (
-        next_run.consumable_usage_counts.get(key, 0) + 1
-    )
-    for total_key in ("planet", "tarot_planet", "all"):
-        next_run.consumable_usage_totals[total_key] = (
-            next_run.consumable_usage_totals.get(total_key, 0) + 1
-        )
+    _record_consumable_use(next_run, key, "planet")
     for joker in state.jokers:
         if type(joker) is ConstellationJoker:
             joker.x_mult += 0.1
-    if state.consumable_generation_pool_observed:
-        next_run = restore_removed_shop_consumables_to_generation_pool(
-            next_run,
-            (planet,),
+    return _restore_consumed_center(next_run, planet)
+
+
+def _record_consumable_use(run: HeadlessRunState, key: str, category: str) -> None:
+    state = run.public
+    state.last_tarot_planet = key
+    run.consumable_usage_counts[key] = run.consumable_usage_counts.get(key, 0) + 1
+    for total_key in (category, "tarot_planet", "all"):
+        run.consumable_usage_totals[total_key] = (
+            run.consumable_usage_totals.get(total_key, 0) + 1
         )
-    return next_run
+
+
+def _restore_consumed_center(run: HeadlessRunState, item) -> HeadlessRunState:
+    if run.public.consumable_generation_pool_observed:
+        return restore_removed_shop_consumables_to_generation_pool(run, (item,))
+    return run
+
+
+def _economy_tarot_key(run: HeadlessRunState, index: int) -> str:
+    item = _require_held_consumable(run, index)
+    if type(item) is GeneratedShopConsumableItem and item.card_type == "Tarot":
+        key = item.center_key
+    else:
+        key = next((key for key, kind in _ECONOMY_TAROTS.items() if type(item) is kind), None)
+    if key not in _ECONOMY_TAROTS:
+        raise HeadlessTransitionError("held Tarot effect is not exact")
+    if type(run.public.money) is not int:
+        raise HeadlessTransitionError("economy Tarot requires exact money")
+    if key == "c_temperance" and any(
+        type(getattr(joker, "sell_cost", None)) is not int or joker.sell_cost < 0
+        for joker in run.public.jokers
+    ):
+        raise HeadlessTransitionError("Temperance requires exact Joker sell costs")
+    return key
+
+
+def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
+    if type(_require_held_consumable(run, index)) is PlanetCard:
+        return use_planet_exact(run, index)
+    key = _economy_tarot_key(run, index)
+    next_run = run.copy()
+    item = next_run.public.consumables.pop(index)
+    _ECONOMY_TAROTS[key]().use(ConsumableContext(state=next_run.public))
+    _record_consumable_use(next_run, key, "tarot")
+    for joker in next_run.public.jokers:
+        if type(joker) is FortuneTellerJoker:
+            joker.mult = next_run.consumable_usage_totals["tarot"]
+    return _restore_consumed_center(next_run, item)
+
+
+def _can_use_supported_consumable(run: HeadlessRunState, index: int) -> bool:
+    try:
+        if type(_require_held_consumable(run, index)) is PlanetCard:
+            validate_use_planet_exact(run, index)
+        else:
+            _economy_tarot_key(run, index)
+    except (TypeError, HeadlessTransitionError):
+        return False
+    return True
 
 
 class ConsumableTransitionEngine:
@@ -91,12 +150,12 @@ class ConsumableTransitionEngine:
         return tuple(
             EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": index})
             for index in range(len(run.public.consumables))
-            if can_use_planet_exact(run, index)
+            if _can_use_supported_consumable(run, index)
         )
 
     def step(self, run: HeadlessRunState, action: EnvAction) -> HeadlessRunState:
         if action not in self.legal_actions(run):
             raise HeadlessTransitionError(f"illegal consumable transition: {action.alias}")
         if action.alias == "USE_CONSUMABLE":
-            return use_planet_exact(run, action.payload().get("consumable_index"))
+            return use_supported_consumable_exact(run, action.payload().get("consumable_index"))
         raise HeadlessTransitionError(f"unimplemented consumable transition: {action.alias}")
