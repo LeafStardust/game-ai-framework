@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`8d192b78`.
+`5b248be6`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 8d192b78. GitHub Actions run 47494092124
-  logged 4,140 passed and 1,621 deselected.
+- Last verified implementation: 5b248be6. GitHub Actions run 47495798744
+  logged 4,144 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit strategic use of The Emperor and The High Priestess. Verify seeded
-Tarot and Planet generation, freed-slot capacity, duplicate suppression,
-discovery, and usage history. Keep unsupported creation paths unavailable
-and training paused.
+Audit strategic use of Judgement. Verify seeded Joker identity and edition,
+vacant slots, discovery, duplicate suppression, and acquisition callbacks.
+Reuse the existing Joker generation and acquisition owners. Keep unsupported
+results unavailable and training paused.
+
+The Emperor and The High Priestess are verified for held shop use. Each
+generates up to two cards through its own Tarot or Planet stream, subject
+to inventory room after use. The used center stays suppressed through the
+draws and is restored after settlement.
+CI run `47495798744` logged 4,144 passed and 1,621 deselected.
 
 The Fool is verified for held shop use. It copies the previous Tarot or
 Planet by center key into the freed slot without a draw and can create a
