@@ -256,6 +256,24 @@ def test_env_r4_debuffed_glass_does_not_score_or_roll_breakage():
     assert any(card.is_glass for card in result.public.discard_pile)
 
 
+def test_env_r4_lucky_retriggers_use_both_seeded_streams_before_edition():
+    run = _play_run(seed=6, enhancement="Lucky", edition="Polychrome", seal="Red")
+    selected = run.public.hand[0]
+    expected = run.copy()
+    for triggers in ((False, False), (True, True)):
+        assert (
+            expected.rng.random("lucky_mult") < 0.2,
+            expected.rng.random("lucky_money") < 1 / 15,
+        ) == triggers
+
+    result = apply_supported_ordinary_play(run, (0,))
+
+    assert result.public.score == int((5 + 2 * BalatroScorer.RANK_CHIPS[selected.rank]) * 32.25)
+    assert result.public.money == run.public.money + 20
+    assert result.rng_snapshot() == expected.rng_snapshot()
+    assert "lucky_mult" not in run.rng.nodes
+
+
 def test_env_r4_flash_card_scores_stored_mult_without_changing_it():
     run = _play_run()
     joker = FlashCardJoker()
@@ -454,7 +472,7 @@ def test_env_r4_ordinary_play_final_hand_failure_enters_game_over_without_redraw
 @pytest.mark.parametrize(
     "field, value",
     [
-        ("enhancement", "Lucky"),
+        ("enhancement", "Unknown"),
         ("edition", "Negative"),
         ("seal", "Unknown"),
         ("permanent_bonus", 1),

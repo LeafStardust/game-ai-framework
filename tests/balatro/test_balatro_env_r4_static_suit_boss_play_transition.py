@@ -128,6 +128,15 @@ def test_env_r4_wild_debuffed_by_each_static_suit_boss(boss_name, suit):
     assert apply_supported_ordinary_play(run, (index,)).public.score == 5
 
 
+def test_env_r4_debuffed_lucky_does_not_poll_either_stream():
+    run = _static_suit_run("The Head", seed="R4-The Head-0", enhancement="Lucky")
+    index = next(i for i, card in enumerate(run.public.hand) if card.debuffed)
+    result = apply_supported_ordinary_play(run, (index,))
+    assert result.public.score == 5
+    assert result.public.money == run.public.money
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
 def test_env_r4_static_suit_boss_clean_card_keeps_ordinary_rank_chips():
     run = _run_with_debuffed_hand_card("The Head")
     selected_index = next(

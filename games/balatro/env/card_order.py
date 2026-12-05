@@ -58,7 +58,7 @@ _VANILLA_BASE_IDENTITIES = frozenset(VANILLA_BASE_CREATION_ORDER)
 BASE_DECK_CARD_COUNT = len(VANILLA_BASE_CREATION_ORDER)
 MAX_DNA_DECK_CARDS = BASE_DECK_CARD_COUNT + 30
 EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS = frozenset({
-    None, "Gold", "Bonus", "Mult", "Steel", "Wild", "Glass",
+    None, "Gold", "Bonus", "Mult", "Steel", "Wild", "Glass", "Lucky",
 })
 EXACT_PLAYING_CARD_EDITIONS = frozenset({None, "Foil", "Holographic", "Polychrome"})
 EXACT_PLAYING_CARD_SEALS = frozenset({None, "Red", "Gold", "Blue", "Purple"})

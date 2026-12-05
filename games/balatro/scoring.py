@@ -319,6 +319,7 @@ class BalatroScorer:
                 )
             ]
 
+        lucky_roll = (context_data or {}).get("lucky_roll")
         if not on_scored_jokers:
             for card in active_scoring_cards:
                 for _ in range(
@@ -328,6 +329,7 @@ class BalatroScorer:
                         score,
                         card,
                         resolve_random_effects=resolve_random_effects,
+                        lucky_roll=lucky_roll,
                     )
             return
 
@@ -350,6 +352,7 @@ class BalatroScorer:
                     score,
                     card,
                     resolve_random_effects=resolve_random_effects,
+                    lucky_roll=lucky_roll,
                 )
 
                 card_data = dict(context_data or {})
@@ -374,8 +377,14 @@ class BalatroScorer:
                     context = joker.apply(context)
                     self._fold_x_mult(context.score)
 
-    def _apply_scored_card_trigger(self, score, card, *, resolve_random_effects):
+    def _apply_scored_card_trigger(self, score, card, *, resolve_random_effects, lucky_roll=None):
         score.chips += self.card_chip_value(card)
+        if lucky_roll is not None and card.enhancement == "Lucky":
+            if lucky_roll("lucky_mult") < 0.2:
+                score.mult += 20
+            if lucky_roll("lucky_money") < 1 / 15:
+                score.scored_card_dollars += 20
+            resolve_random_effects = False
         if getattr(card, "seal", None) == "Gold":
             score.scored_card_dollars += 3
         self._apply_single_card_modifier(score, card, resolve_random_effects=resolve_random_effects)
