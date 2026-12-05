@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`7691aa30`.
+`5f508171`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 7691aa30. GitHub Actions run 47467967518
-  logged 4,125 passed and 1,621 deselected.
+- Last verified implementation: 5f508171. GitHub Actions run 47490593912
+  logged 4,128 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,17 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Lucky enhancement end to end. Verify independent seeded Mult and
-money streams per scoring trigger, payout timing, Boss debuffs, and
-Standard Pack acquisition. Keep unsupported combinations unavailable
-and training paused.
+Audit strategic use of The Hermit and Temperance as the first held Tarot
+use cases. Verify legal phases, exact cash payouts, usage and last-card
+history, Joker callbacks, and restoration of the consumed center to its
+generation pool. Keep unsupported Tarots unavailable and training paused.
+
+Lucky is verified for Standard Pack acquisition and independent seeded
+Mult and cash rolls on each scoring trigger. Debuffed cards consume
+neither stream. Mult resolves before card editions and cash uses the
+post-scoring settlement path. Lucky Cat and probability modifiers remain
+outside the admitted surface. CI run `47490593912` logged 4,128 passed and
+1,621 deselected.
 
 Added Glass cards from Standard Packs score ×2 per trigger and roll on the
 seeded `glass` stream once per active scoring card. A break removes the
