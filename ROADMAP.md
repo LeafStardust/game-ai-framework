@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`c0054694`.
+`a12b491a`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: c0054694. GitHub Actions run 47530396024
-  logged 4,175 passed and 1,621 deselected.
+- Last verified implementation: a12b491a. GitHub Actions run 47552461565
+  logged 4,185 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement the shared immediate seal application for Talisman, Deja Vu,
-Trance, and Medium from Ethereal's temporary hand. Verify one visible target,
-seal replacement, and preservation of the authoritative card object across
-zones. Keep Ethereal Tag unavailable and training paused.
+Implement Aura's immediate effect on one eligible visible card in
+Ethereal's temporary hand. Verify its guaranteed non-Negative edition
+roll, target legality, and retained card identity. Keep Ethereal Tag
+unavailable and training paused.
+
+Talisman, Deja Vu, Trance, and Medium apply or replace a seal on one
+visible owned card. The seal persists when the card returns to the deck.
+CI run `47552461565` logged 4,185 passed and 1,621 deselected.
 
 The Soul's Legendary pool and RNG streams are verified. Unedited Triboulet
 is the admitted acquisition, and other Legendary outcomes remain guarded.
