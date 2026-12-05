@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`5f508171`.
+`f76b89af`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 5f508171. GitHub Actions run 47490593912
-  logged 4,128 passed and 1,621 deselected.
+- Last verified implementation: f76b89af. GitHub Actions run 47492527834
+  logged 4,135 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit strategic use of The Hermit and Temperance as the first held Tarot
-use cases. Verify legal phases, exact cash payouts, usage and last-card
-history, Joker callbacks, and restoration of the consumed center to its
-generation pool. Keep unsupported Tarots unavailable and training paused.
+Audit strategic use of The Fool. Verify its retained last Tarot or Planet
+target, the freed inventory slot, usage history, copied-center discovery,
+and duplicate suppression. Keep unsupported creation paths unavailable
+and training paused.
+
+The Hermit and Temperance are verified for held shop use. The Hermit gains
+up to $20 from the current balance. Temperance pays authoritative Joker
+sell costs up to $50. The shared use path records history, synchronizes
+Fortune Teller's retained count, and restores the consumed center.
+CI run `47492527834` logged 4,135 passed and 1,621 deselected.
 
 Lucky is verified for Standard Pack acquisition and independent seeded
 Mult and cash rolls on each scoring trigger. Debuffed cards consume
@@ -125,8 +131,8 @@ CI run `47463599246` logged 4,119 passed and 1,621 deselected.
 
 Purple Seal is verified for Standard Pack picks, voluntary and Hook
 discards, debuff suppression, and capacity reservations. Both discard paths
-use the canonical Tarot identity stream shared with 8 Ball. Strategic
-Tarot use and held-consumable snapshots remain outside the admitted paths.
+use the canonical Tarot identity stream shared with 8 Ball. Held-consumable
+snapshots remain outside the admitted paths.
 CI run `47405636285` logged 4,111 passed and 1,621 deselected.
 
 Blue Seal is verified for Standard Pack picks, ordinary and Boss cash-out,
