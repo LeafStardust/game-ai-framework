@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`ffddfde9`.
+`387a99ec`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: ffddfde9. GitHub Actions run 47507033753
-  logged 4,155 passed and 1,621 deselected.
+- Last verified implementation: 387a99ec. GitHub Actions run 47509396763
+  logged 4,159 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement the fixed two-offer Spectral Pack generator for Ethereal Tag.
-Verify seeded center order and suppression, Soul and Black Hole rolls,
-and atomicity. Keep Ethereal Tag unavailable until hand draw and cleanup,
-observation, and immediate Spectral use are owned. Keep training paused.
+Implement the temporary hand draw and return for Ethereal's Spectral Pack.
+Verify vanilla pre-blind physical deck order, visible hand order, and return
+order on close. Keep Ethereal Tag unavailable until observation and
+immediate Spectral use are also owned. Keep training paused.
+
+The fixed two-offer Spectral Pack generator is verified. It suppresses
+occupied identities, rolls Soul then Black Hole on the shared rare stream,
+and falls back to the seeded regular pool. CI run `47509396763` logged 4,159 passed and 1,621 deselected.
 
 Wraith is verified for held shop use. It forces the Rare pool, uses its
 center and edition streams, and settles cash to zero after acquisition.
