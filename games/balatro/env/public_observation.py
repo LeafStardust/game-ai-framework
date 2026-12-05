@@ -150,4 +150,8 @@ def public_observation_state(state: BalatroState) -> BalatroState:
     if observation.owned_deck is not None:
         observation.owned_deck = _public_deck_cards(observation.owned_deck)
     observation.jokers = _public_jokers(state)
+    # Legendary eligibility belongs to the hidden Soul draw, not the observed
+    # shop pool. Owned Legendary Jokers remain visible in the Joker area.
+    if "4" in observation.joker_generation_pools:
+        observation.joker_generation_pools["4"] = []
     return observation

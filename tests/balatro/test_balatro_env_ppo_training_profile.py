@@ -97,6 +97,13 @@ def test_env_ppo_pristine_profile_installs_exact_source_ordered_catalogues():
         for record in initialized.public.joker_generation_pools["4"]
     )
 
+    frame = EnvStateFrame(initialized.public)
+    assert frame.observation().joker_generation_pools["4"] == []
+    encoded = frame.encoded_observation()
+    for record in initialized.public.joker_generation_pools["4"]:
+        feature = f"pool.joker.{record['key']}"
+        assert encoded.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index(feature)] == 0.0
+
     tarot = eligible_consumable_records_from_state(initialized, "Tarot")
     planet = eligible_consumable_records_from_state(initialized, "Planet")
     assert (len(tarot), tarot[0]["key"], tarot[-1]["key"]) == (22, "c_fool", "c_world")
