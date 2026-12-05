@@ -2,7 +2,10 @@
 
 from collections.abc import Collection
 
-from games.balatro.env.consumable_centers import current_consumable_pool_from_eligible_keys
+from games.balatro.env.consumable_centers import (
+    REGULAR_SPECTRAL_CENTER_KEYS,
+    current_consumable_pool_from_eligible_keys,
+)
 from games.balatro.env.rng import BalatroRNG
 
 
@@ -51,3 +54,20 @@ def poll_held_spectral_center(
         raise ValueError("unsupported held Spectral RNG domain")
     pool = current_consumable_pool_from_eligible_keys("Spectral", eligible_keys)
     return poll_consumable_center(rng, pool, f"Spectral{key_append}{ante}")
+
+
+def poll_spectral_pack_center(rng: BalatroRNG, ante: int, occupied: set[str]) -> str:
+    """Resolve vanilla's soulable Spectral creation in source order."""
+    hidden_stream = f"soul_Spectral{ante}"
+    forced = None
+    if "c_soul" not in occupied and rng.random(hidden_stream) > 0.997:
+        forced = "c_soul"
+    if "c_black_hole" not in occupied and rng.random(hidden_stream) > 0.997:
+        forced = "c_black_hole"
+    if forced is not None:
+        return forced
+    pool = current_consumable_pool_from_eligible_keys(
+        "Spectral", REGULAR_SPECTRAL_CENTER_KEYS - occupied,
+    )
+    center, _ = poll_consumable_center(rng, pool, f"Spectralspe{ante}")
+    return center

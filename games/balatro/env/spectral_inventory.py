@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 
 from games.balatro.env.consumable_centers import REGULAR_SPECTRAL_CENTER_KEYS
-from games.balatro.env.consumable_generation import poll_held_spectral_center
+from games.balatro.env.consumable_generation import poll_held_spectral_center, poll_spectral_pack_center
 from games.balatro.env.shop_pricing import vanilla_card_cost
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -51,6 +51,37 @@ def require_held_spectral_authority(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("Held Spectral pool modifiers are not owned")
 
 
+def _held_spectral_centers(run: HeadlessRunState) -> set[str]:
+    held = set()
+    for item in run.public.consumables:
+        if type(item) is GeneratedHeldSpectral:
+            held.add(item.center_key)
+        elif str(getattr(item, "category", getattr(item, "card_type", ""))).upper() not in {
+            "TAROT", "PLANET",
+        }:
+            raise HeadlessTransitionError("Held Spectral generation requires exact held consumable identities")
+    return held
+
+
+@dataclass(frozen=True)
+class GeneratedNormalSpectralPack:
+    run: HeadlessRunState
+    centers: tuple[str, str]
+
+
+def generate_normal_spectral_pack(run: HeadlessRunState) -> GeneratedNormalSpectralPack:
+    """Generate two ordered offers without publishing or using either card."""
+    state = run.public
+    if state.deck_name != "RED" or state.stake_name != "WHITE" or type(state.ante) is not int:
+        raise HeadlessTransitionError("Spectral Pack requires exact Red/White Ante")
+    require_held_spectral_authority(run)
+    occupied = _held_spectral_centers(run)
+    next_run = run.copy()
+    first = poll_spectral_pack_center(next_run.rng, state.ante, occupied)
+    second = poll_spectral_pack_center(next_run.rng, state.ante, occupied | {first})
+    return GeneratedNormalSpectralPack(next_run, (first, second))
+
+
 def generate_held_spectral(run: HeadlessRunState, *, key_append: str = "sea") -> None:
     """Generate and publish one Spectral on the caller's isolated play state."""
     state = run.public
@@ -60,14 +91,7 @@ def generate_held_spectral(run: HeadlessRunState, *, key_append: str = "sea") ->
         return
 
     require_held_spectral_authority(run)
-    held = set()
-    for item in state.consumables:
-        if type(item) is GeneratedHeldSpectral:
-            held.add(item.center_key)
-        elif str(getattr(item, "category", getattr(item, "card_type", ""))).upper() not in {
-            "TAROT", "PLANET",
-        }:
-            raise HeadlessTransitionError("Held Spectral generation requires exact held consumable identities")
+    held = _held_spectral_centers(run)
 
     discount = expected_shop_discount_percent_for_vouchers(state)
     if (

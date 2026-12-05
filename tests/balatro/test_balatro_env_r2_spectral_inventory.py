@@ -9,7 +9,11 @@ from games.balatro.env.observation_encoding import encode_public_observation
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.select_blind import select_blind_exact
 from games.balatro.env.shop_repricing import reprice_exact_generated_shop
-from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, generate_held_spectral
+from games.balatro.env.spectral_inventory import (
+    GeneratedHeldSpectral,
+    generate_held_spectral,
+    generate_normal_spectral_pack,
+)
 from games.balatro.env.state import EnvStateFrame, RunStatus, TurnOwner
 from games.balatro.env.transition import HeadlessTransitionError
 from games.balatro.jokers.dna import DNAJoker
@@ -245,3 +249,36 @@ def test_env_r2_sixth_sense_spectral_domain_retries_held_center_independently():
     assert {key for key in run.rng.nodes if key.startswith("Spectral")} == {
         "Spectralsixth1", "Spectralsixth1_resample2",
     }
+
+
+@pytest.mark.parametrize(
+    ("seed", "centers", "rare_node", "resampled"),
+    [
+        ("ETH-1", ("c_cryptid", "c_immolate"), "0x1.b97cb00e93b58p-2", True),
+        ("ETH-3", ("c_wraith", "c_black_hole"), "0x1.de9ae300cc857p-2", False),
+        ("ETH-55", ("c_sigil", "c_soul"), "0x1.04a19d9c70f33p-1", False),
+    ],
+)
+def test_normal_spectral_pack_generated_offers(seed, centers, rare_node, resampled):
+    run = pristine_red_white_reset(seed)
+    run.public.ante = 2
+    before = run.rng_snapshot()
+
+    result = generate_normal_spectral_pack(run)
+
+    assert result.centers == centers
+    assert result.run.rng.nodes["soul_Spectral2"].hex() == rare_node
+    assert ("Spectralspe2_resample2" in result.run.rng.nodes) is resampled
+    assert run.rng_snapshot() == before
+    assert result.run.public.consumables == run.public.consumables == []
+
+
+def test_normal_spectral_pack_requires_authoritative_pool_before_drawing():
+    run = _run()
+    del run.generation_discovery["c_incantation"]
+    before = run.rng_snapshot()
+
+    with pytest.raises(HeadlessTransitionError, match="Spectral authority"):
+        generate_normal_spectral_pack(run)
+
+    assert run.rng_snapshot() == before
