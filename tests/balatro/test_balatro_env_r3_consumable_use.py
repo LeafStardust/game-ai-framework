@@ -218,3 +218,45 @@ def test_env_r3_generator_tarots_fill_freed_slots_in_seeded_order(seed, center, 
     assert not set(created).intersection(item["key"] for pool in pools.values() for item in pool)
     assert all(result.generated_center_discovered(key) for key in created)
     assert len(run.public.consumables) == 1 + int(full)
+
+
+def _judgement_run(seed):
+    run = pristine_red_white_reset(seed)
+    item = GeneratedShopConsumableItem("Tarot", "c_judgement", 3, 3)
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
+    run.public.phase = "SHOP"
+    run.public.shop_active = True
+    run.public.shop_inflation_observed = True
+    run.public.consumables = [item]
+    return run
+
+
+def test_env_r3_judgement_draws_free_joker_with_acquisition_callback():
+    run = _judgement_run(6)
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    engine = ShopTransitionEngine()
+    rng_before = run.rng_snapshot()
+    assert action in engine.legal_actions(run)
+    assert run.rng_snapshot() == rng_before
+
+    result = engine.step(run, action)
+    assert [joker.center for joker in result.public.jokers] == ["j_drunkard"]
+    assert result.public.round_reset_discards == run.public.round_reset_discards + 1
+    assert result.public.money == run.public.money
+    assert result.public.consumables == []
+    assert result.public.last_tarot_planet == "c_judgement"
+    assert result.generated_center_discovered("j_drunkard") is True
+    assert "j_drunkard" not in {
+        item["key"] for pool in result.public.joker_generation_pools.values() for item in pool
+    }
+    assert set(result.rng.nodes) - set(run.rng.nodes) == {"rarity1jud", "Joker1jud1", "edijud1"}
+
+
+@pytest.mark.parametrize(("seed", "slots"), [(1, 5), (24, 5), (6, 0)])
+def test_env_r3_judgement_masks_unsupported_center_edition_and_full_slots(seed, slots):
+    run = _judgement_run(seed)
+    run.public.joker_slots = slots
+    before = run.rng_snapshot()
+    assert ConsumableTransitionEngine().legal_actions(run) == ()
+    assert run.rng_snapshot() == before
+    assert len(run.public.consumables) == 1

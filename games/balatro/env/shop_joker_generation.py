@@ -63,9 +63,11 @@ def generate_ordinary_shop_joker_descriptor(
         rarity,
         center_poll.center_key,
     )
-    pre_edition_run = center_poll.run.copy()
-    sticker_stream = "packetper" if key_append == "buf" else "etperpoll"
-    pre_edition_run.rng.random(f"{sticker_stream}{run.public.ante}")
+    pre_edition_run = center_poll.run
+    if key_append != "jud":
+        pre_edition_run = pre_edition_run.copy()
+        sticker_stream = "packetper" if key_append == "buf" else "etperpoll"
+        pre_edition_run.rng.random(f"{sticker_stream}{run.public.ante}")
     edition_poll = poll_base_shop_joker_edition(pre_edition_run, key_append=key_append)
     return OrdinaryShopJokerDescriptor(
         run=edition_poll.run,
@@ -94,32 +96,40 @@ def generate_top_up_joker_descriptor(run: HeadlessRunState) -> OrdinaryShopJoker
 
 def apply_top_up_exact(run: HeadlessRunState, copies: int) -> HeadlessRunState:
     """Fill up to two vacant Joker slots per Top-up copy without charging cash."""
-    from games.balatro.env.shop_generation_state import suppress_visible_shop_jokers_from_generation_pool
-    from games.balatro.env.shop_items import GeneratedShopJokerItem
-    from games.balatro.env.shop_pricing import vanilla_card_cost
-    from games.balatro.env.transition import HeadlessTransitionError, ShopTransitionEngine
+    from games.balatro.env.transition import HeadlessTransitionError
 
     state = run.public
     if type(state.joker_slots) is not int or state.joker_slots < 0:
         raise HeadlessTransitionError("Top-up requires exact Joker slot capacity")
     count = min(copies * 2, max(0, state.joker_slots - len(state.jokers)))
-    if count and not (state.shop_inflation_observed and state.shop_discount_percent_observed):
-        raise HeadlessTransitionError("Top-up requires exact pricing modifiers")
     for _ in range(count):
-        descriptor = generate_top_up_joker_descriptor(run)
-        item = GeneratedShopJokerItem(
-            center_key=descriptor.center_key,
-            rarity=descriptor.rarity,
-            base_cost=descriptor.base_cost,
+        run = acquire_generated_owned_joker(generate_top_up_joker_descriptor(run))
+    return run
+
+
+def acquire_generated_owned_joker(descriptor: OrdinaryShopJokerDescriptor) -> HeadlessRunState:
+    """Acquire a directly generated Joker at its normal value without a purchase."""
+    from games.balatro.env.shop_generation_state import suppress_visible_shop_jokers_from_generation_pool
+    from games.balatro.env.shop_items import GeneratedShopJokerItem
+    from games.balatro.env.shop_pricing import vanilla_card_cost
+    from games.balatro.env.transition import HeadlessTransitionError, ShopTransitionEngine
+
+    state = descriptor.run.public
+    if not (state.shop_inflation_observed and state.shop_discount_percent_observed):
+        raise HeadlessTransitionError("Generated Joker requires exact pricing modifiers")
+    item = GeneratedShopJokerItem(
+        center_key=descriptor.center_key,
+        rarity=descriptor.rarity,
+        base_cost=descriptor.base_cost,
+        edition=descriptor.edition,
+        price=vanilla_card_cost(
+            descriptor.base_cost,
             edition=descriptor.edition,
-            price=vanilla_card_cost(
-                descriptor.base_cost,
-                edition=descriptor.edition,
-                inflation=state.shop_inflation,
-                discount_percent=state.shop_discount_percent,
-            ),
-            discovered=descriptor.run.generated_center_discovered(descriptor.center_key),
-        )
-        run = suppress_visible_shop_jokers_from_generation_pool(descriptor.run, (item,))
-        ShopTransitionEngine.acquire_generated_joker(run, item)
+            inflation=state.shop_inflation,
+            discount_percent=state.shop_discount_percent,
+        ),
+        discovered=descriptor.run.generated_center_discovered(descriptor.center_key),
+    )
+    run = suppress_visible_shop_jokers_from_generation_pool(descriptor.run, (item,))
+    ShopTransitionEngine.acquire_generated_joker(run, item)
     return run
