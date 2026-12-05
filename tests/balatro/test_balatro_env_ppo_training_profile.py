@@ -83,13 +83,19 @@ def test_env_ppo_pristine_profile_installs_exact_source_ordered_catalogues():
     assert sum(
         len(values)
         for values in initialized.public.joker_generation_pools.values()
-    ) == 101
+    ) == 106
     assert eligible_joker_keys_from_state(initialized, 1)[:3] == (
         "j_joker", "j_greedy_joker", "j_lusty_joker",
     )
     assert "j_steel_joker" not in eligible_joker_keys_from_state(initialized, 2)
     assert "j_cavendish" not in eligible_joker_keys_from_state(initialized, 1)
-    assert eligible_joker_keys_from_state(initialized, 4) == ()
+    assert eligible_joker_keys_from_state(initialized, 4) == (
+        "j_caino", "j_triboulet", "j_yorick", "j_chicot", "j_perkeo",
+    )
+    assert all(
+        not record["unlocked"] and record["cost"] == 20
+        for record in initialized.public.joker_generation_pools["4"]
+    )
 
     tarot = eligible_consumable_records_from_state(initialized, "Tarot")
     planet = eligible_consumable_records_from_state(initialized, "Planet")
