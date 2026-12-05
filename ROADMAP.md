@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`5cf91be6`.
+`7691aa30`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 5cf91be6. GitHub Actions run 47466065942
-  logged 4,120 passed and 1,621 deselected.
+- Last verified implementation: 7691aa30. GitHub Actions run 47467967518
+  logged 4,125 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Glass enhancement end to end. Verify scoring and retrigger order,
-the seeded break check on scoring cards, and permanent-card removal in all
-relevant zones. Admit Standard Pack picks only after those paths are exact.
-Keep unsupported combinations unavailable and training paused.
+Audit Lucky enhancement end to end. Verify independent seeded Mult and
+money streams per scoring trigger, payout timing, Boss debuffs, and
+Standard Pack acquisition. Keep unsupported combinations unavailable
+and training paused.
+
+Added Glass cards from Standard Packs score ×2 per trigger and roll on the
+seeded `glass` stream once per active scoring card. A break removes the
+authoritative object from the played pile and permanent deck. Non-scoring
+and debuffed cards do not roll. Original-deck Glass conversion remains
+unavailable. CI run `47467967518` logged 4,125 passed and 1,621 deselected.
 
 The evaluator preserves each Stone card's played position in scoring order.
 The deterministic single-Stone regression covers rank comparison, chip
