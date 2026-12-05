@@ -79,8 +79,9 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
+    has_original_glass,
 )
-from games.balatro.env.card_removal import remove_played_six
+from games.balatro.env.card_removal import remove_played_glass, remove_played_six
 from games.balatro.jokers.vampire import VampireJoker
 from games.balatro.hand import PokerHand
 from games.balatro.hand_rules import hand_rules_for_state
@@ -149,6 +150,9 @@ def _require_plain_base_cards(
         raise HeadlessTransitionError(
             "R4 baseline Play currently requires the unmodified base-card composition"
         )
+
+    if has_original_glass(order, run.removed_base_six_suits):
+        raise HeadlessTransitionError("Glass destruction of original deck cards is not owned")
 
     for card in order:
         if (
@@ -584,6 +588,17 @@ def apply_supported_ordinary_play(
         # Vanilla queues ease_dollars during evaluation and settles it after scoring.
         if hand_score.scored_card_dollars:
             next_state.money += hand_score.scored_card_dollars
+        sixth_sense = sixth_sense_destroys(next_state.jokers, selected, first_hand=first_hand)
+        if any(card.enhancement == "Glass" for card in selected):
+            rules = hand_rules_for_state(next_state)
+            for card in scorer.scoring_cards(poker_hand, selected, rules=rules):
+                if (
+                    card.enhancement == "Glass"
+                    and not scorer.is_card_debuffed(card)
+                    and next_run.rng.random("glass") < 0.25
+                    and not sixth_sense
+                ):
+                    remove_played_glass(next_run, card)
         if reserved_tarots:
             for _ in range(reserved_tarots):
                 next_run = generate_held_tarot(next_run, key_append="8ba")
@@ -593,7 +608,7 @@ def apply_supported_ordinary_play(
             if category != "Spectral":
                 raise HeadlessTransitionError("Play generated an unsupported consumable category")
             generate_held_spectral(next_run)
-        if sixth_sense_destroys(next_state.jokers, selected, first_hand=first_hand):
+        if sixth_sense:
             remove_played_six(next_run, selected[0])
             generate_held_spectral(next_run, key_append="sixth")
 

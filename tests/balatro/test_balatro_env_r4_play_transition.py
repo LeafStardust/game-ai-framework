@@ -4,7 +4,9 @@ import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.card import BalatroCard
+from games.balatro.env.blind_start import start_supported_static_suit_debuff_boss
 from games.balatro.env.deal import deal_supported_round_start
+from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
 from games.balatro.env.serialization import serialize_headless_run_state
@@ -202,6 +204,56 @@ def test_env_r4_single_stone_scores_at_its_played_position_without_a_rank():
     stone.debuffed = True
     debuffed = scorer.score(PokerHand.HIGH_CARD, cards=cards, include_card_chips=True)
     assert (debuffed.chips, debuffed.mult) == (15, 5)
+
+
+def _dealt_glass_run(seed, *, boss=False):
+    run = pristine_red_white_reset(seed)
+    glass = BalatroCard("2", "Hearts", enhancement="Glass", seal="Red")
+    run.playing_card_order.append(glass)
+    run.public.owned_deck.append(glass)
+    run.public.deck.append(glass)
+    if boss:
+        run.public.blind = Blind(BlindType.BOSS, 99_999)
+        run.public.boss_name = "The Head"
+        return start_supported_static_suit_debuff_boss(run)
+    run.public.phase = "DRAW_TO_HAND"
+    return deal_supported_round_start(run)
+
+
+@pytest.mark.parametrize(("seed", "breaks"), [(5, True), (9, False)])
+def test_env_r4_scored_glass_retriggers_but_rolls_breakage_once(seed, breaks):
+    run = _dealt_glass_run(seed)
+    index = next(i for i, card in enumerate(run.public.hand) if card.is_glass)
+    expected_rng = run.copy()
+    assert (expected_rng.rng.random("glass") < 0.25) is breaks
+    result = apply_supported_ordinary_play(run, (index,))
+    assert result.public.score == 36
+    assert result.rng_snapshot() == expected_rng.rng_snapshot()
+    assert len(result.require_playing_card_order()) == 53 - int(breaks)
+    assert len(result.public.owned_deck) == 53 - int(breaks)
+    assert len(run.public.owned_deck) == 53
+    assert any(card.is_glass for card in result.public.discard_pile) is not breaks
+    assert not any(card.is_glass for card in result.public.deck)
+
+
+def test_env_r4_non_scoring_glass_preserves_card_and_break_stream():
+    run = _dealt_glass_run(5)
+    glass = next(i for i, card in enumerate(run.public.hand) if card.is_glass)
+    higher = next(i for i, card in enumerate(run.public.hand) if card.rank == "A")
+    result = apply_supported_ordinary_play(run, (higher, glass))
+    assert result.public.score == 16
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert len(result.public.owned_deck) == 53
+
+
+def test_env_r4_debuffed_glass_does_not_score_or_roll_breakage():
+    run = _dealt_glass_run(5, boss=True)
+    index = next(i for i, card in enumerate(run.public.hand) if card.is_glass)
+    assert run.public.hand[index].debuffed
+    result = apply_supported_ordinary_play(run, (index,))
+    assert result.public.score == 5
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert any(card.is_glass for card in result.public.discard_pile)
 
 
 def test_env_r4_flash_card_scores_stored_mult_without_changing_it():

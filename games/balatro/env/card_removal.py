@@ -1,4 +1,4 @@
-"""Permanent removal for an exact single played-six destruction."""
+"""Permanent removal of authoritative played cards."""
 
 from games.balatro.card import BalatroCard
 from games.balatro.env.boss_debuffs import require_pillar_history_debuff_state
@@ -42,6 +42,24 @@ def remove_played_six(run: HeadlessRunState, source: BalatroCard) -> None:
     ):
         raise HeadlessTransitionError("removal requires its exact sole played six")
 
+    _remove_played_card(run, source, position)
+
+
+def remove_played_glass(run: HeadlessRunState, source: BalatroCard) -> None:
+    """Remove Glass added after the original deck, preserving its retained prefix."""
+    order = run.require_playing_card_order()
+    position = next((index for index, card in enumerate(order) if card is source), -1)
+    if (
+        position < BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
+        or source.enhancement != "Glass"
+        or not any(card is source for card in run.played_pile)
+    ):
+        raise HeadlessTransitionError("Glass removal requires an exact added playing card")
+    _remove_played_card(run, source, position)
+
+
+def _remove_played_card(run: HeadlessRunState, source: BalatroCard, position: int) -> None:
+    state = run.public
     snapshot = run.pillar_debuff_snapshot
     active_pillar = state.boss_name == "The Pillar" and not getattr(state.blind, "disabled", False)
     if active_pillar:
@@ -66,4 +84,4 @@ def remove_played_six(run: HeadlessRunState, source: BalatroCard) -> None:
     if run.playing_card_order is not state.owned_deck:
         del run.playing_card_order[position]
     state.owned_deck[:] = [card for card in state.owned_deck if card is not source]
-    run.played_pile.clear()
+    run.played_pile[:] = [card for card in run.played_pile if card is not source]

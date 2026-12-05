@@ -22,6 +22,7 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
+    has_original_glass,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
@@ -69,8 +70,10 @@ def _can_infer_base_original_suit_nominals(
     Admitted modifiers and blind debuffs preserve base identities and
     original suits. A pristine check excludes all modifiers.
     """
-    if not has_bounded_base_copy_order(cards, removed_base_six_suits) or (
-        not allow_modifiers and (len(cards) != 52 or removed_base_six_suits)
+    if (
+        has_original_glass(cards, removed_base_six_suits)
+        or not has_bounded_base_copy_order(cards, removed_base_six_suits)
+        or (not allow_modifiers and (len(cards) != 52 or removed_base_six_suits))
     ):
         return False
     return all(
