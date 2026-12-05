@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`387a99ec`.
+`695fbc28`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 387a99ec. GitHub Actions run 47509396763
-  logged 4,159 passed and 1,621 deselected.
+- Last verified implementation: 695fbc28. GitHub Actions run 47513684309
+  logged 4,162 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,13 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement the temporary hand draw and return for Ethereal's Spectral Pack.
-Verify vanilla pre-blind physical deck order, visible hand order, and return
-order on close. Keep Ethereal Tag unavailable until observation and
-immediate Spectral use are also owned. Keep training paused.
+Implement public observation for Ethereal's temporary hand and two ordered
+Spectral offers, including the Soul and Black Hole. Keep Ethereal Tag
+unavailable until immediate Spectral use is also owned. Keep training paused.
+
+The temporary hand draw and return are verified for a retained pre-blind
+physical deck. Round-end cleanup now prepends returned cards in vanilla
+order. CI run `47513684309` logged 4,162 passed and 1,621 deselected.
 
 The fixed two-offer Spectral Pack generator is verified. It suppresses
 occupied identities, rolls Soul then Black Hole on the shared rare stream,
