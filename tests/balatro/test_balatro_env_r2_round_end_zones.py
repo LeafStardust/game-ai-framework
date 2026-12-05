@@ -2,8 +2,10 @@ import pytest
 
 from games.balatro.env.round_zones import (
     draw_one_retained_preblind_card,
+    draw_retained_spectral_pack_hand,
     repopulate_round_end_deck,
     require_full_retained_preblind_deck,
+    return_retained_spectral_pack_hand,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.state import BalatroState
@@ -42,7 +44,7 @@ def _identity(card) -> tuple[str, str]:
     return card.rank, card.suit
 
 
-def test_env_r2_round_end_repopulation_pins_hand_then_reverse_discard_order():
+def test_env_r2_round_end_repopulation_prepends_discard_then_hand_in_source_order():
     run, _ = _partitioned_run()
     original_draw = list(run.draw_pile)
     original_discard = list(run.discard_pile)
@@ -51,8 +53,9 @@ def test_env_r2_round_end_repopulation_pins_hand_then_reverse_discard_order():
     result = repopulate_round_end_deck(run)
 
     assert result.draw_pile == [
+        *original_discard,
+        *original_hand,
         *original_draw,
-        *reversed([*original_discard, *original_hand]),
     ]
     # HeadlessRunState.copy() deep-copies the transition snapshot, so output
     # card identities must be compared with the output's retained creation order,
@@ -182,3 +185,50 @@ def test_env_r2_retained_preblind_draw_fails_closed_without_exact_retained_order
     wrong_phase.public.phase = "DRAW_TO_HAND"
     with pytest.raises(HeadlessTransitionError, match="BLIND_SELECT"):
         draw_one_retained_preblind_card(wrong_phase)
+
+
+def test_ethereal_hand_draw_and_return_use_retained_physical_order():
+    run = _retained_preblind_run()
+    run.public.hand_size = 3
+    rng = run.rng_snapshot()
+    remainder = [_identity(card) for card in run.draw_pile[:-3]]
+
+    opened = draw_retained_spectral_pack_hand(run)
+
+    hand = [_identity(card) for card in opened.public.hand]
+    assert set(hand) == {_identity(card) for card in run.draw_pile[-3:]}
+    assert hand == [("Q", "Hearts"), ("10", "Hearts"), ("2", "Spades")]
+    assert [_identity(card) for card in opened.draw_pile] == remainder
+    assert all(not card.face_down and card.facing_observed for card in opened.public.hand)
+    assert not run.public.hand
+    opened.public.phase = "SPECTRAL_PACK"
+    opened.pack_return_phase = "BLIND_SELECT"
+
+    closed = return_retained_spectral_pack_hand(opened)
+
+    assert [_identity(card) for card in closed.draw_pile] == [*reversed(hand), *remainder]
+    assert all(card.face_down for card in closed.draw_pile[:3])
+    assert not closed.public.hand
+    assert len(opened.public.hand) == 3
+    assert closed.rng_snapshot() == rng
+
+
+def test_ethereal_hand_draw_requires_retained_deck():
+    run = _retained_preblind_run()
+    run.draw_pile.clear()
+    with pytest.raises(HeadlessTransitionError, match="physical deck is unavailable"):
+        draw_retained_spectral_pack_hand(run)
+
+
+def test_ethereal_draw_caps_at_remaining_deck_and_return_rejects_lost_card():
+    run = _retained_preblind_run()
+    run.public.hand_size = len(run.draw_pile) + 1
+    opened = draw_retained_spectral_pack_hand(run)
+    assert len(opened.public.hand) == len(run.draw_pile)
+    assert not opened.draw_pile
+    opened.public.phase = "SPECTRAL_PACK"
+    opened.pack_return_phase = "BLIND_SELECT"
+    opened.public.hand.pop()
+
+    with pytest.raises(HeadlessTransitionError, match="must partition the owned cards"):
+        return_retained_spectral_pack_hand(opened)

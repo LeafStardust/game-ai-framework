@@ -14,8 +14,8 @@ Pinned vanilla movement semantics:
   discard tail unchanged.
 * ``draw_from_discard_to_deck`` repeatedly draws from a discard CardArea; with no
   explicit card, ``remove_card`` removes the *last* discard card and deck
-  ``emplace`` appends. The complete discard area is therefore appended to the
-  existing deck in reverse order.
+  ``emplace`` prepends. The complete discard area therefore precedes the
+  remaining deck in its original discard order.
 * ``draw_from_deck_to_hand(1)`` removes the physical deck tail. This matters for
   Chicot disabling The Manacle because that draw occurs before the later
   ``G.deck:shuffle("nr" .. ante)`` event.
@@ -29,7 +29,12 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from games.balatro.card import BalatroCard
-from games.balatro.env.deal import _public_card_sort_key
+from games.balatro.env.deal import (
+    _can_infer_base_original_suit_nominals,
+    _hand_sort_key,
+    _mark_drawn_card_face_up,
+    _public_card_sort_key,
+)
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
@@ -155,16 +160,11 @@ def repopulate_round_end_deck(run: HeadlessRunState) -> HeadlessRunState:
     next_state.discard_pile.extend(next_state.hand)
     next_state.hand = []
 
-    # draw_from_discard_to_deck: pop the discard tail repeatedly and append to
-    # the existing deck area, reversing the complete physical discard sequence.
-    while next_run.discard_pile:
-        card = next_run.discard_pile.pop()
-        public_card = next_state.discard_pile.pop()
-        if card is not public_card:
-            raise HeadlessTransitionError(
-                "round-end copied discard order diverged during repopulation"
-            )
-        next_run.draw_pile.append(card)
+    # Pop the discard tail and prepend each card to the deck. Together
+    # those operations preserve the discard sequence ahead of the remainder.
+    next_run.draw_pile[:0] = next_run.discard_pile
+    next_run.discard_pile.clear()
+    next_state.discard_pile.clear()
 
     next_state.deck = sorted(next_run.draw_pile, key=_public_card_sort_key)
     next_state.hand_size -= next_state.temporary_tag_hand_size
@@ -223,5 +223,61 @@ def draw_one_retained_preblind_card(run: HeadlessRunState) -> HeadlessRunState:
     next_state = next_run.public
     card = next_run.draw_pile.pop()
     next_state.hand.append(card)
+    next_state.deck = sorted(next_run.draw_pile, key=_public_card_sort_key)
+    return next_run
+
+
+def draw_retained_spectral_pack_hand(run: HeadlessRunState) -> HeadlessRunState:
+    """Draw and sort the temporary hand before an Ethereal pack is entered."""
+    state = run.public
+    if state.phase != "BLIND_SELECT":
+        raise HeadlessTransitionError("Ethereal hand draw requires BLIND_SELECT phase")
+    if state.deck_name != "RED" or state.stake_name != "WHITE":
+        raise HeadlessTransitionError("Ethereal hand draw requires Red Deck / White Stake")
+    if type(state.hand_size) is not int or state.hand_size < 0:
+        raise HeadlessTransitionError("Ethereal hand draw requires exact hand capacity")
+    require_full_retained_preblind_deck(run)
+
+    next_run = run.copy()
+    next_state = next_run.public
+    order = next_run.require_playing_card_order()
+    pristine = _can_infer_base_original_suit_nominals(
+        order, removed_base_six_suits=next_run.removed_base_six_suits
+    )
+    creation_index = {id(card): index for index, card in enumerate(order)}
+    count = min(len(next_run.draw_pile), next_state.hand_size)
+    for _ in range(count):
+        card = next_run.draw_pile.pop()
+        _mark_drawn_card_face_up(card)
+        next_state.hand.append(card)
+    next_state.hand.sort(
+        key=lambda card: _hand_sort_key(
+            card, pristine=pristine, creation_index=creation_index,
+        ),
+        reverse=True,
+    )
+    next_state.deck = sorted(next_run.draw_pile, key=_public_card_sort_key)
+    return next_run
+
+
+def return_retained_spectral_pack_hand(run: HeadlessRunState) -> HeadlessRunState:
+    """Return the visible hand left to right to the front of the physical deck."""
+    state = run.public
+    if state.phase != "SPECTRAL_PACK" or run.pack_return_phase != "BLIND_SELECT":
+        raise HeadlessTransitionError("Ethereal hand return requires a pre-blind Spectral Pack")
+    if state.discard_pile or run.discard_pile or run.played_pile:
+        raise HeadlessTransitionError("Ethereal hand return requires empty discard/play zones")
+    if not _same_objects(run.draw_pile, state.deck) or not _same_objects(
+        [*state.hand, *run.draw_pile], run.require_playing_card_order()
+    ):
+        raise HeadlessTransitionError("Ethereal hand and deck must partition the owned cards")
+
+    next_run = run.copy()
+    next_state = next_run.public
+    for card in next_state.hand:
+        card.face_down = True
+        card.facing_observed = True
+    next_run.draw_pile[:0] = reversed(next_state.hand)
+    next_state.hand.clear()
     next_state.deck = sorted(next_run.draw_pile, key=_public_card_sort_key)
     return next_run
