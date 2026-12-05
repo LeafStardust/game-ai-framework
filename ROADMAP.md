@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`a12b491a`.
+`135d5aad`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: a12b491a. GitHub Actions run 47552461565
-  logged 4,185 passed and 1,621 deselected.
+- Last verified implementation: 135d5aad. GitHub Actions run 47556878844
+  logged 4,189 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement Aura's immediate effect on one eligible visible card in
-Ethereal's temporary hand. Verify its guaranteed non-Negative edition
-roll, target legality, and retained card identity. Keep Ethereal Tag
-unavailable and training paused.
+Implement Cryptid's immediate effect on one visible card in Ethereal's
+temporary hand. Verify two exact copies, permanent creation order, and
+their return to the physical deck. Keep unsupported card variants and
+acquisition callbacks guarded. Keep Ethereal Tag unavailable and training paused.
+
+Aura's immediate effect is verified. It uses the unsuffixed aura stream
+to add Foil, Holographic, or Polychrome to one visible editionless card.
+CI run `47556878844` logged 4,189 passed and 1,621 deselected.
 
 Talisman, Deja Vu, Trance, and Medium apply or replace a seal on one
 visible owned card. The seal persists when the card returns to the deck.
