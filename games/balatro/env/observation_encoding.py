@@ -28,9 +28,10 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v12"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v13"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
+_NORMAL_SPECTRAL_CHOICES = 2
 _LEGACY_BUFFOON_CHOICES = 2
 
 PHASES = (
@@ -193,6 +194,7 @@ def _build_feature_names() -> tuple[str, ...]:
         start=_LEGACY_BUFFOON_CHOICES,
     ))
     names.extend(_slot_names("pack.cards", MAX_OBSERVED_STANDARD_CHOICES, _CARD_FIELDS))
+    names.extend(_slot_names("pack.spectrals", _NORMAL_SPECTRAL_CHOICES, ("center",)))
     return tuple(names)
 
 
@@ -529,7 +531,7 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     if any(not isinstance(card, BalatroCard) or card.face_down for card in standard_choices):
         raise PublicObservationEncodingError("Standard Pack offers must be face-up playing cards")
     pack = _fixed_shop(
-        [] if state.phase == "STANDARD_PACK" else list(frame.pack_choices),
+        [] if state.phase in {"STANDARD_PACK", "SPECTRAL_PACK"} else list(frame.pack_choices),
         MAX_OBSERVED_BUFFOON_CHOICES, "pack.jokers",
         JOKER_CENTER_KEYS, "JOKER",
     )
@@ -545,6 +547,17 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     values.extend(vouchers[len(_SHOP_ITEM_FIELDS):])
     values.extend(pack[legacy_pack_width:])
     values.extend(_fixed_cards(standard_choices, MAX_OBSERVED_STANDARD_CHOICES, "pack.cards"))
+    spectral_centers = (0.0,) * _NORMAL_SPECTRAL_CHOICES
+    if state.phase == "SPECTRAL_PACK":
+        if len(frame.pack_choices) != _NORMAL_SPECTRAL_CHOICES or frame.pack_choices_remaining != 1:
+            raise PublicObservationEncodingError("Normal Spectral Pack requires two offers and one pick")
+        spectral_centers = tuple(
+            _index(center, VANILLA_SPECTRAL_CENTER_ORDER, f"pack.spectrals.{slot}.center")
+            for slot, center in enumerate(frame.pack_choices)
+        )
+        if len(set(spectral_centers)) != _NORMAL_SPECTRAL_CHOICES:
+            raise PublicObservationEncodingError("Normal Spectral Pack offers must be distinct")
+    values.extend(spectral_centers)
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

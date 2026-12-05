@@ -56,7 +56,7 @@ def test_env_o_schema_is_versioned_fixed_and_ordered():
     assert PUBLIC_OBSERVATION_SCHEMA.version == PUBLIC_OBSERVATION_VERSION
     assert encoded.schema_version == PUBLIC_OBSERVATION_VERSION
     assert encoded.shape == PUBLIC_OBSERVATION_SCHEMA.shape
-    assert encoded.shape == (3443,)
+    assert encoded.shape == (3445,)
     assert PUBLIC_OBSERVATION_SCHEMA.feature_names[:5] == (
         "frame.status", "frame.owner", "state.phase", "state.money", "state.ante"
     )
@@ -170,8 +170,8 @@ def test_env_o_v6_encodes_held_spectral_identity_in_existing_slots():
 
     encoded = encode_public_observation(frame)
 
-    assert encoded.shape == (3443,)
-    assert encoded.schema_version == "balatro-red-white-public-observation-v12"
+    assert encoded.shape == (3445,)
+    assert encoded.schema_version == "balatro-red-white-public-observation-v13"
     assert _at(encoded, "consumables.0.category") == 3.0
     assert _at(encoded, "consumables.0.center") == 35 + VANILLA_SPECTRAL_CENTER_ORDER.index("c_cryptid")
 
@@ -411,3 +411,38 @@ def test_env_o_source_state_is_not_mutated_and_face_up_live_id_is_ignored():
     frame.state.hand[0].live_id = 123456
     assert encode_public_observation(frame) == baseline
     assert before_id == 901
+
+
+@pytest.mark.parametrize("offers", [("c_wraith", "c_soul"), ("c_black_hole", "c_cryptid")])
+def test_env_o_v13_exposes_ordered_spectral_offers_and_temporary_hand(offers):
+    frame = _frame()
+    baseline = encode_public_observation(frame)
+    assert baseline.values[-2:] == (0.0, 0.0)
+    frame.state.phase = "SPECTRAL_PACK"
+    frame.state.hand.append(BalatroCard("2", "Hearts", facing_observed=True))
+    frame = replace(frame, pack_choices=offers, pack_choices_remaining=1)
+
+    encoded = encode_public_observation(frame)
+
+    assert encoded.values[-2:] == tuple(
+        float(VANILLA_SPECTRAL_CENTER_ORDER.index(center) + 1) for center in offers
+    )
+    assert _at(encoded, "hand.0.rank") == 13.0
+    assert _at(encoded, "hand.1.rank") == 1.0
+    assert _at(encoded, "pack.choices_remaining") == 1.0
+    assert _at(encoded, "pack.jokers.0.present") == 0.0
+    assert _at(encoded, "pack.cards.0.present") == 0.0
+
+
+@pytest.mark.parametrize(("offers", "picks"), [
+    (("c_soul",), 1),
+    (("c_soul", "c_black_hole"), 2),
+    (("c_soul", "c_fool"), 1),
+    (("c_soul", "c_soul"), 1),
+])
+def test_env_o_v13_rejects_inexact_normal_spectral_pack(offers, picks):
+    frame = _frame()
+    frame.state.phase = "SPECTRAL_PACK"
+    frame = replace(frame, pack_choices=offers, pack_choices_remaining=picks)
+    with pytest.raises(PublicObservationEncodingError, match=r"Spectral Pack|pack.spectrals"):
+        encode_public_observation(frame)
