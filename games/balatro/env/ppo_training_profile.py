@@ -69,7 +69,7 @@ _PROFILE_GENERATED_CENTER_KEYS = frozenset(
     + VANILLA_PLANET_CENTER_ORDER
     + tuple(center.key for center in VANILLA_VOUCHER_CENTERS)
     + tuple(center.center_key for center in VANILLA_BOOSTER_CENTERS)
-) | REGULAR_SPECTRAL_CENTER_KEYS | {"c_black_hole"}
+) | REGULAR_SPECTRAL_CENTER_KEYS | {"c_black_hole", "c_soul"}
 
 
 def pristine_profile_discovery(center_key: str) -> bool:
@@ -96,6 +96,9 @@ def _joker_pools() -> dict[str, list[dict]]:
     if tuple(metadata) != source_keys:
         raise RuntimeError("PPO default Joker metadata drifted from pinned source order")
 
+    metadata.update(
+        (center.key, (4, 20)) for center in VANILLA_JOKER_CENTERS if center.rarity == 4
+    )
     pools = {str(rarity): [] for rarity in (1, 2, 3, 4)}
     for key, (rarity, cost) in metadata.items():
         if key in _INITIAL_INELIGIBLE_UNLOCKED_JOKERS:
@@ -105,7 +108,7 @@ def _joker_pools() -> dict[str, list[dict]]:
                 "rarity": rarity,
                 "key": key,
                 "cost": cost,
-                "unlocked": True,
+                "unlocked": rarity != 4,
                 "no_pool_flag": "gros_michel_extinct" if key == "j_gros_michel" else None,
                 "yes_pool_flag": None,
             }

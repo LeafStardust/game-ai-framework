@@ -72,6 +72,7 @@ from games.balatro.jokers.smiley_face import SmileyFaceJoker
 from games.balatro.jokers.splash import SplashJoker
 from games.balatro.jokers.to_the_moon import ToTheMoonJoker
 from games.balatro.jokers.vampire import VampireJoker
+from games.balatro.jokers.triboulet import TribouletJoker
 from games.balatro.jokers.walkie_talkie import WalkieTalkieJoker
 from games.balatro.jokers.wily_joker import WilyJoker
 from games.balatro.jokers.wrathful_joker import WrathfulJoker
@@ -392,6 +393,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 1
         expected_base_cost = 4
         label = "Walkie Talkie"
+    elif item.center_key == "j_triboulet":
+        joker_type = TribouletJoker
+        expected_rarity = 4
+        expected_base_cost = 20
+        label = "Triboulet"
     elif item.center_key == "j_wily":
         joker_type = WilyJoker
         expected_rarity = 1

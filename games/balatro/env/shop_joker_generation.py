@@ -64,7 +64,7 @@ def generate_ordinary_shop_joker_descriptor(
         center_poll.center_key,
     )
     pre_edition_run = center_poll.run
-    if key_append not in {"jud", "wra"}:
+    if key_append not in {"jud", "wra", "sou"}:
         pre_edition_run = pre_edition_run.copy()
         sticker_stream = "packetper" if key_append == "buf" else "etperpoll"
         pre_edition_run.rng.random(f"{sticker_stream}{run.public.ante}")

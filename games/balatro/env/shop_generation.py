@@ -238,12 +238,12 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
         ):
             raise HeadlessTransitionError("Top-up requires an exact blind-choice boundary")
         return
-    if key_append in {"jud", "wra"} and isinstance(run, HeadlessRunState):
+    if key_append in {"jud", "wra", "sou"} and isinstance(run, HeadlessRunState):
         state = run.public
         require_exact_normal_shop_ante(state)
-        held_shop = state.phase == "SHOP" and state.shop_active
+        held_shop = key_append != "sou" and state.phase == "SHOP" and state.shop_active
         ethereal_pack = (
-            key_append == "wra" and state.phase == "SPECTRAL_PACK"
+            key_append in {"wra", "sou"} and state.phase == "SPECTRAL_PACK"
             and not state.shop_active and run.pack_return_phase == "BLIND_SELECT"
         )
         if (
@@ -300,12 +300,17 @@ def poll_base_shop_joker_center(
     state and does not instantiate a runtime Joker object or roll an edition.
     """
     _validate_joker_generation_boundary(run, key_append)
-    if type(rarity) is not int or rarity not in (1, 2, 3):
-        raise HeadlessTransitionError("ordinary shop Joker rarity must be exact 1, 2, or 3")
+    allowed_rarities = (4,) if key_append == "sou" else (1, 2, 3)
+    if type(rarity) is not int or rarity not in allowed_rarities:
+        raise HeadlessTransitionError("Joker rarity is outside the exact generation boundary")
 
     pool = current_joker_pool_from_eligible_keys(rarity, eligible_keys)
     next_run = run.copy()
-    pool_key = f"Joker{rarity}{key_append}{run.public.ante}"
+    if key_append == "sou":
+        next_run.rng.random(f"rarity{run.public.ante}sou")
+        pool_key = "Joker4"
+    else:
+        pool_key = f"Joker{rarity}{key_append}{run.public.ante}"
 
     index = next_run.rng.pseudorandom_element_index(len(pool), pool_key)
     center = pool[index]

@@ -5,6 +5,7 @@ from games.balatro.env.blind_progression import activate_selected_blind_progress
 from games.balatro.env.consumable_use import (
     can_use_planet_exact,
     use_pack_black_hole_exact,
+    use_pack_soul_exact,
     use_pack_wraith_exact,
 )
 from games.balatro.env.deal import deal_supported_round_start
@@ -341,7 +342,7 @@ def test_pack_black_hole_requires_selected_offer_and_exact_history_and_levels():
         use_pack_black_hole_exact(run, 1)
 
 
-def _wraith_pack(seed):
+def _generated_pack(seed):
     run = pristine_red_white_reset(seed)
     run.public.ante = 2
     run.public.shop_inflation_observed = True
@@ -356,7 +357,7 @@ def _wraith_pack(seed):
 
 @pytest.mark.parametrize("money", [-7, 19])
 def test_pack_wraith_uses_forced_rare_draw_and_preserves_held_inventory(money):
-    run = _wraith_pack(3)
+    run = _generated_pack(3)
     assert run.pack_choices == ["c_hex", "c_wraith"]
     run.public.money = money
     run.public.last_tarot_planet = "c_hermit"
@@ -380,16 +381,57 @@ def test_pack_wraith_uses_forced_rare_draw_and_preserves_held_inventory(money):
 
 
 def test_pack_wraith_rejects_wrong_selection_full_slots_and_unsupported_joker():
-    run = _wraith_pack(3)
+    run = _generated_pack(3)
     with pytest.raises(HeadlessTransitionError, match="exact Ethereal pack offer"):
         use_pack_wraith_exact(run, 0)
     run.public.joker_slots = 0
     with pytest.raises(HeadlessTransitionError, match="vacant Joker slot"):
         use_pack_wraith_exact(run, 1)
 
-    unsupported = _wraith_pack("ETH-3")
+    unsupported = _generated_pack("ETH-3")
     before = unsupported.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="generated Joker acquisition is not exact"):
         use_pack_wraith_exact(unsupported, 0)
     assert not unsupported.public.jokers
     assert unsupported.rng_snapshot() == before
+
+
+def test_pack_soul_acquires_triboulet_from_seeded_legendary_pool():
+    run = _generated_pack("ETH-1144")
+    assert run.pack_choices == ["c_soul", "c_grim"]
+    run.public.money = 17
+    run.public.last_tarot_planet = "c_fool"
+    run.public.consumables = [GeneratedHeldSpectral("c_cryptid", 4)]
+    before = run.rng_snapshot()
+    assert [record["key"] for record in run.public.joker_generation_pools["4"]] == [
+        "j_caino", "j_triboulet", "j_yorick", "j_chicot", "j_perkeo",
+    ]
+
+    result = use_pack_soul_exact(run, 0)
+
+    joker, = result.public.jokers
+    assert (joker.center, joker.rarity, joker.edition, joker.base_cost) == ("j_triboulet", 4, None, 20)
+    assert set(result.rng.nodes) - set(run.rng.nodes) == {"rarity2sou", "Joker4", "edisou2"}
+    assert "j_triboulet" not in {r["key"] for r in result.public.joker_generation_pools["4"]}
+    assert result.generated_center_discovered("j_triboulet") is True
+    assert result.generated_center_discovered("c_soul") is True
+    assert result.consumable_usage_counts == {"c_soul": 1}
+    assert result.consumable_usage_totals == {"spectral": 1, "all": 1}
+    assert result.public.last_tarot_planet == "c_fool"
+    assert result.public.money == 17
+    assert result.public.consumables == run.public.consumables
+    assert run.rng_snapshot() == before and not run.public.jokers
+
+
+def test_pack_soul_rejects_full_slots_and_unowned_legendary_acquisition():
+    run = _generated_pack("ETH-1144")
+    run.public.joker_slots = 0
+    with pytest.raises(HeadlessTransitionError, match="vacant Joker slot"):
+        use_pack_soul_exact(run, 0)
+
+    unsupported = _generated_pack("ETH-55")
+    before = unsupported.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="generated Joker acquisition is not exact"):
+        use_pack_soul_exact(unsupported, 1)
+    assert unsupported.rng_snapshot() == before
+    assert not unsupported.public.jokers and not unsupported.consumable_usage_counts

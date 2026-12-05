@@ -246,6 +246,21 @@ def use_pack_wraith_exact(run: HeadlessRunState, option_index: int) -> HeadlessR
     return _apply_wraith_effect(run)
 
 
+def use_pack_soul_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    """Apply The Soul's immediate Legendary acquisition."""
+    _require_pack_spectral_offer(run, option_index, "c_soul", "The Soul")
+    state = run.public
+    if type(state.joker_slots) is not int or len(state.jokers) >= state.joker_slots:
+        raise HeadlessTransitionError("The Soul requires a vacant Joker slot")
+    require_held_spectral_authority(run)
+    descriptor = generate_ordinary_shop_joker_descriptor(run, key_append="sou", forced_rarity=4)
+    if descriptor.rarity != 4:
+        raise HeadlessTransitionError("The Soul requires an exact Legendary result")
+    next_run = acquire_generated_owned_joker(descriptor)
+    _record_consumable_use(next_run, "c_soul", "spectral")
+    return next_run
+
+
 def _apply_wraith_effect(run: HeadlessRunState) -> HeadlessRunState:
     state = run.public
     if type(state.joker_slots) is not int or len(state.jokers) >= state.joker_slots:
