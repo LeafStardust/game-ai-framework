@@ -152,7 +152,7 @@ Sources: [Joker catalogue](../../games/balatro/env/joker_centers.py) and [shop a
 | `j_todo_list` | Outside support |
 | `j_trading` | Outside support |
 | `j_tribe` | Outside support |
-| `j_triboulet` | Outside support |
+| `j_triboulet` | The Soul effect verified for unedited Triboulet in [CI](https://github.com/LeafStardust/game-ai-framework/actions/runs/47530396024). Ethereal entry is pending. |
 | `j_trio` | Outside support |
 | `j_troubadour` | Outside support |
 | `j_trousers` | Outside support |

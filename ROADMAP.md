@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`330c036b`.
+`c0054694`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 330c036b. GitHub Actions run 47519461801
-  logged 4,173 passed and 1,621 deselected.
+- Last verified implementation: c0054694. GitHub Actions run 47530396024
+  logged 4,175 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement The Soul's immediate effect from Ethereal's Spectral Pack.
-Verify the Legendary pool and its separate center and edition streams,
-the vacant-slot guard, and held inventory preservation. Admit only exact
-Legendary acquisitions. Keep Ethereal Tag unavailable and training paused.
+Implement the shared immediate seal application for Talisman, Deja Vu,
+Trance, and Medium from Ethereal's temporary hand. Verify one visible target,
+seal replacement, and preservation of the authoritative card object across
+zones. Keep Ethereal Tag unavailable and training paused.
+
+The Soul's Legendary pool and RNG streams are verified. Unedited Triboulet
+is the admitted acquisition, and other Legendary outcomes remain guarded.
+CI run `47530396024` logged 4,175 passed and 1,621 deselected.
 
 Pack and held Wraith now share the verified Rare Joker effect. Pack use
 resets cash, records Spectral use, and keeps held inventory intact.
