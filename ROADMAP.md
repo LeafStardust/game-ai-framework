@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`3677be81`.
+`4df31c27`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 3677be81. GitHub Actions run 47405636285
-  logged 4,111 passed and 1,621 deselected.
+- Last verified implementation: 4df31c27. GitHub Actions run 47463599246
+  logged 4,119 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Wild enhancement end to end. Verify suit membership during flush
-classification, scoring, suit-debuff Bosses, and existing Joker callbacks.
-Admit Standard Pack acquisition only after those paths are exact.
+Audit Stone enhancement end to end. Verify rankless and suitless
+classification, always-scoring chip effects, deal and redraw ordering,
+Boss debuffs, and card callbacks before admitting Standard Pack picks.
 Keep unsupported combinations unavailable and training paused.
+
+Wild is verified for Standard Pack picks, flush classification, suited
+Joker scoring, and all four suit-debuff Bosses. Debuffed Wild cards use
+their underlying suit for flush detection. DNA and Sixth Sense preserve
+the exact copy and removal outcomes.
+CI run `47463599246` logged 4,119 passed and 1,621 deselected.
 
 Purple Seal is verified for Standard Pack picks, voluntary and Hook
 discards, debuff suppression, and capacity reservations. Both discard paths
