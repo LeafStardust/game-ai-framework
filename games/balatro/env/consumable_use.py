@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
+from games.balatro.env.round_zones import require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_joker_generation import (
@@ -25,7 +26,7 @@ from games.balatro.hand import PokerHand
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.planets import PLANET_CARDS
-from games.balatro.spectrals import BlackHole
+from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
 from games.balatro.tarots import Emperor, Fool, Hermit, HighPriestess, Judgement, Temperance
 
 
@@ -142,6 +143,40 @@ def _require_pack_spectral_offer(
         or discovered != (key in run.tag_profile_state.discovered_center_keys)
     ):
         raise HeadlessTransitionError(f"{name} requires authoritative usage and discovery")
+
+
+_SEAL_SPECTRALS = {
+    "c_talisman": Talisman,
+    "c_deja_vu": DejaVu,
+    "c_trance": Trance,
+    "c_medium": Medium,
+}
+
+
+def use_pack_seal_spectral_exact(
+    run: HeadlessRunState, option_index: int, target_index: int,
+) -> HeadlessRunState:
+    """Apply a seal to one visible temporary hand card."""
+    if type(option_index) is not int or not 0 <= option_index < len(run.pack_choices):
+        raise HeadlessTransitionError("Seal Spectral requires an exact Ethereal pack offer")
+    key = run.pack_choices[option_index]
+    _require_pack_spectral_offer(run, option_index, key, "Seal Spectral")
+    effect = _SEAL_SPECTRALS.get(key)
+    if effect is None:
+        raise HeadlessTransitionError("Selected Spectral does not apply a seal")
+    require_retained_spectral_pack_zones(run)
+    hand = run.public.hand
+    if (
+        type(target_index) is not int or not 0 <= target_index < len(hand)
+        or hand[target_index].face_down or not hand[target_index].facing_observed
+    ):
+        raise HeadlessTransitionError("Seal Spectral requires one visible hand target")
+
+    next_run = run.copy()
+    state = next_run.public
+    effect().use(ConsumableContext(state=state, cards=[state.hand[target_index]]))
+    _record_consumable_use(next_run, key, "spectral")
+    return next_run
 
 
 def use_pack_black_hole_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:

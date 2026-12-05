@@ -260,18 +260,25 @@ def draw_retained_spectral_pack_hand(run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
-def return_retained_spectral_pack_hand(run: HeadlessRunState) -> HeadlessRunState:
-    """Return the visible hand left to right to the front of the physical deck."""
+def require_retained_spectral_pack_zones(run: HeadlessRunState) -> None:
+    """Verify that the temporary hand and draw pile own every permanent card."""
     state = run.public
     if state.phase != "SPECTRAL_PACK" or run.pack_return_phase != "BLIND_SELECT":
-        raise HeadlessTransitionError("Ethereal hand return requires a pre-blind Spectral Pack")
+        raise HeadlessTransitionError("Ethereal hand zones require a pre-blind Spectral Pack")
     if state.discard_pile or run.discard_pile or run.played_pile:
-        raise HeadlessTransitionError("Ethereal hand return requires empty discard/play zones")
-    if not _same_objects(run.draw_pile, state.deck) or not _same_objects(
-        [*state.hand, *run.draw_pile], run.require_playing_card_order()
+        raise HeadlessTransitionError("Ethereal hand zones require empty discard/play zones")
+    order = run.require_playing_card_order()
+    if (
+        state.owned_deck is None or not _same_objects(state.owned_deck, order)
+        or not _same_objects(run.draw_pile, state.deck)
+        or not _same_objects([*state.hand, *run.draw_pile], order)
     ):
         raise HeadlessTransitionError("Ethereal hand and deck must partition the owned cards")
 
+
+def return_retained_spectral_pack_hand(run: HeadlessRunState) -> HeadlessRunState:
+    """Return the visible hand left to right to the front of the physical deck."""
+    require_retained_spectral_pack_zones(run)
     next_run = run.copy()
     next_state = next_run.public
     for card in next_state.hand:

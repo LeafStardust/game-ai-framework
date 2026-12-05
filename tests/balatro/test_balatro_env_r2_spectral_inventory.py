@@ -6,12 +6,17 @@ from games.balatro.env.consumable_use import (
     can_use_planet_exact,
     use_pack_black_hole_exact,
     use_pack_soul_exact,
+    use_pack_seal_spectral_exact,
     use_pack_wraith_exact,
 )
 from games.balatro.env.deal import deal_supported_round_start
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.observation_encoding import encode_public_observation
 from games.balatro.env.play_transition import apply_supported_ordinary_play
+from games.balatro.env.round_zones import (
+    draw_retained_spectral_pack_hand,
+    return_retained_spectral_pack_hand,
+)
 from games.balatro.env.select_blind import select_blind_exact
 from games.balatro.env.shop_repricing import reprice_exact_generated_shop
 from games.balatro.env.spectral_inventory import (
@@ -435,3 +440,68 @@ def test_pack_soul_rejects_full_slots_and_unowned_legendary_acquisition():
         use_pack_soul_exact(unsupported, 1)
     assert unsupported.rng_snapshot() == before
     assert not unsupported.public.jokers and not unsupported.consumable_usage_counts
+
+
+def _seal_pack(center):
+    run = pristine_red_white_reset(15)
+    run.public.ante = 2
+    run.draw_pile = list(run.require_playing_card_order())
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "SPECTRAL_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_wraith", center]
+    run.pack_choices_remaining = 1
+    return run
+
+
+@pytest.mark.parametrize(("center", "seal", "original"), [
+    ("c_talisman", "Gold", None),
+    ("c_deja_vu", "Red", "Gold"),
+    ("c_trance", "Blue", "Purple"),
+    ("c_medium", "Purple", "Red"),
+])
+def test_pack_seal_spectral_updates_one_owned_card_and_survives_hand_return(center, seal, original):
+    run = _seal_pack(center)
+    run.public.hand[1].seal = original
+    run.public.last_tarot_planet = "c_fool"
+    run.public.consumables = [GeneratedHeldSpectral("c_cryptid", 4)]
+    rng = run.rng_snapshot()
+
+    used = use_pack_seal_spectral_exact(run, 1, 1)
+
+    card = used.public.hand[1]
+    assert card.seal == seal
+    assert all(other.seal is None for index, other in enumerate(used.public.hand) if index != 1)
+    creation_index = next(i for i, owned in enumerate(used.require_playing_card_order()) if owned is card)
+    assert any(owned is card for owned in used.public.owned_deck)
+    assert run.public.hand[1].seal == original
+    assert used.public.consumables == run.public.consumables
+    assert used.public.last_tarot_planet == "c_fool"
+    assert used.consumable_usage_counts == {center: 1}
+    assert used.consumable_usage_totals == {"spectral": 1, "all": 1}
+    assert used.generated_center_discovered(center) is True
+    assert used.rng_snapshot() == rng
+
+    closed = return_retained_spectral_pack_hand(used)
+    returned = closed.require_playing_card_order()[creation_index]
+    assert returned.seal == seal
+    assert any(card is returned for card in closed.draw_pile)
+    assert any(card is returned for card in closed.public.deck)
+
+
+@pytest.mark.parametrize("target", [None, True, -1, 8, (0, 1)])
+def test_pack_seal_spectral_requires_one_valid_index(target):
+    run = _seal_pack("c_medium")
+    with pytest.raises(HeadlessTransitionError, match="one visible hand target"):
+        use_pack_seal_spectral_exact(run, 1, target)
+
+
+def test_pack_seal_spectral_rejects_hidden_target_and_stale_zones():
+    run = _seal_pack("c_medium")
+    run.public.hand[0].face_down = True
+    with pytest.raises(HeadlessTransitionError, match="one visible hand target"):
+        use_pack_seal_spectral_exact(run, 1, 0)
+
+    run.public.hand.pop()
+    with pytest.raises(HeadlessTransitionError, match="must partition the owned cards"):
+        use_pack_seal_spectral_exact(run, 1, 1)
