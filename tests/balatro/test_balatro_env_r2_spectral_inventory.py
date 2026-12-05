@@ -4,6 +4,7 @@ from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import activate_selected_blind_progression
 from games.balatro.env.consumable_use import (
     can_use_planet_exact,
+    use_pack_aura_exact,
     use_pack_black_hole_exact,
     use_pack_soul_exact,
     use_pack_seal_spectral_exact,
@@ -442,8 +443,8 @@ def test_pack_soul_rejects_full_slots_and_unowned_legendary_acquisition():
     assert not unsupported.public.jokers and not unsupported.consumable_usage_counts
 
 
-def _seal_pack(center):
-    run = pristine_red_white_reset(15)
+def _targeted_spectral_pack(center, seed=15):
+    run = pristine_red_white_reset(seed)
     run.public.ante = 2
     run.draw_pile = list(run.require_playing_card_order())
     run = draw_retained_spectral_pack_hand(run)
@@ -461,7 +462,7 @@ def _seal_pack(center):
     ("c_medium", "Purple", "Red"),
 ])
 def test_pack_seal_spectral_updates_one_owned_card_and_survives_hand_return(center, seal, original):
-    run = _seal_pack(center)
+    run = _targeted_spectral_pack(center)
     run.public.hand[1].seal = original
     run.public.last_tarot_planet = "c_fool"
     run.public.consumables = [GeneratedHeldSpectral("c_cryptid", 4)]
@@ -491,13 +492,13 @@ def test_pack_seal_spectral_updates_one_owned_card_and_survives_hand_return(cent
 
 @pytest.mark.parametrize("target", [None, True, -1, 8, (0, 1)])
 def test_pack_seal_spectral_requires_one_valid_index(target):
-    run = _seal_pack("c_medium")
+    run = _targeted_spectral_pack("c_medium")
     with pytest.raises(HeadlessTransitionError, match="one visible hand target"):
         use_pack_seal_spectral_exact(run, 1, target)
 
 
 def test_pack_seal_spectral_rejects_hidden_target_and_stale_zones():
-    run = _seal_pack("c_medium")
+    run = _targeted_spectral_pack("c_medium")
     run.public.hand[0].face_down = True
     with pytest.raises(HeadlessTransitionError, match="one visible hand target"):
         use_pack_seal_spectral_exact(run, 1, 0)
@@ -505,3 +506,41 @@ def test_pack_seal_spectral_rejects_hidden_target_and_stale_zones():
     run.public.hand.pop()
     with pytest.raises(HeadlessTransitionError, match="must partition the owned cards"):
         use_pack_seal_spectral_exact(run, 1, 1)
+
+
+@pytest.mark.parametrize(("seed", "edition"), [(1, "Foil"), (2, "Holographic"), (359, "Polychrome")])
+def test_pack_aura_applies_seeded_edition_to_one_owned_card(seed, edition):
+    run = _targeted_spectral_pack("c_aura", seed)
+    run.public.hand[1].seal = "Blue"
+    run.public.joker_generation_edition_rate = 4
+    run.public.last_tarot_planet = "c_fool"
+    before = run.rng_snapshot()
+
+    result = use_pack_aura_exact(run, 1, 1)
+
+    target = result.public.hand[1]
+    assert (target.edition, target.seal) == (edition, "Blue")
+    assert any(owned is target for owned in result.public.owned_deck)
+    assert any(owned is target for owned in result.require_playing_card_order())
+    assert all(card.edition is None for i, card in enumerate(result.public.hand) if i != 1)
+    assert result.consumable_usage_counts == {"c_aura": 1}
+    assert result.consumable_usage_totals == {"spectral": 1, "all": 1}
+    assert result.public.last_tarot_planet == "c_fool"
+    assert result.generated_center_discovered("c_aura") is True
+    assert set(result.rng.nodes) - set(run.rng.nodes) == {"aura"}
+    assert run.public.hand[1].edition is None and run.rng_snapshot() == before
+
+    returned = return_retained_spectral_pack_hand(result)
+    assert [(card.edition, card.seal) for card in returned.draw_pile if card.edition] == [(edition, "Blue")]
+
+
+def test_pack_aura_rejects_edited_or_hidden_targets_without_rng():
+    run = _targeted_spectral_pack("c_aura")
+    run.public.hand[0].edition = "Foil"
+    run.public.hand[1].face_down = True
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="without an edition"):
+        use_pack_aura_exact(run, 1, 0)
+    with pytest.raises(HeadlessTransitionError, match="one visible hand target"):
+        use_pack_aura_exact(run, 1, 1)
+    assert run.rng_snapshot() == before and not run.consumable_usage_counts

@@ -6,6 +6,7 @@ from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.round_zones import require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
+from games.balatro.env.shop_generation import edition_from_roll
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_joker_generation import (
     acquire_generated_owned_joker,
@@ -145,6 +146,16 @@ def _require_pack_spectral_offer(
         raise HeadlessTransitionError(f"{name} requires authoritative usage and discovery")
 
 
+def _require_pack_hand_target(run: HeadlessRunState, target_index: int, name: str) -> None:
+    require_retained_spectral_pack_zones(run)
+    hand = run.public.hand
+    if (
+        type(target_index) is not int or not 0 <= target_index < len(hand)
+        or hand[target_index].face_down or not hand[target_index].facing_observed
+    ):
+        raise HeadlessTransitionError(f"{name} requires one visible hand target")
+
+
 _SEAL_SPECTRALS = {
     "c_talisman": Talisman,
     "c_deja_vu": DejaVu,
@@ -164,18 +175,28 @@ def use_pack_seal_spectral_exact(
     effect = _SEAL_SPECTRALS.get(key)
     if effect is None:
         raise HeadlessTransitionError("Selected Spectral does not apply a seal")
-    require_retained_spectral_pack_zones(run)
-    hand = run.public.hand
-    if (
-        type(target_index) is not int or not 0 <= target_index < len(hand)
-        or hand[target_index].face_down or not hand[target_index].facing_observed
-    ):
-        raise HeadlessTransitionError("Seal Spectral requires one visible hand target")
+    _require_pack_hand_target(run, target_index, "Seal Spectral")
 
     next_run = run.copy()
     state = next_run.public
     effect().use(ConsumableContext(state=state, cards=[state.hand[target_index]]))
     _record_consumable_use(next_run, key, "spectral")
+    return next_run
+
+
+def use_pack_aura_exact(run: HeadlessRunState, option_index: int, target_index: int) -> HeadlessRunState:
+    """Apply Aura's guaranteed non-Negative edition to an unedited hand card."""
+    _require_pack_spectral_offer(run, option_index, "c_aura", "Aura")
+    _require_pack_hand_target(run, target_index, "Aura")
+    if run.public.hand[target_index].edition is not None:
+        raise HeadlessTransitionError("Aura requires a card without an edition")
+
+    next_run = run.copy()
+    # Vanilla's guaranteed branch uses a fixed multiplier and an unsuffixed stream.
+    next_run.public.hand[target_index].edition = edition_from_roll(
+        next_run.rng.random("aura"), 25.0, allow_negative=False,
+    )
+    _record_consumable_use(next_run, "c_aura", "spectral")
     return next_run
 
 
