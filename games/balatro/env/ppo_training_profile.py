@@ -69,7 +69,7 @@ _PROFILE_GENERATED_CENTER_KEYS = frozenset(
     + VANILLA_PLANET_CENTER_ORDER
     + tuple(center.key for center in VANILLA_VOUCHER_CENTERS)
     + tuple(center.center_key for center in VANILLA_BOOSTER_CENTERS)
-) | REGULAR_SPECTRAL_CENTER_KEYS
+) | REGULAR_SPECTRAL_CENTER_KEYS | {"c_black_hole"}
 
 
 def pristine_profile_discovery(center_key: str) -> bool:

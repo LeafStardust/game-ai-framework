@@ -2,7 +2,7 @@ import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import activate_selected_blind_progression
-from games.balatro.env.consumable_use import can_use_planet_exact
+from games.balatro.env.consumable_use import can_use_planet_exact, use_pack_black_hole_exact
 from games.balatro.env.deal import deal_supported_round_start
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.observation_encoding import encode_public_observation
@@ -282,3 +282,56 @@ def test_normal_spectral_pack_requires_authoritative_pool_before_drawing():
         generate_normal_spectral_pack(run)
 
     assert run.rng_snapshot() == before
+
+
+def _black_hole_pack():
+    run = pristine_red_white_reset("ETH-3")
+    run.public.ante = 2
+    generated = generate_normal_spectral_pack(run)
+    run = generated.run
+    run.public.phase = "SPECTRAL_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices.extend(generated.centers)
+    run.pack_choices_remaining = 1
+    return run
+
+
+def test_pack_black_hole_levels_all_hands_and_records_only_spectral_use():
+    run = _black_hole_pack()
+    run.public.last_tarot_planet = "c_fool"
+    run.public.consumables = [GeneratedHeldSpectral("c_cryptid", 4)]
+    run.public.hand_levels["PAIR"] = 6
+    run.consumable_usage_counts = {"c_fool": 2, "c_black_hole": 1}
+    run.consumable_usage_totals = {"tarot": 2, "planet": 0, "spectral": 1, "tarot_planet": 2, "all": 3}
+    rng = run.rng_snapshot()
+
+    result = use_pack_black_hole_exact(run, 1)
+
+    assert len(run.public.hand_levels) == 12
+    assert result.public.hand_levels == {hand: level + 1 for hand, level in run.public.hand_levels.items()}
+    assert run.public.hand_levels["PAIR"] == 6
+    assert result.public.consumables == run.public.consumables
+    assert result.public.last_tarot_planet == "c_fool"
+    assert result.consumable_usage_counts == {"c_fool": 2, "c_black_hole": 2}
+    assert run.consumable_usage_counts["c_black_hole"] == 1
+    assert result.consumable_usage_totals == {"tarot": 2, "planet": 0, "spectral": 2, "tarot_planet": 2, "all": 4}
+    assert result.generated_center_discovered("c_black_hole") is True
+    assert "c_black_hole" in result.tag_profile_state.discovered_center_keys
+    assert run.generated_center_discovered("c_black_hole") is False
+    assert result.rng_snapshot() == rng
+    assert result.pack_choices == run.pack_choices
+
+
+def test_pack_black_hole_requires_selected_offer_and_exact_history_and_levels():
+    run = _black_hole_pack()
+    with pytest.raises(HeadlessTransitionError, match="exact Ethereal pack offer"):
+        use_pack_black_hole_exact(run, 0)
+
+    run.consumable_usage_observed = False
+    with pytest.raises(HeadlessTransitionError, match="authoritative usage and discovery"):
+        use_pack_black_hole_exact(run, 1)
+
+    run.consumable_usage_observed = True
+    run.public.hand_levels.pop("FLUSH_FIVE")
+    with pytest.raises(HeadlessTransitionError, match="exact levels for every poker hand"):
+        use_pack_black_hole_exact(run, 1)

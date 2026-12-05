@@ -1,9 +1,10 @@
-"""Exact strategic held-consumable use slices."""
+"""Exact effects for held and immediately used consumables."""
 
 from __future__ import annotations
 
 from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
+from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_joker_generation import (
     acquire_generated_owned_joker,
@@ -20,9 +21,11 @@ from games.balatro.env.shop_consumable_generation_state import (
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import TagProfileState
+from games.balatro.hand import PokerHand
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.planets import PLANET_CARDS
+from games.balatro.spectrals import BlackHole
 from games.balatro.tarots import Emperor, Fool, Hermit, HighPriestess, Judgement, Temperance
 
 
@@ -116,6 +119,38 @@ def _record_consumable_use(run: HeadlessRunState, key: str, category: str) -> No
         run.consumable_usage_totals[total_key] = (
             run.consumable_usage_totals.get(total_key, 0) + 1
         )
+
+
+def use_pack_black_hole_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    """Apply an immediate Black Hole. The pack transition owns choice and cleanup."""
+    state = run.public
+    key = "c_black_hole"
+    if (
+        state.phase != "SPECTRAL_PACK" or run.pack_return_phase != "BLIND_SELECT"
+        or state.deck_name != "RED" or state.stake_name != "WHITE" or run.played_pile
+        or run.pack_choices_remaining != 1 or len(run.pack_choices) != 2
+        or any(center not in VANILLA_SPECTRAL_CENTER_ORDER for center in run.pack_choices)
+        or run.pack_choices[0] == run.pack_choices[1]
+        or type(option_index) is not int or not 0 <= option_index < 2
+        or run.pack_choices[option_index] != key
+    ):
+        raise HeadlessTransitionError("Black Hole requires an exact Ethereal pack offer")
+    discovered = run.generated_center_discovered(key)
+    if (
+        run.consumable_usage_observed is not True
+        or type(discovered) is not bool or run.tag_profile_state is None
+        or discovered != (key in run.tag_profile_state.discovered_center_keys)
+    ):
+        raise HeadlessTransitionError("Black Hole requires authoritative usage and discovery")
+    if state.hand_levels.keys() != {hand.value for hand in PokerHand} or any(
+        type(level) is not int or level < 1 for level in state.hand_levels.values()
+    ):
+        raise HeadlessTransitionError("Black Hole requires exact levels for every poker hand")
+
+    next_run = run.copy()
+    BlackHole().use(ConsumableContext(state=next_run.public))
+    _record_consumable_use(next_run, key, "spectral")
+    return next_run
 
 
 def _restore_consumed_center(run: HeadlessRunState, item) -> HeadlessRunState:
