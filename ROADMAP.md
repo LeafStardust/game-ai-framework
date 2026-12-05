@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`f76b89af`.
+`8d192b78`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: f76b89af. GitHub Actions run 47492527834
-  logged 4,135 passed and 1,621 deselected.
+- Last verified implementation: 8d192b78. GitHub Actions run 47494092124
+  logged 4,140 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit strategic use of The Fool. Verify its retained last Tarot or Planet
-target, the freed inventory slot, usage history, copied-center discovery,
-and duplicate suppression. Keep unsupported creation paths unavailable
+Audit strategic use of The Emperor and The High Priestess. Verify seeded
+Tarot and Planet generation, freed-slot capacity, duplicate suppression,
+discovery, and usage history. Keep unsupported creation paths unavailable
 and training paused.
+
+The Fool is verified for held shop use. It copies the previous Tarot or
+Planet by center key into the freed slot without a draw and can create a
+duplicate. The consumed Fool becomes the last-used card, blocking another
+Fool until a new target is recorded. CI run `47494092124` logged 4,140
+passed and 1,621 deselected.
 
 The Hermit and Temperance are verified for held shop use. The Hermit gains
 up to $20 from the current balance. Temperance pays authoritative Joker
