@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`f7107661`.
+`ffddfde9`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: f7107661. GitHub Actions run 47497907278
-  logged 4,148 passed and 1,621 deselected.
+- Last verified implementation: ffddfde9. GitHub Actions run 47507033753
+  logged 4,155 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,16 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Wraith as the first strategic held Spectral use. Verify forced-Rare
-generation, edition and duplicate suppression, vacant slots, the money
-reset, and Spectral usage history. Reuse the owned Joker acquisition path
-and keep unsupported results unavailable. Keep training paused.
+Implement the fixed two-offer Spectral Pack generator for Ethereal Tag.
+Verify seeded center order and suppression, Soul and Black Hole rolls,
+and atomicity. Keep Ethereal Tag unavailable until hand draw and cleanup,
+observation, and immediate Spectral use are owned. Keep training paused.
+
+Wraith is verified for held shop use. It forces the Rare pool, uses its
+center and edition streams, and settles cash to zero after acquisition.
+It records Spectral usage and preserves last Tarot or Planet history.
+Unsupported generated Jokers or editions remain unavailable.
+CI run `47507033753` logged 4,155 passed and 1,621 deselected.
 
 Judgement is verified for held shop use. It generates one free Joker with
 the seeded Judgement rarity, identity, and edition streams and skips the
