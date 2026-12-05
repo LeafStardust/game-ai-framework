@@ -2,7 +2,11 @@ import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import activate_selected_blind_progression
-from games.balatro.env.consumable_use import can_use_planet_exact, use_pack_black_hole_exact
+from games.balatro.env.consumable_use import (
+    can_use_planet_exact,
+    use_pack_black_hole_exact,
+    use_pack_wraith_exact,
+)
 from games.balatro.env.deal import deal_supported_round_start
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.observation_encoding import encode_public_observation
@@ -335,3 +339,57 @@ def test_pack_black_hole_requires_selected_offer_and_exact_history_and_levels():
     run.public.hand_levels.pop("FLUSH_FIVE")
     with pytest.raises(HeadlessTransitionError, match="exact levels for every poker hand"):
         use_pack_black_hole_exact(run, 1)
+
+
+def _wraith_pack(seed):
+    run = pristine_red_white_reset(seed)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    generated = generate_normal_spectral_pack(run)
+    run = generated.run
+    run.public.phase = "SPECTRAL_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices.extend(generated.centers)
+    run.pack_choices_remaining = 1
+    return run
+
+
+@pytest.mark.parametrize("money", [-7, 19])
+def test_pack_wraith_uses_forced_rare_draw_and_preserves_held_inventory(money):
+    run = _wraith_pack(3)
+    assert run.pack_choices == ["c_hex", "c_wraith"]
+    run.public.money = money
+    run.public.last_tarot_planet = "c_hermit"
+    run.public.consumables = [GeneratedHeldSpectral("c_cryptid", 4)]
+    before = run.rng_snapshot()
+
+    result = use_pack_wraith_exact(run, 1)
+
+    assert [joker.center for joker in result.public.jokers] == ["j_campfire"]
+    assert result.public.money == 0
+    assert result.public.consumables == run.public.consumables
+    assert result.public.last_tarot_planet == "c_hermit"
+    assert result.consumable_usage_counts == {"c_wraith": 1}
+    assert result.consumable_usage_totals == {"spectral": 1, "all": 1}
+    assert result.generated_center_discovered("c_wraith") is True
+    assert set(result.rng.nodes) - set(run.rng.nodes) == {
+        "Joker3wra2", "Joker3wra2_resample2", "ediwra2",
+    }
+    assert run.public.money == money and not run.public.jokers
+    assert run.rng_snapshot() == before
+
+
+def test_pack_wraith_rejects_wrong_selection_full_slots_and_unsupported_joker():
+    run = _wraith_pack(3)
+    with pytest.raises(HeadlessTransitionError, match="exact Ethereal pack offer"):
+        use_pack_wraith_exact(run, 0)
+    run.public.joker_slots = 0
+    with pytest.raises(HeadlessTransitionError, match="vacant Joker slot"):
+        use_pack_wraith_exact(run, 1)
+
+    unsupported = _wraith_pack("ETH-3")
+    before = unsupported.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="generated Joker acquisition is not exact"):
+        use_pack_wraith_exact(unsupported, 0)
+    assert not unsupported.public.jokers
+    assert unsupported.rng_snapshot() == before

@@ -241,12 +241,17 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
     if key_append in {"jud", "wra"} and isinstance(run, HeadlessRunState):
         state = run.public
         require_exact_normal_shop_ante(state)
+        held_shop = state.phase == "SHOP" and state.shop_active
+        ethereal_pack = (
+            key_append == "wra" and state.phase == "SPECTRAL_PACK"
+            and not state.shop_active and run.pack_return_phase == "BLIND_SELECT"
+        )
         if (
-            state.phase != "SHOP" or not state.shop_active
+            not (held_shop or ethereal_pack)
             or not shop_generation_vouchers_are_exact(state)
             or not run.pending_tags_are_exact()
         ):
-            raise HeadlessTransitionError("Held consumable requires exact Joker generation modifiers")
+            raise HeadlessTransitionError("Consumable requires exact Joker generation modifiers")
         return
     if key_append != "buf" or not isinstance(run, HeadlessRunState):
         raise HeadlessTransitionError("unsupported Joker generation boundary")

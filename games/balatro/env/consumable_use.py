@@ -121,10 +121,10 @@ def _record_consumable_use(run: HeadlessRunState, key: str, category: str) -> No
         )
 
 
-def use_pack_black_hole_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
-    """Apply an immediate Black Hole. The pack transition owns choice and cleanup."""
+def _require_pack_spectral_offer(
+    run: HeadlessRunState, option_index: int, key: str, name: str,
+) -> None:
     state = run.public
-    key = "c_black_hole"
     if (
         state.phase != "SPECTRAL_PACK" or run.pack_return_phase != "BLIND_SELECT"
         or state.deck_name != "RED" or state.stake_name != "WHITE" or run.played_pile
@@ -134,14 +134,20 @@ def use_pack_black_hole_exact(run: HeadlessRunState, option_index: int) -> Headl
         or type(option_index) is not int or not 0 <= option_index < 2
         or run.pack_choices[option_index] != key
     ):
-        raise HeadlessTransitionError("Black Hole requires an exact Ethereal pack offer")
+        raise HeadlessTransitionError(f"{name} requires an exact Ethereal pack offer")
     discovered = run.generated_center_discovered(key)
     if (
         run.consumable_usage_observed is not True
         or type(discovered) is not bool or run.tag_profile_state is None
         or discovered != (key in run.tag_profile_state.discovered_center_keys)
     ):
-        raise HeadlessTransitionError("Black Hole requires authoritative usage and discovery")
+        raise HeadlessTransitionError(f"{name} requires authoritative usage and discovery")
+
+
+def use_pack_black_hole_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    """Apply an immediate Black Hole. The pack transition owns choice and cleanup."""
+    _require_pack_spectral_offer(run, option_index, "c_black_hole", "Black Hole")
+    state = run.public
     if state.hand_levels.keys() != {hand.value for hand in PokerHand} or any(
         type(level) is not int or level < 1 for level in state.hand_levels.values()
     ):
@@ -149,7 +155,7 @@ def use_pack_black_hole_exact(run: HeadlessRunState, option_index: int) -> Headl
 
     next_run = run.copy()
     BlackHole().use(ConsumableContext(state=next_run.public))
-    _record_consumable_use(next_run, key, "spectral")
+    _record_consumable_use(next_run, "c_black_hole", "spectral")
     return next_run
 
 
@@ -227,21 +233,31 @@ def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> Headles
 
 
 def _use_wraith_exact(run: HeadlessRunState, index: int, item: GeneratedHeldSpectral) -> HeadlessRunState:
-    state = run.public
     if item.center_key != "c_wraith":
         raise HeadlessTransitionError("held Spectral effect is not exact")
+    next_run = run.copy()
+    next_run.public.consumables.pop(index)
+    return _apply_wraith_effect(next_run)
+
+
+def use_pack_wraith_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    """Apply an immediate Wraith. The pack transition owns choice and cleanup."""
+    _require_pack_spectral_offer(run, option_index, "c_wraith", "Wraith")
+    return _apply_wraith_effect(run)
+
+
+def _apply_wraith_effect(run: HeadlessRunState) -> HeadlessRunState:
+    state = run.public
     if type(state.joker_slots) is not int or len(state.jokers) >= state.joker_slots:
         raise HeadlessTransitionError("Wraith requires a vacant Joker slot")
     if type(state.money) is not int:
         raise HeadlessTransitionError("Wraith requires exact money")
     require_held_spectral_authority(run)
 
-    next_run = run.copy()
-    next_run.public.consumables.pop(index)
-    descriptor = generate_ordinary_shop_joker_descriptor(next_run, key_append="wra", forced_rarity=3)
+    descriptor = generate_ordinary_shop_joker_descriptor(run, key_append="wra", forced_rarity=3)
     next_run = acquire_generated_owned_joker(descriptor)
     next_run.public.money = 0
-    _record_consumable_use(next_run, item.center_key, "spectral")
+    _record_consumable_use(next_run, "c_wraith", "spectral")
     return next_run
 
 
