@@ -1,5 +1,8 @@
 import pytest
 
+from games.balatro.env.actions import EnvAction
+from games.balatro.env.pack import PackTransitionEngine
+from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.env.celestial_pack_generation import generate_mega_celestial_pack
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.transition import HeadlessTransitionError
@@ -61,3 +64,40 @@ def test_mega_celestial_requires_authoritative_planet_pool():
     with pytest.raises(HeadlessTransitionError, match="not authoritatively observed"):
         generate_mega_celestial_pack(run)
     assert run.rng_snapshot() == before
+
+
+def test_celestial_pack_applies_planet_then_black_hole_without_consuming_inventory():
+    generated = generate_mega_celestial_pack(_run(13))
+    run = generated.run
+    run.public.phase = "PLANET_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = list(generated.centers)
+    run.pack_choices_remaining = 2
+    run.public.consumables = [PLANET_CARDS["JUPITER"]]
+    run.public.jokers = [ConstellationJoker()]
+    engine = PackTransitionEngine()
+    planet = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
+    black_hole = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 2})
+
+    partial = engine.step(run, planet)
+    assert partial.public.hand_levels["THREE_OF_A_KIND"] == 2
+    assert partial.public.last_tarot_planet == "c_venus"
+    assert partial.public.jokers[0].x_mult == pytest.approx(1.1)
+    assert partial.pack_choices == list(generated.centers[1:])
+    assert partial.pack_choices_remaining == 1
+    assert black_hole in engine.legal_actions(partial)
+    assert engine.step(partial, EnvAction.from_alias("SKIP_PACK")).public.phase == "BLIND_SELECT"
+
+    closed = engine.step(partial, black_hole)
+    assert closed.public.phase == "BLIND_SELECT"
+    assert not closed.pack_choices and closed.pack_choices_remaining == 0
+    assert closed.public.hand_levels == {
+        key: 3 if key == "THREE_OF_A_KIND" else 2 for key in run.public.hand_levels
+    }
+    assert closed.public.jokers[0].x_mult == pytest.approx(1.1)
+    assert closed.public.last_tarot_planet == "c_venus"
+    assert closed.consumable_usage_counts == {"c_venus": 1, "c_black_hole": 1}
+    assert closed.consumable_usage_totals == {"planet": 1, "tarot_planet": 1, "spectral": 1, "all": 2}
+    assert [item.name for item in closed.public.consumables] == ["Jupiter"]
+    assert closed.rng_snapshot() == run.rng_snapshot()
+    assert run.public.hand_levels["THREE_OF_A_KIND"] == 1

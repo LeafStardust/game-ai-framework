@@ -124,16 +124,17 @@ def can_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> bool:
 def use_planet_exact(run: HeadlessRunState, consumable_index: int) -> HeadlessRunState:
     validate_use_planet_exact(run, consumable_index)
     next_run = run.copy()
-    state = next_run.public
-    planet = state.consumables.pop(consumable_index)
-    key = _PLANET_KEY_BY_NAME[planet.name]
+    planet = next_run.public.consumables.pop(consumable_index)
+    _apply_planet_effect(next_run, planet)
+    return _restore_consumed_center(next_run, planet)
 
-    planet.use(ConsumableContext(state=state))
-    _record_consumable_use(next_run, key, "planet")
-    for joker in state.jokers:
+
+def _apply_planet_effect(run: HeadlessRunState, planet: PlanetCard) -> None:
+    planet.use(ConsumableContext(state=run.public))
+    _record_consumable_use(run, _PLANET_KEY_BY_NAME[planet.name], "planet")
+    for joker in run.public.jokers:
         if type(joker) is ConstellationJoker:
             joker.x_mult += 0.1
-    return _restore_consumed_center(next_run, planet)
 
 
 def _record_consumable_use(run: HeadlessRunState, key: str, category: str) -> None:
@@ -512,6 +513,27 @@ def use_pack_ankh_exact(run: HeadlessRunState, option_index: int) -> HeadlessRun
 def use_pack_black_hole_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
     """Apply an immediate Black Hole. The pack transition owns choice and cleanup."""
     _require_pack_spectral_offer(run, option_index, "c_black_hole", "Black Hole")
+    return _apply_black_hole_effect(run)
+
+
+def use_celestial_offer_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
+    """Resolve the effect of an offer validated by the pack transition."""
+    if not run.consumable_usage_observed or type(run.generated_center_discovered(key)) is not bool:
+        raise HeadlessTransitionError("Celestial offer requires exact usage and discovery")
+    if key == "c_black_hole":
+        return _apply_black_hole_effect(run)
+    planet = PLANET_CARDS.get(key.removeprefix("c_").upper())
+    if planet is None:
+        raise HeadlessTransitionError("Celestial offer is not a canonical Planet")
+    level = run.public.hand_levels.get(planet.hand_type)
+    if type(level) is not int or level < 1:
+        raise HeadlessTransitionError("Planet target hand level is not exact")
+    next_run = run.copy()
+    _apply_planet_effect(next_run, planet)
+    return next_run
+
+
+def _apply_black_hole_effect(run: HeadlessRunState) -> HeadlessRunState:
     state = run.public
     if state.hand_levels.keys() != {hand.value for hand in PokerHand} or any(
         type(level) is not int or level < 1 for level in state.hand_levels.values()
