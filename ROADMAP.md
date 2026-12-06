@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`fc17a402`.
+`4eccd517`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: fc17a402. GitHub Actions run 47613899012
-  logged 4,202 passed and 1,621 deselected.
+- Last verified implementation: 4eccd517. GitHub Actions run 47621494629
+  logged 4,204 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement Hex's immediate effect. Verify seeded editionless Joker
-selection, Polychrome pricing, and removal of the other non-Eternal
-Jokers through the canonical removal owner. Guard unsupported lifecycle
-interactions. Keep Ethereal Tag unavailable and training paused.
+Implement Ankh's immediate effect. Verify the seeded copy, retained Joker
+state and order, and destruction of the other non-Eternal Jokers through
+the canonical removal owner. Guard unsupported copy and removal variants.
+Keep Ethereal Tag unavailable and training paused.
+
+Hex's seeded Polychrome edition, pricing, and supported Joker destruction
+are verified. It preserves Eternal Jokers and restores removed pool entries.
+CI run `47621494629` logged 4,204 passed and 1,621 deselected.
 
 Ectoplasm's seeded Negative edition, repricing, slot gain, and escalating
 hand-size penalty are verified within supported capacity and Joker bounds.
