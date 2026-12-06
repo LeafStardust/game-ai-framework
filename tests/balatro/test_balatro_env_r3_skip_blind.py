@@ -454,7 +454,7 @@ def test_ethereal_backend_opens_observes_serializes_and_skips_pack():
     assert run.pack_choices == ["c_cryptid", "c_immolate"]
     assert len(run.public.hand) == 8
     assert run.generated_center_discovered("p_spectral_normal_1") is True
-    assert backend._frame.encoded_observation().values[-2:] != (0.0, 0.0)
+    assert backend._frame.encoded_observation().values[3443:3445] != (0.0, 0.0)
     snapshot = serialize_headless_run_state(run)
     restored = restore_headless_run_state(snapshot)
     assert serialize_headless_run_state(restored) == snapshot

@@ -28,10 +28,12 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v13"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v14"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
 _NORMAL_SPECTRAL_CHOICES = 2
+_MEGA_CELESTIAL_CHOICES = 5
+_CELESTIAL_CENTERS = (*VANILLA_PLANET_CENTER_ORDER, "c_black_hole")
 _LEGACY_BUFFOON_CHOICES = 2
 
 PHASES = (
@@ -195,6 +197,7 @@ def _build_feature_names() -> tuple[str, ...]:
     ))
     names.extend(_slot_names("pack.cards", MAX_OBSERVED_STANDARD_CHOICES, _CARD_FIELDS))
     names.extend(_slot_names("pack.spectrals", _NORMAL_SPECTRAL_CHOICES, ("center",)))
+    names.extend(_slot_names("pack.planets", _MEGA_CELESTIAL_CHOICES, ("center",)))
     return tuple(names)
 
 
@@ -531,7 +534,7 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     if any(not isinstance(card, BalatroCard) or card.face_down for card in standard_choices):
         raise PublicObservationEncodingError("Standard Pack offers must be face-up playing cards")
     pack = _fixed_shop(
-        [] if state.phase in {"STANDARD_PACK", "SPECTRAL_PACK"} else list(frame.pack_choices),
+        [] if state.phase in {"STANDARD_PACK", "SPECTRAL_PACK", "PLANET_PACK"} else list(frame.pack_choices),
         MAX_OBSERVED_BUFFOON_CHOICES, "pack.jokers",
         JOKER_CENTER_KEYS, "JOKER",
     )
@@ -558,6 +561,16 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         if len(set(spectral_centers)) != _NORMAL_SPECTRAL_CHOICES:
             raise PublicObservationEncodingError("Normal Spectral Pack offers must be distinct")
     values.extend(spectral_centers)
+    celestial_centers = ()
+    if state.phase == "PLANET_PACK":
+        if (len(frame.pack_choices), frame.pack_choices_remaining) not in {(5, 2), (4, 1)}:
+            raise PublicObservationEncodingError("Mega Celestial Pack requires five offers and two picks or four offers and one pick")
+        celestial_centers = tuple(
+            _index(center, _CELESTIAL_CENTERS, f"pack.planets.{slot}.center")
+            for slot, center in enumerate(frame.pack_choices)
+        )
+    values.extend(celestial_centers)
+    values.extend((0.0,) * (_MEGA_CELESTIAL_CHOICES - len(celestial_centers)))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

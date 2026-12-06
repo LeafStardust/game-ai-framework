@@ -5,7 +5,7 @@ import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.card import BalatroCard
-from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
+from games.balatro.env.consumable_centers import VANILLA_PLANET_CENTER_ORDER, VANILLA_SPECTRAL_CENTER_ORDER
 from games.balatro.env.observation_encoding import (
     PUBLIC_OBSERVATION_SCHEMA,
     PUBLIC_OBSERVATION_VERSION,
@@ -56,7 +56,7 @@ def test_env_o_schema_is_versioned_fixed_and_ordered():
     assert PUBLIC_OBSERVATION_SCHEMA.version == PUBLIC_OBSERVATION_VERSION
     assert encoded.schema_version == PUBLIC_OBSERVATION_VERSION
     assert encoded.shape == PUBLIC_OBSERVATION_SCHEMA.shape
-    assert encoded.shape == (3445,)
+    assert encoded.shape == (3450,)
     assert PUBLIC_OBSERVATION_SCHEMA.feature_names[:5] == (
         "frame.status", "frame.owner", "state.phase", "state.money", "state.ante"
     )
@@ -170,8 +170,8 @@ def test_env_o_v6_encodes_held_spectral_identity_in_existing_slots():
 
     encoded = encode_public_observation(frame)
 
-    assert encoded.shape == (3445,)
-    assert encoded.schema_version == "balatro-red-white-public-observation-v13"
+    assert encoded.shape == (3450,)
+    assert encoded.schema_version == "balatro-red-white-public-observation-v14"
     assert _at(encoded, "consumables.0.category") == 3.0
     assert _at(encoded, "consumables.0.center") == 35 + VANILLA_SPECTRAL_CENTER_ORDER.index("c_cryptid")
 
@@ -417,14 +417,14 @@ def test_env_o_source_state_is_not_mutated_and_face_up_live_id_is_ignored():
 def test_env_o_v13_exposes_ordered_spectral_offers_and_temporary_hand(offers):
     frame = _frame()
     baseline = encode_public_observation(frame)
-    assert baseline.values[-2:] == (0.0, 0.0)
+    assert baseline.values[3443:3445] == (0.0, 0.0)
     frame.state.phase = "SPECTRAL_PACK"
     frame.state.hand.append(BalatroCard("2", "Hearts", facing_observed=True))
     frame = replace(frame, pack_choices=offers, pack_choices_remaining=1)
 
     encoded = encode_public_observation(frame)
 
-    assert encoded.values[-2:] == tuple(
+    assert encoded.values[3443:3445] == tuple(
         float(VANILLA_SPECTRAL_CENTER_ORDER.index(center) + 1) for center in offers
     )
     assert _at(encoded, "hand.0.rank") == 13.0
@@ -446,3 +446,36 @@ def test_env_o_v13_rejects_inexact_normal_spectral_pack(offers, picks):
     frame = replace(frame, pack_choices=offers, pack_choices_remaining=picks)
     with pytest.raises(PublicObservationEncodingError, match=r"Spectral Pack|pack.spectrals"):
         encode_public_observation(frame)
+
+
+def test_env_o_v14_exposes_celestial_offer_order_and_remaining_picks():
+    frame = _frame()
+    assert frame.encoded_observation().values[-5:] == (0.0,) * 5
+    frame.state.phase = "PLANET_PACK"
+    offers = ("c_venus", "c_saturn", "c_mercury", "c_black_hole", "c_jupiter")
+    full = replace(frame, pack_choices=offers, pack_choices_remaining=2)
+    partial = replace(full, pack_choices=offers[:1] + offers[2:], pack_choices_remaining=1)
+    values = tuple(float((*VANILLA_PLANET_CENTER_ORDER, "c_black_hole").index(key) + 1) for key in offers)
+
+    first = full.encoded_observation()
+    second = partial.encoded_observation()
+
+    assert first.values[-5:] == values
+    assert second.values[-5:] == values[:1] + values[2:] + (0.0,)
+    assert _at(first, "pack.choices_remaining") == 2.0
+    assert _at(second, "pack.choices_remaining") == 1.0
+    assert _at(first, "pack.jokers.0.present") == 0.0
+    assert _at(first, "pack.spectrals.0.center") == 0.0
+
+
+@pytest.mark.parametrize(("offers", "picks"), [
+    (("c_mercury",) * 4, 2),
+    (("c_mercury",) * 4 + ("c_soul",), 2),
+    ((), 0),
+])
+def test_env_o_v14_rejects_invalid_mega_celestial_observation(offers, picks):
+    frame = _frame()
+    frame.state.phase = "PLANET_PACK"
+    frame = replace(frame, pack_choices=offers, pack_choices_remaining=picks)
+    with pytest.raises(PublicObservationEncodingError, match=r"Mega Celestial Pack|pack.planets"):
+        frame.encoded_observation()
