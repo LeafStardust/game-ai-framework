@@ -10,6 +10,7 @@ from games.balatro.env.consumable_use import (
     use_pack_conversion_spectral_exact,
     use_pack_creation_spectral_exact,
     use_pack_immolate_exact,
+    use_pack_hex_exact,
     use_pack_ectoplasm_exact,
     use_pack_soul_exact,
     use_pack_seal_spectral_exact,
@@ -17,6 +18,8 @@ from games.balatro.env.consumable_use import (
 )
 from games.balatro.env.deal import deal_supported_round_start
 from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.joker_order import JokerOrderState
+from games.balatro.env.shop_generation_state import suppress_visible_shop_jokers_from_generation_pool
 from games.balatro.env.observation_encoding import encode_public_observation
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.round_zones import (
@@ -768,4 +771,49 @@ def test_pack_ectoplasm_guards_slot_overflow_and_unknown_value_without_advancing
     run.public.jokers[2].sell_cost = 4
     with pytest.raises(HeadlessTransitionError, match="variant or sell value"):
         use_pack_ectoplasm_exact(run, 1)
+    assert run.rng_snapshot() == before
+
+
+def _hex_pack():
+    run = _targeted_spectral_pack("c_hex")
+    run.public.shop_inflation_observed = True
+    for center, eternal in (("j_joker", False), ("j_jolly", False), ("j_zany", True)):
+        joker = FlatMultJoker()
+        joker.center = center
+        joker.rarity = 1
+        joker.base_cost = joker.cost = 2 if center == "j_joker" else 3
+        joker.sell_cost = 1
+        joker.edition = None
+        joker.eternal = eternal
+        run.public.jokers.append(joker)
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    return suppress_visible_shop_jokers_from_generation_pool(run, run.public.jokers)
+
+
+def test_pack_hex_selects_polychrome_and_restores_removed_joker_pool():
+    run = _hex_pack()
+    before = run.rng_snapshot()
+
+    result = use_pack_hex_exact(run, 1)
+
+    selected, eternal = result.public.jokers
+    assert (selected.center, selected.edition, selected.cost, selected.sell_cost) == ("j_jolly", "Polychrome", 8, 4)
+    assert (eternal.center, eternal.edition, eternal.eternal) == ("j_zany", None, True)
+    assert result.require_joker_order_state().creation_order == result.public.jokers
+    assert "j_joker" in {record["key"] for record in result.public.joker_generation_pools["1"]}
+    assert result.public.money == run.public.money
+    assert result.consumable_usage_counts == {"c_hex": 1}
+    assert set(result.rng.nodes) - set(run.rng.nodes) == {"hex"}
+    assert run.rng_snapshot() == before and len(run.public.jokers) == 3
+
+
+def test_pack_hex_fails_atomically_if_removal_variant_is_unowned():
+    run = _hex_pack()
+    run.public.jokers[2].eternal = False
+    run.public.jokers[2].edition = "Negative"
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="editions remain fail-closed"):
+        use_pack_hex_exact(run, 1)
+    assert len(run.public.jokers) == 3
+    assert run.public.jokers[0].edition is None
     assert run.rng_snapshot() == before

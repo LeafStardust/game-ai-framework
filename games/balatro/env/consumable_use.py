@@ -14,6 +14,7 @@ from games.balatro.env.card_order import (
     VANILLA_ENHANCED_POOL,
     has_bounded_base_copy_order,
 )
+from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
 from games.balatro.env.deal import _card_original_suit_nominal, retain_original_suit_nominals
 from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_playing_card_copy
 from games.balatro.env.round_zones import require_retained_spectral_pack_zones
@@ -377,6 +378,35 @@ def use_pack_conversion_spectral_exact(run: HeadlessRunState, option_index: int)
     return next_run
 
 
+def _editionless_pack_joker_indices(state, name: str) -> list[int]:
+    if not shop_pricing_vouchers_are_exact(state) or state.shop_inflation_observed is not True:
+        raise HeadlessTransitionError(f"{name} requires authoritative Joker pricing")
+    if any(not hasattr(joker, "edition") for joker in state.jokers):
+        raise HeadlessTransitionError(f"{name} requires exact owned Joker editions")
+    eligible = [index for index, joker in enumerate(state.jokers) if joker.edition is None]
+    if not eligible:
+        raise HeadlessTransitionError(f"{name} requires an editionless Joker")
+    return eligible
+
+
+def _apply_pack_joker_edition(state, index: int, edition: str, name: str) -> None:
+    joker = state.jokers[index]
+    if (
+        isinstance(joker, EggJoker) or getattr(joker, "debuffed", False)
+        or type(getattr(joker, "base_cost", None)) is not int
+        or type(getattr(joker, "cost", None)) is not int
+        or type(getattr(joker, "sell_cost", None)) is not int
+        or joker.sell_cost != vanilla_card_sell_cost(joker.cost)
+    ):
+        raise HeadlessTransitionError(f"{name} target Joker variant or sell value is not exact")
+    joker.cost = vanilla_card_cost(
+        joker.base_cost, edition=edition,
+        inflation=state.shop_inflation, discount_percent=state.shop_discount_percent,
+    )
+    joker.sell_cost = vanilla_card_sell_cost(joker.cost)
+    joker.edition = edition
+
+
 def use_pack_ectoplasm_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
     """Apply a seeded Negative edition and the persistent Ectoplasm penalty."""
     from games.balatro.env.observation_encoding import MAX_JOKERS
@@ -392,36 +422,37 @@ def use_pack_ectoplasm_exact(run: HeadlessRunState, option_index: int) -> Headle
         or type(state.hand_size) is not int or state.hand_size <= penalty
     ):
         raise HeadlessTransitionError("Ectoplasm exceeds the supported Joker or hand capacity")
-    if not shop_pricing_vouchers_are_exact(state) or state.shop_inflation_observed is not True:
-        raise HeadlessTransitionError("Ectoplasm requires authoritative Joker pricing")
-    if any(not hasattr(joker, "edition") for joker in state.jokers):
-        raise HeadlessTransitionError("Ectoplasm requires exact owned Joker editions")
-    eligible = [index for index, joker in enumerate(state.jokers) if joker.edition is None]
-    if not eligible:
-        raise HeadlessTransitionError("Ectoplasm requires an editionless Joker")
-
+    eligible = _editionless_pack_joker_indices(state, "Ectoplasm")
     next_run = run.copy()
     next_state = next_run.public
     index = eligible[next_run.rng.pseudorandom_element_index(len(eligible), "ectoplasm")]
-    joker = next_state.jokers[index]
-    if (
-        isinstance(joker, EggJoker) or getattr(joker, "debuffed", False)
-        or type(getattr(joker, "base_cost", None)) is not int
-        or type(getattr(joker, "cost", None)) is not int
-        or type(getattr(joker, "sell_cost", None)) is not int
-        or joker.sell_cost != vanilla_card_sell_cost(joker.cost)
-    ):
-        raise HeadlessTransitionError("Ectoplasm target Joker variant or sell value is not exact")
-    joker.cost = vanilla_card_cost(
-        joker.base_cost, edition="Negative",
-        inflation=state.shop_inflation, discount_percent=state.shop_discount_percent,
-    )
-    joker.sell_cost = vanilla_card_sell_cost(joker.cost)
-    joker.edition = "Negative"
+    _apply_pack_joker_edition(next_state, index, "Negative", "Ectoplasm")
     next_state.joker_slots += 1
     next_state.hand_size -= penalty
     next_state.ectoplasm_hand_size_penalty += 1
     _record_consumable_use(next_run, "c_ectoplasm", "spectral")
+    return next_run
+
+
+def use_pack_hex_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    """Apply Polychrome to a seeded Joker and destroy the other non-Eternal Jokers."""
+    _require_pack_spectral_offer(run, option_index, "c_hex", "Hex")
+    require_retained_spectral_pack_zones(run)
+    state = run.public
+    eligible = _editionless_pack_joker_indices(state, "Hex")
+    if any(type(getattr(joker, "eternal", None)) is not bool for joker in state.jokers):
+        raise HeadlessTransitionError("Hex requires exact Eternal Joker flags")
+
+    next_run = run.copy()
+    selected = eligible[next_run.rng.pseudorandom_element_index(len(eligible), "hex")]
+    _apply_pack_joker_edition(next_run.public, selected, "Polychrome", "Hex")
+    destroyed = [
+        index for index, joker in enumerate(state.jokers)
+        if index != selected and not joker.eternal
+    ]
+    for previous_removals, index in enumerate(destroyed):
+        next_run = destroy_inventory_only_joker_exact(next_run, index - previous_removals)
+    _record_consumable_use(next_run, "c_hex", "spectral")
     return next_run
 
 
