@@ -20,6 +20,13 @@ from games.balatro.env.card_order import (
     MAX_DNA_DECK_CARDS,
     has_bounded_base_copy_order,
 )
+from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
+from games.balatro.env.round_zones import (
+    draw_retained_spectral_pack_hand,
+    require_retained_spectral_pack_zones,
+    return_retained_spectral_pack_hand,
+)
+from games.balatro.env.spectral_inventory import generate_normal_spectral_pack
 from games.balatro.env.joker_order import JokerOrderError
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 from games.balatro.env.shop_consumable_generation_state import (
@@ -52,7 +59,13 @@ PACK_PHASES = frozenset(
 )
 TAG_BUFFOON_CENTER = "p_buffoon_mega_1"
 TAG_STANDARD_CENTER = "p_standard_mega_1"
-PACK_TAG_KEYS = frozenset({"tag_buffoon", "tag_standard"})
+TAG_ETHEREAL_CENTER = "p_spectral_normal_1"
+PACK_TAG_CENTERS = {
+    "tag_buffoon": TAG_BUFFOON_CENTER,
+    "tag_standard": TAG_STANDARD_CENTER,
+    "tag_ethereal": TAG_ETHEREAL_CENTER,
+}
+PACK_TAG_KEYS = frozenset(PACK_TAG_CENTERS)
 
 
 def _validate_paid_buffoon_offer(run: HeadlessRunState, slot: int) -> GeneratedShopBoosterItem:
@@ -114,7 +127,7 @@ def open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRu
 def open_pending_tag_pack_exact(run: HeadlessRunState) -> HeadlessRunState:
     state = run.public
     tag = next((tag for tag in run.tags if tag in PACK_TAG_KEYS), None)
-    center = TAG_STANDARD_CENTER if tag == "tag_standard" else TAG_BUFFOON_CENTER
+    center = PACK_TAG_CENTERS.get(tag)
     if (
         state.phase != "BLIND_SELECT" or state.shop_active or state.hand
         or run.pack_choices or run.pack_return_phase is not None or run.pack_choices_remaining
@@ -123,6 +136,20 @@ def open_pending_tag_pack_exact(run: HeadlessRunState) -> HeadlessRunState:
         or run.tag_profile_state is None
     ):
         raise HeadlessTransitionError("Tag pack opening requires exact blind-choice state")
+    pending_packs = PACK_TAG_KEYS.intersection(run.tags)
+    if "tag_ethereal" in pending_packs and len(pending_packs) > 1:
+        raise HeadlessTransitionError("Mixed Ethereal and other Tag packs are not owned")
+    if tag == "tag_ethereal":
+        if type(state.ante) is not int or state.ante < 2 or any(
+            isinstance(joker, HallucinationJoker) for joker in state.jokers
+        ):
+            raise HeadlessTransitionError("Ethereal requires exact Ante and pack callbacks")
+        generated = generate_normal_spectral_pack(run)
+        next_run = draw_retained_spectral_pack_hand(generated.run)
+        next_run.tags.remove(tag)
+        _enter_pack(next_run, "SPECTRAL_PACK", center, 1)
+        next_run.pack_choices.extend(generated.centers)
+        return next_run
     if tag == "tag_standard":
         if any(isinstance(joker, HallucinationJoker) for joker in state.jokers):
             raise HeadlessTransitionError("Standard Pack opening with Hallucination is unowned")
@@ -210,10 +237,44 @@ def validate_skip_pack_exact(run: HeadlessRunState) -> None:
         )
     if not run.pack_choices:
         raise HeadlessTransitionError("SKIP_PACK requires authoritative offered choices")
-    if state.hand:
+    if state.phase == "SPECTRAL_PACK":
+        require_retained_spectral_pack_zones(run)
+        if (
+            run.pack_choices_remaining != 1 or len(run.pack_choices) != 2
+            or any(key not in VANILLA_SPECTRAL_CENTER_ORDER for key in run.pack_choices)
+            or run.pack_choices[0] == run.pack_choices[1]
+        ):
+            raise HeadlessTransitionError("Spectral Pack requires exactly two distinct offers and one pick")
+    elif state.hand:
         raise HeadlessTransitionError("SKIP_PACK does not own nonempty hand-to-deck cleanup")
     if state.shop_active:
         raise HeadlessTransitionError("open-pack public state cannot remain an active main shop")
+
+
+def _choose_untargeted_spectral(run: HeadlessRunState, index: int) -> HeadlessRunState:
+    from games.balatro.env import consumable_use
+
+    validate_skip_pack_exact(run)
+    if type(index) is not int or not 0 <= index < len(run.pack_choices):
+        raise HeadlessTransitionError("Spectral Pack option index is out of range")
+    effects = {
+        "c_ankh": consumable_use.use_pack_ankh_exact,
+        "c_black_hole": consumable_use.use_pack_black_hole_exact,
+        "c_ectoplasm": consumable_use.use_pack_ectoplasm_exact,
+        "c_familiar": consumable_use.use_pack_creation_spectral_exact,
+        "c_grim": consumable_use.use_pack_creation_spectral_exact,
+        "c_hex": consumable_use.use_pack_hex_exact,
+        "c_immolate": consumable_use.use_pack_immolate_exact,
+        "c_incantation": consumable_use.use_pack_creation_spectral_exact,
+        "c_ouija": consumable_use.use_pack_conversion_spectral_exact,
+        "c_sigil": consumable_use.use_pack_conversion_spectral_exact,
+        "c_soul": consumable_use.use_pack_soul_exact,
+        "c_wraith": consumable_use.use_pack_wraith_exact,
+    }
+    effect = effects.get(run.pack_choices[index])
+    if effect is None:
+        raise HeadlessTransitionError("Spectral Pack offer requires an unsupported target")
+    return _finish_pick(effect(run, index), index)
 
 
 def validate_choose_pack_option_exact(
@@ -224,6 +285,9 @@ def validate_choose_pack_option_exact(
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
     state = run.public
+    if state.phase == "SPECTRAL_PACK":
+        _choose_untargeted_spectral(run, option_index)
+        return
     if state.phase == "STANDARD_PACK":
         _validate_standard_pick(run, option_index)
         return
@@ -310,6 +374,8 @@ def choose_pack_option_exact(
     run: HeadlessRunState,
     option_index: int,
 ) -> HeadlessRunState:
+    if isinstance(run, HeadlessRunState) and run.public.phase == "SPECTRAL_PACK":
+        return _choose_untargeted_spectral(run, option_index)
     validate_choose_pack_option_exact(run, option_index)
     next_run = run.copy()
     offered = next_run.pack_choices[option_index]
@@ -365,7 +431,10 @@ def _finish_pick(next_run: HeadlessRunState, option_index: int) -> HeadlessRunSt
 
 def can_skip_pack_exact(run: HeadlessRunState) -> bool:
     try:
-        validate_skip_pack_exact(run)
+        if isinstance(run, HeadlessRunState) and run.public.phase == "SPECTRAL_PACK":
+            skip_pack_exact(run)
+        else:
+            validate_skip_pack_exact(run)
     except (TypeError, HeadlessTransitionError):
         return False
     return True
@@ -387,6 +456,8 @@ def skip_pack_exact(run: HeadlessRunState) -> HeadlessRunState:
 
 
 def _close_pack(next_run: HeadlessRunState) -> HeadlessRunState:
+    if next_run.public.phase == "SPECTRAL_PACK":
+        next_run = return_retained_spectral_pack_hand(next_run)
     next_run.public.phase = next_run.pack_return_phase
     next_run.public.shop_active = next_run.pack_return_phase == "SHOP"
     next_run.pack_choices.clear()

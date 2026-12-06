@@ -84,7 +84,7 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         )
     if state.boss_name is not None:
         raise HeadlessTransitionError("ordinary SKIP_BLIND cannot carry Boss state")
-    if not run.pending_tags_are_exact():
+    if "tag_ethereal" in run.tags or not run.pending_tags_are_exact():
         raise HeadlessTransitionError(
             "exact SKIP_BLIND does not yet own pre-existing active Tags"
         )

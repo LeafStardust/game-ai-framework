@@ -7,6 +7,7 @@ from dataclasses import asdict, fields
 from typing import Any, Mapping
 
 from games.balatro.blinds.blind import Blind, BlindType
+from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
 from games.balatro.card import BalatroCard
 from games.balatro.env.blind_progression import BlindProgressionState
 from games.balatro.env.boss_selection import BossSelectionState
@@ -263,6 +264,8 @@ def _restore_shop_item(value: Any, expected_kind: str) -> Any:
 
 
 def _generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
+    if phase == "SPECTRAL_PACK":
+        return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
     if phase == "STANDARD_PACK":
         return origin == "BLIND_SELECT" and (picks, size) in {(2, 5), (1, 4)}
     return phase == "BUFFOON_PACK" and (
@@ -275,13 +278,18 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
     standard_pack = run.public.phase == "STANDARD_PACK"
-    item_type = BalatroCard if standard_pack else GeneratedShopJokerItem
-    if run.pack_choices and (
+    spectral_pack = run.public.phase == "SPECTRAL_PACK"
+    item_type = BalatroCard if standard_pack else str if spectral_pack else GeneratedShopJokerItem
+    if (run.pack_choices or spectral_pack) and (
         not _generated_pack_shape_is_exact(
             run.public.phase, run.pack_return_phase, run.pack_choices_remaining,
             len(run.pack_choices),
         )
         or any(type(item) is not item_type for item in run.pack_choices)
+        or (spectral_pack and (
+            any(item not in VANILLA_SPECTRAL_CENTER_ORDER for item in run.pack_choices)
+            or run.pack_choices[0] == run.pack_choices[1]
+        ))
     ):
         raise HeadlessTransitionError("headless snapshot does not yet support pack-choice objects")
     for name in _UNSUPPORTED_OBJECT_FIELDS:
@@ -347,7 +355,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         private["gros_michel_extinct"] = True
     if run.pack_choices:
         private["pack_choices"] = [
-            _card_payload(item) if standard_pack else _shop_item_payload(item, "JOKER")
+            _card_payload(item) if standard_pack else item if spectral_pack else _shop_item_payload(item, "JOKER")
             for item in run.pack_choices
         ]
     return {
@@ -468,6 +476,12 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         )
     ):
         raise HeadlessTransitionError("invalid generated pack snapshot")
+    if state.phase == "SPECTRAL_PACK" and (
+        len(pack_payload) != 2
+        or any(item not in VANILLA_SPECTRAL_CENTER_ORDER for item in pack_payload)
+        or pack_payload[0] == pack_payload[1]
+    ):
+        raise HeadlessTransitionError("invalid Spectral Pack offers in snapshot")
     progression_payload = payload["blind_progression"]
     progression = None
     if progression_payload is not None:
@@ -500,7 +514,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
             played_pile=card_refs(zones["played_pile"]) or [],
             pack_choices=[
                 _restore_card(item, card_fields) if state.phase == "STANDARD_PACK"
-                else _restore_shop_item(item, "JOKER")
+                else item if state.phase == "SPECTRAL_PACK" else _restore_shop_item(item, "JOKER")
                 for item in pack_payload
             ],
             **{key: _restore_plain(value) for key, value in private.items() if key != "pack_choices"},

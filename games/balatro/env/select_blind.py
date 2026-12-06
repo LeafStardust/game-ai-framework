@@ -123,6 +123,8 @@ def select_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
 
+    if "tag_ethereal" in run.tags:
+        raise HeadlessTransitionError("SELECT_BLIND requires active tags to resolve their pending pack")
     state = run.public
     blind_type = getattr(state.blind, "type", None)
     if blind_type in {BlindType.SMALL, BlindType.BIG}:

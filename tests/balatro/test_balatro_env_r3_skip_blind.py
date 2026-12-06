@@ -3,11 +3,12 @@ import pytest
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import BlindProgressionState, activate_selected_blind_progression
 from games.balatro.env.boss_selection import BossSelectionState, select_normal_boss
-from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.actions import EnvAction
+from games.balatro.env.episode_backend import PPOHeadlessBackend, pristine_red_white_reset
 from games.balatro.env.ordinary_round_resolution import resolve_supported_ordinary_round
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.select_blind import select_blind_exact
-from games.balatro.env.serialization import restore_headless_run_state
+from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.skip_blind import can_skip_blind_exact, skip_blind_exact
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -85,11 +86,11 @@ def test_env_r3_small_economy_skip_isolates_input_and_consumes_no_rng():
     assert run.rng_snapshot() == before_rng
 
 
-def test_env_r3_skip_blind_fails_closed_for_unowned_tag_outcomes():
+def test_env_r3_ethereal_tag_requires_authoritative_pack_profile():
     run = _run(tag="tag_ethereal")
 
     assert not can_skip_blind_exact(run)
-    with pytest.raises(HeadlessTransitionError, match="Tag outcome is not exact"):
+    with pytest.raises(HeadlessTransitionError, match="exact Tag profile state is unavailable"):
         skip_blind_exact(run)
 
 
@@ -418,3 +419,68 @@ def test_env_r3_top_up_masks_unsupported_draw_without_consuming_rng():
     with pytest.raises(HeadlessTransitionError, match="acquisition is not exact"):
         skip_blind_exact(run)
     assert run.serialize() == before
+
+
+def _ethereal_backend(seed):
+    class UnusedPolicy:
+        def decide(self, state):
+            raise AssertionError("Ethereal is a strategic boundary")
+
+    backend = PPOHeadlessBackend(UnusedPolicy())
+    run = pristine_red_white_reset(seed)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.public.blind = Blind(BlindType.SMALL, 800, reward=3, tag_key="tag_ethereal")
+    run.public.blind_score = 800
+    run.blind_progression_state = _run(tag="tag_ethereal").blind_progression_state
+    run, selection, boss = select_normal_boss(run, run.boss_selection_state, ante=2)
+    run.boss_selection_state = selection
+    run.blind_progression_state.boss_name = boss.boss_name
+    run.draw_pile = list(run.require_playing_card_order())
+    backend._run = run
+    backend._frame = backend._boundary_frame(run, 0)
+    return backend
+
+
+def test_ethereal_backend_opens_observes_serializes_and_skips_pack():
+    backend = _ethereal_backend("ETH-1")
+    skip = EnvAction.from_alias("SKIP_BLIND")
+    assert skip in backend.legal_actions()
+    backend.step(skip)
+    run = backend.run
+
+    assert run.public.phase == "SPECTRAL_PACK"
+    assert run.pack_choices == ["c_cryptid", "c_immolate"]
+    assert len(run.public.hand) == 8
+    assert run.generated_center_discovered("p_spectral_normal_1") is True
+    assert backend._frame.encoded_observation().values[-2:] != (0.0, 0.0)
+    snapshot = serialize_headless_run_state(run)
+    restored = restore_headless_run_state(snapshot)
+    assert serialize_headless_run_state(restored) == snapshot
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0}) not in backend.legal_actions()
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1}) in backend.legal_actions()
+
+    backend.step(EnvAction.from_alias("SKIP_PACK"))
+
+    assert backend.run.public.phase == "BLIND_SELECT"
+    assert backend.run.public.blind.type is BlindType.BIG
+    assert not backend.run.public.hand and not backend.run.pack_choices
+    assert len(backend.run.draw_pile) == 52
+    assert not backend.run.consumable_usage_counts
+
+
+def test_ethereal_backend_uses_untargeted_offer_once_and_returns_hand():
+    backend = _ethereal_backend("ETH-3")
+    backend.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert backend.run.pack_choices == ["c_wraith", "c_black_hole"]
+    pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1})
+    assert pick in backend.legal_actions()
+
+    backend.step(pick)
+
+    assert set(backend.run.public.hand_levels.values()) == {2}
+    assert backend.run.consumable_usage_counts == {"c_black_hole": 1}
+    assert backend.run.public.phase == "BLIND_SELECT"
+    assert not backend.run.public.hand and not backend.run.pack_choices
+    assert len(backend.run.draw_pile) == 52
+    assert pick not in backend.legal_actions()
