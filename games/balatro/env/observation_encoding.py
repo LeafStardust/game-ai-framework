@@ -28,11 +28,12 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v14"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v15"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
 _NORMAL_SPECTRAL_CHOICES = 2
-_MEGA_CELESTIAL_CHOICES = 5
+_MEGA_CONSUMABLE_CHOICES = 5
+_ARCANA_CENTERS = (*VANILLA_TAROT_CENTER_ORDER, *VANILLA_SPECTRAL_CENTER_ORDER)
 _CELESTIAL_CENTERS = (*VANILLA_PLANET_CENTER_ORDER, "c_black_hole")
 _LEGACY_BUFFOON_CHOICES = 2
 
@@ -197,7 +198,8 @@ def _build_feature_names() -> tuple[str, ...]:
     ))
     names.extend(_slot_names("pack.cards", MAX_OBSERVED_STANDARD_CHOICES, _CARD_FIELDS))
     names.extend(_slot_names("pack.spectrals", _NORMAL_SPECTRAL_CHOICES, ("center",)))
-    names.extend(_slot_names("pack.planets", _MEGA_CELESTIAL_CHOICES, ("center",)))
+    names.extend(_slot_names("pack.planets", _MEGA_CONSUMABLE_CHOICES, ("center",)))
+    names.extend(_slot_names("pack.arcana", _MEGA_CONSUMABLE_CHOICES, ("center",)))
     return tuple(names)
 
 
@@ -434,6 +436,23 @@ def _pool_mask(
     return [1.0 if key in eligible else 0.0 for key in keys]
 
 
+def _mega_consumable_offer_values(
+    frame: "EnvStateFrame", phase: str, family: str, prefix: str, centers: tuple[str, ...],
+) -> tuple[float, ...]:
+    if frame.state.phase != phase:
+        return (0.0,) * _MEGA_CONSUMABLE_CHOICES
+    count = len(frame.pack_choices)
+    if (count, frame.pack_choices_remaining) not in {(5, 2), (4, 1)}:
+        raise PublicObservationEncodingError(
+            f"Mega {family} Pack requires five offers and two picks or four offers and one pick"
+        )
+    values = tuple(
+        _index(center, centers, f"{prefix}.{slot}.center")
+        for slot, center in enumerate(frame.pack_choices)
+    )
+    return values + (0.0,) * (_MEGA_CONSUMABLE_CHOICES - count)
+
+
 def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservation:
     """Encode one frame without consulting seed, RNG, draw order, or live ids."""
     from games.balatro.env.state import EnvStateFrame
@@ -534,7 +553,7 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     if any(not isinstance(card, BalatroCard) or card.face_down for card in standard_choices):
         raise PublicObservationEncodingError("Standard Pack offers must be face-up playing cards")
     pack = _fixed_shop(
-        [] if state.phase in {"STANDARD_PACK", "SPECTRAL_PACK", "PLANET_PACK"} else list(frame.pack_choices),
+        [] if state.phase in {"STANDARD_PACK", "SPECTRAL_PACK", "PLANET_PACK", "TAROT_PACK"} else list(frame.pack_choices),
         MAX_OBSERVED_BUFFOON_CHOICES, "pack.jokers",
         JOKER_CENTER_KEYS, "JOKER",
     )
@@ -561,16 +580,8 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         if len(set(spectral_centers)) != _NORMAL_SPECTRAL_CHOICES:
             raise PublicObservationEncodingError("Normal Spectral Pack offers must be distinct")
     values.extend(spectral_centers)
-    celestial_centers = ()
-    if state.phase == "PLANET_PACK":
-        if (len(frame.pack_choices), frame.pack_choices_remaining) not in {(5, 2), (4, 1)}:
-            raise PublicObservationEncodingError("Mega Celestial Pack requires five offers and two picks or four offers and one pick")
-        celestial_centers = tuple(
-            _index(center, _CELESTIAL_CENTERS, f"pack.planets.{slot}.center")
-            for slot, center in enumerate(frame.pack_choices)
-        )
-    values.extend(celestial_centers)
-    values.extend((0.0,) * (_MEGA_CELESTIAL_CHOICES - len(celestial_centers)))
+    values.extend(_mega_consumable_offer_values(frame, "PLANET_PACK", "Celestial", "pack.planets", _CELESTIAL_CENTERS))
+    values.extend(_mega_consumable_offer_values(frame, "TAROT_PACK", "Arcana", "pack.arcana", _ARCANA_CENTERS))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")
