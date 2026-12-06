@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`c89a17ca`.
+`87354ea5`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: c89a17ca. GitHub Actions run 47607311369
-  logged 4,191 passed and 1,621 deselected.
+- Last verified implementation: 87354ea5. GitHub Actions run 47609165432
+  logged 4,193 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement Immolate's immediate effect from Ethereal's temporary hand.
-Verify the seeded destruction order, permanent-card removal, and cash
-gain. Keep unsupported destruction callbacks guarded. Keep Ethereal Tag
-unavailable and training paused.
+Implement the shared immediate destruction and enhanced-card creation
+for Familiar, Grim, and Incantation. Verify seeded hand selection, rank,
+suit, enhancement, and permanent creation order. Guard unsupported card
+variants and callbacks. Keep Ethereal Tag unavailable and training paused.
+
+Immolate's seeded removal and $20 reward are verified, including a short
+hand and the next deal from the resulting permanent deck.
+CI run `47609165432` logged 4,193 passed and 1,621 deselected.
 
 Cryptid's immediate effect is verified for bounded supported card variants.
 It adds two distinct permanent copies and returns them with the pack hand.
