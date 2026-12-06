@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`347c7951`.
+`50a98c85`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 347c7951. GitHub Actions run 47639198117
-  logged 4,226 passed and 1,621 deselected.
+- Last verified implementation: 50a98c85. GitHub Actions run 47650477900
+  logged 4,233 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,9 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit and implement authoritative Mega Celestial center variant selection
-for Meteor. Verify the source of the variant draw and keep entry guarded
-where the variant cannot be reproduced exactly. Keep training paused.
+Implement seeded five-offer Mega Arcana generation for Charm. Verify
+ordered Tarot draws, duplicate suppression, The Soul, and Omen Globe.
+Keep Charm and Meteor entry guarded pending authoritative global RNG
+results for their pack variants. Keep training paused.
+
+Meteor's center resolver accepts either authoritative variant. Vanilla
+draws the variant with global Lua math.random(1,2), outside the keyed
+headless streams. CI run `47650477900` logged 4,233 passed and 1,621 deselected.
 
 Immediate Planet and Black Hole picks are verified through the pack engine.
 A Planet updates Constellation and Planet history. Black Hole preserves
