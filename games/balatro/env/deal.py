@@ -115,6 +115,18 @@ def _card_original_suit_nominal(card: BalatroCard, *, pristine: bool) -> float:
     return float(value)
 
 
+def retain_original_suit_nominals(
+    order: list[BalatroCard], removed_base_six_suits: tuple[str, ...],
+) -> None:
+    """Retain exact original suits before a permanent deck composition change."""
+    infer = _can_infer_base_original_suit_nominals(
+        order, removed_base_six_suits=removed_base_six_suits,
+    )
+    nominals = [_card_original_suit_nominal(card, pristine=infer) for card in order]
+    for card, nominal in zip(order, nominals, strict=True):
+        card.original_suit_nominal = nominal
+
+
 def _vanilla_hand_primary_nominal(card: BalatroCard, *, pristine: bool) -> float:
     """Mirror the non-unique portion of vanilla ``Card:get_nominal()``."""
     try:

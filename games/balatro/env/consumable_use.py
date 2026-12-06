@@ -14,7 +14,7 @@ from games.balatro.env.card_order import (
     VANILLA_ENHANCED_POOL,
     has_bounded_base_copy_order,
 )
-from games.balatro.env.deal import _card_original_suit_nominal
+from games.balatro.env.deal import _card_original_suit_nominal, retain_original_suit_nominals
 from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_playing_card_copy
 from games.balatro.env.round_zones import require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
@@ -329,6 +329,47 @@ def use_pack_creation_spectral_exact(run: HeadlessRunState, option_index: int) -
         card = BalatroCard(rank, suit, enhancement=enhancement, facing_observed=True, played_this_ante_observed=True)
         card.original_suit_nominal = _card_original_suit_nominal(card, pristine=True)
         append_new_playing_card_to_hand(next_run, card)
+    _record_consumable_use(next_run, key, "spectral")
+    return next_run
+
+
+_OUIJA_RANKS = ("2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A")
+
+
+def use_pack_conversion_spectral_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    """Apply Sigil's shared suit or Ouija's shared rank to the temporary hand."""
+    if type(option_index) is not int or not 0 <= option_index < len(run.pack_choices):
+        raise HeadlessTransitionError("Conversion Spectral requires an exact Ethereal pack offer")
+    key = run.pack_choices[option_index]
+    _require_pack_spectral_offer(run, option_index, key, "Conversion Spectral")
+    if key not in {"c_sigil", "c_ouija"}:
+        raise HeadlessTransitionError("Selected Spectral does not convert the hand")
+    require_retained_spectral_pack_zones(run)
+    state = run.public
+    if len(state.hand) < 2 or type(state.hand_size) is not int or state.hand_size < 1:
+        raise HeadlessTransitionError("Conversion Spectral requires at least two cards and exact hand capacity")
+    if run.pillar_debuff_snapshot is not None or any(
+        card.face_down or not card.facing_observed or card.debuffed or card.forced_selection
+        or card.rank not in _OUIJA_RANKS or card.suit not in _SPECTRAL_CREATION_SUITS
+        or card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        or card.edition not in EXACT_PLAYING_CARD_EDITIONS or card.seal not in EXACT_PLAYING_CARD_SEALS
+        for card in state.hand
+    ):
+        raise HeadlessTransitionError("Conversion Spectral hand variants are not exact")
+
+    next_run = run.copy()
+    next_state = next_run.public
+    retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_base_six_suits)
+    next_run.removed_base_six_suits = ()
+    if key == "c_sigil":
+        suit = _SPECTRAL_CREATION_SUITS[next_run.rng.pseudorandom_element_index(len(_SPECTRAL_CREATION_SUITS), "sigil")]
+        for card in next_state.hand:
+            card.suit = suit
+    else:
+        rank = _OUIJA_RANKS[next_run.rng.pseudorandom_element_index(len(_OUIJA_RANKS), "ouija")]
+        for card in next_state.hand:
+            card.rank = rank
+        next_state.hand_size -= 1
     _record_consumable_use(next_run, key, "spectral")
     return next_run
 

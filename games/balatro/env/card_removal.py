@@ -9,10 +9,7 @@ from games.balatro.env.card_order import (
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
 )
-from games.balatro.env.deal import (
-    _can_infer_base_original_suit_nominals,
-    _card_original_suit_nominal,
-)
+from games.balatro.env.deal import retain_original_suit_nominals
 from games.balatro.env.round_zones import require_retained_spectral_pack_zones
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
@@ -100,14 +97,8 @@ def remove_pack_hand_cards(run: HeadlessRunState, cards: list[BalatroCard]) -> N
     if not removed or len(removed) != len(cards) or not removed <= {id(card) for card in state.hand}:
         raise HeadlessTransitionError("pack destruction requires distinct authoritative hand cards")
     order = run.require_playing_card_order()
-    infer = _can_infer_base_original_suit_nominals(
-        order, removed_base_six_suits=run.removed_base_six_suits,
-    )
+    retain_original_suit_nominals(order, run.removed_base_six_suits)
     survivors = [card for card in order if id(card) not in removed]
-    # Once the base prefix is broken, retain the original suit explicitly.
-    original_suits = [_card_original_suit_nominal(card, pristine=infer) for card in survivors]
-    for card, original_suit in zip(survivors, original_suits, strict=True):
-        card.original_suit_nominal = original_suit
     run.playing_card_order[:] = survivors
     state.owned_deck[:] = [card for card in state.owned_deck if id(card) not in removed]
     state.hand[:] = [card for card in state.hand if id(card) not in removed]
