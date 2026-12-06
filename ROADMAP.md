@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`68118410`.
+`b93c32cb`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 68118410. GitHub Actions run 47628719051
-  logged 4,216 passed and 1,621 deselected.
+- Last verified implementation: b93c32cb. GitHub Actions run 47629952865
+  logged 4,221 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement exact five-offer Mega Celestial Pack generation for Meteor,
-including Telescope, ordered Planet draws, duplicate suppression, and the
-Black Hole roll. Keep Meteor entry guarded until the center variant and
-immediate picks are owned. Keep training paused.
+Implement public observation for ordered Mega Celestial offers, including
+Black Hole and the remaining-pick count after the first selection.
+Keep Meteor entry unavailable until center variant authority and immediate
+picks are owned. Keep training paused.
+
+Mega Celestial generation is verified for five ordered offers, including
+Telescope, duplicate suppression, and the Black Hole roll.
+CI run `47629952865` logged 4,221 passed and 1,621 deselected.
 
 Action v4 adds visible targets for Aura, Cryptid, Talisman, Deja Vu,
 Trance, and Medium. The original action indices are retained. The new
