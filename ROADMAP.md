@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`4eccd517`.
+`c30a3c3e`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 4eccd517. GitHub Actions run 47621494629
-  logged 4,204 passed and 1,621 deselected.
+- Last verified implementation: c30a3c3e. GitHub Actions run 47624929595
+  logged 4,206 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement Ankh's immediate effect. Verify the seeded copy, retained Joker
-state and order, and destruction of the other non-Eternal Jokers through
-the canonical removal owner. Guard unsupported copy and removal variants.
-Keep Ethereal Tag unavailable and training paused.
+Wire the fixed normal Spectral Pack into the guarded Ethereal Tag path.
+Verify entry, ordered visible offers and temporary hand, skip and hand
+return, and immediate untargeted picks through the canonical pack owner.
+Keep unsupported variants and targeted picks outside the mask until their
+action contract is owned. Keep training paused.
+
+Ankh's seeded copy of a supported unedited Joker and destruction of other
+non-Eternal Jokers are verified. CI run `47624929595` logged 4,206 passed and 1,621 deselected.
 
 Hex's seeded Polychrome edition, pricing, and supported Joker destruction
 are verified. It preserves Eternal Jokers and restores removed pool entries.
