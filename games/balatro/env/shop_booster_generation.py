@@ -229,6 +229,13 @@ def first_shop_buffoon_center(
     return _BOOSTER_BY_KEY[f"p_buffoon_normal_{variant}"]
 
 
+def resolve_meteor_pack_center(variant: int | None) -> BoosterCenterDefinition:
+    """Resolve an authoritative result of Meteor's global Lua random draw."""
+    if type(variant) is not int or variant not in (1, 2):
+        raise HeadlessTransitionError("Meteor pack variant requires exact unkeyed RNG authority")
+    return _BOOSTER_BY_KEY[f"p_celestial_mega_{variant}"]
+
+
 def materialize_normal_shop_booster(
     run: HeadlessRunState,
     center: BoosterCenterDefinition,

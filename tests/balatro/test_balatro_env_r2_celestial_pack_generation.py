@@ -5,6 +5,7 @@ from games.balatro.env.pack import PackTransitionEngine
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.env.celestial_pack_generation import generate_mega_celestial_pack
 from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.shop_booster_generation import resolve_meteor_pack_center
 from games.balatro.env.transition import HeadlessTransitionError
 from games.balatro.planets import PLANET_CARDS
 
@@ -101,3 +102,14 @@ def test_celestial_pack_applies_planet_then_black_hole_without_consuming_invento
     assert [item.name for item in closed.public.consumables] == ["Jupiter"]
     assert closed.rng_snapshot() == run.rng_snapshot()
     assert run.public.hand_levels["THREE_OF_A_KIND"] == 1
+
+
+@pytest.mark.parametrize("variant", [1, 2])
+def test_meteor_uses_authoritative_center_variant(variant):
+    assert resolve_meteor_pack_center(variant).center_key == f"p_celestial_mega_{variant}"
+
+
+@pytest.mark.parametrize("variant", [None, True, 0, 3, "1"])
+def test_meteor_rejects_missing_or_inexact_rng_authority(variant):
+    with pytest.raises(HeadlessTransitionError, match="exact unkeyed RNG authority"):
+        resolve_meteor_pack_center(variant)
