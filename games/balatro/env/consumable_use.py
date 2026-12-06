@@ -19,6 +19,7 @@ from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_p
 from games.balatro.env.round_zones import require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
 from games.balatro.env.shop_generation import edition_from_roll
+from games.balatro.env.shop_pricing import vanilla_card_cost, vanilla_card_sell_cost
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_joker_generation import (
     acquire_generated_owned_joker,
@@ -35,10 +36,12 @@ from games.balatro.env.shop_consumable_generation_state import (
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import TagProfileState
+from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
 from games.balatro.hand import PokerHand
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.constellation import ConstellationJoker
+from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
@@ -371,6 +374,54 @@ def use_pack_conversion_spectral_exact(run: HeadlessRunState, option_index: int)
             card.rank = rank
         next_state.hand_size -= 1
     _record_consumable_use(next_run, key, "spectral")
+    return next_run
+
+
+def use_pack_ectoplasm_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    """Apply a seeded Negative edition and the persistent Ectoplasm penalty."""
+    from games.balatro.env.observation_encoding import MAX_JOKERS
+
+    _require_pack_spectral_offer(run, option_index, "c_ectoplasm", "Ectoplasm")
+    require_retained_spectral_pack_zones(run)
+    state = run.public
+    penalty = state.ectoplasm_hand_size_penalty
+    if (
+        type(state.joker_slots) is not int
+        or not len(state.jokers) <= state.joker_slots < MAX_JOKERS
+        or type(penalty) is not int or penalty < 1
+        or type(state.hand_size) is not int or state.hand_size <= penalty
+    ):
+        raise HeadlessTransitionError("Ectoplasm exceeds the supported Joker or hand capacity")
+    if not shop_pricing_vouchers_are_exact(state) or state.shop_inflation_observed is not True:
+        raise HeadlessTransitionError("Ectoplasm requires authoritative Joker pricing")
+    if any(not hasattr(joker, "edition") for joker in state.jokers):
+        raise HeadlessTransitionError("Ectoplasm requires exact owned Joker editions")
+    eligible = [index for index, joker in enumerate(state.jokers) if joker.edition is None]
+    if not eligible:
+        raise HeadlessTransitionError("Ectoplasm requires an editionless Joker")
+
+    next_run = run.copy()
+    next_state = next_run.public
+    index = eligible[next_run.rng.pseudorandom_element_index(len(eligible), "ectoplasm")]
+    joker = next_state.jokers[index]
+    if (
+        isinstance(joker, EggJoker) or getattr(joker, "debuffed", False)
+        or type(getattr(joker, "base_cost", None)) is not int
+        or type(getattr(joker, "cost", None)) is not int
+        or type(getattr(joker, "sell_cost", None)) is not int
+        or joker.sell_cost != vanilla_card_sell_cost(joker.cost)
+    ):
+        raise HeadlessTransitionError("Ectoplasm target Joker variant or sell value is not exact")
+    joker.cost = vanilla_card_cost(
+        joker.base_cost, edition="Negative",
+        inflation=state.shop_inflation, discount_percent=state.shop_discount_percent,
+    )
+    joker.sell_cost = vanilla_card_sell_cost(joker.cost)
+    joker.edition = "Negative"
+    next_state.joker_slots += 1
+    next_state.hand_size -= penalty
+    next_state.ectoplasm_hand_size_penalty += 1
+    _record_consumable_use(next_run, "c_ectoplasm", "spectral")
     return next_run
 
 

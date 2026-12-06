@@ -10,6 +10,7 @@ from games.balatro.env.consumable_use import (
     use_pack_conversion_spectral_exact,
     use_pack_creation_spectral_exact,
     use_pack_immolate_exact,
+    use_pack_ectoplasm_exact,
     use_pack_soul_exact,
     use_pack_seal_spectral_exact,
     use_pack_wraith_exact,
@@ -32,6 +33,7 @@ from games.balatro.env.spectral_inventory import (
 from games.balatro.env.state import EnvStateFrame, RunStatus, TurnOwner
 from games.balatro.env.transition import HeadlessTransitionError
 from games.balatro.jokers.dna import DNAJoker
+from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.seance import SeanceJoker
 from games.balatro.jokers.sixth_sense import SixthSenseJoker
@@ -718,4 +720,52 @@ def test_pack_conversion_rejects_one_card_and_stone_without_advancing_rng():
     before = run.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="hand variants"):
         use_pack_conversion_spectral_exact(run, 1)
+    assert run.rng_snapshot() == before
+
+
+def _ectoplasm_pack():
+    run = _targeted_spectral_pack("c_ectoplasm")
+    run.public.shop_inflation_observed = True
+    run.public.joker_slots = 4
+    for edition in (None, "Foil", None):
+        joker = FlatMultJoker()
+        joker.edition = edition
+        joker.base_cost = 2
+        joker.cost = 2
+        joker.sell_cost = 1
+        run.public.jokers.append(joker)
+    return run
+
+
+def test_pack_ectoplasm_filters_edited_jokers_and_escalates_persistent_penalty():
+    run = _ectoplasm_pack()
+    before = run.rng_snapshot()
+
+    first = use_pack_ectoplasm_exact(run, 1)
+
+    assert [joker.edition for joker in first.public.jokers] == [None, "Foil", "Negative"]
+    assert (first.public.jokers[2].cost, first.public.jokers[2].sell_cost) == (7, 3)
+    assert (first.public.joker_slots, first.public.hand_size, first.public.ectoplasm_hand_size_penalty) == (5, 7, 2)
+    assert set(first.rng.nodes) - set(run.rng.nodes) == {"ectoplasm"}
+    assert first.consumable_usage_counts == {"c_ectoplasm": 1}
+
+    second = use_pack_ectoplasm_exact(first, 1)
+
+    assert [joker.edition for joker in second.public.jokers] == ["Negative", "Foil", "Negative"]
+    assert (second.public.joker_slots, second.public.hand_size, second.public.ectoplasm_hand_size_penalty) == (6, 5, 3)
+    assert second.consumable_usage_totals == {"spectral": 2, "all": 2}
+    assert run.rng_snapshot() == before and run.public.hand_size == 8
+
+
+def test_pack_ectoplasm_guards_slot_overflow_and_unknown_value_without_advancing_rng():
+    run = _ectoplasm_pack()
+    before = run.rng_snapshot()
+    run.public.joker_slots = 6
+    with pytest.raises(HeadlessTransitionError, match="Joker or hand capacity"):
+        use_pack_ectoplasm_exact(run, 1)
+
+    run.public.joker_slots = 4
+    run.public.jokers[2].sell_cost = 4
+    with pytest.raises(HeadlessTransitionError, match="variant or sell value"):
+        use_pack_ectoplasm_exact(run, 1)
     assert run.rng_snapshot() == before
