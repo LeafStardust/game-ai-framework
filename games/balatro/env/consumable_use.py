@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
+
 from games.balatro.card import BalatroCard
 from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
@@ -14,7 +16,10 @@ from games.balatro.env.card_order import (
     VANILLA_ENHANCED_POOL,
     has_bounded_base_copy_order,
 )
-from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
+from games.balatro.env.joker_removal import (
+    INVENTORY_ONLY_JOKER_REMOVAL_TYPES,
+    destroy_inventory_only_joker_exact,
+)
 from games.balatro.env.deal import _card_original_suit_nominal, retain_original_suit_nominals
 from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_playing_card_copy
 from games.balatro.env.round_zones import require_retained_spectral_pack_zones
@@ -35,10 +40,15 @@ from games.balatro.env.shop_consumable_generation_state import (
     require_held_consumable_generation_authority,
     restore_removed_shop_consumables_to_generation_pool,
 )
-from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.env.transition import (
+    _EXACT_R1_JOKER_ACQUISITION_TYPES,
+    HeadlessRunState,
+    HeadlessTransitionError,
+)
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
 from games.balatro.hand import PokerHand
+from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.constellation import ConstellationJoker
@@ -389,8 +399,7 @@ def _editionless_pack_joker_indices(state, name: str) -> list[int]:
     return eligible
 
 
-def _apply_pack_joker_edition(state, index: int, edition: str, name: str) -> None:
-    joker = state.jokers[index]
+def _set_pack_joker_edition(state, joker, edition: str | None, name: str) -> None:
     if (
         isinstance(joker, EggJoker) or getattr(joker, "debuffed", False)
         or type(getattr(joker, "base_cost", None)) is not int
@@ -426,7 +435,7 @@ def use_pack_ectoplasm_exact(run: HeadlessRunState, option_index: int) -> Headle
     next_run = run.copy()
     next_state = next_run.public
     index = eligible[next_run.rng.pseudorandom_element_index(len(eligible), "ectoplasm")]
-    _apply_pack_joker_edition(next_state, index, "Negative", "Ectoplasm")
+    _set_pack_joker_edition(next_state, next_state.jokers[index], "Negative", "Ectoplasm")
     next_state.joker_slots += 1
     next_state.hand_size -= penalty
     next_state.ectoplasm_hand_size_penalty += 1
@@ -445,14 +454,58 @@ def use_pack_hex_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunS
 
     next_run = run.copy()
     selected = eligible[next_run.rng.pseudorandom_element_index(len(eligible), "hex")]
-    _apply_pack_joker_edition(next_run.public, selected, "Polychrome", "Hex")
+    _set_pack_joker_edition(next_run.public, next_run.public.jokers[selected], "Polychrome", "Hex")
+    next_run = _destroy_other_non_eternal_jokers(next_run, selected)
+    _record_consumable_use(next_run, "c_hex", "spectral")
+    return next_run
+
+
+def _destroy_other_non_eternal_jokers(
+    run: HeadlessRunState, selected: int,
+) -> HeadlessRunState:
     destroyed = [
-        index for index, joker in enumerate(state.jokers)
+        index for index, joker in enumerate(run.public.jokers)
         if index != selected and not joker.eternal
     ]
     for previous_removals, index in enumerate(destroyed):
-        next_run = destroy_inventory_only_joker_exact(next_run, index - previous_removals)
-    _record_consumable_use(next_run, "c_hex", "spectral")
+        run = destroy_inventory_only_joker_exact(run, index - previous_removals)
+    return run
+
+
+def use_pack_ankh_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    """Copy a seeded Joker after destroying the other non-Eternal Jokers."""
+    _require_pack_spectral_offer(run, option_index, "c_ankh", "Ankh")
+    require_retained_spectral_pack_zones(run)
+    state = run.public
+    if (
+        type(state.joker_slots) is not int or state.joker_slots < 2
+        or not 0 < len(state.jokers) < state.joker_slots
+    ):
+        raise HeadlessTransitionError("Ankh requires an owned Joker and a vacant Joker slot")
+    if any(type(getattr(joker, "eternal", None)) is not bool for joker in state.jokers):
+        raise HeadlessTransitionError("Ankh requires exact Eternal Joker flags")
+    if not shop_pricing_vouchers_are_exact(state) or state.shop_inflation_observed is not True:
+        raise HeadlessTransitionError("Ankh requires authoritative Joker pricing")
+    run.require_joker_order_state()
+
+    next_run = run.copy()
+    selected = next_run.rng.pseudorandom_element_index(len(state.jokers), "ankh_choice")
+    source = next_run.public.jokers[selected]
+    if (
+        getattr(source, "edition", False) is not None
+        or type(source) not in (*_EXACT_R1_JOKER_ACQUISITION_TYPES, CampfireJoker)
+        or type(source) not in INVENTORY_ONLY_JOKER_REMOVAL_TYPES
+    ):
+        raise HeadlessTransitionError("Ankh selected Joker copy variant is not exact")
+    copied = deepcopy(source)
+    copied.live_id = None
+    if hasattr(copied, "area_index"):
+        copied.area_index = None
+    _set_pack_joker_edition(next_run.public, copied, None, "Ankh")
+    next_run = _destroy_other_non_eternal_jokers(next_run, selected)
+    next_run.require_joker_order_state().acquire(copied, next_run.public.jokers)
+    next_run.public.jokers.append(copied)
+    _record_consumable_use(next_run, "c_ankh", "spectral")
     return next_run
 
 

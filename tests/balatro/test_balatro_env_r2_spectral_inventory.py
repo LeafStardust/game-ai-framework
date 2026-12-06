@@ -4,6 +4,7 @@ from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import activate_selected_blind_progression
 from games.balatro.env.consumable_use import (
     can_use_planet_exact,
+    use_pack_ankh_exact,
     use_pack_aura_exact,
     use_pack_black_hole_exact,
     use_pack_cryptid_exact,
@@ -817,3 +818,40 @@ def test_pack_hex_fails_atomically_if_removal_variant_is_unowned():
     assert len(run.public.jokers) == 3
     assert run.public.jokers[0].edition is None
     assert run.rng_snapshot() == before
+
+
+def test_pack_ankh_copies_seeded_joker_state_and_destroys_other_non_eternal_jokers():
+    run = _hex_pack()
+    run.pack_choices[1] = "c_ankh"
+    run.public.jokers[1].eternal = True
+    run.public.jokers[2].mult = 17
+    before = run.rng_snapshot()
+
+    result = use_pack_ankh_exact(run, 1)
+
+    eternal, original, duplicate = result.public.jokers
+    assert (eternal.center, original.center, duplicate.center) == ("j_jolly", "j_zany", "j_zany")
+    assert original is not duplicate
+    assert original.mult == duplicate.mult == 17
+    assert original.eternal is duplicate.eternal is True
+    assert result.require_joker_order_state().creation_order == result.public.jokers
+    keys = {row["key"] for row in result.public.joker_generation_pools["1"]}
+    assert "j_joker" in keys and "j_zany" not in keys
+    assert result.public.money == run.public.money and result.public.joker_slots == run.public.joker_slots
+    assert result.consumable_usage_counts == {"c_ankh": 1}
+    assert set(result.rng.nodes) - set(run.rng.nodes) == {"ankh_choice"}
+    assert run.rng_snapshot() == before and len(run.public.jokers) == 3
+
+
+def test_pack_ankh_rejects_full_area_and_unsupported_selected_edition_atomically():
+    run = _hex_pack()
+    run.pack_choices[1] = "c_ankh"
+    run.public.joker_slots = 3
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="vacant Joker slot"):
+        use_pack_ankh_exact(run, 1)
+    run.public.joker_slots = 5
+    run.public.jokers[2].edition = "Negative"
+    with pytest.raises(HeadlessTransitionError, match="copy variant"):
+        use_pack_ankh_exact(run, 1)
+    assert run.rng_snapshot() == before and len(run.public.jokers) == 3
