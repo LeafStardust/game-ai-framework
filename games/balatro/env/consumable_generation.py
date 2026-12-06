@@ -56,7 +56,9 @@ def poll_held_spectral_center(
     return poll_consumable_center(rng, pool, f"Spectral{key_append}{ante}")
 
 
-def poll_spectral_pack_center(rng: BalatroRNG, ante: int, occupied: set[str]) -> str:
+def poll_spectral_pack_center(
+    rng: BalatroRNG, ante: int, occupied: set[str], *, key_append: str = "spe",
+) -> str:
     """Resolve vanilla's soulable Spectral creation in source order."""
     hidden_stream = f"soul_Spectral{ante}"
     forced = None
@@ -69,7 +71,7 @@ def poll_spectral_pack_center(rng: BalatroRNG, ante: int, occupied: set[str]) ->
     pool = current_consumable_pool_from_eligible_keys(
         "Spectral", REGULAR_SPECTRAL_CENTER_KEYS - occupied,
     )
-    center, _ = poll_consumable_center(rng, pool, f"Spectralspe{ante}")
+    center, _ = poll_consumable_center(rng, pool, f"Spectral{key_append}{ante}")
     return center
 
 
@@ -81,4 +83,15 @@ def poll_celestial_pack_center(
         return "c_black_hole"
     pool = current_consumable_pool_from_eligible_keys("Planet", set(eligible) - occupied)
     center, _ = poll_consumable_center(rng, pool, f"Planetpl1{ante}")
+    return center
+
+
+def poll_arcana_tarot_center(
+    rng: BalatroRNG, ante: int, eligible: Collection[str], occupied: set[str],
+) -> str:
+    """Resolve one soulable Tarot offer from the Arcana pack streams."""
+    if "c_soul" not in occupied and rng.random(f"soul_Tarot{ante}") > 0.997:
+        return "c_soul"
+    pool = current_consumable_pool_from_eligible_keys("Tarot", set(eligible) - occupied)
+    center, _ = poll_consumable_center(rng, pool, f"Tarotar1{ante}")
     return center
