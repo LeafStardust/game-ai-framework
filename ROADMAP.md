@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`14d89700`.
+`68118410`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 14d89700. GitHub Actions run 47627495452
-  logged 4,208 passed and 1,621 deselected.
+- Last verified implementation: 68118410. GitHub Actions run 47628719051
+  logged 4,216 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Extend the pack action contract for one visible card target. Wire Aura,
-Cryptid, Talisman, Deja Vu, Trance, and Medium through Ethereal's pack
-owner. Verify choice and target order, mask legality, and cleanup. Keep
-unsupported variants guarded and training paused.
+Implement exact five-offer Mega Celestial Pack generation for Meteor,
+including Telescope, ordered Planet draws, duplicate suppression, and the
+Black Hole roll. Keep Meteor entry guarded until the center variant and
+immediate picks are owned. Keep training paused.
+
+Action v4 adds visible targets for Aura, Cryptid, Talisman, Deja Vu,
+Trance, and Medium. The original action indices are retained. The new
+action width requires a v4-compatible policy.
+CI run `47628719051` logged 4,216 passed and 1,621 deselected.
 
 Ethereal opens the guarded fixed normal Spectral Pack. Entry, observation,
 serialization, skip, and supported untargeted picks are verified.
@@ -280,11 +285,9 @@ CI run `47294935467` logged 4,065 passed and 1,621 deselected.
 The remaining pack Tag entry audit found:
 
 - Standard opens fixed `p_standard_mega_1` with five playing cards and two
-  picks. Its generation is seeded. The current pack action schema has four
-  slots, and the observation and pick paths cover Buffoon Jokers only.
+  picks. Seeded generation and guarded entry are verified.
 - Ethereal opens fixed `p_spectral_normal_1` with two Spectrals and one pick.
-  It needs Spectral pack generation, hand draw and cleanup, and immediate
-  Spectral use. Held Spectral generation alone does not cover these effects.
+  Guarded headless entry, observation, skips, and targeted and untargeted picks are verified.
 - Charm and Meteor open five-offer, two-pick Mega Arcana and Mega Celestial
   Packs. Both choose the center variant with unkeyed `math.random(1,2)`.
   Exact center discovery requires variant authority as well as family support.
