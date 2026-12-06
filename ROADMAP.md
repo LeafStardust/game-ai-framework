@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`f3d799f0`.
+`347c7951`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: f3d799f0. GitHub Actions run 47638265410
-  logged 4,225 passed and 1,621 deselected.
+- Last verified implementation: 347c7951. GitHub Actions run 47639198117
+  logged 4,226 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement immediate Planet and Black Hole picks for Mega Celestial Packs.
-Reuse the canonical held effects without changing held inventory. Verify
-usage history, Constellation, and the second pick. Keep Meteor entry guarded
-until center variant authority is owned. Keep training paused.
+Audit and implement authoritative Mega Celestial center variant selection
+for Meteor. Verify the source of the variant draw and keep entry guarded
+where the variant cannot be reproduced exactly. Keep training paused.
+
+Immediate Planet and Black Hole picks are verified through the pack engine.
+A Planet updates Constellation and Planet history. Black Hole preserves
+both. Both picks preserve held inventory.
+CI run `47639198117` logged 4,226 passed and 1,621 deselected.
 
 Observation v14 exposes ordered Mega Celestial offers and remaining picks,
 including Black Hole. It requires a v14-compatible policy.
