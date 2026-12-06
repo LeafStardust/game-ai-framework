@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`714ab240`.
+`a8d9ccee`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 714ab240. GitHub Actions run 47610103932
-  logged 4,197 passed and 1,621 deselected.
+- Last verified implementation: a8d9ccee. GitHub Actions run 47612300806
+  logged 4,200 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement Sigil and Ouija on Ethereal's temporary hand. Verify the
-seeded suit or rank roll, retained original suit and creation order,
-and Ouija's persistent hand-size reduction. Keep unsupported card
-variants guarded, Ethereal Tag unavailable, and training paused.
+Implement Ectoplasm's immediate effect. Verify seeded eligible Joker
+selection, Negative slot capacity, and the escalating persistent hand-size
+penalty. Guard unsupported Joker variants and slot interactions. Keep
+Ethereal Tag unavailable and training paused.
+
+Sigil and Ouija convert the temporary hand while retaining original suit
+and creation order. Ouija reduces the next deal's hand size.
+CI run `47612300806` logged 4,200 passed and 1,621 deselected.
 
 Familiar, Grim, and Incantation now share seeded destruction and
 enhanced-card creation. The new cards retain their creation order
