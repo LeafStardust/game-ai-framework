@@ -1,4 +1,4 @@
-"""Permanent-card insertion for an exact DNA scoring callback."""
+"""Permanent playing-card copy insertion and DNA scoring validation."""
 
 from dataclasses import replace
 
@@ -53,12 +53,19 @@ def append_dna_copy(run: HeadlessRunState, source: BalatroCard) -> BalatroCard:
         require_pillar_history_debuff_state(run)
     elif snapshot is not None:
         raise HeadlessTransitionError("DNA found stale Pillar debuff authority")
+    copied = append_playing_card_copy(run, source)
+    if snapshot is not None:
+        predeal, created = snapshot
+        run.pillar_debuff_snapshot = (predeal, (*created, copied.debuffed))
+    return copied
+
+
+def append_playing_card_copy(run: HeadlessRunState, source: BalatroCard) -> BalatroCard:
+    """Append a validated copy to an isolated run in creation and hand order."""
+    state = run.public
     copied = replace(source, live_id=None, facing_observed=True)
     if run.playing_card_order is not state.owned_deck:
         run.playing_card_order.append(copied)
     state.owned_deck.append(copied)
     state.hand.append(copied)
-    if snapshot is not None:
-        predeal, created = snapshot
-        run.pillar_debuff_snapshot = (predeal, (*created, copied.debuffed))
     return copied

@@ -6,6 +6,7 @@ from games.balatro.env.consumable_use import (
     can_use_planet_exact,
     use_pack_aura_exact,
     use_pack_black_hole_exact,
+    use_pack_cryptid_exact,
     use_pack_soul_exact,
     use_pack_seal_spectral_exact,
     use_pack_wraith_exact,
@@ -28,6 +29,7 @@ from games.balatro.env.spectral_inventory import (
 from games.balatro.env.state import EnvStateFrame, RunStatus, TurnOwner
 from games.balatro.env.transition import HeadlessTransitionError
 from games.balatro.jokers.dna import DNAJoker
+from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.seance import SeanceJoker
 from games.balatro.jokers.sixth_sense import SixthSenseJoker
 
@@ -544,3 +546,46 @@ def test_pack_aura_rejects_edited_or_hidden_targets_without_rng():
     with pytest.raises(HeadlessTransitionError, match="one visible hand target"):
         use_pack_aura_exact(run, 1, 1)
     assert run.rng_snapshot() == before and not run.consumable_usage_counts
+
+
+def test_pack_cryptid_appends_two_owned_copies_and_returns_them_to_deck():
+    run = _targeted_spectral_pack("c_cryptid")
+    source = run.public.hand[1]
+    source.enhancement, source.edition, source.seal = "Gold", "Foil", "Red"
+    source.played_this_ante = True
+    before = run.rng_snapshot()
+
+    used = use_pack_cryptid_exact(run, 1, 1)
+
+    original = used.public.hand[1]
+    first, second = used.public.hand[-2:]
+    assert len(used.public.hand) == len(run.public.hand) + 2
+    assert first == second == original
+    assert len({id(original), id(first), id(second)}) == 3
+    assert used.require_playing_card_order()[-2] is first
+    assert used.require_playing_card_order()[-1] is second
+    assert used.public.owned_deck[-2] is first
+    assert used.public.owned_deck[-1] is second
+    assert len(run.public.owned_deck) == 52
+    assert used.consumable_usage_counts == {"c_cryptid": 1}
+    assert used.consumable_usage_totals == {"spectral": 1, "all": 1}
+    assert used.rng_snapshot() == before and run.rng_snapshot() == before
+
+    closed = return_retained_spectral_pack_hand(used)
+    creation = closed.require_playing_card_order()
+    assert closed.draw_pile[0] is creation[-1]
+    assert closed.draw_pile[1] is creation[-2]
+    assert len(closed.public.deck) == 54
+    assert not closed.public.hand
+
+
+def test_pack_cryptid_keeps_unsupported_sources_and_callbacks_closed():
+    run = _targeted_spectral_pack("c_cryptid")
+    run.public.hand[0].permanent_bonus = 1
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="source card modifiers or history"):
+        use_pack_cryptid_exact(run, 1, 0)
+    run.public.jokers.append(HologramJoker())
+    with pytest.raises(HeadlessTransitionError, match="acquisition callbacks"):
+        use_pack_cryptid_exact(run, 1, 1)
+    assert run.rng_snapshot() == before and len(run.public.owned_deck) == 52

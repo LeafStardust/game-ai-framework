@@ -4,6 +4,14 @@ from __future__ import annotations
 
 from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
+from games.balatro.env.card_order import (
+    EXACT_PLAYING_CARD_EDITIONS,
+    EXACT_PLAYING_CARD_SEALS,
+    EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
+    MAX_DNA_DECK_CARDS,
+    has_bounded_base_copy_order,
+)
+from games.balatro.env.dna_copy import append_playing_card_copy
 from games.balatro.env.round_zones import require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
 from games.balatro.env.shop_generation import edition_from_roll
@@ -26,6 +34,7 @@ from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.hand import PokerHand
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
+from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
 from games.balatro.tarots import Emperor, Fool, Hermit, HighPriestess, Judgement, Temperance
@@ -197,6 +206,44 @@ def use_pack_aura_exact(run: HeadlessRunState, option_index: int, target_index: 
         next_run.rng.random("aura"), 25.0, allow_negative=False,
     )
     _record_consumable_use(next_run, "c_aura", "spectral")
+    return next_run
+
+
+def use_pack_cryptid_exact(
+    run: HeadlessRunState, option_index: int, target_index: int,
+) -> HeadlessRunState:
+    """Copy one visible card twice into the temporary hand and permanent deck."""
+    from games.balatro.env.observation_encoding import MAX_HAND_CARDS
+
+    _require_pack_spectral_offer(run, option_index, "c_cryptid", "Cryptid")
+    _require_pack_hand_target(run, target_index, "Cryptid")
+    state = run.public
+    order = run.require_playing_card_order()
+    if (
+        not has_bounded_base_copy_order(order, run.removed_base_six_suits)
+        or len(order) + 2 > MAX_DNA_DECK_CARDS - len(run.removed_base_six_suits)
+        or len(state.hand) + 2 > MAX_HAND_CARDS
+    ):
+        raise HeadlessTransitionError("Cryptid copies exceed the exact deck or hand boundary")
+    source = state.hand[target_index]
+    if (
+        source.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        or source.edition not in EXACT_PLAYING_CARD_EDITIONS
+        or source.seal not in EXACT_PLAYING_CARD_SEALS
+        or source.permanent_bonus != 0 or source.forced_selection or source.debuffed
+        or type(source.played_this_ante) is not bool or source.played_this_ante_observed is not True
+    ):
+        raise HeadlessTransitionError("Cryptid source card modifiers or history are not exact")
+    if run.pillar_debuff_snapshot is not None or any(
+        isinstance(joker, HologramJoker) for joker in state.jokers
+    ):
+        raise HeadlessTransitionError("Cryptid acquisition callbacks are not owned")
+
+    next_run = run.copy()
+    copied_source = next_run.public.hand[target_index]
+    for _ in range(2):
+        append_playing_card_copy(next_run, copied_source)
+    _record_consumable_use(next_run, "c_cryptid", "spectral")
     return next_run
 
 
