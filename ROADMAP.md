@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`135d5aad`.
+`c89a17ca`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 135d5aad. GitHub Actions run 47556878844
-  logged 4,189 passed and 1,621 deselected.
+- Last verified implementation: c89a17ca. GitHub Actions run 47607311369
+  logged 4,191 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement Cryptid's immediate effect on one visible card in Ethereal's
-temporary hand. Verify two exact copies, permanent creation order, and
-their return to the physical deck. Keep unsupported card variants and
-acquisition callbacks guarded. Keep Ethereal Tag unavailable and training paused.
+Implement Immolate's immediate effect from Ethereal's temporary hand.
+Verify the seeded destruction order, permanent-card removal, and cash
+gain. Keep unsupported destruction callbacks guarded. Keep Ethereal Tag
+unavailable and training paused.
+
+Cryptid's immediate effect is verified for bounded supported card variants.
+It adds two distinct permanent copies and returns them with the pack hand.
+CI run `47607311369` logged 4,191 passed and 1,621 deselected.
 
 Aura's immediate effect is verified. It uses the unsuffixed aura stream
 to add Foil, Holographic, or Polychrome to one visible editionless card.
