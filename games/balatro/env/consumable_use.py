@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
+from games.balatro.env.card_removal import remove_pack_hand_cards
 from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
@@ -32,6 +33,8 @@ from games.balatro.env.shop_consumable_generation_state import (
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.hand import PokerHand
+from games.balatro.jokers.canio import CanioJoker
+from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.hologram import HologramJoker
@@ -244,6 +247,32 @@ def use_pack_cryptid_exact(
     for _ in range(2):
         append_playing_card_copy(next_run, copied_source)
     _record_consumable_use(next_run, "c_cryptid", "spectral")
+    return next_run
+
+
+def use_pack_immolate_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    """Destroy up to five seeded hand cards and pay the exact Immolate reward."""
+    _require_pack_spectral_offer(run, option_index, "c_immolate", "Immolate")
+    require_retained_spectral_pack_zones(run)
+    state = run.public
+    if type(state.money) is not int or len(state.hand) < 2:
+        raise HeadlessTransitionError("Immolate requires exact cash and at least two hand cards")
+    if run.pillar_debuff_snapshot is not None or any(
+        isinstance(joker, (CanioJoker, GlassJoker)) for joker in state.jokers
+    ):
+        raise HeadlessTransitionError("Immolate destruction callbacks are not owned")
+
+    next_run = run.copy()
+    next_state = next_run.public
+    hand_ids = {id(card) for card in next_state.hand}
+    candidates = [card for card in next_run.require_playing_card_order() if id(card) in hand_ids]
+    next_run.rng.shuffle_in_place(candidates, "immolate")
+    destroyed = candidates[:5]
+    if any(card.enhancement == "Glass" for card in destroyed):
+        raise HeadlessTransitionError("Immolate Glass shatter is not owned")
+    remove_pack_hand_cards(next_run, destroyed)
+    next_state.money += 20
+    _record_consumable_use(next_run, "c_immolate", "spectral")
     return next_run
 
 

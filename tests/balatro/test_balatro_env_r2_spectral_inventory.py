@@ -7,6 +7,7 @@ from games.balatro.env.consumable_use import (
     use_pack_aura_exact,
     use_pack_black_hole_exact,
     use_pack_cryptid_exact,
+    use_pack_immolate_exact,
     use_pack_soul_exact,
     use_pack_seal_spectral_exact,
     use_pack_wraith_exact,
@@ -445,9 +446,10 @@ def test_pack_soul_rejects_full_slots_and_unowned_legendary_acquisition():
     assert not unsupported.public.jokers and not unsupported.consumable_usage_counts
 
 
-def _targeted_spectral_pack(center, seed=15):
+def _targeted_spectral_pack(center, seed=15, *, hand_size=8):
     run = pristine_red_white_reset(seed)
     run.public.ante = 2
+    run.public.hand_size = hand_size
     run.draw_pile = list(run.require_playing_card_order())
     run = draw_retained_spectral_pack_hand(run)
     run.public.phase = "SPECTRAL_PACK"
@@ -588,4 +590,44 @@ def test_pack_cryptid_keeps_unsupported_sources_and_callbacks_closed():
     run.public.jokers.append(HologramJoker())
     with pytest.raises(HeadlessTransitionError, match="acquisition callbacks"):
         use_pack_cryptid_exact(run, 1, 1)
+    assert run.rng_snapshot() == before and len(run.public.owned_deck) == 52
+
+
+def test_pack_immolate_destroys_seeded_cards_rewards_cash_and_retains_deal_order():
+    run = _targeted_spectral_pack("c_immolate")
+    before = run.rng_snapshot()
+
+    used = use_pack_immolate_exact(run, 1)
+
+    assert [card.rank for card in used.public.hand] == ["A", "J", "7"]
+    assert used.public.money == run.public.money + 20
+    assert len(used.public.owned_deck) == 47
+    assert len(run.public.owned_deck) == 52
+    assert used.rng.nodes["immolate"].hex() == "0x1.3600c6fe61953p-1"
+    assert run.rng_snapshot() == before
+    assert used.consumable_usage_counts == {"c_immolate": 1}
+    assert used.consumable_usage_totals == {"spectral": 1, "all": 1}
+
+    returned = return_retained_spectral_pack_hand(used)
+    returned.public.phase = "DRAW_TO_HAND"
+    returned.draw_pile.clear()
+    dealt = deal_supported_round_start(returned)
+    assert len(dealt.public.hand) == 8
+    assert len(dealt.draw_pile) == 39
+    assert all(card.original_suit_nominal is not None for card in dealt.public.owned_deck)
+
+
+def test_pack_immolate_short_hand_and_callback_gate():
+    run = _targeted_spectral_pack("c_immolate", hand_size=2)
+    assert not use_pack_immolate_exact(run, 1).public.hand
+
+    run = _targeted_spectral_pack("c_immolate", hand_size=1)
+    with pytest.raises(HeadlessTransitionError, match="at least two"):
+        use_pack_immolate_exact(run, 1)
+
+    run = _targeted_spectral_pack("c_immolate")
+    run.public.hand[1].enhancement = "Glass"
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="Glass shatter"):
+        use_pack_immolate_exact(run, 1)
     assert run.rng_snapshot() == before and len(run.public.owned_deck) == 52
