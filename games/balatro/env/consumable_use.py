@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from games.balatro.card import BalatroCard
 from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.card_removal import remove_pack_hand_cards
@@ -10,9 +11,11 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     MAX_DNA_DECK_CARDS,
+    VANILLA_ENHANCED_POOL,
     has_bounded_base_copy_order,
 )
-from games.balatro.env.dna_copy import append_playing_card_copy
+from games.balatro.env.deal import _card_original_suit_nominal
+from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_playing_card_copy
 from games.balatro.env.round_zones import require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
 from games.balatro.env.shop_generation import edition_from_roll
@@ -273,6 +276,60 @@ def use_pack_immolate_exact(run: HeadlessRunState, option_index: int) -> Headles
     remove_pack_hand_cards(next_run, destroyed)
     next_state.money += 20
     _record_consumable_use(next_run, "c_immolate", "spectral")
+    return next_run
+
+
+_SPECTRAL_CARD_CREATION = {
+    "c_familiar": ("familiar_create", 3, ("J", "Q", "K")),
+    "c_grim": ("grim_create", 2, ("A",)),
+    "c_incantation": ("incantation_create", 4, ("2", "3", "4", "5", "6", "7", "8", "9", "10")),
+}
+_SPECTRAL_CREATION_SUITS = ("Spades", "Hearts", "Diamonds", "Clubs")
+_SPECTRAL_CREATION_ENHANCEMENTS = tuple(
+    enhancement for enhancement in VANILLA_ENHANCED_POOL if enhancement != "Stone"
+)
+
+
+def use_pack_creation_spectral_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    """Destroy one random hand card, then create the selected Spectral's cards."""
+    from games.balatro.env.observation_encoding import MAX_HAND_CARDS
+
+    if type(option_index) is not int or not 0 <= option_index < len(run.pack_choices):
+        raise HeadlessTransitionError("Creation Spectral requires an exact Ethereal pack offer")
+    key = run.pack_choices[option_index]
+    _require_pack_spectral_offer(run, option_index, key, "Creation Spectral")
+    if key not in _SPECTRAL_CARD_CREATION:
+        raise HeadlessTransitionError("Selected Spectral does not replace a hand card")
+    require_retained_spectral_pack_zones(run)
+    state = run.public
+    stream, count, ranks = _SPECTRAL_CARD_CREATION[key]
+    if (
+        len(state.hand) < 2 or len(state.hand) - 1 + count > MAX_HAND_CARDS
+        or len(run.require_playing_card_order()) - 1 + count > MAX_DNA_DECK_CARDS
+    ):
+        raise HeadlessTransitionError("Creation Spectral exceeds the exact deck or hand boundary")
+    if run.pillar_debuff_snapshot is not None or any(
+        isinstance(joker, (CanioJoker, GlassJoker, HologramJoker)) for joker in state.jokers
+    ):
+        raise HeadlessTransitionError("Creation Spectral card callbacks are not owned")
+
+    next_run = run.copy()
+    hand = next_run.public.hand
+    rng = next_run.rng
+    destroyed = hand[rng.pseudorandom_element_index(len(hand), "random_destroy")]
+    if destroyed.enhancement == "Glass":
+        raise HeadlessTransitionError("Creation Spectral Glass shatter is not owned")
+    remove_pack_hand_cards(next_run, [destroyed])
+    for _ in range(count):
+        rank = ranks[rng.pseudorandom_element_index(len(ranks), stream)] if len(ranks) > 1 else ranks[0]
+        suit = _SPECTRAL_CREATION_SUITS[rng.pseudorandom_element_index(len(_SPECTRAL_CREATION_SUITS), stream)]
+        enhancement = _SPECTRAL_CREATION_ENHANCEMENTS[
+            rng.pseudorandom_element_index(len(_SPECTRAL_CREATION_ENHANCEMENTS), "spe_card")
+        ]
+        card = BalatroCard(rank, suit, enhancement=enhancement, facing_observed=True, played_this_ante_observed=True)
+        card.original_suit_nominal = _card_original_suit_nominal(card, pristine=True)
+        append_new_playing_card_to_hand(next_run, card)
+    _record_consumable_use(next_run, key, "spectral")
     return next_run
 
 

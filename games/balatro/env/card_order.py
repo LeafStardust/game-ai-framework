@@ -25,6 +25,9 @@ from games.balatro.card import BalatroCard
 from games.balatro.state import BalatroState
 
 
+VANILLA_ENHANCED_POOL = ("Bonus", "Mult", "Wild", "Glass", "Steel", "Stone", "Gold", "Lucky")
+
+
 _VANILLA_SUIT_CODE = {
     "Clubs": "C",
     "Diamonds": "D",

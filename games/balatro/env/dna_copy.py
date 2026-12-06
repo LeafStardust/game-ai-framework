@@ -62,10 +62,15 @@ def append_dna_copy(run: HeadlessRunState, source: BalatroCard) -> BalatroCard:
 
 def append_playing_card_copy(run: HeadlessRunState, source: BalatroCard) -> BalatroCard:
     """Append a validated copy to an isolated run in creation and hand order."""
-    state = run.public
     copied = replace(source, live_id=None, facing_observed=True)
-    if run.playing_card_order is not state.owned_deck:
-        run.playing_card_order.append(copied)
-    state.owned_deck.append(copied)
-    state.hand.append(copied)
+    append_new_playing_card_to_hand(run, copied)
     return copied
+
+
+def append_new_playing_card_to_hand(run: HeadlessRunState, card: BalatroCard) -> None:
+    """Append a newly created card to all authoritative lists in source order."""
+    state = run.public
+    if run.playing_card_order is not state.owned_deck:
+        run.playing_card_order.append(card)
+    state.owned_deck.append(card)
+    state.hand.append(card)

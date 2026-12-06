@@ -7,6 +7,7 @@ from games.balatro.env.consumable_use import (
     use_pack_aura_exact,
     use_pack_black_hole_exact,
     use_pack_cryptid_exact,
+    use_pack_creation_spectral_exact,
     use_pack_immolate_exact,
     use_pack_soul_exact,
     use_pack_seal_spectral_exact,
@@ -630,4 +631,47 @@ def test_pack_immolate_short_hand_and_callback_gate():
     before = run.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="Glass shatter"):
         use_pack_immolate_exact(run, 1)
+    assert run.rng_snapshot() == before and len(run.public.owned_deck) == 52
+
+
+@pytest.mark.parametrize(("name", "expected"), [
+    ("familiar", [("Q", "Diamonds", "Wild"), ("J", "Spades", "Glass"), ("J", "Hearts", "Lucky")]),
+    ("grim", [("A", "Hearts", "Wild"), ("A", "Hearts", "Glass")]),
+    ("incantation", [
+        ("10", "Diamonds", "Wild"), ("7", "Diamonds", "Glass"),
+        ("2", "Spades", "Lucky"), ("10", "Clubs", "Steel"),
+    ]),
+])
+def test_creation_spectrals_follow_seeded_destruction_and_creation_order(name, expected):
+    center = f"c_{name}"
+    run = _targeted_spectral_pack(center)
+    before = run.rng_snapshot()
+
+    used = use_pack_creation_spectral_exact(run, 1)
+
+    assert [card.rank for card in used.public.hand[:7]] == ["A", "K", "Q", "J", "10", "9", "8"]
+    assert all((card.rank, card.suit) != ("7", "Spades") for card in used.public.owned_deck)
+    created = used.require_playing_card_order()[-len(expected):]
+    assert [(card.rank, card.suit, card.enhancement) for card in created] == expected
+    assert all(a is b for a, b in zip(created, used.public.hand[7:], strict=True))
+    assert all(a is b for a, b in zip(created, used.public.owned_deck[-len(expected):], strict=True))
+    assert len(used.public.owned_deck) == 51 + len(expected)
+    assert set(used.rng.nodes) - set(run.rng.nodes) == {"random_destroy", f"{name}_create", "spe_card"}
+    assert used.consumable_usage_counts == {center: 1}
+    assert run.rng_snapshot() == before and len(run.public.owned_deck) == 52
+    returned = return_retained_spectral_pack_hand(used)
+    returned.public.phase = "DRAW_TO_HAND"
+    returned.draw_pile.clear()
+    assert len(deal_supported_round_start(returned).public.owned_deck) == 51 + len(expected)
+
+
+def test_creation_spectral_rejects_glass_victim_and_unowned_callbacks():
+    run = _targeted_spectral_pack("c_grim")
+    run.public.hand[-1].enhancement = "Glass"
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="Glass shatter"):
+        use_pack_creation_spectral_exact(run, 1)
+    run.public.jokers.append(HologramJoker())
+    with pytest.raises(HeadlessTransitionError, match="callbacks"):
+        use_pack_creation_spectral_exact(run, 1)
     assert run.rng_snapshot() == before and len(run.public.owned_deck) == 52

@@ -3,14 +3,10 @@
 from dataclasses import dataclass
 
 from games.balatro.card import BalatroCard
-from games.balatro.env.card_order import VANILLA_BASE_CREATION_ORDER
+from games.balatro.env.card_order import VANILLA_BASE_CREATION_ORDER, VANILLA_ENHANCED_POOL
 from games.balatro.env.shop_generation import edition_from_roll, require_exact_normal_shop_ante
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import expected_joker_edition_rate_for_vouchers
-
-
-# Vanilla Enhanced center order, excluding the forced Base center.
-_ENHANCED_POOL = ("Bonus", "Mult", "Wild", "Glass", "Steel", "Stone", "Gold", "Lucky")
 
 
 @dataclass(frozen=True)
@@ -37,8 +33,8 @@ def generate_mega_standard_pack(run: HeadlessRunState) -> GeneratedMegaStandardP
     for _ in range(5):
         enhancement = None
         if rng.random(f"stdset{ante}") > 0.6:
-            index = rng.pseudorandom_element_index(len(_ENHANCED_POOL), f"Enhancedsta{ante}")
-            enhancement = _ENHANCED_POOL[index]
+            index = rng.pseudorandom_element_index(len(VANILLA_ENHANCED_POOL), f"Enhancedsta{ante}")
+            enhancement = VANILLA_ENHANCED_POOL[index]
         index = rng.pseudorandom_element_index(len(VANILLA_BASE_CREATION_ORDER), f"frontsta{ante}")
         rank, suit = VANILLA_BASE_CREATION_ORDER[index]
         edition = edition_from_roll(
