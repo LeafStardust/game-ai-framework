@@ -9,6 +9,7 @@ from typing import Iterable, Sequence
 from games.balatro.env.actions import EnvAction, validate_training_action
 from games.balatro.env.observation_encoding import (
     MAX_CONSUMABLES,
+    MAX_HAND_CARDS,
     MAX_JOKERS,
     MAX_SHOP_BOOSTERS,
     MAX_SHOP_CONSUMABLES,
@@ -18,8 +19,9 @@ from games.balatro.env.observation_encoding import (
 from games.balatro.env_contract import training_action_contracts
 
 
-PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v3"
+PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v4"
 MAX_PACK_CHOICES = 5
+MAX_TARGETED_PACK_CHOICES = 2
 _LEGACY_PACK_CHOICES = 4
 
 
@@ -86,6 +88,10 @@ def _build_slots() -> tuple[ActionSlot, ...]:
     pack_id = next(slot.action_id for slot in slots if slot.alias == "CHOOSE_PACK_OPTION")
     for option in range(_LEGACY_PACK_CHOICES, MAX_PACK_CHOICES):
         slots.append(ActionSlot(len(slots), "CHOOSE_PACK_OPTION", pack_id, (("option_index", option),)))
+    for option in range(MAX_TARGETED_PACK_CHOICES):
+        for target in range(MAX_HAND_CARDS):
+            parameters = (("option_index", option), ("target_index", target))
+            slots.append(ActionSlot(len(slots), "CHOOSE_PACK_OPTION", pack_id, parameters))
     return tuple(slots)
 
 
@@ -97,6 +103,8 @@ def action_index(action: EnvAction) -> int:
     if not isinstance(action, EnvAction):
         raise TypeError("action must be EnvAction")
     validate_training_action(action)
+    if any(type(value) is not int for _, value in action.params):
+        raise PublicActionEncodingError("action parameters are outside the versioned schema")
     try:
         return _INDEX_BY_ACTION[action]
     except KeyError as exc:

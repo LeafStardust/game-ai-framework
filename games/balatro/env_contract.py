@@ -179,7 +179,7 @@ STRATEGIC_ACTION_CONTRACTS: tuple[StrategicActionContract, ...] = (
         CapabilityStatus.SUPPORTED,
         CHOOSE_PACK_OPTION_LEGALITY_OWNER,
         CHOOSE_PACK_OPTION_EXECUTION_OWNER,
-        "Exact final one-pick Buffoon choice for audited inventory-only Jokers.",
+        "Exact supported pack choice, with a visible card target for targeted Spectrals.",
     ),
     StrategicActionContract(
         "SKIP_PACK",

@@ -3,6 +3,7 @@ import pytest
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import BlindProgressionState, activate_selected_blind_progression
 from games.balatro.env.boss_selection import BossSelectionState, select_normal_boss
+from games.balatro.env.action_encoding import action_index, legal_action_mask
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.episode_backend import PPOHeadlessBackend, pristine_red_white_reset
 from games.balatro.env.ordinary_round_resolution import resolve_supported_ordinary_round
@@ -484,3 +485,53 @@ def test_ethereal_backend_uses_untargeted_offer_once_and_returns_hand():
     assert not backend.run.public.hand and not backend.run.pack_choices
     assert len(backend.run.draw_pile) == 52
     assert pick not in backend.legal_actions()
+
+
+@pytest.mark.parametrize(("seed", "offer", "center", "seal"), [
+    (2, 0, "c_talisman", "Gold"),
+    (5, 1, "c_trance", "Blue"),
+    (6, 0, "c_deja_vu", "Red"),
+    (11, 1, "c_medium", "Purple"),
+    (19, 1, "c_aura", None),
+    (29, 0, "c_cryptid", None),
+])
+def test_ethereal_backend_masks_and_executes_each_targeted_spectral(seed, offer, center, seal):
+    backend = _ethereal_backend(seed)
+    backend.step(EnvAction.from_alias("SKIP_BLIND"))
+    run = backend.run
+    assert run.pack_choices[offer] == center
+    target = run.public.hand[2]
+    origin = next(i for i, card in enumerate(run.require_playing_card_order()) if card is target)
+    action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": offer, "target_index": 2})
+    legal = backend.legal_actions()
+    assert legal_action_mask(legal).values[action_index(action)]
+    target_actions = [item.payload()["target_index"] for item in legal
+                      if item.alias == "CHOOSE_PACK_OPTION"
+                      and item.payload().get("option_index") == offer]
+    assert target_actions == list(range(8))
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": offer, "target_index": 8}) not in legal
+
+    backend.step(action)
+
+    result = backend.run
+    card = result.require_playing_card_order()[origin]
+    assert any(retained is card for retained in result.draw_pile)
+    assert result.public.phase == "BLIND_SELECT" and not result.public.hand
+    assert not result.pack_choices and result.consumable_usage_counts == {center: 1}
+    if seal is not None:
+        assert card.seal == seal and target.seal is None
+    elif center == "c_aura":
+        assert card.edition in {"Foil", "Holographic", "Polychrome"} and target.edition is None
+    else:
+        assert len(result.draw_pile) == 54
+        assert all((copy.rank, copy.suit) == (card.rank, card.suit)
+                   for copy in result.require_playing_card_order()[-2:])
+
+
+def test_ethereal_backend_masks_aura_for_edited_target():
+    backend = _ethereal_backend(19)
+    backend.step(EnvAction.from_alias("SKIP_BLIND"))
+    backend.run.public.hand[0].edition = "Foil"
+    legal = backend.legal_actions()
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1, "target_index": 0}) not in legal
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1, "target_index": 1}) in legal

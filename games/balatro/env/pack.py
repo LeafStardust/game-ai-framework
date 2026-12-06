@@ -251,7 +251,14 @@ def validate_skip_pack_exact(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("open-pack public state cannot remain an active main shop")
 
 
-def _choose_untargeted_spectral(run: HeadlessRunState, index: int) -> HeadlessRunState:
+_TARGETED_SPECTRAL_CENTERS = frozenset({
+    "c_aura", "c_cryptid", "c_talisman", "c_deja_vu", "c_trance", "c_medium",
+})
+
+
+def _choose_spectral(
+    run: HeadlessRunState, index: int, target_index: int | None,
+) -> HeadlessRunState:
     from games.balatro.env import consumable_use
 
     validate_skip_pack_exact(run)
@@ -271,23 +278,37 @@ def _choose_untargeted_spectral(run: HeadlessRunState, index: int) -> HeadlessRu
         "c_soul": consumable_use.use_pack_soul_exact,
         "c_wraith": consumable_use.use_pack_wraith_exact,
     }
-    effect = effects.get(run.pack_choices[index])
-    if effect is None:
-        raise HeadlessTransitionError("Spectral Pack offer requires an unsupported target")
-    return _finish_pick(effect(run, index), index)
+    center = run.pack_choices[index]
+    if center in _TARGETED_SPECTRAL_CENTERS:
+        if target_index is None:
+            raise HeadlessTransitionError("Spectral Pack offer requires a visible target")
+        if center == "c_aura":
+            result = consumable_use.use_pack_aura_exact(run, index, target_index)
+        elif center == "c_cryptid":
+            result = consumable_use.use_pack_cryptid_exact(run, index, target_index)
+        else:
+            result = consumable_use.use_pack_seal_spectral_exact(run, index, target_index)
+    else:
+        if target_index is not None or center not in effects:
+            raise HeadlessTransitionError("Spectral Pack offer does not accept a target")
+        result = effects[center](run, index)
+    return _finish_pick(result, index)
 
 
 def validate_choose_pack_option_exact(
     run: HeadlessRunState,
     option_index: int,
+    target_index: int | None = None,
 ) -> None:
-    """Validate a Buffoon choice with inventory-only Joker lifecycle."""
+    """Validate an exact pack choice and its optional visible hand target."""
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
     state = run.public
     if state.phase == "SPECTRAL_PACK":
-        _choose_untargeted_spectral(run, option_index)
+        _choose_spectral(run, option_index, target_index)
         return
+    if target_index is not None:
+        raise HeadlessTransitionError("Pack phase does not accept a hand target")
     if state.phase == "STANDARD_PACK":
         _validate_standard_pick(run, option_index)
         return
@@ -362,9 +383,11 @@ def _validate_standard_pick(run: HeadlessRunState, index: int) -> None:
         raise HeadlessTransitionError("Standard Pack pick exceeds retained deck authority")
 
 
-def can_choose_pack_option_exact(run: HeadlessRunState, option_index: int) -> bool:
+def can_choose_pack_option_exact(
+    run: HeadlessRunState, option_index: int, target_index: int | None = None,
+) -> bool:
     try:
-        validate_choose_pack_option_exact(run, option_index)
+        validate_choose_pack_option_exact(run, option_index, target_index)
     except (TypeError, HeadlessTransitionError):
         return False
     return True
@@ -373,10 +396,11 @@ def can_choose_pack_option_exact(run: HeadlessRunState, option_index: int) -> bo
 def choose_pack_option_exact(
     run: HeadlessRunState,
     option_index: int,
+    target_index: int | None = None,
 ) -> HeadlessRunState:
     if isinstance(run, HeadlessRunState) and run.public.phase == "SPECTRAL_PACK":
-        return _choose_untargeted_spectral(run, option_index)
-    validate_choose_pack_option_exact(run, option_index)
+        return _choose_spectral(run, option_index, target_index)
+    validate_choose_pack_option_exact(run, option_index, target_index)
     next_run = run.copy()
     offered = next_run.pack_choices[option_index]
     if next_run.public.phase == "STANDARD_PACK":
@@ -475,16 +499,24 @@ class PackTransitionEngine:
             for index in range(len(run.pack_choices))
             if can_choose_pack_option_exact(run, index)
         ]
+        if run.public.phase == "SPECTRAL_PACK":
+            for option, center in enumerate(run.pack_choices):
+                if center in _TARGETED_SPECTRAL_CENTERS:
+                    for target in range(len(run.public.hand)):
+                        if can_choose_pack_option_exact(run, option, target):
+                            actions.append(EnvAction.from_alias(
+                                "CHOOSE_PACK_OPTION", {"option_index": option, "target_index": target},
+                            ))
         if can_skip_pack_exact(run):
             actions.append(EnvAction.from_alias("SKIP_PACK"))
         return tuple(actions)
 
     def step(self, run: HeadlessRunState, action: EnvAction) -> HeadlessRunState:
-        if action not in self.legal_actions(run):
+        if any(type(value) is not int for _, value in action.params) or action not in self.legal_actions(run):
             raise HeadlessTransitionError(f"illegal pack transition: {action.alias}")
         if action.alias == "CHOOSE_PACK_OPTION":
-            option_index = action.payload().get("option_index")
-            return choose_pack_option_exact(run, option_index)
+            payload = action.payload()
+            return choose_pack_option_exact(run, payload["option_index"], payload.get("target_index"))
         if action.alias == "SKIP_PACK":
             return skip_pack_exact(run)
         raise HeadlessTransitionError(f"unimplemented pack transition: {action.alias}")
