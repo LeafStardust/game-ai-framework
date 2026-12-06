@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`a8d9ccee`.
+`fc17a402`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: a8d9ccee. GitHub Actions run 47612300806
-  logged 4,200 passed and 1,621 deselected.
+- Last verified implementation: fc17a402. GitHub Actions run 47613899012
+  logged 4,202 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement Ectoplasm's immediate effect. Verify seeded eligible Joker
-selection, Negative slot capacity, and the escalating persistent hand-size
-penalty. Guard unsupported Joker variants and slot interactions. Keep
-Ethereal Tag unavailable and training paused.
+Implement Hex's immediate effect. Verify seeded editionless Joker
+selection, Polychrome pricing, and removal of the other non-Eternal
+Jokers through the canonical removal owner. Guard unsupported lifecycle
+interactions. Keep Ethereal Tag unavailable and training paused.
+
+Ectoplasm's seeded Negative edition, repricing, slot gain, and escalating
+hand-size penalty are verified within supported capacity and Joker bounds.
+CI run `47613899012` logged 4,202 passed and 1,621 deselected.
 
 Sigil and Ouija convert the temporary hand while retaining original suit
 and creation order. Ouija reduces the next deal's hand size.
