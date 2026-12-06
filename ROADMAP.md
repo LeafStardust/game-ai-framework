@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`c30a3c3e`.
+`14d89700`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: c30a3c3e. GitHub Actions run 47624929595
-  logged 4,206 passed and 1,621 deselected.
+- Last verified implementation: 14d89700. GitHub Actions run 47627495452
+  logged 4,208 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,11 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Wire the fixed normal Spectral Pack into the guarded Ethereal Tag path.
-Verify entry, ordered visible offers and temporary hand, skip and hand
-return, and immediate untargeted picks through the canonical pack owner.
-Keep unsupported variants and targeted picks outside the mask until their
-action contract is owned. Keep training paused.
+Extend the pack action contract for one visible card target. Wire Aura,
+Cryptid, Talisman, Deja Vu, Trance, and Medium through Ethereal's pack
+owner. Verify choice and target order, mask legality, and cleanup. Keep
+unsupported variants guarded and training paused.
+
+Ethereal opens the guarded fixed normal Spectral Pack. Entry, observation,
+serialization, skip, and supported untargeted picks are verified.
+CI run `47627495452` logged 4,208 passed and 1,621 deselected.
 
 Ankh's seeded copy of a supported unedited Joker and destruction of other
 non-Eternal Jokers are verified. CI run `47624929595` logged 4,206 passed and 1,621 deselected.
