@@ -71,3 +71,14 @@ def poll_spectral_pack_center(rng: BalatroRNG, ante: int, occupied: set[str]) ->
     )
     center, _ = poll_consumable_center(rng, pool, f"Spectralspe{ante}")
     return center
+
+
+def poll_celestial_pack_center(
+    rng: BalatroRNG, ante: int, eligible: Collection[str], occupied: set[str],
+) -> str:
+    """Resolve one soulable Planet offer using the Celestial pack streams."""
+    if "c_black_hole" not in occupied and rng.random(f"soul_Planet{ante}") > 0.997:
+        return "c_black_hole"
+    pool = current_consumable_pool_from_eligible_keys("Planet", set(eligible) - occupied)
+    center, _ = poll_consumable_center(rng, pool, f"Planetpl1{ante}")
+    return center

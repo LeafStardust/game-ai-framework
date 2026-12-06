@@ -1,0 +1,63 @@
+import pytest
+
+from games.balatro.env.celestial_pack_generation import generate_mega_celestial_pack
+from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.transition import HeadlessTransitionError
+from games.balatro.planets import PLANET_CARDS
+
+
+def _run(seed):
+    run = pristine_red_white_reset(seed)
+    run.public.ante = 2
+    return run
+
+
+@pytest.mark.parametrize(("seed", "offers", "rare_node"), [
+    (1, ("c_jupiter", "c_mercury", "c_earth", "c_mars", "c_saturn"), "0x1.ee7981283f26cp-2"),
+    (13, ("c_venus", "c_saturn", "c_mercury", "c_black_hole", "c_jupiter"), "0x1.14d8ef05bf5d7p-1"),
+])
+def test_mega_celestial_seeded_offers_suppress_duplicates_and_roll_black_hole(seed, offers, rare_node):
+    run = _run(seed)
+    before = run.rng_snapshot()
+
+    result = generate_mega_celestial_pack(run)
+
+    assert result.centers == offers
+    assert result.run.rng.nodes["soul_Planet2"].hex() == rare_node
+    assert "Planetpl12_resample2" in result.run.rng.nodes
+    assert result.run.public.consumable_generation_pools == run.public.consumable_generation_pools
+    assert not result.run.pack_choices and not result.run.public.consumables
+    assert run.rng_snapshot() == before
+
+
+def test_mega_celestial_telescope_uses_visible_source_order_even_if_planet_is_held():
+    run = _run(1)
+    run.public.vouchers = ["v_telescope"]
+    run.public.hand_play_counts.update(PAIR=3, FLUSH=3, FLUSH_FIVE=20)
+    run.public.visible_poker_hands = ("PAIR", "FLUSH")
+    run.public.consumables = [PLANET_CARDS["JUPITER"]]
+
+    result = generate_mega_celestial_pack(run)
+
+    assert result.centers == ("c_jupiter", "c_earth", "c_mercury", "c_mars", "c_saturn")
+    assert result.run.rng.nodes["soul_Planet2"].hex() == "0x1.9dd6ec4e3d351p-3"
+    assert len(result.run.public.consumables) == 1
+
+
+def test_mega_celestial_telescope_without_positive_visible_history_uses_regular_roll():
+    run = _run(1)
+    ordinary = generate_mega_celestial_pack(run)
+    run.public.vouchers = ["v_telescope"]
+    run.public.visible_poker_hands = ("FLUSH",)
+    result = generate_mega_celestial_pack(run)
+    assert result.centers == ordinary.centers
+    assert result.run.rng_snapshot() == ordinary.run.rng_snapshot()
+
+
+def test_mega_celestial_requires_authoritative_planet_pool():
+    run = _run(1)
+    run.public.consumable_generation_pool_observed = False
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="not authoritatively observed"):
+        generate_mega_celestial_pack(run)
+    assert run.rng_snapshot() == before
