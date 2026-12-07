@@ -44,7 +44,7 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [ ] Held use remains open.
 - **The Tower**
-  - [ ] Apply Stone to one selected card. **Active.** Verify Stone through deal, play, and discard before enabling acquisition.
+  - [ ] Apply Stone to one selected card. **Active.** Verify the remaining Boss, Joker, and multiple-Stone cases before enabling acquisition.
 - **The Star**
   - [ ] Convert up to three cards to Diamonds. Audit target counts, retained identity, and suit-dependent effects.
 - **The Moon**
@@ -170,7 +170,8 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
 - **Steel**
   - [ ] Held multiplier, retriggers, and effect order.
 - **Stone**
-  - [ ] Active deal, play, and discard audit. Face detection and audited rank-sensitive Jokers already use effective rank.
+  - [x] Deal ordering, draw, discard identity, and single-Stone Play without Jokers in Small/Big Blinds, The Wall, and Violet Vessel.
+  - [ ] Remaining Boss and Joker interactions and multiple-Stone Play.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**
