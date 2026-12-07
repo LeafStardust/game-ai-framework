@@ -3,7 +3,9 @@ import pytest
 from games.balatro.card import BalatroCard
 from games.balatro.env.deal import (
     deal_pristine_round_start,
+    deal_supported_round_start,
     draw_one_supported_card_to_hand,
+    retain_original_suit_nominals,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.state import BalatroState
@@ -41,6 +43,53 @@ def test_env_r2_pristine_round_start_pins_shuffle_tail_draw_and_hand_sort():
     # eight cards, the next physical draw is therefore the current tail.
     assert _identity(result.draw_pile[-1]) == ("10", "Clubs")
     assert result.rng.nodes["nr1"] == 0.8232194488594
+
+
+def test_env_r2_stone_deal_and_draw_keep_nominal_order_and_owned_identity():
+    run = _run()
+    ordered = run.require_playing_card_order()
+    run.public.owned_deck = list(ordered)
+    retain_original_suit_nominals(ordered, run.removed_base_six_suits)
+    stone_identities = {("K", "Hearts"), ("9", "Clubs")}
+    for card in ordered:
+        if _identity(card) in stone_identities:
+            card.enhancement = "Stone"
+
+    dealt = deal_supported_round_start(run)
+
+    assert [_identity(card) for card in dealt.public.hand] == [
+        ("A", "Hearts"),
+        ("Q", "Diamonds"),
+        ("9", "Spades"),
+        ("5", "Clubs"),
+        ("5", "Diamonds"),
+        ("4", "Clubs"),
+        ("9", "Clubs"),
+        ("K", "Hearts"),
+    ]
+    assert dealt.public.owned_deck is not None
+    assert _identity(dealt.draw_pile[-1]) == ("10", "Clubs")
+    dealt.public.hand_size += 1
+
+    redrawn = draw_one_supported_card_to_hand(dealt)
+
+    assert [_identity(card) for card in redrawn.public.hand] == [
+        ("A", "Hearts"),
+        ("Q", "Diamonds"),
+        ("10", "Clubs"),
+        ("9", "Spades"),
+        ("5", "Clubs"),
+        ("5", "Diamonds"),
+        ("4", "Clubs"),
+        ("9", "Clubs"),
+        ("K", "Hearts"),
+    ]
+    assert redrawn.rng_snapshot() == dealt.rng_snapshot()
+    for result in (dealt, redrawn):
+        for stone in result.public.hand[-2:]:
+            assert stone.is_stone
+            assert any(card is stone for card in result.require_playing_card_order())
+            assert any(card is stone for card in result.public.owned_deck)
 
 
 def test_env_r2_pristine_round_start_keeps_future_draw_order_private():
