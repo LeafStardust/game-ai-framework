@@ -104,7 +104,9 @@ The Wall, and Violet Vessel. CI run 47797073949 logged 4,274 passed and
 Candidate e69e3667 adds the base Joker's +4 Mult with a single Stone.
 Review [CI run 47800066434](https://github.com/LeafStardust/game-ai-framework/actions/runs/47800066434)
 before marking this verified. Continue with the remaining Joker callbacks and
-Boss Play boundaries.
+Boss Play boundaries. Candidate 51cc820a adds Raised Fist with a held Stone:
+the Joker excludes the Stone's lower underlying rank and uses the next eligible
+held card. Review [CI run 47800703122](https://github.com/LeafStardust/game-ai-framework/actions/runs/47800703122).
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
