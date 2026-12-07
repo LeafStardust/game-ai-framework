@@ -248,6 +248,29 @@ def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone, 
     assert result.rng_snapshot() == dealt.rng_snapshot()
 
 
+def test_env_r4_raised_fist_ignores_the_held_stone_with_lower_base_rank():
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    joker = RaisedFistJoker()
+    joker.center = "j_raised_fist"
+    run.public.jokers = [joker]
+    order = run.require_playing_card_order()
+    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    stone = next(card for card in order if _card_signature(card) == ("4", "Clubs"))
+    stone.enhancement = "Stone"
+    dealt = deal_supported_round_start(run)
+    assert _card_signature(dealt.public.hand[0]) == ("A", "Hearts")
+    assert dealt.public.hand[-1].is_stone
+
+    result = apply_supported_ordinary_play(dealt, (0,))
+
+    # High Card plus Ace yields 16 chips. Raised Fist reads the held Five for +10 Mult.
+    assert result.public.score == 176
+    assert result.public.hand[-1].is_stone
+    assert result.rng_snapshot() == dealt.rng_snapshot()
+
+
 def _dealt_glass_run(seed, *, boss=False):
     run = pristine_red_white_reset(seed)
     glass = BalatroCard("2", "Hearts", enhancement="Glass", seal="Red")
