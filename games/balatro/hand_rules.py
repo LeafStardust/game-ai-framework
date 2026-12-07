@@ -19,7 +19,7 @@ def card_is_face(card, rules: dict | None = None) -> bool:
     """Return whether one public card counts as a face card under passive rules."""
     if bool((rules or {}).get("all_cards_are_face")):
         return True
-    return str(getattr(card, "rank", "")) in {"J", "Q", "K"}
+    return getattr(card, "enhancement", None) != "Stone" and getattr(card, "rank", None) in {"J", "Q", "K"}
 
 
 def card_matches_suit(card, suit: str, rules: dict | None = None, *, bypass_debuff: bool = False) -> bool:

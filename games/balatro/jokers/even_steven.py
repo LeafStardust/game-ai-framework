@@ -21,7 +21,7 @@ class EvenStevenJoker(Joker):
         scoring_cards = context.data.get("scoring_cards", context.cards)
 
         context.score.mult += sum(
-            card.rank in even_ranks
+            not card.is_stone and card.rank in even_ranks
             for card in scoring_cards
         ) * 4
 

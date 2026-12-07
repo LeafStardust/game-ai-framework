@@ -16,6 +16,7 @@ Suit and rank changes remain outside the audited predicates.
 
 from __future__ import annotations
 
+from games.balatro.hand_rules import card_is_face
 from games.balatro.env.card_order import (
     BASE_DECK_CARD_COUNT,
     EXACT_PLAYING_CARD_EDITIONS,
@@ -37,7 +38,7 @@ _STATIC_SUIT_BOSS_TO_SUIT = {
     "The Head": "Hearts",
     "The Club": "Clubs",
 }
-_FACE_RANKS = frozenset({"J", "Q", "K"})
+
 
 
 def _require_exact_base_permanent_cards(
@@ -137,10 +138,10 @@ def apply_plant_face_debuff(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError("Plant debuff requires The Plant boss")
     _require_exact_base_permanent_cards(run, label="Plant face-card debuff")
 
-    all_face = _pareidolia_active(run)
+    rules = {"all_cards_are_face": _pareidolia_active(run)}
     next_run = run.copy()
     for card in next_run.require_playing_card_order():
-        card.debuffed = all_face or card.rank in _FACE_RANKS
+        card.debuffed = card_is_face(card, rules)
     return next_run
 
 
@@ -154,8 +155,8 @@ def clear_plant_face_debuff(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError(
             "Plant cleanup requires exact base permanent-card set"
         )
-    all_face = _pareidolia_active(run)
-    expected = [card for card in cards if all_face or card.rank in _FACE_RANKS]
+    rules = {"all_cards_are_face": _pareidolia_active(run)}
+    expected = [card for card in cards if card_is_face(card, rules)]
     if any(not card.debuffed for card in expected):
         raise HeadlessTransitionError(
             "Plant cleanup requires active owned face-card debuffs"

@@ -13,7 +13,7 @@ class ScholarJoker(Joker):
 
         scoring_cards = context.data.get("scoring_cards", context.cards)
         aces = sum(
-            card.rank == "A"
+            card.has_rank("A")
             for card in scoring_cards
         )
 

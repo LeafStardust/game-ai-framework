@@ -144,3 +144,74 @@ def test_env_r4_mark_rejects_inexact_transition_state_atomically(corruption):
 
     assert serialize_headless_run_state(run) == before
     assert run.rng_snapshot() == before_rng
+
+
+def test_env_r4_mark_uses_effective_face_rank_for_stones_and_pareidolia():
+    from games.balatro.card import BalatroCard
+    from games.balatro.env.boss_facing import deterministic_card_stays_face_down
+    from games.balatro.jokers.pareidolia import PareidoliaJoker
+
+    state = BalatroState()
+    state.boss_name = "The Mark"
+    stone = BalatroCard("K", "Spades", enhancement="Stone")
+    assert not deterministic_card_stays_face_down(state, stone)
+    assert deterministic_card_stays_face_down(state, BalatroCard("K", "Spades", debuffed=True))
+
+    state.jokers.append(PareidoliaJoker())
+    assert deterministic_card_stays_face_down(state, stone)
+
+
+@pytest.mark.parametrize("joker_name,rank", [
+    ("even_steven", "2"), ("odd_todd", "3"), ("fibonacci", "5"),
+    ("scholar", "A"), ("triboulet", "K"), ("wee", "2"), ("eight_ball", "8"),
+])
+def test_env_r4_scoring_joker_ignores_underlying_stone_rank(joker_name, rank):
+    from games.balatro.card import BalatroCard
+    from games.balatro.joker import JokerContext
+    from games.balatro.jokers.eight_ball import EightBallJoker
+    from games.balatro.jokers.even_steven import EvenStevenJoker
+    from games.balatro.jokers.fibonacci import FibonacciJoker
+    from games.balatro.jokers.odd_todd import OddToddJoker
+    from games.balatro.jokers.scholar import ScholarJoker
+    from games.balatro.jokers.triboulet import TribouletJoker
+    from games.balatro.jokers.wee_joker import WeeJoker
+    from games.balatro.scoring import HandScore
+
+    types = {
+        "even_steven": EvenStevenJoker, "odd_todd": OddToddJoker, "fibonacci": FibonacciJoker,
+        "scholar": ScholarJoker, "triboulet": TribouletJoker, "wee": WeeJoker,
+        "eight_ball": EightBallJoker,
+    }
+    card = BalatroCard(rank, "Spades", enhancement="Stone")
+    joker = types[joker_name]()
+    context = JokerContext(
+        state=BalatroState(), score=HandScore(5, 1), cards=[card],
+        trigger="CARD_SCORED", data={"current_scoring_card": card},
+    )
+    if joker_name == "eight_ball":
+        def unexpected_tarot():
+            pytest.fail("Stone must not reserve an Eight Ball Tarot")
+        context.data["reserve_eight_ball_tarot"] = unexpected_tarot
+    joker.apply(context)
+    context.data.pop("reserve_eight_ball_tarot", None)
+    assert context.score == HandScore(5, 1)
+    assert getattr(joker, "chips", 0) == 0
+    assert context.data == {"current_scoring_card": card}
+
+
+def test_env_r4_ride_the_bus_treats_a_stone_as_face_only_with_pareidolia():
+    from games.balatro.card import BalatroCard
+    from games.balatro.events import BalatroEvent, BalatroEventType
+    from games.balatro.joker import JokerContext
+    from games.balatro.jokers.ride_the_bus import RideTheBusJoker
+
+    joker = RideTheBusJoker()
+    context = JokerContext(
+        state=BalatroState(), cards=[BalatroCard("K", "Spades", enhancement="Stone")],
+        event=BalatroEvent(BalatroEventType.HAND_SCORED),
+    )
+    joker.apply(context)
+    assert joker.mult == 1
+    context.data["hand_rules"] = {"all_cards_are_face": True}
+    joker.apply(context)
+    assert joker.mult == 0

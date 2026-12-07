@@ -21,7 +21,7 @@ class OddToddJoker(Joker):
         scoring_cards = context.data.get("scoring_cards", context.cards)
 
         context.score.chips += sum(
-            card.rank in odd_ranks
+            not card.is_stone and card.rank in odd_ranks
             for card in scoring_cards
         ) * 31
 

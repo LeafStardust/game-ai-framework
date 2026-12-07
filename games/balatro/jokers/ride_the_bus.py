@@ -1,4 +1,5 @@
 from games.balatro.events import BalatroEventType
+from games.balatro.hand_rules import card_is_face
 from games.balatro.joker import Joker, JokerContext
 
 
@@ -21,7 +22,7 @@ class RideTheBusJoker(Joker):
 
         scoring_cards = context.data.get("scoring_cards", context.cards)
         has_face_card = any(
-            card.rank in ("J", "Q", "K")
+            card_is_face(card, context.data.get("hand_rules"))
             for card in scoring_cards
         )
 

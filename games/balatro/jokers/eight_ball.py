@@ -8,7 +8,7 @@ class EightBallJoker(Joker):
         if reserve_tarot is not None:
             if (
                 context.trigger == "CARD_SCORED"
-                and context.data["current_scoring_card"].rank == "8"
+                and context.data["current_scoring_card"].has_rank("8")
             ):
                 reserve_tarot()
             return context
@@ -18,7 +18,7 @@ class EightBallJoker(Joker):
         scoring_cards = context.data.get("scoring_cards")
         cards = list(scoring_cards if scoring_cards is not None else context.cards or [])
         attempts = sum(
-            str(getattr(card, "rank", "")) == "8"
+            card.has_rank("8")
             and not bool(getattr(card, "debuffed", False))
             for card in cards
         )

@@ -21,7 +21,7 @@ class FibonacciJoker(Joker):
         scoring_cards = context.data.get("scoring_cards", context.cards)
 
         context.score.mult += sum(
-            card.rank in fibonacci_ranks
+            not card.is_stone and card.rank in fibonacci_ranks
             for card in scoring_cards
         ) * 8
 

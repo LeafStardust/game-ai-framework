@@ -9,7 +9,7 @@ class TribouletJoker(Joker):
 
         scoring_cards = context.data.get("scoring_cards", context.cards)
         matches = sum(
-            card.rank in {"K", "Q"}
+            not card.is_stone and card.rank in {"K", "Q"}
             for card in scoring_cards
         )
 
