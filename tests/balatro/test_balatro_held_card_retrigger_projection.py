@@ -163,7 +163,7 @@ def test_debuffed_held_card_does_not_trigger_mime_or_on_held_jokers():
     assert transition.joker_projection_complete is True
 
 
-def test_held_stones_do_not_trigger_baron_or_shoot_the_moon_on_retriggers():
+def test_held_stones_do_not_trigger_rank_joker_retriggers():
     played = BalatroCard("2", "Clubs")
     king = BalatroCard("K", "Spades", enhancement="Stone", seal="Red")
     queen = BalatroCard("Q", "Hearts", enhancement="Stone", seal="Red")
