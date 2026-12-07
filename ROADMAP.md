@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`51cc820a`.
+`5337ab1d`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 51cc820a. GitHub Actions run 47800703122
-  logged 4,276 passed and 1,621 deselected.
+- Last verified implementation: 5337ab1d. GitHub Actions run 47803900881
+  logged 4,280 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -104,16 +104,11 @@ The Wall, and Violet Vessel. CI run 47797073949 logged 4,274 passed and
 The base Joker adds +4 Mult with a single Stone (CI run 47800066434,
 4,275 passed and 1,621 deselected). Raised Fist skips the held Stone and
 selects the next eligible card (CI run 47800703122, 4,276 passed and
-1,621 deselected). Candidate 7cba6f72 admits Splash with a single Stone.
-Its regression compares High Card scoring with and without Splash, including
-a non-scoring kicker and the Stone's +50 Chips. Review
-[CI run 47803180536](https://github.com/LeafStardust/game-ai-framework/actions/runs/47803180536)
-before marking Splash verified. Candidate 5337ab1d admits Photograph and
-Scary Face with a single Stone. Their regressions check Stone-only scoring
-and a hand with a real face card. Review
-[CI run 47803900881](https://github.com/LeafStardust/game-ai-framework/actions/runs/47803900881)
-before marking these verified. Continue with the remaining Joker callbacks
-and Boss Play boundaries.
+1,621 deselected). Splash scores the kicker and the Stone once
+(CI run 47803180536, 4,278 passed and 1,621 deselected). Photograph and
+Scary Face respond to the scored face card while skipping the Stone
+(CI run 47803900881, 4,280 passed and 1,621 deselected). Continue with
+rank-based scoring Jokers, then the remaining callbacks and Bosses.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
