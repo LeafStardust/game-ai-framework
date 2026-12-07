@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`0b532bd1`.
+`9c625889`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 0b532bd1. GitHub Actions run 47745404459
-  logged 4,248 passed and 1,621 deselected.
+- Last verified implementation: 9c625889. GitHub Actions run 47746696068
+  logged 4,250 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Wire supported immediate untargeted Omen Globe Spectrals into Mega Arcana.
-Reuse their existing effect owners. Verify both pick states and hand return.
-Keep targeted picks, unsupported outcomes, and Charm and Meteor entry
-guarded. Keep training paused.
+Extend one-card Spectral targets to all five Mega Arcana offer positions.
+Wire Aura, Cryptid, and seal Spectrals through existing effects. Verify
+mask ordering, supported targets, and both pick states. Keep Charm and
+Meteor entry guarded and training paused.
+
+Supported untargeted Omen Globe Spectrals now share their existing effect
+owners in Mega Arcana. Both pick states and hand return are verified.
+CI run `47746696068` logged 4,250 passed and 1,621 deselected.
 
 Arcana Soul shares the guarded Legendary acquisition path on either pick.
 CI run `47745404459` logged 4,248 passed and 1,621 deselected.
