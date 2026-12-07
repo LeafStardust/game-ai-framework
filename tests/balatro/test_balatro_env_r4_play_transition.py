@@ -5,7 +5,7 @@ import pytest
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.card import BalatroCard
 from games.balatro.env.blind_start import start_supported_static_suit_debuff_boss
-from games.balatro.env.deal import deal_supported_round_start
+from games.balatro.env.deal import deal_supported_round_start, retain_original_suit_nominals
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
@@ -204,6 +204,42 @@ def test_env_r4_single_stone_scores_at_its_played_position_without_a_rank():
     stone.debuffed = True
     debuffed = scorer.score(PokerHand.HIGH_CARD, cards=cards, include_card_chips=True)
     assert (debuffed.chips, debuffed.mult) == (15, 5)
+
+
+@pytest.mark.parametrize("additional_stone", [False, True])
+def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone):
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    order = run.require_playing_card_order()
+    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    stone_identities = {("K", "Hearts")}
+    if additional_stone:
+        stone_identities.add(("9", "Clubs"))
+    for card in order:
+        if _card_signature(card) in stone_identities:
+            card.enhancement = "Stone"
+    dealt = deal_supported_round_start(run)
+    index = next(
+        i for i, card in enumerate(dealt.public.hand)
+        if _card_signature(card) == ("K", "Hearts")
+    )
+
+    if additional_stone:
+        with pytest.raises(HeadlessTransitionError, match="modified/debuffed"):
+            apply_supported_ordinary_play(dealt, (index,))
+        return
+
+    result = apply_supported_ordinary_play(dealt, (index,))
+
+    assert result.public.last_played_hand == PokerHand.HIGH_CARD.value
+    assert result.public.score == 55
+    (stone,) = result.discard_pile
+    assert stone.is_stone
+    assert _card_signature(stone) == ("K", "Hearts")
+    assert result.public.discard_pile[0] is stone
+    assert any(card is stone for card in result.require_playing_card_order())
+    assert result.rng_snapshot() == dealt.rng_snapshot()
 
 
 def _dealt_glass_run(seed, *, boss=False):

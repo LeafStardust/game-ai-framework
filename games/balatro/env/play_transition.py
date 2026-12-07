@@ -154,9 +154,20 @@ def _require_plain_base_cards(
     if has_original_glass(order, run.removed_base_six_suits):
         raise HeadlessTransitionError("Glass destruction of original deck cards is not owned")
 
+    # The ordinary scorer owns a single Stone's bonus and rank exclusion.
+    # Multiple Stones and Boss/Joker interactions require separate parity.
+    allow_single_stone = (
+        run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
+        and not run.public.jokers
+        and sum(card.is_stone for card in order) == 1
+    )
     for card in order:
+        enhancement_supported = (
+            card.enhancement in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+            or (allow_single_stone and card.is_stone)
+        )
         if (
-            card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+            not enhancement_supported
             or card.edition not in EXACT_PLAYING_CARD_EDITIONS
             or card.seal not in EXACT_PLAYING_CARD_SEALS
             or card.permanent_bonus != 0
