@@ -1,4 +1,4 @@
-# Balatro Relationships, Motifs, and Composer
+# Balatro Composer Diagnostics
 
 The composer is a diagnostic compatibility surface. Production strategic value is
 owned by canonical `BuildValue(state)` and projected `StrategyDelta(candidate)`.

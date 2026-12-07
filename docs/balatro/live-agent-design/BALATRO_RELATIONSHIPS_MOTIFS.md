@@ -1,4 +1,4 @@
-# Balatro Relationships, Motifs, and Composer
+# Balatro Bond Relationships and Motifs
 
 This layer sits above Bond Rank and Realization.
 

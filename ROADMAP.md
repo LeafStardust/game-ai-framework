@@ -93,7 +93,7 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Exact active task
 
-Use the [headless mechanics inventory](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_COVERAGE.md)
+Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
 Continue The Tower's Stone lifecycle audit at the canonical deal, play,
@@ -105,6 +105,9 @@ remain on hold.
 The Mark and The Plant share effective face detection, including
 Pareidolia. Rank-sensitive scoring owners now exclude the underlying
 Stone rank. CI run `47789066992` logged 4,269 passed and 1,621 deselected.
+
+<details>
+<summary>Earlier verified mechanics checkpoints</summary>
 
 Baron and Shoot the Moon now use effective rank for held cards and
 retriggers. A Stone's retained base rank does not activate either Joker.
@@ -462,6 +465,8 @@ Speed Tag Small Blind payout is verified. It pays $5 per skip including
 the current one, with the same payout for each pending Double copy.
 Run `46284288391` logged 4,023 passed and 1,621 deselected after the two
 seeded lifecycle fixtures were kept on their original decision paths.
+
+</details>
 
 ## Held work
 

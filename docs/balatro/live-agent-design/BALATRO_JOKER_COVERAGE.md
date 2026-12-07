@@ -1,4 +1,4 @@
-# Balatro Joker Coverage
+# Balatro Live-Agent Joker Coverage
 
 Canonical Joker coverage contract for the Bond/strategy system.
 
