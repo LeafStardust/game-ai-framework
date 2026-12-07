@@ -561,8 +561,7 @@ def _supported_tarot_key(run: HeadlessRunState, index: int) -> str:
     if key not in _SUPPORTED_TAROTS:
         raise HeadlessTransitionError("held Tarot effect is not exact")
     if key == "c_judgement":
-        if type(run.public.joker_slots) is not int or len(run.public.jokers) >= run.public.joker_slots:
-            raise HeadlessTransitionError("Judgement requires a vacant Joker slot")
+        _require_judgement_slot(run)
         return key
     if key in _GENERATION_TAROTS or key == "c_fool":
         _supported_generation_tarot(run, key)
@@ -596,14 +595,21 @@ def _validate_economy_tarot(run: HeadlessRunState, key: str) -> None:
         raise HeadlessTransitionError("Temperance requires exact Joker sell costs")
 
 
+def _require_judgement_slot(run: HeadlessRunState) -> None:
+    if type(run.public.joker_slots) is not int or len(run.public.jokers) >= run.public.joker_slots:
+        raise HeadlessTransitionError("Judgement requires a vacant Joker slot")
+
+
 def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
     """Resolve a verified immediate Tarot without occupying a held slot."""
-    if key not in _ECONOMY_TAROTS and key not in _GENERATION_TAROTS and key != "c_fool":
+    if key not in _SUPPORTED_TAROTS:
         raise HeadlessTransitionError("Arcana Tarot effect is outside the exact immediate-use boundary")
     if run.consumable_usage_observed is not True or type(run.generated_center_discovered(key)) is not bool:
         raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
     if key in _ECONOMY_TAROTS:
         _validate_economy_tarot(run, key)
+    elif key == "c_judgement":
+        _require_judgement_slot(run)
     else:
         state = run.public
         if type(state.consumable_slots) is not int or len(state.consumables) >= state.consumable_slots:

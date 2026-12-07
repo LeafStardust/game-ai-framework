@@ -246,8 +246,12 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
             key_append in {"wra", "sou"} and state.phase == "SPECTRAL_PACK"
             and not state.shop_active and run.pack_return_phase == "BLIND_SELECT"
         )
+        arcana_pack = (
+            key_append == "jud" and state.phase == "TAROT_PACK"
+            and not state.shop_active and run.pack_return_phase == "BLIND_SELECT"
+        )
         if (
-            not (held_shop or ethereal_pack)
+            not (held_shop or ethereal_pack or arcana_pack)
             or not shop_generation_vouchers_are_exact(state)
             or not run.pending_tags_are_exact()
         ):

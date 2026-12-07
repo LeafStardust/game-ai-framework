@@ -137,3 +137,39 @@ def test_arcana_generation_uses_free_held_capacity_without_letting_go_of_offers(
 
     run.public.consumable_slots = 1
     assert pick not in engine.legal_actions(run)
+
+
+@pytest.mark.parametrize("second_pick", [False, True])
+def test_arcana_judgement_acquires_supported_seeded_joker_on_either_pick(second_pick):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+
+    run = pristine_red_white_reset(6)
+    run.public.shop_inflation_observed = True
+    run.draw_pile = run.require_playing_card_order()
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_judgement", "c_lovers", "c_moon", "c_magician"]
+    if not second_pick:
+        run.pack_choices.append("c_soul")
+    run.pack_choices_remaining = 1 if second_pick else 2
+    run.public.consumables = [GeneratedShopConsumableItem("Tarot", "c_tower", 3, 3)]
+    engine = PackTransitionEngine()
+    pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
+    before = run.rng_snapshot()
+    assert pick in engine.legal_actions(run)
+    assert run.rng_snapshot() == before
+
+    result = engine.step(run, pick)
+
+    assert [joker.center for joker in result.public.jokers] == ["j_drunkard"]
+    assert result.public.round_reset_discards == run.public.round_reset_discards + 1
+    assert result.public.money == run.public.money
+    assert result.public.consumables == run.public.consumables
+    assert result.consumable_usage_counts == {"c_judgement": 1}
+    assert result.pack_choices_remaining == (0 if second_pick else 1)
+    assert result.public.phase == ("BLIND_SELECT" if second_pick else "TAROT_PACK")
+    run.public.joker_slots = 0
+    assert pick not in engine.legal_actions(run)
