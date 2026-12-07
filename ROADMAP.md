@@ -107,8 +107,12 @@ selects the next eligible card (CI run 47800703122, 4,276 passed and
 1,621 deselected). Splash scores the kicker and the Stone once
 (CI run 47803180536, 4,278 passed and 1,621 deselected). Photograph and
 Scary Face respond to the scored face card while skipping the Stone
-(CI run 47803900881, 4,280 passed and 1,621 deselected). Continue with
-rank-based scoring Jokers, then the remaining callbacks and Bosses.
+(CI run 47803900881, 4,280 passed and 1,621 deselected).
+
+Candidate a9c99051 admits Even Steven, Fibonacci, Odd Todd, and Scholar with
+one Stone. Compare their ordinary rank payoffs against the same cards as Stone.
+Review [CI run 47811452257](https://github.com/LeafStardust/game-ai-framework/actions/runs/47811452257)
+before marking them verified. Continue with the remaining callbacks and Bosses.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
