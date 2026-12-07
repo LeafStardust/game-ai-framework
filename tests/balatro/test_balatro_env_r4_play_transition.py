@@ -206,8 +206,10 @@ def test_env_r4_single_stone_scores_at_its_played_position_without_a_rank():
     assert (debuffed.chips, debuffed.mult) == (15, 5)
 
 
-@pytest.mark.parametrize("additional_stone", [False, True])
-def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone):
+@pytest.mark.parametrize(
+    ("additional_stone", "flat_mult"), [(False, False), (False, True), (True, False)]
+)
+def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone, flat_mult):
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
     run.public.hands_remaining = 4
@@ -219,6 +221,10 @@ def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone):
     for card in order:
         if _card_signature(card) in stone_identities:
             card.enhancement = "Stone"
+    if flat_mult:
+        joker = FlatMultJoker()
+        joker.center = "j_joker"
+        run.public.jokers = [joker]
     dealt = deal_supported_round_start(run)
     index = next(
         i for i, card in enumerate(dealt.public.hand)
@@ -233,7 +239,7 @@ def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone):
     result = apply_supported_ordinary_play(dealt, (index,))
 
     assert result.public.last_played_hand == PokerHand.HIGH_CARD.value
-    assert result.public.score == 55
+    assert result.public.score == (275 if flat_mult else 55)
     (stone,) = result.discard_pile
     assert stone.is_stone
     assert _card_signature(stone) == ("K", "Hearts")

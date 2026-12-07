@@ -71,6 +71,7 @@ from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, generate
 from games.balatro.jokers.seance import SeanceJoker
 from games.balatro.jokers.midas_mask import MidasMaskJoker
 from games.balatro.jokers.dna import DNAJoker
+from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.sixth_sense import SixthSenseJoker, sixth_sense_destroys
 from games.balatro.jokers.runner import RunnerJoker
 from games.balatro.env.dna_copy import append_dna_copy
@@ -155,14 +156,14 @@ def _require_plain_base_cards(
         raise HeadlessTransitionError("Glass destruction of original deck cards is not owned")
 
     # The ordinary scorer owns a single Stone's bonus and rank exclusion.
-    # Requirement-only Bosses share that scorer. Other Boss and Joker
-    # interactions and multiple Stones require separate parity.
+    # Requirement-only Bosses share that scorer. Flat Mult applies after
+    # card scoring and does not inspect card rank, suit, or enhancement.
     allow_single_stone = (
         (
             run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
             or _boss_name(run.public) in REQUIREMENT_ONLY_BOSS_NAMES
         )
-        and not run.public.jokers
+        and all(type(joker) is FlatMultJoker for joker in run.public.jokers)
         and sum(card.is_stone for card in order) == 1
     )
     for card in order:
