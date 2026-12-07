@@ -681,6 +681,22 @@ def use_pack_wraith_exact(run: HeadlessRunState, option_index: int) -> HeadlessR
 def use_pack_soul_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
     """Apply The Soul's immediate Legendary acquisition."""
     _require_pack_spectral_offer(run, option_index, "c_soul", "The Soul")
+    return _apply_soul_effect(run)
+
+
+def use_arcana_soul_exact(run: HeadlessRunState) -> HeadlessRunState:
+    """Resolve The Soul after the Mega Arcana transition validates its offer."""
+    discovered = run.generated_center_discovered("c_soul")
+    if (
+        run.consumable_usage_observed is not True or type(discovered) is not bool
+        or run.tag_profile_state is None
+        or discovered != ("c_soul" in run.tag_profile_state.discovered_center_keys)
+    ):
+        raise HeadlessTransitionError("The Soul requires authoritative usage and discovery")
+    return _apply_soul_effect(run)
+
+
+def _apply_soul_effect(run: HeadlessRunState) -> HeadlessRunState:
     state = run.public
     if type(state.joker_slots) is not int or len(state.jokers) >= state.joker_slots:
         raise HeadlessTransitionError("The Soul requires a vacant Joker slot")

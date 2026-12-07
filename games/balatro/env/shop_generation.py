@@ -247,7 +247,7 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
             and not state.shop_active and run.pack_return_phase == "BLIND_SELECT"
         )
         arcana_pack = (
-            key_append == "jud" and state.phase == "TAROT_PACK"
+            key_append in {"jud", "sou"} and state.phase == "TAROT_PACK"
             and not state.shop_active and run.pack_return_phase == "BLIND_SELECT"
         )
         if (

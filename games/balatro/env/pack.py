@@ -309,13 +309,21 @@ def _choose_spectral(
 
 
 def _choose_mega_consumable(run: HeadlessRunState, index: int) -> HeadlessRunState:
-    from games.balatro.env.consumable_use import use_arcana_tarot_exact, use_celestial_offer_exact
+    from games.balatro.env.consumable_use import (
+        use_arcana_soul_exact, use_arcana_tarot_exact, use_celestial_offer_exact,
+    )
 
     validate_skip_pack_exact(run)
     if type(index) is not int or not 0 <= index < len(run.pack_choices):
         raise HeadlessTransitionError("Mega consumable pack option index is out of range")
-    effect = use_celestial_offer_exact if run.public.phase == "PLANET_PACK" else use_arcana_tarot_exact
-    return _finish_pick(effect(run, run.pack_choices[index]), index)
+    center = run.pack_choices[index]
+    if run.public.phase == "PLANET_PACK":
+        result = use_celestial_offer_exact(run, center)
+    elif center == "c_soul":
+        result = use_arcana_soul_exact(run)
+    else:
+        result = use_arcana_tarot_exact(run, center)
+    return _finish_pick(result, index)
 
 
 def validate_choose_pack_option_exact(
