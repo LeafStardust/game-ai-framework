@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`4cc58fc0`.
+`338c6433`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 4cc58fc0. GitHub Actions run 47734089147
-  logged 4,244 passed and 1,621 deselected.
+- Last verified implementation: 338c6433. GitHub Actions run 47737933458
+  logged 4,246 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,9 +94,13 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement guarded immediate Judgement picks for Mega Arcana using the
-canonical generated Joker acquisition path. Verify vacancy and supported
-results on either pick. Keep Charm and Meteor entry guarded and training paused.
+Implement guarded immediate Soul picks for Mega Arcana through its existing
+Legendary generation and acquisition owner. Verify both pick states and
+keep unsupported outcomes guarded. Keep Charm and Meteor entry guarded
+and training paused.
+
+Arcana Judgement acquires supported seeded Jokers with a vacant slot on
+either pick. CI run `47737933458` logged 4,246 passed and 1,621 deselected.
 
 The Fool, The Emperor, and The High Priestess now use free held capacity
 from Arcana picks. Random generation excludes visible pack offers, and
