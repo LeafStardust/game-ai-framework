@@ -41,7 +41,7 @@ def test_stable_discard_reference_changes_only_the_owned_schedule_mode():
 
 def test_stable_discard_loads_exact_current_reproduction_source():
     path = Path(
-        "docs/balatro/BALATRO_PPO_CURRENT_TACTICAL_REPRODUCTION.json"
+        "docs/balatro/ppo/BALATRO_PPO_CURRENT_TACTICAL_REPRODUCTION.json"
     )
 
     report, digest = _load_reproduction_source(path)
@@ -55,7 +55,7 @@ def test_stable_discard_loads_exact_current_reproduction_source():
 
 def test_stable_discard_rejects_noncanonical_reproduction_source(tmp_path):
     source = Path(
-        "docs/balatro/BALATRO_PPO_CURRENT_TACTICAL_REPRODUCTION.json"
+        "docs/balatro/ppo/BALATRO_PPO_CURRENT_TACTICAL_REPRODUCTION.json"
     )
     drifted = tmp_path / "drifted.json"
     drifted.write_bytes(source.read_bytes() + b"\n")

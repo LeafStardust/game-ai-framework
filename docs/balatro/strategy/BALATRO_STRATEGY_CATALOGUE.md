@@ -1,6 +1,6 @@
 # Balatro Strategy Catalogue
 
-See the [strategy architecture](../../ARCHITECTURE.md#balatro-strategy-architecture) for runtime ownership and [Strategy Contributions](BALATRO_STRATEGY_CONTRIBUTIONS.md) for weights.
+See the [strategy architecture](../../../ARCHITECTURE.md#balatro-strategy-architecture) for runtime ownership and [Strategy Contributions](BALATRO_STRATEGY_CONTRIBUTIONS.md) for weights.
 
 ## Status
 

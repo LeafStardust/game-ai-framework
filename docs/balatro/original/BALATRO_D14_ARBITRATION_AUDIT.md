@@ -1,6 +1,6 @@
 # Balatro D14 Cross-Family Arbitration Audit
 
-This audit records the D14 arbitration design. Current validation and development priorities are in the [roadmap](../../ROADMAP.md).
+This audit records the D14 arbitration design. Current validation and development priorities are in the [roadmap](../../../ROADMAP.md).
 
 Date: 2026-08-26
 

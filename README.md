@@ -53,10 +53,11 @@ Exact development and CI procedures, source pins, fail-closed rules, live-valida
 
 Strategy references:
 
-- [Strategy contributions](docs/balatro/BALATRO_STRATEGY_CONTRIBUTIONS.md)
-- [Strategy catalogue](docs/balatro/BALATRO_STRATEGY_CATALOGUE.md)
-- [Relationships and motifs](docs/balatro/BALATRO_RELATIONSHIPS_MOTIFS.md)
-- [Runtime policy authority](docs/balatro/RUNTIME_POLICY_AUTHORITY.md)
+- [Balatro documentation index](docs/balatro/README.md)
+- [Strategy contributions](docs/balatro/strategy/BALATRO_STRATEGY_CONTRIBUTIONS.md)
+- [Strategy catalogue](docs/balatro/strategy/BALATRO_STRATEGY_CATALOGUE.md)
+- [Relationships and motifs](docs/balatro/original/BALATRO_RELATIONSHIPS_MOTIFS.md)
+- [Runtime policy authority](docs/balatro/original/RUNTIME_POLICY_AUTHORITY.md)
 
 Install Python dependencies:
 

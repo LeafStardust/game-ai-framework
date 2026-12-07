@@ -137,7 +137,7 @@ def test_full_horizon_acceptance_rejects_reordered_evidence():
 
 
 def test_full_horizon_loads_exact_published_first_blind_source():
-    path = Path("docs/balatro/BALATRO_PPO_TACTICAL_SHADOW_REPORT.json")
+    path = Path("docs/balatro/ppo/BALATRO_PPO_TACTICAL_SHADOW_REPORT.json")
 
     digest, outcomes = _load_first_blind_production(path)
 

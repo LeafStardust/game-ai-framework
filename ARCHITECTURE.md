@@ -105,7 +105,7 @@ The generic framework must not depend on Balatro-specific Bond IDs, Jokers, poke
 
 # Balatro Strategy Architecture
 
-The Balatro strategy books define the [Bond catalogue](docs/balatro/BALATRO_STRATEGY_CATALOGUE.md) and [contribution values](docs/balatro/BALATRO_STRATEGY_CONTRIBUTIONS.md). The sections below describe how production policies use them.
+The Balatro strategy books define the [Bond catalogue](docs/balatro/strategy/BALATRO_STRATEGY_CATALOGUE.md) and [contribution values](docs/balatro/strategy/BALATRO_STRATEGY_CONTRIBUTIONS.md). The sections below describe how production policies use them.
 
 The historical v1.0.0 Gold/Silver/Bronze strategy-tree architecture is retained only in release history and old documentation where explicitly marked historical. It is not the current production strategy authority.
 

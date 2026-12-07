@@ -17,8 +17,10 @@ For each mechanic, verify when it is legal, how it changes the game, and what
 the agent can observe and act on. Include interactions that change legality or
 outcomes. Prioritize verified coverage during this phase.
 
-Keep the [Strategy Catalogue](docs/balatro/BALATRO_STRATEGY_CATALOGUE.md) and
-[Strategy Contributions](docs/balatro/BALATRO_STRATEGY_CONTRIBUTIONS.md) as
+See the [Balatro documentation index](docs/balatro/README.md) for coverage checklists and references.
+
+Keep the [Strategy Catalogue](docs/balatro/strategy/BALATRO_STRATEGY_CATALOGUE.md) and
+[Strategy Contributions](docs/balatro/strategy/BALATRO_STRATEGY_CONTRIBUTIONS.md) as
 the strategy references. Once the mechanics are available to the agent, use
 run evidence to fine-tune niche decisions. Compare average actual Antes
 cleared and report results by strategy. Training remains paused.
@@ -42,7 +44,7 @@ For every continuation:
 8. Use GitHub Actions as the test gate and report the exact passed/deselected
    counts from the actual job log.
 9. Update and verify this roadmap after every meaningful green checkpoint.
-   For Joker acquisition work, update the [headless Joker checklist](docs/balatro/HEADLESS_JOKER_CHECKLIST.md)
+   For Joker acquisition work, update the [headless Joker checklist](docs/balatro/headless/HEADLESS_JOKER_CHECKLIST.md)
    in the same checkpoint. Record the verified total, the current Joker's
    status, and the next Joker from the roadmap. Count support after CI passes.
    Continue eligible Jokers sequentially while CI runs. Review completed jobs
@@ -86,12 +88,12 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 - The fixed D1 root shortlist respects The Psychic's scoring condition.
   No recent shop substitution became production policy.
 - Use the current headless legality owners and canonical public observation.
-  See the [headless Joker checklist](docs/balatro/HEADLESS_JOKER_CHECKLIST.md)
+  See the [headless Joker checklist](docs/balatro/headless/HEADLESS_JOKER_CHECKLIST.md)
   for verified acquisition coverage.
 
 ## Exact active task
 
-Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
+Use the [headless mechanics inventory](docs/balatro/headless/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
 Continue The Tower's Stone lifecycle audit at the canonical deal, play,

@@ -4,9 +4,9 @@
 
 Red Deck / White Stake snapshot through `be2f431d`. Hallucination is the latest verified acquisition. Its [CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.
 
-Supported means exact generated shop acquisition for the supported variant. Jokers outside support may already have some mechanics implemented. Training and promotion follow the [roadmap](../../ROADMAP.md).
+Supported means exact generated shop acquisition for the supported variant. Jokers outside support may already have some mechanics implemented. Training and promotion follow the [roadmap](../../../ROADMAP.md).
 
-Sources: [Joker catalogue](../../games/balatro/env/joker_centers.py) and [shop acquisition](../../games/balatro/env/shop_items.py).
+Sources: [Joker catalogue](../../../games/balatro/env/joker_centers.py) and [shop acquisition](../../../games/balatro/env/shop_items.py).
 
 | Joker center | Headless acquisition |
 | --- | --- |

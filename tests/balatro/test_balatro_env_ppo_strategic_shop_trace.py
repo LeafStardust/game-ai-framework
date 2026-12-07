@@ -241,7 +241,7 @@ def test_trace_loads_exact_current_reproduction_and_rejects_reordered_source(
     tmp_path, monkeypatch
 ):
     source = Path(
-        "docs/balatro/BALATRO_PPO_CURRENT_TACTICAL_REPRODUCTION.json"
+        "docs/balatro/ppo/BALATRO_PPO_CURRENT_TACTICAL_REPRODUCTION.json"
     )
     report = _load_reproduction(source)
     assert len(report["episodes"]) == 64
