@@ -96,14 +96,18 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-Continue The Tower's Stone lifecycle audit. Candidate `ec397504` adds
-deterministic deal, draw, and discard identity coverage and admits ordinary
-Small/Big Blind Play for a deck with one Stone and no Jokers. Check
-[CI run 47796415735](https://github.com/LeafStardust/game-ai-framework/actions/runs/47796415735)
-before marking these slices verified. Then audit the remaining Boss and Joker
-Play boundaries and multiple-Stone rank comparisons. Keep The Tower guarded
-until its admitted acquisition path is exact. Higher stakes and training
-remain on hold.
+Continue The Tower's Stone lifecycle audit. Candidate 7dd88a93 adds
+deterministic deal, draw, and discard identity coverage and admits Play
+with one Stone and no Jokers in Small/Big Blinds, The Wall, and Violet Vessel.
+Check [CI run 47797073949](https://github.com/LeafStardust/game-ai-framework/actions/runs/47797073949)
+before marking these slices verified.
+
+Next audit Stone with Joker callbacks and the remaining Boss Play boundaries.
+For multiple Stones, vanilla's get_X_same stores groups under the returned
+rank ID and enumerates only positive slots. Audit the other ID consumers and
+whether any supported transition observes the global RNG draws before
+widening coverage. Keep The Tower guarded until its admitted acquisition
+path is exact. Higher stakes and training remain on hold.
 
 The Mark and The Plant share effective face detection, including
 Pareidolia. Rank-sensitive scoring owners now exclude the underlying
