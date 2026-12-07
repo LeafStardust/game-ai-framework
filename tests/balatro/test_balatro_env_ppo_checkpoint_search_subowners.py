@@ -141,7 +141,7 @@ def _episode_908_target_report(root_seed="CHECKPOINT-SEARCH"):
 def test_checkpoint_search_prefix_is_pinned_to_committed_tactical_report():
     payload = json.loads(
         Path(
-            "docs/balatro/ppo/BALATRO_PPO_BATCH2_EPISODE_637_TACTICAL.json"
+            "docs/balatro/ppo-training-and-evaluation/BALATRO_PPO_BATCH2_EPISODE_637_TACTICAL.json"
         ).read_text(encoding="utf-8")
     )
     prefix = tuple(
@@ -162,7 +162,7 @@ def test_checkpoint_search_prefix_is_pinned_to_committed_tactical_report():
 def test_checkpoint_candidate_prefix_is_pinned_to_episode_908_tactical_report():
     payload = json.loads(
         Path(
-            "docs/balatro/ppo/BALATRO_PPO_BATCH3_EPISODE_908_TACTICAL.json"
+            "docs/balatro/ppo-training-and-evaluation/BALATRO_PPO_BATCH3_EPISODE_908_TACTICAL.json"
         ).read_text(encoding="utf-8")
     )
     prefix = tuple(

@@ -65,7 +65,7 @@ def test_shadow_report_applies_frozen_paired_acceptance_gates(monkeypatch):
 
     monkeypatch.setattr(shadow_module, "_first_blind", replay)
     report = build_tactical_shadow_report(
-        "docs/balatro/ppo/BALATRO_PPO_TACTICAL_FAILURE_TRACE.json"
+        "docs/balatro/ppo-training-and-evaluation/BALATRO_PPO_TACTICAL_FAILURE_TRACE.json"
     )
     assert report["summary"]["production_clear_count"] == 0
     assert report["summary"]["shadow_clear_count"] == 2
@@ -74,7 +74,7 @@ def test_shadow_report_applies_frozen_paired_acceptance_gates(monkeypatch):
 
 
 def test_shadow_report_rejects_tactical_source_tampering(tmp_path):
-    source = "docs/balatro/ppo/BALATRO_PPO_TACTICAL_FAILURE_TRACE.json"
+    source = "docs/balatro/ppo-training-and-evaluation/BALATRO_PPO_TACTICAL_FAILURE_TRACE.json"
     payload = json.loads(open(source, encoding="utf-8").read())
     payload["episodes"][0]["game_seed"] = "TAMPERED"
     path = tmp_path / "tampered.json"

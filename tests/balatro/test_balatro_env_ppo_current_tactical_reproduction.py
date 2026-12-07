@@ -163,7 +163,7 @@ def test_reproduction_comparison_rejects_reordered_corpus():
 
 def test_full_horizon_source_is_canonical_and_exact():
     path = Path(
-        "docs/balatro/ppo/BALATRO_PPO_FULL_HORIZON_TACTICAL_SHADOW.json"
+        "docs/balatro/ppo-training-and-evaluation/BALATRO_PPO_FULL_HORIZON_TACTICAL_SHADOW.json"
     )
 
     report, digest = _load_full_horizon_source(path)

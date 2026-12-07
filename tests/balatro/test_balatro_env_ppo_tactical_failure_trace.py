@@ -9,7 +9,7 @@ from games.balatro.env.ppo_tactical_failure_trace import (
 )
 
 
-SOURCE = "docs/balatro/ppo/BALATRO_PPO_PROMOTION_FAILURE_TRACE.json"
+SOURCE = "docs/balatro/ppo-training-and-evaluation/BALATRO_PPO_PROMOTION_FAILURE_TRACE.json"
 
 
 @pytest.fixture(scope="module")
