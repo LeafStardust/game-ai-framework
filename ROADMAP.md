@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`338c6433`.
+`0b532bd1`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 338c6433. GitHub Actions run 47737933458
-  logged 4,246 passed and 1,621 deselected.
+- Last verified implementation: 0b532bd1. GitHub Actions run 47745404459
+  logged 4,248 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,13 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement guarded immediate Soul picks for Mega Arcana through its existing
-Legendary generation and acquisition owner. Verify both pick states and
-keep unsupported outcomes guarded. Keep Charm and Meteor entry guarded
-and training paused.
+Wire supported immediate untargeted Omen Globe Spectrals into Mega Arcana.
+Reuse their existing effect owners. Verify both pick states and hand return.
+Keep targeted picks, unsupported outcomes, and Charm and Meteor entry
+guarded. Keep training paused.
+
+Arcana Soul shares the guarded Legendary acquisition path on either pick.
+CI run `47745404459` logged 4,248 passed and 1,621 deselected.
 
 Arcana Judgement acquires supported seeded Jokers with a vacant slot on
 either pick. CI run `47737933458` logged 4,246 passed and 1,621 deselected.
