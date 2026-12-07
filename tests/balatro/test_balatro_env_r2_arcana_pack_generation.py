@@ -90,3 +90,50 @@ def test_arcana_picks_apply_hermit_and_temperance_without_held_inventory_changes
     assert not result.public.hand and len(result.draw_pile) == 52
     assert result.public.phase == "BLIND_SELECT"
     assert result.rng_snapshot() == run.rng_snapshot()
+
+
+@pytest.mark.parametrize(("center", "history", "category"), [
+    ("c_emperor", None, "Tarot"),
+    ("c_high_priestess", None, "Planet"),
+    ("c_fool", "c_lovers", "Tarot"),
+])
+def test_arcana_generation_uses_free_held_capacity_without_letting_go_of_offers(center, history, category):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
+
+    run = pristine_red_white_reset(25)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.draw_pile = run.require_playing_card_order()
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = [center, "c_lovers", "c_moon", "c_magician", "c_soul"]
+    run.pack_choices_remaining = 2
+    run.public.last_tarot_planet = history
+    held = GeneratedShopConsumableItem("Tarot", "c_tower", 3, 3)
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (held,))
+    run.public.consumables.append(held)
+    engine = PackTransitionEngine()
+    pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
+
+    result = engine.step(run, pick)
+
+    assert len(result.public.consumables) == 2
+    retained, created = result.public.consumables
+    assert retained == held
+    assert getattr(created, "category", getattr(created, "card_type", "")).upper() == category.upper()
+    if center == "c_fool":
+        assert created.center_key == "c_lovers"
+        assert result.rng_snapshot() == run.rng_snapshot()
+    else:
+        assert created.center_key not in run.pack_choices
+    assert result.pack_choices == run.pack_choices[1:]
+    assert result.public.last_tarot_planet == center
+    assert result.consumable_usage_counts == {center: 1}
+    assert len(run.public.consumables) == 1
+
+    run.public.consumable_slots = 1
+    assert pick not in engine.legal_actions(run)

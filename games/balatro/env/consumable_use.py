@@ -564,9 +564,17 @@ def _supported_tarot_key(run: HeadlessRunState, index: int) -> str:
         if type(run.public.joker_slots) is not int or len(run.public.jokers) >= run.public.joker_slots:
             raise HeadlessTransitionError("Judgement requires a vacant Joker slot")
         return key
+    if key in _GENERATION_TAROTS or key == "c_fool":
+        _supported_generation_tarot(run, key)
+        return key
+    _validate_economy_tarot(run, key)
+    return key
+
+
+def _supported_generation_tarot(run: HeadlessRunState, key: str) -> None:
     if key in _GENERATION_TAROTS:
         require_held_consumable_generation_authority(run, _GENERATION_TAROTS[key])
-        return key
+        return
     if key == "c_fool":
         state = run.public
         target = state.last_tarot_planet
@@ -575,9 +583,7 @@ def _supported_tarot_key(run: HeadlessRunState, index: int) -> str:
         if type(state.consumable_slots) is not int or len(state.consumables) > state.consumable_slots:
             raise HeadlessTransitionError("The Fool requires an exact inventory slot")
         forced_held_consumable_price(run, target)
-        return key
-    _validate_economy_tarot(run, key)
-    return key
+        return
 
 
 def _validate_economy_tarot(run: HeadlessRunState, key: str) -> None:
@@ -591,14 +597,19 @@ def _validate_economy_tarot(run: HeadlessRunState, key: str) -> None:
 
 
 def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
-    """Resolve a verified immediate economy Tarot without occupying a held slot."""
-    if key not in _ECONOMY_TAROTS:
+    """Resolve a verified immediate Tarot without occupying a held slot."""
+    if key not in _ECONOMY_TAROTS and key not in _GENERATION_TAROTS and key != "c_fool":
         raise HeadlessTransitionError("Arcana Tarot effect is outside the exact immediate-use boundary")
     if run.consumable_usage_observed is not True or type(run.generated_center_discovered(key)) is not bool:
         raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
-    _validate_economy_tarot(run, key)
-    next_run = run.copy()
-    _ECONOMY_TAROTS[key]().use(ConsumableContext(state=next_run.public))
+    if key in _ECONOMY_TAROTS:
+        _validate_economy_tarot(run, key)
+    else:
+        state = run.public
+        if type(state.consumable_slots) is not int or len(state.consumables) >= state.consumable_slots:
+            raise HeadlessTransitionError("Arcana generation requires free held capacity")
+        _supported_generation_tarot(run, key)
+    next_run = _apply_tarot_effect(run.copy(), key, occupied=frozenset(run.pack_choices))
     _record_tarot_use(next_run, key)
     return next_run
 
@@ -612,6 +623,14 @@ def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> Headles
     key = _supported_tarot_key(run, index)
     next_run = run.copy()
     item = next_run.public.consumables.pop(index)
+    next_run = _apply_tarot_effect(next_run, key)
+    _record_tarot_use(next_run, key)
+    return _restore_consumed_center(next_run, item)
+
+
+def _apply_tarot_effect(
+    next_run: HeadlessRunState, key: str, *, occupied: frozenset[str] = frozenset(),
+) -> HeadlessRunState:
     if key == "c_fool":
         next_run = generate_forced_held_consumables(next_run, next_run.public.last_tarot_planet)
     elif key == "c_judgement":
@@ -624,13 +643,12 @@ def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> Headles
         state = next_run.public
         for _ in range(min(2, state.consumable_slots - len(state.consumables))):
             if key == "c_emperor":
-                next_run = generate_held_tarot(next_run, key_append="emp")
+                next_run = generate_held_tarot(next_run, key_append="emp", occupied=occupied)
             else:
-                next_run = generate_high_priestess_planet(next_run)
+                next_run = generate_high_priestess_planet(next_run, occupied=occupied)
     else:
         _ECONOMY_TAROTS[key]().use(ConsumableContext(state=next_run.public))
-    _record_tarot_use(next_run, key)
-    return _restore_consumed_center(next_run, item)
+    return next_run
 
 
 def _record_tarot_use(run: HeadlessRunState, key: str) -> None:

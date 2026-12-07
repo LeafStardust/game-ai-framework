@@ -351,7 +351,9 @@ def require_held_consumable_generation_authority(
     return pools
 
 
-def generate_held_tarot(run: HeadlessRunState, *, key_append: str) -> HeadlessRunState:
+def generate_held_tarot(
+    run: HeadlessRunState, *, key_append: str, occupied: frozenset[str] = frozenset(),
+) -> HeadlessRunState:
     """Publish one reserved Tarot on an isolated run."""
     pools = require_held_tarot_authority(run)
     state = run.public
@@ -360,8 +362,9 @@ def generate_held_tarot(run: HeadlessRunState, *, key_append: str) -> HeadlessRu
     records = {record["key"]: record for record in pools["Tarot"]}
     profile = run.tag_profile_state
     next_run = run.copy()
-    center, _ = poll_held_tarot_center(next_run.rng, state.ante, records.keys(), key_append=key_append)
-    base_cost = records[center]["cost"] if records else 3
+    eligible = records.keys() - occupied
+    center, _ = poll_held_tarot_center(next_run.rng, state.ante, eligible, key_append=key_append)
+    base_cost = records[center]["cost"] if eligible else 3
     price = vanilla_card_cost(
         base_cost, edition=None, inflation=state.shop_inflation,
         discount_percent=state.shop_discount_percent,
@@ -376,14 +379,16 @@ def generate_held_tarot(run: HeadlessRunState, *, key_append: str) -> HeadlessRu
     return next_run
 
 
-def generate_high_priestess_planet(run: HeadlessRunState) -> HeadlessRunState:
+def generate_high_priestess_planet(
+    run: HeadlessRunState, *, occupied: frozenset[str] = frozenset(),
+) -> HeadlessRunState:
     """Draw one non-soulable Planet from the High Priestess stream."""
     pools = require_held_consumable_generation_authority(run, "Planet")
     ante = run.public.ante
     if type(ante) is not int:
         raise HeadlessTransitionError("Held Planet generation requires an exact integer Ante")
     pool = current_consumable_pool_from_eligible_keys(
-        "Planet", {record["key"] for record in pools["Planet"]},
+        "Planet", {record["key"] for record in pools["Planet"]} - occupied,
     )
     next_run = run.copy()
     center, _ = poll_consumable_center(next_run.rng, pool, f"Planetpri{ante}")
