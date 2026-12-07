@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`9c625889`.
+`584d6bf7`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 9c625889. GitHub Actions run 47746696068
-  logged 4,250 passed and 1,621 deselected.
+- Last verified implementation: 584d6bf7. GitHub Actions run 47754086825
+  logged 4,256 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Extend one-card Spectral targets to all five Mega Arcana offer positions.
-Wire Aura, Cryptid, and seal Spectrals through existing effects. Verify
-mask ordering, supported targets, and both pick states. Keep Charm and
+Implement immediate one-card Tarot enhancements for Mega Arcana, starting
+with The Chariot, Justice, The Devil, and The Tower where the card
+lifecycle is exact. Keep unsupported variants guarded. Keep Charm and
 Meteor entry guarded and training paused.
+
+Action v5 supports targeted Omen Globe picks in all five Arcana positions.
+Both picks share Aura, Cryptid, and the seal Spectral effects.
+CI run `47754086825` logged 4,256 passed and 1,621 deselected.
 
 Supported untargeted Omen Globe Spectrals now share their existing effect
 owners in Mega Arcana. Both pick states and hand return are verified.
