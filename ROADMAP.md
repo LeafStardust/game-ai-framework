@@ -96,10 +96,13 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-Continue The Tower's Stone lifecycle audit at the canonical deal, play,
-and discard boundaries. Verify nominal hand ordering, authoritative
-card identity, and Stone's scoring and discard behavior. Keep The Tower
-guarded until the admitted path is exact. Higher stakes and training
+Continue The Tower's Stone lifecycle audit. Candidate \`ec397504\` adds
+deterministic deal, draw, and discard identity coverage and admits ordinary
+Small/Big Blind Play for a deck with one Stone and no Jokers. Check
+[CI run 47796415735](https://github.com/LeafStardust/game-ai-framework/actions/runs/47796415735)
+before marking these slices verified. Then audit the remaining Boss and Joker
+Play boundaries and multiple-Stone rank comparisons. Keep The Tower guarded
+until its admitted acquisition path is exact. Higher stakes and training
 remain on hold.
 
 The Mark and The Plant share effective face detection, including
