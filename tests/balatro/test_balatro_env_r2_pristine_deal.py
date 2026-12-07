@@ -7,6 +7,7 @@ from games.balatro.env.deal import (
     draw_one_supported_card_to_hand,
     retain_original_suit_nominals,
 )
+from games.balatro.env.tactical_transition import apply_supported_tactical_discard
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.state import BalatroState
 
@@ -45,7 +46,7 @@ def test_env_r2_pristine_round_start_pins_shuffle_tail_draw_and_hand_sort():
     assert result.rng.nodes["nr1"] == 0.8232194488594
 
 
-def test_env_r2_stone_deal_and_draw_keep_nominal_order_and_owned_identity():
+def test_env_r2_stone_deal_draw_and_discard_keep_order_and_owned_identity():
     run = _run()
     ordered = run.require_playing_card_order()
     run.public.owned_deck = list(ordered)
@@ -90,6 +91,24 @@ def test_env_r2_stone_deal_and_draw_keep_nominal_order_and_owned_identity():
             assert stone.is_stone
             assert any(card is stone for card in result.require_playing_card_order())
             assert any(card is stone for card in result.public.owned_deck)
+
+
+    dealt.public.hand_size -= 1
+    dealt.public.discards_remaining = 1
+    dealt.public.discards_used = 0
+
+    discarded = apply_supported_tactical_discard(dealt, (7,))
+
+    assert [_identity(card) for card in discarded.public.hand] == [
+        _identity(card) for card in redrawn.public.hand[:-1]
+    ]
+    (discarded_stone,) = discarded.discard_pile
+    assert _identity(discarded_stone) == ("K", "Hearts")
+    assert discarded_stone.is_stone
+    assert discarded.public.discard_pile[0] is discarded_stone
+    assert any(card is discarded_stone for card in discarded.public.owned_deck)
+    assert any(card is discarded_stone for card in discarded.require_playing_card_order())
+    assert discarded.rng_snapshot() == dealt.rng_snapshot()
 
 
 def test_env_r2_pristine_round_start_keeps_future_draw_order_private():
