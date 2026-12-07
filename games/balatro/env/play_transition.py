@@ -155,9 +155,13 @@ def _require_plain_base_cards(
         raise HeadlessTransitionError("Glass destruction of original deck cards is not owned")
 
     # The ordinary scorer owns a single Stone's bonus and rank exclusion.
-    # Multiple Stones and Boss/Joker interactions require separate parity.
+    # Requirement-only Bosses share that scorer. Other Boss and Joker
+    # interactions and multiple Stones require separate parity.
     allow_single_stone = (
-        run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
+        (
+            run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
+            or _boss_name(run.public) in REQUIREMENT_ONLY_BOSS_NAMES
+        )
         and not run.public.jokers
         and sum(card.is_stone for card in order) == 1
     )
