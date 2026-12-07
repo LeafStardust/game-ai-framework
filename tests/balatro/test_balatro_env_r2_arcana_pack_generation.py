@@ -303,3 +303,41 @@ def test_arcana_targeted_spectral_on_first_and_shifted_second_pick(index, center
     else:
         assert len(closed.draw_pile) == 54
         assert all((card.rank, card.suit) == (target.rank, target.suit) for card in closed.require_playing_card_order()[-2:])
+
+
+@pytest.mark.parametrize(("center", "enhancement"), [
+    ("c_chariot", "Steel"), ("c_devil", "Gold"), ("c_justice", "Glass"),
+])
+def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(center, enhancement):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+
+    run = pristine_red_white_reset(15)
+    run.draw_pile = run.require_playing_card_order()
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_tower", "c_lovers", "c_moon", center]
+    run.pack_choices_remaining = 1
+    engine = PackTransitionEngine()
+    def pick(option, target):
+        return EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": option, "target_index": target})
+
+    assert pick(0, 0) not in engine.legal_actions(run)
+    target = 0
+    if center == "c_justice":
+        assert pick(3, 0) not in engine.legal_actions(run)
+        append_playing_card_copy(run, run.public.hand[0])
+        target = len(run.public.hand) - 1
+    source = run.public.hand[target]
+    source.seal = "Gold"
+    position = next(i for i, card in enumerate(run.require_playing_card_order()) if card is source)
+    result = engine.step(run, pick(3, target))
+    card = result.require_playing_card_order()[position]
+    assert card.enhancement == enhancement and card.seal == "Gold"
+    assert any(other is card for other in result.draw_pile)
+    assert source.enhancement is None and result.public.phase == "BLIND_SELECT"
+    assert result.consumable_usage_counts == {center: 1}
+    assert result.rng_snapshot() == run.rng_snapshot()

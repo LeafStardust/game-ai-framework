@@ -310,7 +310,7 @@ def _choose_spectral(
 
 def _choose_mega_consumable(run: HeadlessRunState, index: int, target_index: int | None) -> HeadlessRunState:
     from games.balatro.env.consumable_use import (
-        use_arcana_tarot_exact, use_celestial_offer_exact,
+        ARCANA_ENHANCEMENT_TAROTS, use_arcana_enhancement_exact, use_arcana_tarot_exact, use_celestial_offer_exact,
     )
 
     validate_skip_pack_exact(run)
@@ -319,6 +319,8 @@ def _choose_mega_consumable(run: HeadlessRunState, index: int, target_index: int
     center = run.pack_choices[index]
     if run.public.phase == "TAROT_PACK" and center in VANILLA_SPECTRAL_CENTER_ORDER:
         return _choose_spectral(run, index, target_index)
+    if run.public.phase == "TAROT_PACK" and center in ARCANA_ENHANCEMENT_TAROTS:
+        return _finish_pick(use_arcana_enhancement_exact(run, center, target_index), index)
     if target_index is not None:
         raise HeadlessTransitionError("Pack offer does not accept a hand target")
     if run.public.phase == "PLANET_PACK":
@@ -538,8 +540,12 @@ class PackTransitionEngine:
             if can_choose_pack_option_exact(run, index)
         ]
         if run.public.phase in {"SPECTRAL_PACK", "TAROT_PACK"}:
+            from games.balatro.env.consumable_use import ARCANA_ENHANCEMENT_TAROTS
+
             for option, center in enumerate(run.pack_choices):
-                if center in _TARGETED_SPECTRAL_CENTERS:
+                if center in _TARGETED_SPECTRAL_CENTERS or (
+                    run.public.phase == "TAROT_PACK" and center in ARCANA_ENHANCEMENT_TAROTS
+                ):
                     for target in range(len(run.public.hand)):
                         if can_choose_pack_option_exact(run, option, target):
                             actions.append(EnvAction.from_alias(

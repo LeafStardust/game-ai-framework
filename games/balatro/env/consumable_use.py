@@ -9,6 +9,7 @@ from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.card_removal import remove_pack_hand_cards
 from games.balatro.env.card_order import (
+    BASE_DECK_CARD_COUNT,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
@@ -57,7 +58,7 @@ from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
-from games.balatro.tarots import Emperor, Fool, Hermit, HighPriestess, Judgement, Temperance
+from games.balatro.tarots import Chariot, Devil, Emperor, Fool, Hermit, HighPriestess, Judgement, Justice, Temperance
 
 
 _PLANET_KEY_BY_NAME = {
@@ -606,6 +607,47 @@ def _validate_economy_tarot(run: HeadlessRunState, key: str) -> None:
 def _require_judgement_slot(run: HeadlessRunState) -> None:
     if type(run.public.joker_slots) is not int or len(run.public.jokers) >= run.public.joker_slots:
         raise HeadlessTransitionError("Judgement requires a vacant Joker slot")
+
+
+ARCANA_ENHANCEMENT_TAROTS = {
+    "c_chariot": Chariot,
+    "c_devil": Devil,
+    "c_justice": Justice,
+}
+
+
+def use_arcana_enhancement_exact(
+    run: HeadlessRunState, key: str, target_index: int,
+) -> HeadlessRunState:
+    """Apply a verified one-card enhancement within the retained deck lifecycle."""
+    if run.public.phase != "TAROT_PACK" or key not in ARCANA_ENHANCEMENT_TAROTS:
+        raise HeadlessTransitionError("Arcana enhancement is outside the exact boundary")
+    if run.consumable_usage_observed is not True or type(run.generated_center_discovered(key)) is not bool:
+        raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
+    _require_pack_hand_target(run, target_index, "Arcana enhancement")
+    target = run.public.hand[target_index]
+    order = run.require_playing_card_order()
+    if (
+        target.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        or target.edition not in EXACT_PLAYING_CARD_EDITIONS or target.seal not in EXACT_PLAYING_CARD_SEALS
+        or target.permanent_bonus != 0 or target.debuffed or target.forced_selection
+    ):
+        raise HeadlessTransitionError("Arcana enhancement target variant is not exact")
+    if key == "c_justice":
+        original_count = BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
+        if (
+            not has_bounded_base_copy_order(order, run.removed_base_six_suits)
+            or any(card is target for card in order[:original_count])
+        ):
+            raise HeadlessTransitionError("Justice requires an added card with exact Glass removal")
+
+    next_run = run.copy()
+    state = next_run.public
+    ARCANA_ENHANCEMENT_TAROTS[key]().use(
+        ConsumableContext(state=state, cards=[state.hand[target_index]])
+    )
+    _record_tarot_use(next_run, key)
+    return next_run
 
 
 def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
