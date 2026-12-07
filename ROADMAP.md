@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`584d6bf7`.
+`f7700104`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 584d6bf7. GitHub Actions run 47754086825
-  logged 4,256 passed and 1,621 deselected.
+- Last verified implementation: f7700104. GitHub Actions run 47772460840
+  logged 4,259 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,10 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement immediate one-card Tarot enhancements for Mega Arcana, starting
-with The Chariot, Justice, The Devil, and The Tower where the card
-lifecycle is exact. Keep unsupported variants guarded. Keep Charm and
-Meteor entry guarded and training paused.
+Audit Stone rank comparison and lifecycle for The Tower. Keep its Arcana
+pick guarded until the complete admitted path is exact. Scope remains
+Red Deck / White Stake. Higher stakes and training remain on hold.
+
+The Chariot and The Devil apply Steel and Gold to supported targets.
+Justice applies Glass to added cards covered by the existing removal
+owner. Original-card Justice and The Tower remain guarded.
+CI run `47772460840` logged 4,259 passed and 1,621 deselected.
 
 Action v5 supports targeted Omen Globe picks in all five Arcana positions.
 Both picks share Aura, Cryptid, and the seal Spectral effects.
