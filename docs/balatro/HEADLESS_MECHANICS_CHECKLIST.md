@@ -49,6 +49,7 @@ The active task is The Tower's Stone lifecycle.
 
 - [ ] Bonus, Mult, Wild, Glass, Steel, Stone, Gold, and Lucky. Verify application, replacement, scoring, held effects, and creation and removal interactions.
 - [x] Baron and Shoot the Moon ignore held Stone cards' underlying rank, including retriggers.
+- [x] The Mark and The Plant use shared effective face detection. Audited rank-sensitive scoring Jokers ignore Stone's underlying rank.
 - [ ] Finish Stone rank comparison, sorting, and lifecycle for The Tower and pack acquisition.
 - [ ] Finish original-card Glass shatter and downstream deck tracking.
 

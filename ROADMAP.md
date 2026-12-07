@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`0966cc3b`.
+`cbd7db41`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 0966cc3b. GitHub Actions run 47786811600
-  logged 4,260 passed and 1,621 deselected.
+- Last verified implementation: cbd7db41. GitHub Actions run 47789066992
+  logged 4,269 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,11 +94,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Continue The Tower's Stone lifecycle audit at The Mark's face detection
-and the remaining rank-sensitive scoring consumers. Distinguish vanilla
-base rank, effective rank, and nominal sort order. Keep The Tower guarded
-until deal, play, and discard support the admitted path. Scope remains
-Red Deck / White Stake. Higher stakes and training remain on hold.
+Continue The Tower's Stone lifecycle audit at the canonical deal, play,
+and discard boundaries. Verify nominal hand ordering, authoritative
+card identity, and Stone's scoring and discard behavior. Keep The Tower
+guarded until the admitted path is exact. Higher stakes and training
+remain on hold.
+
+The Mark and The Plant share effective face detection, including
+Pareidolia. Rank-sensitive scoring owners now exclude the underlying
+Stone rank. CI run `47789066992` logged 4,269 passed and 1,621 deselected.
 
 Baron and Shoot the Moon now use effective rank for held cards and
 retriggers. A Stone's retained base rank does not activate either Joker.
