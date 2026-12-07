@@ -576,6 +576,11 @@ def _supported_tarot_key(run: HeadlessRunState, index: int) -> str:
             raise HeadlessTransitionError("The Fool requires an exact inventory slot")
         forced_held_consumable_price(run, target)
         return key
+    _validate_economy_tarot(run, key)
+    return key
+
+
+def _validate_economy_tarot(run: HeadlessRunState, key: str) -> None:
     if type(run.public.money) is not int:
         raise HeadlessTransitionError("economy Tarot requires exact money")
     if key == "c_temperance" and any(
@@ -583,7 +588,19 @@ def _supported_tarot_key(run: HeadlessRunState, index: int) -> str:
         for joker in run.public.jokers
     ):
         raise HeadlessTransitionError("Temperance requires exact Joker sell costs")
-    return key
+
+
+def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
+    """Resolve a verified immediate economy Tarot without occupying a held slot."""
+    if key not in _ECONOMY_TAROTS:
+        raise HeadlessTransitionError("Arcana Tarot effect is outside the exact immediate-use boundary")
+    if run.consumable_usage_observed is not True or type(run.generated_center_discovered(key)) is not bool:
+        raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
+    _validate_economy_tarot(run, key)
+    next_run = run.copy()
+    _ECONOMY_TAROTS[key]().use(ConsumableContext(state=next_run.public))
+    _record_tarot_use(next_run, key)
+    return next_run
 
 
 def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
@@ -612,11 +629,15 @@ def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> Headles
                 next_run = generate_high_priestess_planet(next_run)
     else:
         _ECONOMY_TAROTS[key]().use(ConsumableContext(state=next_run.public))
-    _record_consumable_use(next_run, key, "tarot")
-    for joker in next_run.public.jokers:
-        if type(joker) is FortuneTellerJoker:
-            joker.mult = next_run.consumable_usage_totals["tarot"]
+    _record_tarot_use(next_run, key)
     return _restore_consumed_center(next_run, item)
+
+
+def _record_tarot_use(run: HeadlessRunState, key: str) -> None:
+    _record_consumable_use(run, key, "tarot")
+    for joker in run.public.jokers:
+        if type(joker) is FortuneTellerJoker:
+            joker.mult = run.consumable_usage_totals["tarot"]
 
 
 def _use_wraith_exact(run: HeadlessRunState, index: int, item: GeneratedHeldSpectral) -> HeadlessRunState:

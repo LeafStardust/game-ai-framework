@@ -20,7 +20,7 @@ from games.balatro.env.card_order import (
     MAX_DNA_DECK_CARDS,
     has_bounded_base_copy_order,
 )
-from games.balatro.env.consumable_centers import VANILLA_PLANET_CENTER_ORDER, VANILLA_SPECTRAL_CENTER_ORDER
+from games.balatro.env.consumable_centers import VANILLA_PLANET_CENTER_ORDER, VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
 from games.balatro.env.round_zones import (
     draw_retained_spectral_pack_hand,
     require_retained_spectral_pack_zones,
@@ -237,12 +237,17 @@ def validate_skip_pack_exact(run: HeadlessRunState) -> None:
         )
     if not run.pack_choices:
         raise HeadlessTransitionError("SKIP_PACK requires authoritative offered choices")
-    if state.phase == "PLANET_PACK" and (
-        run.pack_return_phase != "BLIND_SELECT" or run.played_pile
-        or (len(run.pack_choices), run.pack_choices_remaining) not in {(5, 2), (4, 1)}
-        or any(key not in (*VANILLA_PLANET_CENTER_ORDER, "c_black_hole") for key in run.pack_choices)
-    ):
-        raise HeadlessTransitionError("Mega Celestial Pack requires an exact blind-choice offer state")
+    if state.phase in {"PLANET_PACK", "TAROT_PACK"}:
+        celestial = state.phase == "PLANET_PACK"
+        centers = (*VANILLA_PLANET_CENTER_ORDER, "c_black_hole") if celestial else (
+            *VANILLA_TAROT_CENTER_ORDER, *VANILLA_SPECTRAL_CENTER_ORDER,
+        )
+        if (
+            run.pack_return_phase != "BLIND_SELECT" or run.played_pile
+            or (len(run.pack_choices), run.pack_choices_remaining) not in {(5, 2), (4, 1)}
+            or any(key not in centers for key in run.pack_choices)
+        ):
+            raise HeadlessTransitionError("Mega consumable pack requires an exact blind-choice offer state")
     if state.phase == "SPECTRAL_PACK":
         require_retained_spectral_pack_zones(run)
         if (
@@ -251,6 +256,8 @@ def validate_skip_pack_exact(run: HeadlessRunState) -> None:
             or run.pack_choices[0] == run.pack_choices[1]
         ):
             raise HeadlessTransitionError("Spectral Pack requires exactly two distinct offers and one pick")
+    elif state.phase == "TAROT_PACK":
+        require_retained_spectral_pack_zones(run)
     elif state.hand:
         raise HeadlessTransitionError("SKIP_PACK does not own nonempty hand-to-deck cleanup")
     if state.shop_active:
@@ -301,13 +308,14 @@ def _choose_spectral(
     return _finish_pick(result, index)
 
 
-def _choose_celestial(run: HeadlessRunState, index: int) -> HeadlessRunState:
-    from games.balatro.env.consumable_use import use_celestial_offer_exact
+def _choose_mega_consumable(run: HeadlessRunState, index: int) -> HeadlessRunState:
+    from games.balatro.env.consumable_use import use_arcana_tarot_exact, use_celestial_offer_exact
 
     validate_skip_pack_exact(run)
     if type(index) is not int or not 0 <= index < len(run.pack_choices):
-        raise HeadlessTransitionError("Celestial Pack option index is out of range")
-    return _finish_pick(use_celestial_offer_exact(run, run.pack_choices[index]), index)
+        raise HeadlessTransitionError("Mega consumable pack option index is out of range")
+    effect = use_celestial_offer_exact if run.public.phase == "PLANET_PACK" else use_arcana_tarot_exact
+    return _finish_pick(effect(run, run.pack_choices[index]), index)
 
 
 def validate_choose_pack_option_exact(
@@ -324,8 +332,8 @@ def validate_choose_pack_option_exact(
         return
     if target_index is not None:
         raise HeadlessTransitionError("Pack phase does not accept a hand target")
-    if state.phase == "PLANET_PACK":
-        _choose_celestial(run, option_index)
+    if state.phase in {"PLANET_PACK", "TAROT_PACK"}:
+        _choose_mega_consumable(run, option_index)
         return
     if state.phase == "STANDARD_PACK":
         _validate_standard_pick(run, option_index)
@@ -418,8 +426,8 @@ def choose_pack_option_exact(
 ) -> HeadlessRunState:
     if isinstance(run, HeadlessRunState) and run.public.phase == "SPECTRAL_PACK":
         return _choose_spectral(run, option_index, target_index)
-    if isinstance(run, HeadlessRunState) and run.public.phase == "PLANET_PACK" and target_index is None:
-        return _choose_celestial(run, option_index)
+    if isinstance(run, HeadlessRunState) and run.public.phase in {"PLANET_PACK", "TAROT_PACK"} and target_index is None:
+        return _choose_mega_consumable(run, option_index)
     validate_choose_pack_option_exact(run, option_index, target_index)
     next_run = run.copy()
     offered = next_run.pack_choices[option_index]
@@ -500,7 +508,7 @@ def skip_pack_exact(run: HeadlessRunState) -> HeadlessRunState:
 
 
 def _close_pack(next_run: HeadlessRunState) -> HeadlessRunState:
-    if next_run.public.phase == "SPECTRAL_PACK":
+    if next_run.public.phase in {"SPECTRAL_PACK", "TAROT_PACK"}:
         next_run = return_retained_spectral_pack_hand(next_run)
     next_run.public.phase = next_run.pack_return_phase
     next_run.public.shop_active = next_run.pack_return_phase == "SHOP"
