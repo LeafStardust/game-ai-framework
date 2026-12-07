@@ -21,7 +21,9 @@ from games.balatro.hand_evaluator import HandEvaluator
 from games.balatro.jokers.shortcut import ShortcutJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
+from games.balatro.jokers.photograph import PhotographJoker
 from games.balatro.jokers.raised_fist import RaisedFistJoker
+from games.balatro.jokers.scary_face import ScaryFaceJoker
 from games.balatro.jokers.splash import SplashJoker
 from games.balatro.scoring import BalatroScorer
 from games.balatro.state import BalatroState
@@ -298,6 +300,32 @@ def test_env_r4_splash_scores_the_kicker_and_keeps_stone_bonus_once(splash, scor
 
     assert result.public.last_played_hand == PokerHand.HIGH_CARD.value
     assert result.public.score == score
+
+
+@pytest.mark.parametrize(
+    ("joker_type", "center", "face_score"),
+    [(PhotographJoker, "j_photograph", 130), (ScaryFaceJoker, "j_scary_face", 95)],
+)
+def test_env_r4_face_scoring_jokers_exclude_stone_base_rank(joker_type, center, face_score):
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    joker = joker_type()
+    joker.center = center
+    run.public.jokers = [joker]
+    order = run.require_playing_card_order()
+    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    stone = next(card for card in order if _card_signature(card) == ("K", "Hearts"))
+    stone.enhancement = "Stone"
+    dealt = deal_supported_round_start(run)
+    stone_index = next(index for index, card in enumerate(dealt.public.hand) if card.is_stone)
+    queen_index = next(index for index, card in enumerate(dealt.public.hand) if card.rank == "Q")
+
+    stone_only = apply_supported_ordinary_play(dealt, (stone_index,))
+    with_queen = apply_supported_ordinary_play(dealt, (queen_index, stone_index))
+
+    assert stone_only.public.score == 55
+    assert with_queen.public.score == face_score
 
 
 def _dealt_glass_run(seed, *, boss=False):
