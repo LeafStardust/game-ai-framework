@@ -104,8 +104,12 @@ The Wall, and Violet Vessel. CI run 47797073949 logged 4,274 passed and
 The base Joker adds +4 Mult with a single Stone (CI run 47800066434,
 4,275 passed and 1,621 deselected). Raised Fist skips the held Stone and
 selects the next eligible card (CI run 47800703122, 4,276 passed and
-1,621 deselected). Continue with Splash, which scores the whole played
-hand, and the remaining Joker callbacks and Boss Play boundaries.
+1,621 deselected). Candidate 7cba6f72 admits Splash with a single Stone.
+Its regression compares High Card scoring with and without Splash, including
+a non-scoring kicker and the Stone's +50 Chips. Review
+[CI run 47803180536](https://github.com/LeafStardust/game-ai-framework/actions/runs/47803180536)
+before marking Splash verified. Continue with the remaining Joker callbacks
+and Boss Play boundaries.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
