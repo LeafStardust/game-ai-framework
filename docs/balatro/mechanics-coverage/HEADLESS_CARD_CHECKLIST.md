@@ -171,6 +171,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [ ] Held multiplier, retriggers, and effect order.
 - **Stone**
   - [x] Deal ordering, draw, discard identity, and single-Stone Play without Jokers in Small/Big Blinds, The Wall, and Violet Vessel.
+  - [x] Base Joker +4 Mult and Raised Fist's held-card selection with one Stone.
   - [ ] Remaining Boss and Joker interactions and multiple-Stone Play.
 - **Gold**
   - [ ] Held round-end payout and callback order.

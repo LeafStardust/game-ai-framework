@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`7dd88a93`.
+`51cc820a`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 7dd88a93. GitHub Actions run 47797073949
-  logged 4,274 passed and 1,621 deselected.
+- Last verified implementation: 51cc820a. GitHub Actions run 47800703122
+  logged 4,276 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -101,12 +101,11 @@ identity. With one Stone and no Jokers, Play is verified in Small/Big Blinds,
 The Wall, and Violet Vessel. CI run 47797073949 logged 4,274 passed and
 1,621 deselected.
 
-Candidate e69e3667 adds the base Joker's +4 Mult with a single Stone.
-Review [CI run 47800066434](https://github.com/LeafStardust/game-ai-framework/actions/runs/47800066434)
-before marking this verified. Continue with the remaining Joker callbacks and
-Boss Play boundaries. Candidate 51cc820a adds Raised Fist with a held Stone:
-the Joker excludes the Stone's lower underlying rank and uses the next eligible
-held card. Review [CI run 47800703122](https://github.com/LeafStardust/game-ai-framework/actions/runs/47800703122).
+The base Joker adds +4 Mult with a single Stone (CI run 47800066434,
+4,275 passed and 1,621 deselected). Raised Fist skips the held Stone and
+selects the next eligible card (CI run 47800703122, 4,276 passed and
+1,621 deselected). Continue with Splash, which scores the whole played
+hand, and the remaining Joker callbacks and Boss Play boundaries.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
