@@ -310,7 +310,7 @@ def _choose_spectral(
 
 def _choose_mega_consumable(run: HeadlessRunState, index: int) -> HeadlessRunState:
     from games.balatro.env.consumable_use import (
-        use_arcana_soul_exact, use_arcana_tarot_exact, use_celestial_offer_exact,
+        use_arcana_tarot_exact, use_celestial_offer_exact,
     )
 
     validate_skip_pack_exact(run)
@@ -319,8 +319,8 @@ def _choose_mega_consumable(run: HeadlessRunState, index: int) -> HeadlessRunSta
     center = run.pack_choices[index]
     if run.public.phase == "PLANET_PACK":
         result = use_celestial_offer_exact(run, center)
-    elif center == "c_soul":
-        result = use_arcana_soul_exact(run)
+    elif center in VANILLA_SPECTRAL_CENTER_ORDER:
+        return _choose_spectral(run, index, None)
     else:
         result = use_arcana_tarot_exact(run, center)
     return _finish_pick(result, index)

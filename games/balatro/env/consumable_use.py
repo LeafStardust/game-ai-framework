@@ -23,7 +23,7 @@ from games.balatro.env.joker_removal import (
 from games.balatro.env.deal import _card_original_suit_nominal, retain_original_suit_nominals
 from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_playing_card_copy
 from games.balatro.env.round_zones import require_retained_spectral_pack_zones
-from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
+from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
 from games.balatro.env.shop_generation import edition_from_roll
 from games.balatro.env.shop_pricing import vanilla_card_cost, vanilla_card_sell_cost
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
@@ -157,16 +157,24 @@ def _require_pack_spectral_offer(
     run: HeadlessRunState, option_index: int, key: str, name: str,
 ) -> None:
     state = run.public
+    shape = (len(run.pack_choices), run.pack_choices_remaining)
+    if state.phase == "TAROT_PACK":
+        valid_shape = shape in {(5, 2), (4, 1)}
+        centers = (*VANILLA_TAROT_CENTER_ORDER, *VANILLA_SPECTRAL_CENTER_ORDER)
+    else:
+        valid_shape = (
+            state.phase == "SPECTRAL_PACK" and shape == (2, 1)
+            and run.pack_choices[0] != run.pack_choices[1]
+        )
+        centers = VANILLA_SPECTRAL_CENTER_ORDER
     if (
-        state.phase != "SPECTRAL_PACK" or run.pack_return_phase != "BLIND_SELECT"
+        not valid_shape or run.pack_return_phase != "BLIND_SELECT" or state.shop_active
         or state.deck_name != "RED" or state.stake_name != "WHITE" or run.played_pile
-        or run.pack_choices_remaining != 1 or len(run.pack_choices) != 2
-        or any(center not in VANILLA_SPECTRAL_CENTER_ORDER for center in run.pack_choices)
-        or run.pack_choices[0] == run.pack_choices[1]
-        or type(option_index) is not int or not 0 <= option_index < 2
-        or run.pack_choices[option_index] != key
+        or any(center not in centers for center in run.pack_choices)
+        or type(option_index) is not int or not 0 <= option_index < len(run.pack_choices)
+        or key not in VANILLA_SPECTRAL_CENTER_ORDER or run.pack_choices[option_index] != key
     ):
-        raise HeadlessTransitionError(f"{name} requires an exact Ethereal pack offer")
+        raise HeadlessTransitionError(f"{name} requires an exact Ethereal pack offer or Arcana Spectral offer")
     discovered = run.generated_center_discovered(key)
     if (
         run.consumable_usage_observed is not True
@@ -177,6 +185,8 @@ def _require_pack_spectral_offer(
 
 
 def _require_pack_hand_target(run: HeadlessRunState, target_index: int, name: str) -> None:
+    if run.public.phase != "SPECTRAL_PACK":
+        raise HeadlessTransitionError("Targeted Arcana Spectrals are unavailable")
     require_retained_spectral_pack_zones(run)
     hand = run.public.hand
     if (
@@ -681,18 +691,6 @@ def use_pack_wraith_exact(run: HeadlessRunState, option_index: int) -> HeadlessR
 def use_pack_soul_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
     """Apply The Soul's immediate Legendary acquisition."""
     _require_pack_spectral_offer(run, option_index, "c_soul", "The Soul")
-    return _apply_soul_effect(run)
-
-
-def use_arcana_soul_exact(run: HeadlessRunState) -> HeadlessRunState:
-    """Resolve The Soul after the Mega Arcana transition validates its offer."""
-    discovered = run.generated_center_discovered("c_soul")
-    if (
-        run.consumable_usage_observed is not True or type(discovered) is not bool
-        or run.tag_profile_state is None
-        or discovered != ("c_soul" in run.tag_profile_state.discovered_center_keys)
-    ):
-        raise HeadlessTransitionError("The Soul requires authoritative usage and discovery")
     return _apply_soul_effect(run)
 
 

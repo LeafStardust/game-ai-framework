@@ -207,3 +207,41 @@ def test_arcana_soul_shares_legendary_effect_on_either_pick(second_pick):
     assert result.public.phase == ("BLIND_SELECT" if second_pick else "TAROT_PACK")
     run.public.joker_slots = 0
     assert pick not in engine.legal_actions(run)
+
+
+@pytest.mark.parametrize("first", ["c_black_hole", "c_immolate"])
+def test_omen_globe_untargeted_spectrals_work_on_both_picks(first):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+
+    run = pristine_red_white_reset(15)
+    run.public.ante = 2
+    run.public.vouchers = ["v_omen_globe"]
+    run.draw_pile = run.require_playing_card_order()
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    second = "c_immolate" if first == "c_black_hole" else "c_black_hole"
+    run.pack_choices = [first, "c_aura", second, "c_lovers", "c_moon"]
+    run.pack_choices_remaining = 2
+    engine = PackTransitionEngine()
+    first_pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
+    second_pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1})
+
+    partial = engine.step(run, first_pick)
+    assert partial.public.phase == "TAROT_PACK"
+    assert partial.pack_choices == ["c_aura", second, "c_lovers", "c_moon"]
+    assert len(partial.public.hand) == (8 if first == "c_black_hole" else 3)
+    assert first_pick not in engine.legal_actions(partial)
+    targeted = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0})
+    assert targeted not in engine.legal_actions(partial)
+
+    closed = engine.step(partial, second_pick)
+    assert closed.public.phase == "BLIND_SELECT"
+    assert not closed.public.hand
+    assert len(closed.draw_pile) == 47
+    assert set(closed.public.hand_levels.values()) == {2}
+    assert closed.public.money == run.public.money + 20
+    assert closed.consumable_usage_counts == {"c_black_hole": 1, "c_immolate": 1}
+    assert len(run.public.hand) == 8
