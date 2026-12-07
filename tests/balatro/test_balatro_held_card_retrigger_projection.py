@@ -161,3 +161,17 @@ def test_debuffed_held_card_does_not_trigger_mime_or_on_held_jokers():
     assert transition.distribution.minimum == 15
     assert transition.distribution.maximum == 15
     assert transition.joker_projection_complete is True
+
+
+def test_held_stones_do_not_trigger_baron_or_shoot_the_moon_on_retriggers():
+    played = BalatroCard("2", "Clubs")
+    king = BalatroCard("K", "Spades", enhancement="Stone", seal="Red")
+    queen = BalatroCard("Q", "Hearts", enhancement="Stone", seal="Red")
+    state = _state([played, king, queen], [BaronJoker(), ShootTheMoonJoker(), MimeJoker()])
+
+    transition = VisibleCardScoreOutcomeModel().project_transition(
+        PokerHand.HIGH_CARD, state, [played],
+    )
+
+    assert transition.distribution.minimum == transition.distribution.maximum == 7
+    assert transition.joker_projection_complete is True
