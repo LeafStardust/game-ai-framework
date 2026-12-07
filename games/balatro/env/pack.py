@@ -308,7 +308,7 @@ def _choose_spectral(
     return _finish_pick(result, index)
 
 
-def _choose_mega_consumable(run: HeadlessRunState, index: int) -> HeadlessRunState:
+def _choose_mega_consumable(run: HeadlessRunState, index: int, target_index: int | None) -> HeadlessRunState:
     from games.balatro.env.consumable_use import (
         use_arcana_tarot_exact, use_celestial_offer_exact,
     )
@@ -317,10 +317,12 @@ def _choose_mega_consumable(run: HeadlessRunState, index: int) -> HeadlessRunSta
     if type(index) is not int or not 0 <= index < len(run.pack_choices):
         raise HeadlessTransitionError("Mega consumable pack option index is out of range")
     center = run.pack_choices[index]
+    if run.public.phase == "TAROT_PACK" and center in VANILLA_SPECTRAL_CENTER_ORDER:
+        return _choose_spectral(run, index, target_index)
+    if target_index is not None:
+        raise HeadlessTransitionError("Pack offer does not accept a hand target")
     if run.public.phase == "PLANET_PACK":
         result = use_celestial_offer_exact(run, center)
-    elif center in VANILLA_SPECTRAL_CENTER_ORDER:
-        return _choose_spectral(run, index, None)
     else:
         result = use_arcana_tarot_exact(run, center)
     return _finish_pick(result, index)
@@ -338,11 +340,11 @@ def validate_choose_pack_option_exact(
     if state.phase == "SPECTRAL_PACK":
         _choose_spectral(run, option_index, target_index)
         return
+    if state.phase in {"PLANET_PACK", "TAROT_PACK"}:
+        _choose_mega_consumable(run, option_index, target_index)
+        return
     if target_index is not None:
         raise HeadlessTransitionError("Pack phase does not accept a hand target")
-    if state.phase in {"PLANET_PACK", "TAROT_PACK"}:
-        _choose_mega_consumable(run, option_index)
-        return
     if state.phase == "STANDARD_PACK":
         _validate_standard_pick(run, option_index)
         return
@@ -434,8 +436,8 @@ def choose_pack_option_exact(
 ) -> HeadlessRunState:
     if isinstance(run, HeadlessRunState) and run.public.phase == "SPECTRAL_PACK":
         return _choose_spectral(run, option_index, target_index)
-    if isinstance(run, HeadlessRunState) and run.public.phase in {"PLANET_PACK", "TAROT_PACK"} and target_index is None:
-        return _choose_mega_consumable(run, option_index)
+    if isinstance(run, HeadlessRunState) and run.public.phase in {"PLANET_PACK", "TAROT_PACK"}:
+        return _choose_mega_consumable(run, option_index, target_index)
     validate_choose_pack_option_exact(run, option_index, target_index)
     next_run = run.copy()
     offered = next_run.pack_choices[option_index]
@@ -535,7 +537,7 @@ class PackTransitionEngine:
             for index in range(len(run.pack_choices))
             if can_choose_pack_option_exact(run, index)
         ]
-        if run.public.phase == "SPECTRAL_PACK":
+        if run.public.phase in {"SPECTRAL_PACK", "TAROT_PACK"}:
             for option, center in enumerate(run.pack_choices):
                 if center in _TARGETED_SPECTRAL_CENTERS:
                     for target in range(len(run.public.hand)):

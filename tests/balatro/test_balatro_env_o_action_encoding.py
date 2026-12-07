@@ -20,7 +20,7 @@ from games.balatro.state import BalatroState
 
 def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert PUBLIC_ACTION_SCHEMA.version == PUBLIC_ACTION_VERSION
-    assert PUBLIC_ACTION_SCHEMA.shape == (74,)
+    assert PUBLIC_ACTION_SCHEMA.shape == (140,)
     assert [(slot.index, slot.alias, slot.params) for slot in PUBLIC_ACTION_SCHEMA.slots[:4]] == [
         (0, "END_SHOP", ()),
         (1, "BUY_JOKER", (("slot", 0),)),
@@ -34,7 +34,7 @@ def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     ] == [4, 27, 28]
     fifth = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 4})
     assert action_index(fifth) == 29
-    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 44
+    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 110
 
 
 def test_env_o_action_indices_round_trip_parameterized_slots():
@@ -131,6 +131,8 @@ def test_env_o_targeted_pack_choices_append_after_existing_actions():
     last = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1, "target_index": 21})
     assert (action_index(first), action_index(last)) == (30, 73)
     assert action_from_index(73) == last
+    final = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 4, "target_index": 21})
+    assert action_index(final) == 139
     invalid = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": False})
     with pytest.raises(PublicActionEncodingError, match="outside the versioned schema"):
         action_index(invalid)

@@ -69,7 +69,7 @@ def test_env_ppo_model_initialization_is_seeded_and_contract_shaped():
     assert (ADAM_BETA1, ADAM_BETA2, ADAM_EPSILON) == (0.9, 0.999, 1e-8)
     assert first.parameters["w1"].shape == (3455, 512)
     assert first.parameters["w2"].shape == (512, 256)
-    assert first.parameters["policy_w"].shape == (256, 74)
+    assert first.parameters["policy_w"].shape == (256, 140)
     assert first.parameters["value_w"].shape == (256, 1)
 
 

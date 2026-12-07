@@ -185,8 +185,6 @@ def _require_pack_spectral_offer(
 
 
 def _require_pack_hand_target(run: HeadlessRunState, target_index: int, name: str) -> None:
-    if run.public.phase != "SPECTRAL_PACK":
-        raise HeadlessTransitionError("Targeted Arcana Spectrals are unavailable")
     require_retained_spectral_pack_zones(run)
     hand = run.public.hand
     if (

@@ -235,7 +235,7 @@ def test_omen_globe_untargeted_spectrals_work_on_both_picks(first):
     assert len(partial.public.hand) == (8 if first == "c_black_hole" else 3)
     assert first_pick not in engine.legal_actions(partial)
     targeted = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0})
-    assert targeted not in engine.legal_actions(partial)
+    assert targeted in engine.legal_actions(partial)
 
     closed = engine.step(partial, second_pick)
     assert closed.public.phase == "BLIND_SELECT"
@@ -245,3 +245,61 @@ def test_omen_globe_untargeted_spectrals_work_on_both_picks(first):
     assert closed.public.money == run.public.money + 20
     assert closed.consumable_usage_counts == {"c_black_hole": 1, "c_immolate": 1}
     assert len(run.public.hand) == 8
+
+
+@pytest.mark.parametrize(("index", "center", "seal"), [
+    (0, "c_talisman", "Gold"),
+    (1, "c_deja_vu", "Red"),
+    (2, "c_medium", "Purple"),
+    (3, "c_trance", "Blue"),
+    (4, "c_aura", None),
+    (4, "c_cryptid", None),
+])
+def test_arcana_targeted_spectral_on_first_and_shifted_second_pick(index, center, seal):
+    from games.balatro.env.action_encoding import action_index
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+
+    run = pristine_red_white_reset(15)
+    run.public.ante = 2
+    run.public.vouchers = ["v_omen_globe"]
+    run.draw_pile = run.require_playing_card_order()
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_hermit", "c_magician", "c_moon", "c_lovers"]
+    run.pack_choices.insert(index, center)
+    run.pack_choices_remaining = 2
+    engine = PackTransitionEngine()
+    pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": index, "target_index": 2})
+    assert action_index(pick) == 30 + index * 22 + 2
+    assert pick in engine.legal_actions(run)
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": index}) not in engine.legal_actions(run)
+    if center == "c_aura":
+        run.public.hand[0].edition = "Foil"
+        assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": index, "target_index": 0}) not in engine.legal_actions(run)
+
+    partial = engine.step(run, pick)
+    assert partial.pack_choices_remaining == 1
+    assert partial.consumable_usage_counts == {center: 1}
+
+    hermit_index = run.pack_choices.index("c_hermit")
+    after_hermit = engine.step(run, EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": hermit_index}))
+    shifted = index - int(hermit_index < index)
+    second_pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": shifted, "target_index": 2})
+    assert second_pick in engine.legal_actions(after_hermit)
+    order = after_hermit.require_playing_card_order()
+    position = next(i for i, card in enumerate(order) if card is after_hermit.public.hand[2])
+    closed = engine.step(after_hermit, second_pick)
+    target = closed.require_playing_card_order()[position]
+    assert closed.public.phase == "BLIND_SELECT"
+    assert not closed.public.hand and closed.pack_choices_remaining == 0
+    assert closed.consumable_usage_counts == {"c_hermit": 1, center: 1}
+    if seal:
+        assert target.seal == seal
+    elif center == "c_aura":
+        assert target.edition in {"Foil", "Holographic", "Polychrome"}
+    else:
+        assert len(closed.draw_pile) == 54
+        assert all((card.rank, card.suit) == (target.rank, target.suit) for card in closed.require_playing_card_order()[-2:])

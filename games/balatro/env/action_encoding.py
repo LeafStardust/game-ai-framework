@@ -19,9 +19,9 @@ from games.balatro.env.observation_encoding import (
 from games.balatro.env_contract import training_action_contracts
 
 
-PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v4"
+PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v5"
 MAX_PACK_CHOICES = 5
-MAX_TARGETED_PACK_CHOICES = 2
+MAX_TARGETED_PACK_CHOICES = MAX_PACK_CHOICES
 _LEGACY_PACK_CHOICES = 4
 
 
