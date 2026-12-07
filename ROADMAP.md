@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`2ef677c7`.
+`091e8cb5`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 2ef677c7. GitHub Actions run 47651468856
-  logged 4,237 passed and 1,621 deselected.
+- Last verified implementation: 091e8cb5. GitHub Actions run 47678902711
+  logged 4,240 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,9 +94,13 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement public observation for ordered Mega Arcana offers, including
-The Soul and Omen Globe Spectrals, and the remaining pick after the first
-selection. Keep Charm and Meteor entry guarded and training paused.
+Implement guarded immediate untargeted Tarot picks for Mega Arcana.
+Reuse exact held effects and verify usage, held inventory, and the second
+pick. Keep Charm and Meteor entry guarded and training paused.
+
+Observation v15 exposes ordered Mega Arcana offers and remaining picks,
+including The Soul and Omen Globe Spectrals. CI run `47678902711`
+logged 4,240 passed and 1,621 deselected.
 
 Mega Arcana generation is verified for five seeded offers, including
 held-card suppression, The Soul, and Omen Globe.
