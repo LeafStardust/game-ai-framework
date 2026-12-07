@@ -22,4 +22,4 @@ for parity.
 The agent's [action contract](../../games/balatro/env_contract.py) and
 [public observation](../../games/balatro/env/observation_encoding.py) are
 independent gates. A mechanic can be represented in game state while still
-having no legal agent action. Treat rows without item-level evidence as open. See the [mechanics checklist](HEADLESS_MECHANICS_CHECKLIST.md) for remaining work. Mega Arcana supports The Chariot and The Devil on admitted targets and Justice on added cards. The Tower remains guarded.
+having no legal agent action. Treat rows without item-level evidence as open. See the [mechanics checklist](HEADLESS_MECHANICS_CHECKLIST.md) for remaining work. Mega Arcana supports The Chariot and The Devil on admitted targets and Justice on added cards. The Tower remains guarded. Baron and Shoot the Moon ignore the underlying rank of held Stone cards, including retriggers.

@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`f7700104`.
+`0966cc3b`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: f7700104. GitHub Actions run 47772460840
-  logged 4,259 passed and 1,621 deselected.
+- Last verified implementation: 0966cc3b. GitHub Actions run 47786811600
+  logged 4,260 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,9 +94,17 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Audit Stone rank comparison and lifecycle for The Tower. Keep its Arcana
-pick guarded until the complete admitted path is exact. Scope remains
+Continue The Tower's Stone lifecycle audit at The Mark's face detection
+and the remaining rank-sensitive scoring consumers. Distinguish vanilla
+base rank, effective rank, and nominal sort order. Keep The Tower guarded
+until deal, play, and discard support the admitted path. Scope remains
 Red Deck / White Stake. Higher stakes and training remain on hold.
+
+Baron and Shoot the Moon now use effective rank for held cards and
+retriggers. A Stone's retained base rank does not activate either Joker.
+Vanilla Stone get_id draws a negative value from global Lua RNG. The
+headless comparison owner must preserve effective behavior within its
+admitted boundary. CI run `47786811600` logged 4,260 passed and 1,621 deselected.
 
 The Chariot and The Devil apply Steel and Gold to supported targets.
 Justice applies Glass to added cards covered by the existing removal
