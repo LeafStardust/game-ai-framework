@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`091e8cb5`.
+`6ba23829`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 091e8cb5. GitHub Actions run 47678902711
-  logged 4,240 passed and 1,621 deselected.
+- Last verified implementation: 6ba23829. GitHub Actions run 47731830790
+  logged 4,241 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,9 +94,13 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Implement guarded immediate untargeted Tarot picks for Mega Arcana.
-Reuse exact held effects and verify usage, held inventory, and the second
-pick. Keep Charm and Meteor entry guarded and training paused.
+Extend guarded immediate Arcana picks to The Fool, The Emperor, and The
+High Priestess. Verify free held capacity and suppression of visible pack
+offers during generation. Keep Charm and Meteor entry guarded and training paused.
+
+The Hermit and Temperance share the held economy effects and Tarot history.
+Both picks and the temporary hand return are verified.
+CI run `47731830790` logged 4,241 passed and 1,621 deselected.
 
 Observation v15 exposes ordered Mega Arcana offers and remaining picks,
 including The Soul and Omen Globe Spectrals. CI run `47678902711`
