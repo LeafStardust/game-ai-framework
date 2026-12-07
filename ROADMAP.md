@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`6ba23829`.
+`4cc58fc0`.
 
 ## Objective
 
@@ -75,8 +75,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 6ba23829. GitHub Actions run 47731830790
-  logged 4,241 passed and 1,621 deselected.
+- Last verified implementation: 4cc58fc0. GitHub Actions run 47734089147
+  logged 4,244 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -94,9 +94,14 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 Use the [headless mechanics inventory](docs/balatro/HEADLESS_MECHANICS_COVERAGE.md)
 to track supported boundaries and open item-level audits.
 
-Extend guarded immediate Arcana picks to The Fool, The Emperor, and The
-High Priestess. Verify free held capacity and suppression of visible pack
-offers during generation. Keep Charm and Meteor entry guarded and training paused.
+Implement guarded immediate Judgement picks for Mega Arcana using the
+canonical generated Joker acquisition path. Verify vacancy and supported
+results on either pick. Keep Charm and Meteor entry guarded and training paused.
+
+The Fool, The Emperor, and The High Priestess now use free held capacity
+from Arcana picks. Random generation excludes visible pack offers, and
+The Fool retains its forced-key behavior.
+CI run `47734089147` logged 4,244 passed and 1,621 deselected.
 
 The Hermit and Temperance share the held economy effects and Tarot history.
 Both picks and the temporary hand return are verified.
