@@ -108,7 +108,11 @@ selects the next eligible card (CI run 47800703122, 4,276 passed and
 Its regression compares High Card scoring with and without Splash, including
 a non-scoring kicker and the Stone's +50 Chips. Review
 [CI run 47803180536](https://github.com/LeafStardust/game-ai-framework/actions/runs/47803180536)
-before marking Splash verified. Continue with the remaining Joker callbacks
+before marking Splash verified. Candidate 5337ab1d admits Photograph and
+Scary Face with a single Stone. Their regressions check Stone-only scoring
+and a hand with a real face card. Review
+[CI run 47803900881](https://github.com/LeafStardust/game-ai-framework/actions/runs/47803900881)
+before marking these verified. Continue with the remaining Joker callbacks
 and Boss Play boundaries.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
