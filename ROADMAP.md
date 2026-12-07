@@ -101,7 +101,10 @@ identity. With one Stone and no Jokers, Play is verified in Small/Big Blinds,
 The Wall, and Violet Vessel. CI run 47797073949 logged 4,274 passed and
 1,621 deselected.
 
-Next audit Stone with Joker callbacks and the remaining Boss Play boundaries.
+Candidate e69e3667 adds the base Joker's +4 Mult with a single Stone.
+Review [CI run 47800066434](https://github.com/LeafStardust/game-ai-framework/actions/runs/47800066434)
+before marking this verified. Continue with the remaining Joker callbacks and
+Boss Play boundaries.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
