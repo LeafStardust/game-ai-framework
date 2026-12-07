@@ -20,6 +20,10 @@ from games.balatro.hand import PokerHand
 from games.balatro.hand_evaluator import HandEvaluator
 from games.balatro.jokers.shortcut import ShortcutJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
+from games.balatro.jokers.even_steven import EvenStevenJoker
+from games.balatro.jokers.fibonacci import FibonacciJoker
+from games.balatro.jokers.odd_todd import OddToddJoker
+from games.balatro.jokers.scholar import ScholarJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.photograph import PhotographJoker
 from games.balatro.jokers.raised_fist import RaisedFistJoker
@@ -326,6 +330,42 @@ def test_env_r4_face_scoring_jokers_exclude_stone_base_rank(joker_type, center, 
 
     assert stone_only.public.score == 55
     assert with_queen.public.score == face_score
+
+
+@pytest.mark.parametrize(
+    ("joker_type", "center", "identity", "ordinary_score"),
+    [
+        (EvenStevenJoker, "j_even_steven", ("4", "Clubs"), 45),
+        (FibonacciJoker, "j_fibonacci", ("5", "Clubs"), 90),
+        (OddToddJoker, "j_odd_todd", ("9", "Clubs"), 45),
+        (ScholarJoker, "j_scholar", ("A", "Hearts"), 180),
+    ],
+)
+def test_env_r4_rank_scoring_jokers_exclude_stone_base_rank(
+    joker_type, center, identity, ordinary_score,
+):
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    joker = joker_type()
+    joker.center = center
+    run.public.jokers = [joker]
+    order = run.require_playing_card_order()
+    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    card = next(card for card in order if _card_signature(card) == identity)
+    ordinary = deal_supported_round_start(run)
+    card.enhancement = "Stone"
+    stone = deal_supported_round_start(run)
+
+    def play_target(dealt):
+        index = next(
+            index for index, card in enumerate(dealt.public.hand)
+            if _card_signature(card) == identity
+        )
+        return apply_supported_ordinary_play(dealt, (index,))
+
+    assert play_target(ordinary).public.score == ordinary_score
+    assert play_target(stone).public.score == 55
 
 
 def _dealt_glass_run(seed, *, boss=False):

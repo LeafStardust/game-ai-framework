@@ -72,6 +72,10 @@ from games.balatro.jokers.seance import SeanceJoker
 from games.balatro.jokers.splash import SplashJoker
 from games.balatro.jokers.midas_mask import MidasMaskJoker
 from games.balatro.jokers.dna import DNAJoker
+from games.balatro.jokers.even_steven import EvenStevenJoker
+from games.balatro.jokers.fibonacci import FibonacciJoker
+from games.balatro.jokers.odd_todd import OddToddJoker
+from games.balatro.jokers.scholar import ScholarJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.photograph import PhotographJoker
 from games.balatro.jokers.raised_fist import RaisedFistJoker
@@ -162,7 +166,7 @@ def _require_plain_base_cards(
     # The ordinary scorer owns a single Stone's bonus and rank exclusion.
     # Requirement-only Bosses share that scorer. Flat Mult ignores card
     # identity, Raised Fist excludes held Stones, Splash scores every
-    # played card, and Photograph and Scary Face use effective face status.
+    # played card, and the face and rank callbacks use effective card identity.
     allow_single_stone = (
         (
             run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
@@ -170,7 +174,8 @@ def _require_plain_base_cards(
         )
         and all(
             type(joker) in (
-                FlatMultJoker, PhotographJoker, RaisedFistJoker, ScaryFaceJoker, SplashJoker,
+                EvenStevenJoker, FibonacciJoker, FlatMultJoker, OddToddJoker,
+                PhotographJoker, RaisedFistJoker, ScaryFaceJoker, ScholarJoker, SplashJoker,
             )
             for joker in run.public.jokers
         )
