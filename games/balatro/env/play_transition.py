@@ -69,6 +69,7 @@ from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
 from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, generate_held_spectral
 from games.balatro.jokers.seance import SeanceJoker
+from games.balatro.jokers.splash import SplashJoker
 from games.balatro.jokers.midas_mask import MidasMaskJoker
 from games.balatro.jokers.dna import DNAJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
@@ -158,13 +159,17 @@ def _require_plain_base_cards(
 
     # The ordinary scorer owns a single Stone's bonus and rank exclusion.
     # Requirement-only Bosses share that scorer. Flat Mult ignores card
-    # identity and Raised Fist explicitly excludes held Stones.
+    # identity, Raised Fist excludes held Stones, and Splash scores every
+    # played card once per scoring trigger.
     allow_single_stone = (
         (
             run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
             or _boss_name(run.public) in REQUIREMENT_ONLY_BOSS_NAMES
         )
-        and all(type(joker) in (FlatMultJoker, RaisedFistJoker) for joker in run.public.jokers)
+        and all(
+            type(joker) in (FlatMultJoker, RaisedFistJoker, SplashJoker)
+            for joker in run.public.jokers
+        )
         and sum(card.is_stone for card in order) == 1
     )
     for card in order:

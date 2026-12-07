@@ -22,6 +22,7 @@ from games.balatro.jokers.shortcut import ShortcutJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.raised_fist import RaisedFistJoker
+from games.balatro.jokers.splash import SplashJoker
 from games.balatro.scoring import BalatroScorer
 from games.balatro.state import BalatroState
 from games.balatro.consumable import PlanetCard
@@ -269,6 +270,34 @@ def test_env_r4_raised_fist_ignores_the_held_stone_with_lower_base_rank():
     assert result.public.score == 176
     assert result.public.hand[-1].is_stone
     assert result.rng_snapshot() == dealt.rng_snapshot()
+
+
+@pytest.mark.parametrize(("splash", "score"), [(False, 66), (True, 71)])
+def test_env_r4_splash_scores_the_kicker_and_keeps_stone_bonus_once(splash, score):
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    order = run.require_playing_card_order()
+    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    stone_identity = ("K", "Hearts")
+    stone = next(card for card in order if _card_signature(card) == stone_identity)
+    stone.enhancement = "Stone"
+    if splash:
+        joker = SplashJoker()
+        joker.center = "j_splash"
+        run.public.jokers = [joker]
+    dealt = deal_supported_round_start(run)
+    selected = {("A", "Hearts"), ("5", "Clubs"), stone_identity}
+    indices = tuple(
+        index for index, card in enumerate(dealt.public.hand)
+        if _card_signature(card) in selected
+    )
+    assert len(indices) == 3
+
+    result = apply_supported_ordinary_play(dealt, indices)
+
+    assert result.public.last_played_hand == PokerHand.HIGH_CARD.value
+    assert result.public.score == score
 
 
 def _dealt_glass_run(seed, *, boss=False):
