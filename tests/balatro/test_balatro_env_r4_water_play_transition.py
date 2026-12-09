@@ -3,6 +3,7 @@ import pytest
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_start import start_supported_resource_boss
 from games.balatro.env.boss_defeat import defeat_supported_boss
+from games.balatro.env.deal import retain_original_suit_nominals
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.serialization import (
     restore_headless_run_state,
@@ -12,7 +13,7 @@ from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionErr
 from games.balatro.state import BalatroState
 
 
-def _water_run(*, requirement=1):
+def _water_run(*, requirement=1, stone_identity: tuple[str, str] | None = None):
     state = BalatroState()
     state.deck_name = "RED"
     state.stake_name = "WHITE"
@@ -25,9 +26,34 @@ def _water_run(*, requirement=1):
     state.round_reset_hands = 4
     state.round_reset_discards_observed = True
     state.round_reset_discards = 3
-    return start_supported_resource_boss(
-        HeadlessRunState(public=state, seed="R4-WATER")
-    )
+    run = HeadlessRunState(public=state, seed="R4-WATER")
+    if stone_identity is not None:
+        order = run.require_playing_card_order()
+        state.owned_deck = list(order)
+        retain_original_suit_nominals(order, run.removed_base_six_suits)
+        card = next(card for card in order if (card.rank, card.suit) == stone_identity)
+        card.enhancement = "Stone"
+    return start_supported_resource_boss(run)
+
+
+def test_env_r4_water_scores_stone_and_redraws_with_zero_discards():
+    baseline = _water_run()
+    card = baseline.public.hand[0]
+    run = _water_run(requirement=56, stone_identity=(card.rank, card.suit))
+    index = next(index for index, card in enumerate(run.public.hand) if card.is_stone)
+    drawn_identity = (run.draw_pile[-1].rank, run.draw_pile[-1].suit)
+
+    result = apply_supported_ordinary_play(run, (index,))
+
+    assert result.public.score == 55
+    assert result.public.phase == "SELECTING_HAND"
+    assert result.public.hands_remaining == 3
+    assert result.public.discards_remaining == 0
+    assert result.boss_discards_sub == 3
+    assert len(result.public.hand) == run.public.hand_size
+    assert any((card.rank, card.suit) == drawn_identity for card in result.public.hand)
+    assert result.public.discard_pile[-1].is_stone
+    assert result.rng_snapshot() == run.rng_snapshot()
 
 
 def test_env_r4_water_plays_with_zero_discards_and_clears_stored_state_on_defeat():
