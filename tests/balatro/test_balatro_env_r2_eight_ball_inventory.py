@@ -107,6 +107,31 @@ def test_env_r4_eight_ball_rolls_for_scoring_eights_with_room(
     assert "8ball" not in run.rng.nodes
 
 
+def test_env_r4_eight_ball_does_not_roll_for_a_stone_with_base_rank_eight():
+    run = pristine_red_white_reset(5)
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.blind = Blind(BlindType.SMALL, 9999)
+    run.public.hands_remaining = 4
+    run.public.shop_inflation_observed = True
+    baseline = deal_supported_round_start(run)
+    target = baseline.public.hand[3]
+    assert target.rank == "8"
+    joker = EightBallJoker()
+    joker.center = "j_8_ball"
+    run.public.jokers = [joker]
+    card = next(card for card in run.require_playing_card_order()
+                if (card.rank, card.suit) == (target.rank, target.suit))
+    card.enhancement = "Stone"
+    dealt = deal_supported_round_start(run)
+    index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
+
+    result = apply_supported_ordinary_play(dealt, (index,))
+
+    assert result.public.score == 55
+    assert result.public.consumables == []
+    assert result.rng_snapshot() == dealt.rng_snapshot()
+
+
 @pytest.mark.parametrize(
     "card_debuffed, joker_debuffed, attempts",
     [(False, False, 2), (True, False, 0), (False, True, 0)],

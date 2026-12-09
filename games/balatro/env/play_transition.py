@@ -182,7 +182,7 @@ def _require_plain_base_cards(
         )
         and all(
             type(joker) in (
-                EvenStevenJoker, FibonacciJoker, FlatMultJoker, GluttonousJoker,
+                EightBallJoker, EvenStevenJoker, FibonacciJoker, FlatMultJoker, GluttonousJoker,
                 GreedyJoker, LustyJoker, OddToddJoker, PhotographJoker, RaisedFistJoker,
                 ScaryFaceJoker, ScholarJoker, SplashJoker, WrathfulJoker,
             )
