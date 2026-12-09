@@ -25,6 +25,10 @@ from games.balatro.jokers.fibonacci import FibonacciJoker
 from games.balatro.jokers.odd_todd import OddToddJoker
 from games.balatro.jokers.scholar import ScholarJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
+from games.balatro.jokers.gluttonous_joker import GluttonousJoker
+from games.balatro.jokers.greedy_joker import GreedyJoker
+from games.balatro.jokers.lusty_joker import LustyJoker
+from games.balatro.jokers.wrathful_joker import WrathfulJoker
 from games.balatro.jokers.photograph import PhotographJoker
 from games.balatro.jokers.raised_fist import RaisedFistJoker
 from games.balatro.jokers.scary_face import ScaryFaceJoker
@@ -339,9 +343,13 @@ def test_env_r4_face_scoring_jokers_exclude_stone_base_rank(joker_type, center, 
         (FibonacciJoker, "j_fibonacci", ("5", "Clubs"), 90),
         (OddToddJoker, "j_odd_todd", ("9", "Clubs"), 45),
         (ScholarJoker, "j_scholar", ("A", "Hearts"), 180),
+        (GluttonousJoker, "j_gluttenous_joker", ("5", "Clubs"), 40),
+        (GreedyJoker, "j_greedy_joker", ("Q", "Diamonds"), 60),
+        (LustyJoker, "j_lusty_joker", ("A", "Hearts"), 64),
+        (WrathfulJoker, "j_wrathful_joker", ("9", "Spades"), 56),
     ],
 )
-def test_env_r4_rank_scoring_jokers_exclude_stone_base_rank(
+def test_env_r4_rank_and_suit_scoring_jokers_exclude_stone_base_identity(
     joker_type, center, identity, ordinary_score,
 ):
     run = pristine_red_white_reset("TESTSEED")
