@@ -113,10 +113,11 @@ Even Steven, Fibonacci, Odd Todd, and Scholar ignore a Stone's underlying
 rank (CI run 47811452257, 4,284 passed and 1,621 deselected).
 Greedy, Lusty, Wrathful, and Gluttonous Joker ignore a Stone's underlying
 suit (CI run 48252938897, 4,288 passed and 1,621 deselected). Candidate
-464ea2bc verifies that The Psychic counts a Stone toward the five-card play
-requirement. Review [CI run 48255575356](https://github.com/LeafStardust/game-ai-framework/actions/runs/48255575356)
-before marking this Boss interaction verified. Continue the remaining Boss
-and Joker boundaries.
+11c52c3e covers The Psychic counting Stone toward a five-card play and The Flint
+halving the base score before adding Stone's full +50 Chips. It corrects the
+earlier Psychic regression to use the canonical hand identifier. Review
+[CI run 48256176106](https://github.com/LeafStardust/game-ai-framework/actions/runs/48256176106)
+before marking these verified. Continue the remaining Boss and Joker boundaries.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
