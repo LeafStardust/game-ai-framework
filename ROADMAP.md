@@ -112,11 +112,11 @@ Scary Face respond to the scored face card while skipping the Stone
 Even Steven, Fibonacci, Odd Todd, and Scholar ignore a Stone's underlying
 rank (CI run 47811452257, 4,284 passed and 1,621 deselected).
 Greedy, Lusty, Wrathful, and Gluttonous Joker ignore a Stone's underlying
-suit (CI run 48252938897, 4,288 passed and 1,621 deselected). Candidate
-11c52c3e covers The Psychic counting Stone toward a five-card play and The Flint
-halving the base score before adding Stone's full +50 Chips. It corrects the
-earlier Psychic regression to use the canonical hand identifier. Review
-[CI run 48256176106](https://github.com/LeafStardust/game-ai-framework/actions/runs/48256176106)
+suit (CI run 48252938897, 4,288 passed and 1,621 deselected). The Psychic regression selected a Pair while asserting High Card
+(CI run 48256176106, 1 failed, 4,289 passed, 1,621 deselected). Candidate
+b1b29c00 selects four distinct ordinary ranks plus the Stone. The Flint
+regression covers halving the base score before adding the full Stone bonus.
+Review [CI run 48261413329](https://github.com/LeafStardust/game-ai-framework/actions/runs/48261413329)
 before marking these verified. Continue the remaining Boss and Joker boundaries.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
