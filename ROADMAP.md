@@ -111,7 +111,11 @@ Scary Face respond to the scored face card while skipping the Stone
 
 Even Steven, Fibonacci, Odd Todd, and Scholar ignore a Stone's underlying
 rank (CI run 47811452257, 4,284 passed and 1,621 deselected). Next audit the
-four suit-scoring Jokers, then the remaining callbacks and Bosses.
+four suit-scoring Jokers. Candidate 22044c49 admits Greedy, Lusty, Wrathful,
+and Gluttonous Joker with one Stone. Review
+[CI run 48252938897](https://github.com/LeafStardust/game-ai-framework/actions/runs/48252938897)
+before marking the suit callbacks verified. Then audit the remaining callbacks
+and Bosses.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
