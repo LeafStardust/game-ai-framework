@@ -180,6 +180,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] The Water scores one Stone and redraws while discards stay at zero.
   - [x] The Eye and The Mouth enforce hand-type restrictions on Stone-only High Card.
   - [x] Stone survives blind clear, snapshot restore, and cash-out in the permanent deck.
+  - [x] 8 Ball skips the Tarot roll for a Stone with base rank 8.
   - [ ] Remaining Boss and Joker interactions and multiple-Stone Play.
 - **Gold**
   - [ ] Held round-end payout and callback order.
