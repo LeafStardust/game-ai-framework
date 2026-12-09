@@ -1,12 +1,15 @@
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_start import start_supported_start_inert_boss
+from games.balatro.env.deal import retain_original_suit_nominals
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.transition import HeadlessRunState
 from games.balatro.scoring import BalatroScorer
 from games.balatro.state import BalatroState
 
 
-def _arm_run(*, seed="R4-ARM", level=3, requirement=99_999):
+def _arm_run(
+    *, seed="R4-ARM", level=3, requirement=99_999, stone_identity: tuple[str, str] | None = None,
+):
     state = BalatroState()
     state.deck_name = "RED"
     state.stake_name = "WHITE"
@@ -20,9 +23,14 @@ def _arm_run(*, seed="R4-ARM", level=3, requirement=99_999):
     state.round_reset_discards_observed = True
     state.round_reset_discards = 3
     state.hand_levels["HIGH_CARD"] = level
-    return start_supported_start_inert_boss(
-        HeadlessRunState(public=state, seed=seed)
-    )
+    run = HeadlessRunState(public=state, seed=seed)
+    if stone_identity is not None:
+        order = run.require_playing_card_order()
+        state.owned_deck = list(order)
+        retain_original_suit_nominals(order, run.removed_base_six_suits)
+        card = next(card for card in order if (card.rank, card.suit) == stone_identity)
+        card.enhancement = "Stone"
+    return start_supported_start_inert_boss(run)
 
 
 def _high_card_score(card, level):
@@ -43,6 +51,20 @@ def test_env_r4_arm_decrements_level_before_scoring_and_preserves_input():
     assert result.public.phase == "SELECTING_HAND"
     assert run.public.hand_levels["HIGH_CARD"] == 3
     assert run.public.score == 0
+
+
+def test_env_r4_arm_lowers_high_card_before_scoring_stone():
+    baseline = _arm_run()
+    card = baseline.public.hand[0]
+    run = _arm_run(stone_identity=(card.rank, card.suit))
+    index = next(i for i, card in enumerate(run.public.hand) if card.is_stone)
+
+    result = apply_supported_ordinary_play(run, (index,))
+
+    assert result.public.hand_levels["HIGH_CARD"] == 2
+    assert result.public.score == 130
+    assert result.public.discard_pile[-1].is_stone
+    assert run.public.hand_levels["HIGH_CARD"] == 3
 
 
 def test_env_r4_arm_level_one_is_noop_and_scores_ordinary_hand():
