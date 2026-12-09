@@ -123,7 +123,7 @@ def test_env_r4_mark_deals_stone_face_up_and_scores_it():
 
     stone = run.public.hand[index]
     assert stone.facing_observed and not stone.face_down
-    assert public_observation_state(run).hand[index].is_stone
+    assert public_observation_state(run.public).hand[index].is_stone
 
     result = apply_supported_ordinary_play(run, (index,))
 
