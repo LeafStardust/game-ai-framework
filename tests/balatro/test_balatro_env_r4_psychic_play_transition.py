@@ -1,11 +1,11 @@
 from games.balatro.blinds.blind import Blind, BlindType
-from games.balatro.env.deal import deal_supported_round_start
+from games.balatro.env.deal import deal_supported_round_start, retain_original_suit_nominals
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.transition import HeadlessRunState
 from games.balatro.state import BalatroState
 
 
-def _psychic_run(*, seed: str, requirement: int = 9999) -> HeadlessRunState:
+def _psychic_run(*, seed: str, requirement: int = 9999, stone: bool = False) -> HeadlessRunState:
     state = BalatroState()
     state.deck_name = "RED"
     state.stake_name = "WHITE"
@@ -13,7 +13,14 @@ def _psychic_run(*, seed: str, requirement: int = 9999) -> HeadlessRunState:
     state.blind = Blind(BlindType.BOSS, requirement, reward=5)
     state.boss_name = "The Psychic"
     state.hands_remaining = 4
-    return deal_supported_round_start(HeadlessRunState(public=state, seed=seed))
+    run = HeadlessRunState(public=state, seed=seed)
+    if stone:
+        order = run.require_playing_card_order()
+        state.owned_deck = list(order)
+        retain_original_suit_nominals(order, run.removed_base_six_suits)
+        king = next(card for card in order if (card.rank, card.suit) == ("K", "Hearts"))
+        king.enhancement = "Stone"
+    return deal_supported_round_start(run)
 
 
 def test_env_r4_psychic_under_five_card_play_is_legal_and_scores_zero():
@@ -58,3 +65,15 @@ def test_env_r4_cumulative_tag_counters_count_zero_chip_play_and_successful_roun
     assert cleared.public.phase == "ROUND_EVAL"
     assert (cleared.hands_played, cleared.unused_discards) == (6, 7)
     assert (run.hands_played, run.unused_discards) == (4, 5)
+
+def test_env_r4_psychic_counts_stone_toward_five_card_play():
+    run = _psychic_run(seed="TESTSEED", stone=True)
+    stone_index = next(index for index, card in enumerate(run.public.hand) if card.is_stone)
+
+    four_cards = apply_supported_ordinary_play(run, (0, 1, 2, stone_index))
+    five_cards = apply_supported_ordinary_play(run, (0, 1, 2, 3, stone_index))
+
+    assert four_cards.public.score == 0
+    assert five_cards.public.last_played_hand == "High Card"
+    assert five_cards.public.score == 66
+    assert all(result.public.discard_pile[-1].is_stone for result in (four_cards, five_cards))

@@ -175,6 +175,7 @@ def _require_plain_base_cards(
         (
             run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
             or _boss_name(run.public) in REQUIREMENT_ONLY_BOSS_NAMES
+            or _boss_name(run.public) == "The Psychic"
         )
         and all(
             type(joker) in (
