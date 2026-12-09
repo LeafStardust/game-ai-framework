@@ -140,7 +140,7 @@ def apply_plant_face_debuff(run: HeadlessRunState) -> HeadlessRunState:
     """Apply The Plant's exact ``card:is_face(true)`` debuff on the base deck."""
     if run.public.boss_name != "The Plant":
         raise HeadlessTransitionError("Plant debuff requires The Plant boss")
-    _require_exact_base_permanent_cards(run, label="Plant face-card debuff")
+    _require_exact_base_permanent_cards(run, label="Plant face-card debuff", allow_stone=True)
 
     rules = {"all_cards_are_face": _pareidolia_active(run)}
     next_run = run.copy()

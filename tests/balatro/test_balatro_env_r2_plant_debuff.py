@@ -92,6 +92,27 @@ def test_env_r2_plant_cleanup_clears_exact_owned_debuff_pattern_without_zone_or_
     assert result.rng_snapshot() == before_rng
 
 
+@pytest.mark.parametrize("pareidolia", [False, True])
+def test_env_r2_plant_applies_effective_face_debuff_to_stone(pareidolia):
+    run = _run(pareidolia=pareidolia)
+    order = run.require_playing_card_order()
+    king = next(card for card in order if _identity(card) == ("K", "Hearts"))
+    king.enhancement = "Stone"
+
+    active = start_supported_plant(run)
+
+    (stone,) = [card for card in active.require_playing_card_order() if card.is_stone]
+    assert _identity(stone) == ("K", "Hearts")
+    assert stone.debuffed is pareidolia
+    assert sum(card.debuffed for card in active.require_playing_card_order()) == (
+        52 if pareidolia else 11
+    )
+    cleared = clear_plant_face_debuff(active)
+    assert not any(card.debuffed for card in cleared.require_playing_card_order())
+    assert sum(card.is_stone for card in cleared.require_playing_card_order()) == 1
+    assert cleared.rng_snapshot() == active.rng_snapshot()
+
+
 def test_env_r2_plant_start_isolates_input_cards_and_rng():
     run = _run(pareidolia=True)
     before_rng = run.rng_snapshot()
