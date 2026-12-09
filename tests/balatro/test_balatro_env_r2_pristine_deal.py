@@ -46,11 +46,13 @@ def test_env_r2_pristine_round_start_pins_shuffle_tail_draw_and_hand_sort():
     assert result.rng.nodes["nr1"] == 0.8232194488594
 
 
-def test_env_r2_stone_deal_draw_and_discard_keep_order_and_owned_identity():
+@pytest.mark.parametrize("retain_nominals", [False, True])
+def test_env_r2_stone_deal_draw_and_discard_keep_order_and_owned_identity(retain_nominals):
     run = _run()
     ordered = run.require_playing_card_order()
     run.public.owned_deck = list(ordered)
-    retain_original_suit_nominals(ordered, run.removed_base_six_suits)
+    if retain_nominals:
+        retain_original_suit_nominals(ordered, run.removed_base_six_suits)
     stone_identities = {("K", "Hearts"), ("9", "Clubs")}
     for card in ordered:
         if _identity(card) in stone_identities:

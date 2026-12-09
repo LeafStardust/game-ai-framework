@@ -79,7 +79,12 @@ def _can_infer_base_original_suit_nominals(
     return all(
         (
             card.enhancement is None
-            or (allow_modifiers and card.enhancement in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS)
+            or (
+                allow_modifiers
+                # Stone hides rank and suit for scoring while retaining both
+                # base values for vanilla nominal ordering.
+                and (card.is_stone or card.enhancement in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS)
+            )
         )
         and (card.edition is None or (allow_modifiers and card.edition in EXACT_PLAYING_CARD_EDITIONS))
         and (card.seal is None or (allow_modifiers and card.seal in EXACT_PLAYING_CARD_SEALS))
