@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`3d70d8f7`.
+`86456831`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 3d70d8f7. GitHub Actions run 48265665594
-  logged 4,293 passed and 1,621 deselected.
+- Last verified implementation: 86456831. GitHub Actions run 48268155496
+  logged 4,295 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -117,8 +117,10 @@ The Psychic counts a Stone toward five cards, and The Flint halves the base
 score before adding Stone's full bonus (CI run 48261413329, 4,290 passed and
 1,621 deselected). The Needle verifies clear and loss with a Stone on its
 only hand (CI run 48264158665, 4,292 passed and 1,621 deselected). The Water preserves zero discards after Stone scores and redraws
-(CI run 48265665594, 4,293 passed and 1,621 deselected). Next verify
-how The Eye and The Mouth apply hand-type restrictions to Stone.
+(CI run 48265665594, 4,293 passed and 1,621 deselected). The Eye and The Mouth apply their
+hand-type restrictions to Stone-only High Card (CI run 48268155496,
+4,295 passed and 1,621 deselected). Next verify The Arm's hand-level
+reduction before the Stone bonus is scored.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
