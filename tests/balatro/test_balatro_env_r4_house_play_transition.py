@@ -10,7 +10,7 @@ from games.balatro.scoring import BalatroScorer
 from games.balatro.state import BalatroState
 
 
-def _house_run(*, seed="R4-HOUSE", requirement=99_999):
+def _house_run(*, seed="R4-HOUSE", requirement=99_999, stone_identity=None):
     state = BalatroState()
     state.deck_name = "RED"
     state.stake_name = "WHITE"
@@ -23,9 +23,14 @@ def _house_run(*, seed="R4-HOUSE", requirement=99_999):
     state.round_reset_hands = 4
     state.round_reset_discards_observed = True
     state.round_reset_discards = 3
-    return start_supported_deterministic_facing_boss(
-        HeadlessRunState(public=state, seed=seed)
-    )
+    run = HeadlessRunState(public=state, seed=seed)
+    if stone_identity is not None:
+        card = next(
+            card for card in run.require_playing_card_order()
+            if (card.rank, card.suit) == stone_identity
+        )
+        card.enhancement = "Stone"
+    return start_supported_deterministic_facing_boss(run)
 
 
 def test_env_r4_house_first_play_reveals_selection_and_draws_replacement_face_up():
@@ -50,6 +55,23 @@ def test_env_r4_house_first_play_reveals_selection_and_draws_replacement_face_up
     )
     assert result.public.discard_pile[-1].face_down is False
     assert result.public.discard_pile[-1].facing_observed is True
+
+
+def test_env_r4_house_masks_stone_until_play():
+    baseline = _house_run()
+    card = baseline.public.hand[0]
+    run = _house_run(stone_identity=(card.rank, card.suit))
+    index = next(i for i, card in enumerate(run.public.hand) if card.is_stone)
+    observation = public_observation_state(run.public)
+    assert run.public.hand[index].face_down
+    assert observation.hand[index].enhancement is None
+
+    result = apply_supported_ordinary_play(run, (index,))
+
+    assert result.public.score == 55
+    assert result.public.discard_pile[-1].is_stone
+    assert not result.public.discard_pile[-1].face_down
+    assert sum(card.face_down for card in result.public.hand) == 7
 
 
 def test_env_r4_house_retained_cards_stay_masked_while_replacement_is_public():
