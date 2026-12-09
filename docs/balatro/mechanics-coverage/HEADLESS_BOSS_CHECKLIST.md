@@ -45,7 +45,8 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
   - [ ] Audit Stone interaction. Previously played card debuff.
 - [ ] **The Plant**
   - [x] Entry and cleanup use Stone's effective face status, including Pareidolia.
-  - [ ] Verify Stone scoring.
+  - [x] Single-Stone Play scores with no Jokers and rejects a corrupted debuff pattern.
+  - [ ] Verify remaining Joker combinations.
 - [ ] **The Psychic**
   - [x] Stone counts toward five played cards.
   - [ ] Audit the remaining lifecycle and modifier combinations.
