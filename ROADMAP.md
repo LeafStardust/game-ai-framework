@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`22044c49`.
+`b1b29c00`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 22044c49. GitHub Actions run 48252938897
-  logged 4,288 passed and 1,621 deselected.
+- Last verified implementation: b1b29c00. GitHub Actions run 48261413329
+  logged 4,290 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -112,12 +112,10 @@ Scary Face respond to the scored face card while skipping the Stone
 Even Steven, Fibonacci, Odd Todd, and Scholar ignore a Stone's underlying
 rank (CI run 47811452257, 4,284 passed and 1,621 deselected).
 Greedy, Lusty, Wrathful, and Gluttonous Joker ignore a Stone's underlying
-suit (CI run 48252938897, 4,288 passed and 1,621 deselected). The Psychic regression selected a Pair while asserting High Card
-(CI run 48256176106, 1 failed, 4,289 passed, 1,621 deselected). Candidate
-b1b29c00 selects four distinct ordinary ranks plus the Stone. The Flint
-regression covers halving the base score before adding the full Stone bonus.
-Review [CI run 48261413329](https://github.com/LeafStardust/game-ai-framework/actions/runs/48261413329)
-before marking these verified. Continue the remaining Boss and Joker boundaries.
+suit (CI run 48252938897, 4,288 passed and 1,621 deselected).
+The Psychic counts a Stone toward five cards, and The Flint halves the base
+score before adding Stone's full bonus (CI run 48261413329, 4,290 passed and
+1,621 deselected). Next verify Stone on The Needle's only available hand.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
