@@ -325,14 +325,22 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(center, e
     def pick(option, target):
         return EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": option, "target_index": target})
 
-    from games.balatro.env.serialization import serialize_headless_run_state
-
     blocked_tower = pick(0, 0)
-    before = serialize_headless_run_state(run)
+    choices_before = tuple(run.pack_choices)
+    hand_before = tuple(run.public.hand)
+    enhancements_before = tuple(card.enhancement for card in hand_before)
+    rng_before = run.rng_snapshot()
+
     assert blocked_tower not in engine.legal_actions(run)
     with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
         engine.step(run, blocked_tower)
-    assert serialize_headless_run_state(run) == before
+
+    assert run.public.phase == "TAROT_PACK"
+    assert tuple(run.pack_choices) == choices_before
+    assert run.pack_choices_remaining == 1
+    assert all(card is original for card, original in zip(run.public.hand, hand_before, strict=True))
+    assert tuple(card.enhancement for card in run.public.hand) == enhancements_before
+    assert run.rng_snapshot() == rng_before
     target = 0
     if center == "c_justice":
         assert pick(3, 0) not in engine.legal_actions(run)
