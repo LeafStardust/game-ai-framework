@@ -376,6 +376,31 @@ def test_env_r4_rank_and_suit_scoring_jokers_exclude_stone_base_identity(
     assert play_target(stone).public.score == 55
 
 
+def test_env_r4_stone_survives_a_blind_clear_and_returns_to_the_owned_deck():
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    run.public.blind.requirement = 55
+    order = run.require_playing_card_order()
+    stone = next(card for card in order if _card_signature(card) == ("K", "Hearts"))
+    stone.enhancement = "Stone"
+    dealt = deal_supported_round_start(run)
+    index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
+
+    cleared = apply_supported_ordinary_play(dealt, (index,))
+    settled = cash_out_baseline_ordinary_blind(cleared)
+
+    assert cleared.public.phase == "ROUND_EVAL"
+    assert cleared.public.score == 55
+    assert cleared.public.discard_pile[-1].is_stone
+    (returned,) = [card for card in settled.public.deck if card.is_stone]
+    assert _card_signature(returned) == ("K", "Hearts")
+    assert any(card is returned for card in settled.require_playing_card_order())
+    assert any(card is returned for card in settled.public.owned_deck)
+    assert not settled.public.discard_pile
+    assert len(settled.public.deck) == 52
+
+
 def _dealt_glass_run(seed, *, boss=False):
     run = pristine_red_white_reset(seed)
     glass = BalatroCard("2", "Hearts", enhancement="Glass", seal="Red")
