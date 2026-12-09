@@ -20,14 +20,16 @@ def apply_before_score_jokers(
     """Apply ordered HAND_PLAYED callbacks on the caller's branch-owned cards."""
     if not active_jokers:
         return {}
+    all_scoring_cards = scorer.scoring_cards(hand, cards, rules=hand_rules)
     context = JokerContext(
         state=state,
         poker_hand=hand,
         cards=list(cards or []),
         trigger="HAND_PLAYED",
         data={
+            "pre_score_scoring_cards": all_scoring_cards,
             "scoring_cards": [
-                card for card in scorer.scoring_cards(hand, cards, rules=hand_rules)
+                card for card in all_scoring_cards
                 if not scorer.is_card_debuffed(card)
             ],
             "final_hand": int(getattr(state, "hands_remaining", 0) or 0) <= 1,
@@ -506,11 +508,13 @@ class BalatroScorer:
         if rules is None:
             rules = hand_rules_for_state(state)
             context_data["hand_rules"] = rules
-        scoring_cards = self.scoring_cards(
-            hand,
-            played_cards,
-            rules=rules,
-        )
+        scoring_cards = context_data.get("pre_score_scoring_cards")
+        if scoring_cards is None:
+            scoring_cards = self.scoring_cards(
+                hand,
+                played_cards,
+                rules=rules,
+            )
         jokers = getattr(state, "jokers", None)
         if jokers:
             green_jokers = [joker for joker in jokers if type(joker) is GreenJoker]

@@ -20,6 +20,8 @@ from games.balatro.hand import PokerHand
 from games.balatro.hand_evaluator import HandEvaluator
 from games.balatro.jokers.shortcut import ShortcutJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
+from games.balatro.jokers.blue_joker import BlueJoker
+from games.balatro.jokers.dna import DNAJoker
 from games.balatro.jokers.even_steven import EvenStevenJoker
 from games.balatro.jokers.fibonacci import FibonacciJoker
 from games.balatro.jokers.odd_todd import OddToddJoker
@@ -27,12 +29,18 @@ from games.balatro.jokers.scholar import ScholarJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.gluttonous_joker import GluttonousJoker
 from games.balatro.jokers.greedy_joker import GreedyJoker
+from games.balatro.jokers.half_joker import HalfJoker
 from games.balatro.jokers.lusty_joker import LustyJoker
+from games.balatro.jokers.midas_mask import MidasMaskJoker
 from games.balatro.jokers.wrathful_joker import WrathfulJoker
 from games.balatro.jokers.photograph import PhotographJoker
 from games.balatro.jokers.raised_fist import RaisedFistJoker
 from games.balatro.jokers.scary_face import ScaryFaceJoker
+from games.balatro.jokers.sixth_sense import SixthSenseJoker
+from games.balatro.jokers.smiley_face import SmileyFaceJoker
 from games.balatro.jokers.splash import SplashJoker
+from games.balatro.jokers.vampire import VampireJoker
+from games.balatro.jokers.walkie_talkie import WalkieTalkieJoker
 from games.balatro.scoring import BalatroScorer
 from games.balatro.state import BalatroState
 from games.balatro.consumable import PlanetCard
@@ -1653,3 +1661,138 @@ def test_env_r4_ordinary_play_rejects_invalid_selection_and_stale_private_zone()
     stale.draw_pile.pop()
     with pytest.raises(HeadlessTransitionError, match="private/public draw zones"):
         apply_supported_ordinary_play(stale, (0,))
+
+
+@pytest.mark.parametrize(
+    ("joker_type", "center", "identity", "ordinary_score"),
+    [
+        (WalkieTalkieJoker, "j_walkie_talkie", ("4", "Clubs"), 95),
+        (SmileyFaceJoker, "j_smiley", ("K", "Hearts"), 90),
+    ],
+)
+def test_env_r4_walkie_talkie_and_smiley_face_exclude_stone_base_rank(
+    joker_type, center, identity, ordinary_score,
+):
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    joker = joker_type()
+    joker.center = center
+    run.public.jokers = [joker]
+    order = run.require_playing_card_order()
+    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    target = next(card for card in order if _card_signature(card) == identity)
+    ordinary = deal_supported_round_start(run)
+    target.enhancement = "Stone"
+    stone = deal_supported_round_start(run)
+
+    def play_target(dealt):
+        index = next(
+            i for i, card in enumerate(dealt.public.hand)
+            if _card_signature(card) == identity
+        )
+        return apply_supported_ordinary_play(dealt, (index,))
+
+    assert play_target(ordinary).public.score == ordinary_score
+    assert play_target(stone).public.score == 55
+
+
+def test_env_r4_midas_mask_and_sixth_sense_skip_stone_base_identity():
+    # Midas Mask ignores Stone with face base rank (no Gold conversion).
+    run_midas = pristine_red_white_reset("TESTSEED")
+    run_midas.public.phase = "DRAW_TO_HAND"
+    run_midas.public.hands_remaining = 4
+    midas = MidasMaskJoker()
+    midas.center = "j_midas_mask"
+    run_midas.public.jokers = [midas]
+    order = run_midas.require_playing_card_order()
+    next(card for card in order if _card_signature(card) == ("K", "Hearts")).enhancement = "Stone"
+    dealt_midas = deal_supported_round_start(run_midas)
+    king_idx = next(i for i, c in enumerate(dealt_midas.public.hand) if c.is_stone)
+    after_midas = apply_supported_ordinary_play(dealt_midas, (king_idx,))
+    assert after_midas.public.score == 55
+    assert after_midas.public.discard_pile[-1].enhancement == "Stone"
+
+    # Sixth Sense ignores Stone with base rank 6 on first hand (no destroy, no Spectral).
+    six_identity = None
+    sixth_seed = None
+    for attempt in range(50):
+        candidate_seed = f"R4-SIXTH-STONE-{attempt}"
+        probe = pristine_red_white_reset(candidate_seed)
+        probe.public.phase = "DRAW_TO_HAND"
+        probe_dealt = deal_supported_round_start(probe)
+        six_card = next((c for c in probe_dealt.public.hand if c.rank == "6"), None)
+        if six_card is not None:
+            six_identity = _card_signature(six_card)
+            sixth_seed = candidate_seed
+            break
+    assert six_identity is not None and sixth_seed is not None
+
+    run_sixth = pristine_red_white_reset(sixth_seed)
+    run_sixth.public.phase = "DRAW_TO_HAND"
+    run_sixth.public.hands_remaining = 4
+    sixth = SixthSenseJoker()
+    sixth.center = "j_sixth_sense"
+    run_sixth.public.jokers = [sixth]
+    order_sixth = run_sixth.require_playing_card_order()
+    next(card for card in order_sixth if _card_signature(card) == six_identity).enhancement = "Stone"
+    dealt_sixth = deal_supported_round_start(run_sixth)
+    six_idx = next(i for i, c in enumerate(dealt_sixth.public.hand) if c.is_stone)
+    after_sixth = apply_supported_ordinary_play(dealt_sixth, (six_idx,))
+    assert after_sixth.public.score == 55
+    assert len(after_sixth.require_playing_card_order()) == 52
+    assert after_sixth.public.consumables == []
+    assert after_sixth.public.discard_pile[-1].is_stone
+
+
+def test_env_r4_vampire_consumes_stone_and_keeps_it_in_scoring_cards():
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    vampire = VampireJoker()
+    vampire.center = "j_vampire"
+    run.public.jokers = [vampire]
+    order = run.require_playing_card_order()
+    next(card for card in order if _card_signature(card) == ("4", "Clubs")).enhancement = "Stone"
+    dealt = deal_supported_round_start(run)
+    ace_idx = next(i for i, c in enumerate(dealt.public.hand) if _card_signature(c) == ("A", "Hearts"))
+    stone_idx = next(i for i, c in enumerate(dealt.public.hand) if c.is_stone)
+
+    result = apply_supported_ordinary_play(dealt, (ace_idx, stone_idx))
+
+    # Vampire consumes Stone before scoring while keeping the card in scoring_hand:
+    # High Card (5) + Ace (11) + ex-Stone 4 (4) = 20 chips, * 1.1 = 22.
+    assert result.public.score == 22
+    assert result.public.jokers[0].x_mult == pytest.approx(1.1)
+    assert all(card.enhancement is None for card in result.public.discard_pile)
+
+
+def test_env_r4_single_stone_scores_with_blue_and_half_joker_and_keeps_dna_guarded():
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    blue = BlueJoker()
+    blue.center = "j_blue_joker"
+    half = HalfJoker()
+    half.center = "j_half"
+    run.public.jokers = [blue, half]
+    order = run.require_playing_card_order()
+    next(card for card in order if _card_signature(card) == ("K", "Hearts")).enhancement = "Stone"
+    dealt = deal_supported_round_start(run)
+    stone_idx = next(i for i, c in enumerate(dealt.public.hand) if c.is_stone)
+
+    result = apply_supported_ordinary_play(dealt, (stone_idx,))
+    # High Card (5) + Stone (50) + Blue (44 * 2 = 88) = 143 chips; Mult 1 + Half (20) = 21 -> 3003.
+    assert result.public.score == 3003
+
+    dna_run = pristine_red_white_reset("TESTSEED")
+    dna_run.public.phase = "DRAW_TO_HAND"
+    dna_run.public.hands_remaining = 4
+    dna = DNAJoker()
+    dna.center = "j_dna"
+    dna_run.public.jokers = [dna]
+    next(card for card in dna_run.require_playing_card_order() if _card_signature(card) == ("K", "Hearts")).enhancement = "Stone"
+    dealt_dna = deal_supported_round_start(dna_run)
+    dna_stone_idx = next(i for i, c in enumerate(dealt_dna.public.hand) if c.is_stone)
+    with pytest.raises(HeadlessTransitionError, match="modified/debuffed"):
+        apply_supported_ordinary_play(dealt_dna, (dna_stone_idx,))

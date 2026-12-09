@@ -13,7 +13,9 @@ class HitTheRoadJoker(Joker):
                 discarded_cards = context.event.cards or []
 
                 self.x_mult += sum(
-                    card.rank == "J"
+                    not bool(getattr(card, "is_stone", False))
+                    and getattr(card, "enhancement", None) != "Stone"
+                    and card.rank == "J"
                     for card in discarded_cards
                 ) * 0.5
 

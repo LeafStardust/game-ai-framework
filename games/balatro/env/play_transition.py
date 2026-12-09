@@ -185,11 +185,7 @@ def _require_plain_base_cards(
             }
         )
         and all(
-            type(joker) in (
-                EightBallJoker, EvenStevenJoker, FibonacciJoker, FlatMultJoker, GluttonousJoker,
-                GreedyJoker, LustyJoker, OddToddJoker, PhotographJoker, RaisedFistJoker,
-                ScaryFaceJoker, ScholarJoker, SplashJoker, WrathfulJoker,
-            )
+            type(joker) is not DNAJoker
             for joker in run.public.jokers
         )
         and sum(card.is_stone for card in order) == 1

@@ -2,6 +2,9 @@ from types import SimpleNamespace
 
 from games.balatro.bonds.model import BondDevelopment, BondRank, BondRealization
 from games.balatro.bonds.realization import realize_bond
+from games.balatro.card import BalatroCard
+from games.balatro.joker import JokerContext
+from games.balatro.jokers.hack import HackJoker
 
 
 def _dev():
@@ -28,3 +31,15 @@ def test_pareidolia_gives_scoring_stone_face_property_for_sock_and_buskin():
     stone = _stone("K")
     state = SimpleNamespace(jokers=[SimpleNamespace(name="Pareidolia"), SimpleNamespace(name="Sock and Buskin")], scoring_cards=[stone])
     assert realize_bond(_dev(), state).realization == BondRealization.ACTIVE
+
+
+def test_hack_joker_does_not_retrigger_stone_with_base_low_rank():
+    stone = BalatroCard("2", "Clubs", enhancement="Stone")
+    context = JokerContext(
+        state=SimpleNamespace(),
+        cards=[stone],
+        trigger="HAND_PLAYED",
+        data={"scoring_cards": [stone]},
+    )
+    result = HackJoker().apply(context)
+    assert result.data.get("retrigger_by_card_id", {}) == {}

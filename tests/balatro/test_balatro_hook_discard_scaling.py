@@ -83,6 +83,20 @@ def test_hook_forced_discard_reduces_ramen_before_current_hand_scores():
     assert ramen.x_mult == 2.0
 
 
+def test_hook_forced_stone_discard_does_not_scale_hit_the_road():
+    played = BalatroCard("A", "Spades", live_id=1)
+    forced_stone = BalatroCard("J", "Hearts", enhancement="Stone", live_id=2)
+    joker = HitTheRoadJoker()
+    state = _hook_state([played, forced_stone], joker)
+
+    transition = _project(state, [played])
+    branch = transition.distribution.outcomes[0].state_after_scoring
+
+    assert transition.distribution.minimum == 16
+    assert branch.jokers[0].x_mult == 1.0
+    assert joker.x_mult == 1.0
+
+
 def test_hook_debuffed_purple_seal_does_not_generate_tarot():
     played = BalatroCard("A", "Spades", live_id=1)
     forced = BalatroCard(

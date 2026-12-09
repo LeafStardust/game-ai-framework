@@ -139,3 +139,14 @@ def test_steel_joker_fails_closed_without_authoritative_owned_deck():
     assert transition.joker_projection_complete is False
     assert transition.unsupported_jokers == ("Steel",)
     assert transition.distribution.minimum == 16
+
+
+def test_walkie_talkie_and_the_idol_ignore_stone_base_rank():
+    stone = BalatroCard("10", "Hearts", enhancement="Stone")
+    walkie = _project([WalkieTalkieJoker()], [stone], hand=PokerHand.HIGH_CARD)
+    idol = _project([TheIdolJoker("10", "Hearts")], [stone], hand=PokerHand.HIGH_CARD)
+
+    assert walkie.joker_projection_complete is True
+    assert walkie.distribution.minimum == 55
+    assert idol.joker_projection_complete is True
+    assert idol.distribution.minimum == 55

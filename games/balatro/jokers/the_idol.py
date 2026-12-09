@@ -19,7 +19,9 @@ class TheIdolJoker(Joker):
         rules = context.data.get("hand_rules", {})
         scoring_cards = context.data.get("scoring_cards", context.cards)
         matches = sum(
-            str(getattr(card, "rank", "")) == self.rank
+            not bool(getattr(card, "is_stone", False))
+            and getattr(card, "enhancement", None) != "Stone"
+            and str(getattr(card, "rank", "")) == self.rank
             and card_matches_suit(card, self.suit, rules)
             for card in scoring_cards
         )

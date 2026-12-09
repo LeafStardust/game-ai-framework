@@ -444,8 +444,11 @@ class LiveJokerScoreProjector:
             int(joker_data.get("retrigger_played_cards", 0) or 0),
         )
         rules = joker_data.get("hand_rules", {})
+        scoring_cards = joker_data.get("pre_score_scoring_cards")
+        if scoring_cards is None:
+            scoring_cards = self.scorer.scoring_cards(hand, cards, rules=rules)
         expanded = []
-        for card in self.scorer.scoring_cards(hand, cards, rules=rules):
+        for card in scoring_cards:
             if self.scorer.is_card_debuffed(card):
                 continue
             expanded.extend(

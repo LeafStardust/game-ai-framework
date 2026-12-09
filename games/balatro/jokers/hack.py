@@ -12,7 +12,11 @@ class HackJoker(Joker):
         by_card = context.data.setdefault("retrigger_by_card_id", {})
 
         for card in scoring_cards:
-            if card.rank not in ranks:
+            if (
+                bool(getattr(card, "is_stone", False))
+                or getattr(card, "enhancement", None) == "Stone"
+                or card.rank not in ranks
+            ):
                 continue
             by_card[id(card)] = int(by_card.get(id(card), 0) or 0) + 1
 
