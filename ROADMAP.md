@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`a9c99051`.
+`22044c49`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: a9c99051. GitHub Actions run 47811452257
-  logged 4,284 passed and 1,621 deselected.
+- Last verified implementation: 22044c49. GitHub Actions run 48252938897
+  logged 4,288 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -110,12 +110,9 @@ Scary Face respond to the scored face card while skipping the Stone
 (CI run 47803900881, 4,280 passed and 1,621 deselected).
 
 Even Steven, Fibonacci, Odd Todd, and Scholar ignore a Stone's underlying
-rank (CI run 47811452257, 4,284 passed and 1,621 deselected). Next audit the
-four suit-scoring Jokers. Candidate 22044c49 admits Greedy, Lusty, Wrathful,
-and Gluttonous Joker with one Stone. Review
-[CI run 48252938897](https://github.com/LeafStardust/game-ai-framework/actions/runs/48252938897)
-before marking the suit callbacks verified. Then audit the remaining callbacks
-and Bosses.
+rank (CI run 47811452257, 4,284 passed and 1,621 deselected). Greedy, Lusty, Wrathful, and Gluttonous Joker ignore a Stone's underlying
+suit (CI run 48252938897, 4,288 passed and 1,621 deselected). Next verify
+that The Psychic counts a Stone toward the five-card play requirement.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before

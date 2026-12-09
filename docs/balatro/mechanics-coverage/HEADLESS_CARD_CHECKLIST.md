@@ -174,6 +174,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Base Joker +4 Mult and Raised Fist's held-card selection with one Stone.
   - [x] Splash, Photograph, and Scary Face scoring with one Stone.
   - [x] Even Steven, Fibonacci, Odd Todd, and Scholar ignore the underlying rank of one Stone.
+  - [x] Greedy, Lusty, Wrathful, and Gluttonous Joker ignore the underlying suit of one Stone.
   - [ ] Remaining Boss and Joker interactions and multiple-Stone Play.
 - **Gold**
   - [ ] Held round-end payout and callback order.
