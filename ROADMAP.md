@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`b1b29c00`.
+`05047ef4`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: b1b29c00. GitHub Actions run 48261413329
-  logged 4,290 passed and 1,621 deselected.
+- Last verified implementation: 05047ef4. GitHub Actions run 48264158665
+  logged 4,292 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -115,7 +115,9 @@ Greedy, Lusty, Wrathful, and Gluttonous Joker ignore a Stone's underlying
 suit (CI run 48252938897, 4,288 passed and 1,621 deselected).
 The Psychic counts a Stone toward five cards, and The Flint halves the base
 score before adding Stone's full bonus (CI run 48261413329, 4,290 passed and
-1,621 deselected). Next verify Stone on The Needle's only available hand.
+1,621 deselected). The Needle verifies clear and loss with a Stone on its
+only hand (CI run 48264158665, 4,292 passed and 1,621 deselected). Next
+verify Stone play and redraw against The Water with zero discards.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
