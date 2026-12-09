@@ -28,11 +28,13 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
 - [ ] **The Hook**
   - [ ] Audit Stone interaction. Forced discard and refill.
 - [ ] **The House**
-  - [ ] Audit Stone interaction. Opening hand facing.
+  - [x] Opening Stone stays hidden until played, then reveals and scores.
+  - [ ] Audit remaining modifier combinations.
 - [ ] **The Manacle**
   - [ ] Audit Stone interaction. Reduced capacity and restoration.
 - [ ] **The Mark**
-  - [ ] Audit Stone interaction. Face-down deal and redraw.
+  - [x] A Stone with a face rank is dealt face up and scores normally.
+  - [ ] Audit Stone redraw and remaining combinations.
 - [ ] **The Mouth**
   - [x] Stone-only High Card sets the lock when accepted and scores zero under a Pair lock.
   - [ ] Audit the remaining lifecycle and modifier combinations.

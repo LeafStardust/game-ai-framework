@@ -182,6 +182,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Stone survives blind clear, snapshot restore, and cash-out in the permanent deck.
   - [x] 8 Ball skips the Tarot roll for a Stone with base rank 8.
   - [x] Stone ignores suit debuffs. The Plant applies and clears its face debuff using effective face status. Single-Stone Play scores with no Jokers.
+  - [x] Stone facing and scoring under The Mark and The House.
   - [ ] Remaining Boss and Joker interactions and multiple-Stone Play.
 - **Gold**
   - [ ] Held round-end payout and callback order.
