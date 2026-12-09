@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`264e6161`.
+`a43dab5b`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 264e6161. GitHub Actions run 48302906377
-  logged 4,301 passed and 1,621 deselected.
+- Last verified implementation: a43dab5b. GitHub Actions run 48308620263
+  logged 4,307 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -158,7 +158,11 @@ in the permanent deck (CI run 48278230980, 4,299 passed and 1,621 deselected).
 Snapshot recovery preserves Stone identity before cash-out (CI run
 48288105869, 4,300 passed and 1,621 deselected). CI run 48302906377 logged
 4,301 passed and 1,621 deselected for 8 Ball's Stone exclusion and the
-corrected Tower rejection test. Next verify Stone against suit-debuff Blinds.
+corrected Tower rejection test. All four suit-debuff Blinds preserve Stone
+scoring (CI 48308252076, 4,305 passed). The Plant now applies and clears the
+correct debuff pattern for a Stone, including Pareidolia (CI 48308620263,
+4,307 passed). Both runs deselected 1,621 tests. Next verify scoring a
+Stone against The Plant with no Jokers.
 The Tower remains outside the Arcana choice mask. Enabling the conversion
 now could produce a deck that later loses Play legality when it reaches an
 unsupported Blind or acquires an incompatible Joker. Close the reachable

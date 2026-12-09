@@ -12,7 +12,7 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
   - [x] Reduces High Card level before adding the Stone bonus.
   - [ ] Audit the remaining lifecycle and modifier combinations.
 - [ ] **The Club**
-  - [ ] Audit Stone interaction. Club debuff with Stone.
+  - [x] Suit debuffs skip Stone, which retains its scoring bonus.
 - [ ] **The Eye**
   - [x] Stone-only High Card scores once and repeats score zero.
   - [ ] Audit the remaining lifecycle and modifier combinations.
@@ -22,9 +22,9 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
   - [x] Halve the base score before the Stone bonus.
   - [ ] Audit the remaining lifecycle and modifier combinations.
 - [ ] **The Goad**
-  - [ ] Audit Stone interaction. Spade debuff with Stone.
+  - [x] Suit debuffs skip Stone, which retains its scoring bonus.
 - [ ] **The Head**
-  - [ ] Audit Stone interaction. Heart debuff with Stone.
+  - [x] Suit debuffs skip Stone, which retains its scoring bonus.
 - [ ] **The Hook**
   - [ ] Audit Stone interaction. Forced discard and refill.
 - [ ] **The House**
@@ -44,7 +44,8 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
 - [ ] **The Pillar**
   - [ ] Audit Stone interaction. Previously played card debuff.
 - [ ] **The Plant**
-  - [ ] Audit Stone interaction. Face debuff and Pareidolia.
+  - [x] Entry and cleanup use Stone's effective face status, including Pareidolia.
+  - [ ] Verify Stone scoring.
 - [ ] **The Psychic**
   - [x] Stone counts toward five played cards.
   - [ ] Audit the remaining lifecycle and modifier combinations.
@@ -62,7 +63,7 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
 - [ ] **The Wheel**
   - [ ] Audit Stone interaction. Seeded facing on draws.
 - [ ] **The Window**
-  - [ ] Audit Stone interaction. Diamond debuff with Stone.
+  - [x] Suit debuffs skip Stone, which retains its scoring bonus.
 
 ## Showdown Bosses
 
