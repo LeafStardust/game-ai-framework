@@ -4,6 +4,8 @@ This is a mechanics ownership reference. The [roadmap](../../../ROADMAP.md) defi
 
 This document records where each vanilla Boss Blind mechanic is represented in the production Balatro agent. A boss does not need an entry in `live/boss_blind_integration.py` when its exact effect is already authoritative in live state or another transition/scoring layer.
 
+See the [headless Boss checklist](../mechanics-coverage/HEADLESS_BOSS_CHECKLIST.md) for per-Boss coverage progress.
+
 ## Authority rules
 
 - Boss logic uses public game state only.

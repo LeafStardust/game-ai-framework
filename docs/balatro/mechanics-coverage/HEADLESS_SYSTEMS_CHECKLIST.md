@@ -33,6 +33,8 @@ White Stake work is listed first. The future deck and stake section remains on h
 
 ## Blinds, Bosses, and progression
 
+See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
+
 - [ ] Audit remaining Boss modifier combinations, disable paths, and resource changes through play and cash-out.
 - [ ] Verify progression and return phases for unsupported Tag and pack paths.
 
