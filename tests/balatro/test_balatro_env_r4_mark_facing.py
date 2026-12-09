@@ -11,7 +11,7 @@ from games.balatro.scoring import BalatroScorer
 from games.balatro.state import BalatroState
 
 
-def _mark_run(*, seed="R4-MARK", requirement=99_999):
+def _mark_run(*, seed="R4-MARK", requirement=99_999, stone_identity=None):
     state = BalatroState()
     state.deck_name = "RED"
     state.stake_name = "WHITE"
@@ -24,9 +24,14 @@ def _mark_run(*, seed="R4-MARK", requirement=99_999):
     state.round_reset_hands = 4
     state.round_reset_discards_observed = True
     state.round_reset_discards = 3
-    return start_supported_deterministic_facing_boss(
-        HeadlessRunState(public=state, seed=seed)
-    )
+    run = HeadlessRunState(public=state, seed=seed)
+    if stone_identity is not None:
+        card = next(
+            card for card in run.require_playing_card_order()
+            if (card.rank, card.suit) == stone_identity
+        )
+        card.enhancement = "Stone"
+    return start_supported_deterministic_facing_boss(run)
 
 
 def _creation_indices(run):
@@ -107,6 +112,24 @@ def test_env_r4_mark_play_reveals_selected_face_before_scoring_and_refills_exact
     assert result.public.discard_pile[-1].facing_observed is True
     assert result_order[replacement_index].face_down is replacement_should_hide
     assert result_order[replacement_index].facing_observed is True
+
+
+def test_env_r4_mark_deals_stone_face_up_and_scores_it():
+    seed = "R4-MARK-PLAY"
+    baseline = _mark_run(seed=seed)
+    face = next(card for card in baseline.public.hand if card.face_down)
+    run = _mark_run(seed=seed, stone_identity=(face.rank, face.suit))
+    index = next(i for i, card in enumerate(run.public.hand) if card.is_stone)
+
+    stone = run.public.hand[index]
+    assert stone.facing_observed and not stone.face_down
+    assert public_observation_state(run).hand[index].is_stone
+
+    result = apply_supported_ordinary_play(run, (index,))
+
+    assert result.public.score == 55
+    assert result.public.discard_pile[-1].is_stone
+    assert result.rng_snapshot() == run.rng_snapshot()
 
 
 def test_env_r4_mark_discard_rejects_resource_drift_atomically():
