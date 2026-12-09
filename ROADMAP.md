@@ -155,8 +155,11 @@ scores (CI 48274385215, 4,296 passed), and The Tooth charges $1 for the Stone
 with inferred base-suit metadata (CI 48275911425, 4,298 passed). All three
 runs deselected 1,621 tests. A played Stone survives blind clear and cash-out
 in the permanent deck (CI run 48278230980, 4,299 passed and 1,621 deselected).
-Next verify snapshot recovery at that boundary, then audit the remaining
-acquisition guards. Standalone Boss work is deferred.
+Snapshot recovery at that boundary is pending CI run 48288105869.
+The Tower remains outside the Arcana choice mask. Enabling the conversion
+now could produce a deck that later loses Play legality when it reaches an
+unsupported Blind or acquires an incompatible Joker. Close the reachable
+Stone Play gaps before enabling acquisition. Standalone Boss work is deferred.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before

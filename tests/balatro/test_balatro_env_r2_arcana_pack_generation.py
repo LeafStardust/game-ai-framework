@@ -325,7 +325,14 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(center, e
     def pick(option, target):
         return EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": option, "target_index": target})
 
-    assert pick(0, 0) not in engine.legal_actions(run)
+    from games.balatro.env.serialization import serialize_headless_run_state
+
+    blocked_tower = pick(0, 0)
+    before = serialize_headless_run_state(run)
+    assert blocked_tower not in engine.legal_actions(run)
+    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
+        engine.step(run, blocked_tower)
+    assert serialize_headless_run_state(run) == before
     target = 0
     if center == "c_justice":
         assert pick(3, 0) not in engine.legal_actions(run)
