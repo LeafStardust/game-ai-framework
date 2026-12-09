@@ -181,6 +181,7 @@ def _require_plain_base_cards(
             or _boss_name(run.public) in {
                 "The Psychic", "The Flint", "The Needle", "The Water", "The Eye", "The Mouth",
                 "The Arm", "The Tooth", "The Mark", "The House", "The Fish",
+                "The Wheel", "The Hook", "The Manacle", "The Pillar", "Verdant Leaf",
             }
         )
         and all(

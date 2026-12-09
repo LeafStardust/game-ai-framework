@@ -200,6 +200,40 @@ def test_env_r4_decision_engine_bridge_executes_exact_hook_play():
     assert decision_engine.observation.boss_name == "The Hook"
 
 
+def test_env_r4_hook_play_scores_stone_and_handles_forced_stone_discard():
+    baseline = _hook_play_run(seed="R4-HOOK-STONE")
+    forced_from_play0, _ = _expected_hook_press_play(baseline, (0,))
+    played_stone_id = _card_signature(baseline.public.hand[0])
+    forced_stone_id = forced_from_play0[0]
+
+    # Case 1: play a Stone card and force-discard two non-Stone cards.
+    run_play = _hook_play_run(seed="R4-HOOK-STONE")
+    for card in run_play.require_playing_card_order():
+        if _card_signature(card) == played_stone_id:
+            card.enhancement = "Stone"
+    stone_idx = next(i for i, c in enumerate(run_play.public.hand) if c.is_stone)
+    expected_forced, expected_rng = _expected_hook_press_play(run_play, (stone_idx,))
+    played = apply_supported_ordinary_play(run_play, (stone_idx,))
+    assert played.public.score == 55
+    assert [_card_signature(c) for c in played.public.discard_pile[:2]] == expected_forced
+    assert played.public.discard_pile[-1].is_stone
+    assert played.rng_snapshot() == expected_rng
+    assert len(played.public.hand) == 8
+
+    # Case 2: play a non-Stone card while Hook force-discards a held Stone card.
+    run_forced = _hook_play_run(seed="R4-HOOK-STONE")
+    for card in run_forced.require_playing_card_order():
+        if _card_signature(card) == forced_stone_id:
+            card.enhancement = "Stone"
+    non_stone_idx = next(i for i, c in enumerate(run_forced.public.hand) if _card_signature(c) == played_stone_id)
+    expected_forced2, expected_rng2 = _expected_hook_press_play(run_forced, (non_stone_idx,))
+    played2 = apply_supported_ordinary_play(run_forced, (non_stone_idx,))
+    assert [_card_signature(c) for c in played2.public.discard_pile[:2]] == expected_forced2
+    assert any(c.is_stone for c in played2.public.discard_pile[:2])
+    assert played2.rng_snapshot() == expected_rng2
+    assert len(played2.public.hand) == 8
+
+
 def test_env_r4_hook_decreases_green_once_before_scoring_growth():
     run = _hook_play_run()
     joker = GreenJoker()

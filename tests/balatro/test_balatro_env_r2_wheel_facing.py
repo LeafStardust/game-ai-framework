@@ -10,6 +10,7 @@ from games.balatro.env.boss_facing import (
 from games.balatro.env.serialization import serialize_headless_run_state
 from games.balatro.env.tactical_transition import apply_supported_tactical_discard
 from games.balatro.env.play_transition import apply_supported_ordinary_play
+from games.balatro.env.public_observation import public_observation_state
 from games.balatro.env.rng import BalatroRNG
 from games.balatro.env.state import EnvStateFrame
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -307,3 +308,45 @@ def test_env_r4_wheel_play_rejects_unowned_hidden_zone_state_atomically(zone):
         apply_supported_ordinary_play(run, (0,))
 
     assert serialize_headless_run_state(run) == before
+
+
+def test_env_r4_wheel_masks_hidden_stone_reveals_on_play_and_polls_stone_replacement():
+    seed = "WHEEL-PLAY"
+    baseline = start_supported_wheel(_run(seed))
+    hidden_card = next(card for card in baseline.public.hand if card.face_down)
+    replacement_card = baseline.draw_pile[-1]
+
+    run = _run(seed)
+    for card in run.require_playing_card_order():
+        if (card.rank, card.suit) == (hidden_card.rank, hidden_card.suit):
+            card.enhancement = "Stone"
+    dealt = start_supported_wheel(run)
+    hidden_index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
+    assert dealt.public.hand[hidden_index].face_down is True
+    observation = public_observation_state(dealt.public)
+    assert observation.hand[hidden_index].enhancement is None
+    assert observation.hand[hidden_index].is_stone is False
+
+    expected_rng = BalatroRNG.from_snapshot(dealt.rng_snapshot())
+    expected_replacement_face_down = expected_rng.random("wheel") < (1.0 / 7.0)
+
+    played = apply_supported_ordinary_play(dealt, (hidden_index,))
+    assert played.public.score == 55
+    assert played.public.discard_pile[-1].is_stone is True
+    assert played.public.discard_pile[-1].face_down is False
+    assert played.rng_snapshot() == expected_rng.snapshot()
+
+    # Also verify a Stone drawn as a post-play replacement polls "wheel" RNG identically.
+    run2 = _run(seed)
+    for card in run2.require_playing_card_order():
+        if (card.rank, card.suit) == (replacement_card.rank, replacement_card.suit):
+            card.enhancement = "Stone"
+    dealt2 = start_supported_wheel(run2)
+    played2 = apply_supported_ordinary_play(dealt2, (0,))
+    redrawn_stone = next(card for card in played2.public.hand if card.is_stone)
+    assert redrawn_stone.face_down is expected_replacement_face_down
+    assert redrawn_stone.facing_observed is True
+    assert public_observation_state(played2.public).hand[
+        played2.public.hand.index(redrawn_stone)
+    ].is_stone is (not expected_replacement_face_down)
+    assert played2.rng_snapshot() == expected_rng.snapshot()

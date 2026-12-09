@@ -191,7 +191,9 @@ def apply_pillar_history_debuff(run: HeadlessRunState) -> HeadlessRunState:
     """
     if run.public.boss_name != "The Pillar":
         raise HeadlessTransitionError("Pillar debuff requires The Pillar boss")
-    cards = _require_exact_base_permanent_cards(run, label="Pillar history debuff")
+    cards = _require_exact_base_permanent_cards(
+        run, label="Pillar history debuff", allow_stone=True
+    )
     if any(not card.played_this_ante_observed for card in cards):
         raise HeadlessTransitionError(
             "Pillar history debuff requires authoritative played-this-ante state"

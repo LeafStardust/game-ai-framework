@@ -144,3 +144,39 @@ def test_env_r4_manacle_discard_still_rejects_joker_callbacks():
     assert run.public.discards_remaining == 3
     assert run.public.discards_used == 0
     assert run.rng_snapshot() == before_rng
+
+
+def test_env_r4_manacle_scores_stone_refills_reduced_hand_and_restores_on_defeat():
+    baseline = _manacle_run(requirement=55, seed="R4-MANACLE-STONE")
+    target = baseline.public.hand[0]
+    state = BalatroState()
+    state.deck_name = "RED"
+    state.stake_name = "WHITE"
+    state.phase = "BLIND_SELECT"
+    state.ante = 1
+    state.round = 3
+    state.blind = Blind(BlindType.BOSS, requirement=99_999, reward=5)
+    state.boss_name = "The Manacle"
+    state.round_reset_hands_observed = True
+    state.round_reset_hands = 4
+    state.round_reset_discards_observed = True
+    state.round_reset_discards = 3
+    run = HeadlessRunState(public=state, seed="R4-MANACLE-STONE")
+    for card in run.require_playing_card_order():
+        if (card.rank, card.suit) == (target.rank, target.suit):
+            card.enhancement = "Stone"
+    dealt = start_supported_resource_boss(run)
+    stone_index = next(i for i, c in enumerate(dealt.public.hand) if c.is_stone)
+
+    played = apply_supported_ordinary_play(dealt, (stone_index,))
+    assert played.public.score == 55
+    assert len(played.public.hand) == played.public.hand_size == 7
+    assert played.public.discard_pile[-1].is_stone
+
+    dealt.public.blind.requirement = 55
+    cleared = apply_supported_ordinary_play(dealt, (stone_index,))
+    defeated = defeat_supported_boss(cleared)
+    assert cleared.public.phase == "ROUND_EVAL"
+    assert defeated.public.hand_size == 8
+    assert defeated.boss_hand_size_sub is None
+    assert defeated.public.discard_pile[-1].is_stone
