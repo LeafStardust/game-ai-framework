@@ -71,8 +71,15 @@ def test_env_r4_psychic_counts_stone_toward_five_card_play():
     run = _psychic_run(seed="TESTSEED", stone=True)
     stone_index = next(index for index, card in enumerate(run.public.hand) if card.is_stone)
 
-    four_cards = apply_supported_ordinary_play(run, (0, 1, 2, stone_index))
-    five_cards = apply_supported_ordinary_play(run, (0, 1, 2, 3, stone_index))
+    ordinary_cards = {("A", "Hearts"), ("Q", "Diamonds"), ("9", "Spades"), ("5", "Clubs")}
+    ordinary_indices = tuple(
+        index for index, card in enumerate(run.public.hand)
+        if (card.rank, card.suit) in ordinary_cards
+    )
+    assert len(ordinary_indices) == 4
+
+    four_cards = apply_supported_ordinary_play(run, (*ordinary_indices[:3], stone_index))
+    five_cards = apply_supported_ordinary_play(run, (*ordinary_indices, stone_index))
 
     assert four_cards.public.score == 0
     assert five_cards.public.last_played_hand == PokerHand.HIGH_CARD.value
