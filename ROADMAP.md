@@ -91,6 +91,34 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
   See the [headless Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
   for verified acquisition coverage.
 
+## Mechanics progression
+
+Finish one section before starting the next. For each section, verify its
+applicable acquisition, action legality, effects, lifecycle, and agent
+visibility. Check interactions from other sections only when they are
+required to finish the current section. Keep the item checklists updated
+from CI evidence, and record any genuinely blocked cases under Held work.
+
+1. **Enhancements (active).** Finish Stone first, including The Tower's
+   conversion as the acquisition path under test. Then close the remaining
+   enhancement items.
+2. **Seals.** Verify scoring, retriggers, discard, and round-end effects.
+3. **Editions.** Verify card and Joker editions, including Negative capacity.
+4. **Tarot.** Finish acquisition, targeting, immediate use, and held use.
+5. **Spectral.** Finish targeted effects, copying, destruction, and held use.
+6. **Planets and poker hands.** Verify leveling, hand unlocks, and interactions.
+7. **Jokers.** Complete acquisition, effects, and lifecycle callbacks.
+8. **Booster packs.** Finish generation, entry, selection, and exit.
+9. **Vouchers.** Finish redemption and persistent effects.
+10. **Tags.** Finish generation, skip effects, and pending or stacked effects.
+11. **Shop and economy.** Finish prices, rerolls, payouts, and cash-out.
+12. **Blinds and Bosses.** Complete the standalone Boss lifecycle checklist.
+13. **Run progression.** Close the remaining round, Ante, and run-end paths.
+
+Check public observations and legal actions as part of each section.
+Red Deck / White Stake remains the scope. Other decks, higher stakes,
+and training remain on hold.
+
 ## Exact active task
 
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
@@ -119,8 +147,12 @@ score before adding Stone's full bonus (CI run 48261413329, 4,290 passed and
 only hand (CI run 48264158665, 4,292 passed and 1,621 deselected). The Water preserves zero discards after Stone scores and redraws
 (CI run 48265665594, 4,293 passed and 1,621 deselected). The Eye and The Mouth apply their
 hand-type restrictions to Stone-only High Card (CI run 48268155496,
-4,295 passed and 1,621 deselected). Next verify The Arm's hand-level
-reduction before the Stone bonus is scored.
+4,295 passed and 1,621 deselected).
+
+The active section is Enhancements, starting with Stone. Review the pending
+Arm and Tooth CI reports as existing Stone evidence. Continue the Stone
+acquisition and lifecycle work, using Boss checks only where they affect
+Stone parity. Standalone Boss coverage resumes at its progression step.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before

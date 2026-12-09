@@ -9,6 +9,8 @@ correct outcome. Other decks and higher stakes are on hold. Training stays pause
 See the [roadmap](../../../ROADMAP.md#exact-active-task) for the active task and
 verified implementation checkpoint.
 
+See the [section order](../../../ROADMAP.md#mechanics-progression) for what comes after Enhancements.
+
 ## Detailed checklists
 
 | Area | Progress at a glance | Open the list |
