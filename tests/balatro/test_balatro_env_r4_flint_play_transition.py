@@ -4,6 +4,7 @@ import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_start import start_supported_start_inert_boss
+from games.balatro.env.deal import retain_original_suit_nominals
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.scoring import BalatroScorer
@@ -16,6 +17,7 @@ def _flint_run(
     level=2,
     requirement=99_999,
     hands_remaining=4,
+    stone_identity: tuple[str, str] | None = None,
 ):
     state = BalatroState()
     state.deck_name = "RED"
@@ -34,9 +36,14 @@ def _flint_run(
     state.vouchers = ["v_paint_brush"]
     state.vouchers_observed = True
     state.hand_size = 9
-    run = start_supported_start_inert_boss(
-        HeadlessRunState(public=state, seed=seed)
-    )
+    run = HeadlessRunState(public=state, seed=seed)
+    if stone_identity is not None:
+        order = run.require_playing_card_order()
+        state.owned_deck = list(order)
+        retain_original_suit_nominals(order, run.removed_base_six_suits)
+        stone = next(card for card in order if (card.rank, card.suit) == stone_identity)
+        stone.enhancement = "Stone"
+    run = start_supported_start_inert_boss(run)
     run.public.hands_remaining = hands_remaining
     return run
 
@@ -66,6 +73,19 @@ def test_env_r4_flint_play_uses_canonical_base_transform_and_preserves_input():
     assert run.public.hands_remaining == 4
     assert run.public.hand == before_hand
     assert run.public.discard_pile == []
+
+
+def test_env_r4_flint_halves_the_base_before_adding_stone_chips():
+    baseline = _flint_run()
+    card = baseline.public.hand[0]
+    run = _flint_run(stone_identity=(card.rank, card.suit))
+    index = next(i for i, card in enumerate(run.public.hand) if card.is_stone)
+
+    result = apply_supported_ordinary_play(run, (index,))
+
+    assert result.public.score == 58
+    assert result.public.discard_pile[-1].is_stone
+    assert result.rng_snapshot() == run.rng_snapshot()
 
 
 def test_env_r4_flint_play_clear_stops_at_round_eval_without_redraw():

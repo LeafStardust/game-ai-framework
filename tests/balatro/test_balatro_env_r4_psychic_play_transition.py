@@ -2,6 +2,7 @@ from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.deal import deal_supported_round_start, retain_original_suit_nominals
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.transition import HeadlessRunState
+from games.balatro.hand import PokerHand
 from games.balatro.state import BalatroState
 
 
@@ -74,6 +75,6 @@ def test_env_r4_psychic_counts_stone_toward_five_card_play():
     five_cards = apply_supported_ordinary_play(run, (0, 1, 2, 3, stone_index))
 
     assert four_cards.public.score == 0
-    assert five_cards.public.last_played_hand == "High Card"
+    assert five_cards.public.last_played_hand == PokerHand.HIGH_CARD.value
     assert five_cards.public.score == 66
     assert all(result.public.discard_pile[-1].is_stone for result in (four_cards, five_cards))
