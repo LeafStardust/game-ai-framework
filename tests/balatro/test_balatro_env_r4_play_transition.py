@@ -9,7 +9,7 @@ from games.balatro.env.deal import deal_supported_round_start, retain_original_s
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
-from games.balatro.env.serialization import serialize_headless_run_state
+from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_items import (
     GeneratedShopJokerItem,
@@ -376,7 +376,8 @@ def test_env_r4_rank_and_suit_scoring_jokers_exclude_stone_base_identity(
     assert play_target(stone).public.score == 55
 
 
-def test_env_r4_stone_survives_a_blind_clear_and_returns_to_the_owned_deck():
+@pytest.mark.parametrize("restore_before_cash_out", [False, True])
+def test_env_r4_stone_survives_a_blind_clear_and_cash_out(restore_before_cash_out):
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
     run.public.hands_remaining = 4
@@ -388,6 +389,12 @@ def test_env_r4_stone_survives_a_blind_clear_and_returns_to_the_owned_deck():
     index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
 
     cleared = apply_supported_ordinary_play(dealt, (index,))
+    if restore_before_cash_out:
+        snapshot = serialize_headless_run_state(cleared)
+        cleared = restore_headless_run_state(snapshot)
+        assert serialize_headless_run_state(cleared) == snapshot
+        assert cleared.discard_pile[-1] is cleared.public.discard_pile[-1]
+        assert any(card is cleared.discard_pile[-1] for card in cleared.public.owned_deck)
     settled = cash_out_baseline_ordinary_blind(cleared)
 
     assert cleared.public.phase == "ROUND_EVAL"
