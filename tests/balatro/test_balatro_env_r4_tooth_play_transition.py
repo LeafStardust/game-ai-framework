@@ -4,7 +4,7 @@ import pytest
 
 from games.balatro.actions import PLAY_CARDS, BalatroAction
 from games.balatro.blinds.blind import Blind, BlindType
-from games.balatro.env.deal import deal_supported_round_start
+from games.balatro.env.deal import deal_supported_round_start, retain_original_suit_nominals
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.tactical_transition import apply_planned_tactical_step
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -18,6 +18,7 @@ def _boss_play_run(
     requirement=9999,
     hands_remaining=4,
     money=0,
+    stone_identity: tuple[str, str] | None = None,
 ):
     state = BalatroState()
     state.deck_name = "RED"
@@ -28,6 +29,12 @@ def _boss_play_run(
     state.hands_remaining = hands_remaining
     state.money = money
     run = HeadlessRunState(public=state, seed=seed)
+    if stone_identity is not None:
+        order = run.require_playing_card_order()
+        state.owned_deck = list(order)
+        retain_original_suit_nominals(order, run.removed_base_six_suits)
+        card = next(card for card in order if _card_signature(card) == stone_identity)
+        card.enhancement = "Stone"
     return deal_supported_round_start(run)
 
 
@@ -55,6 +62,19 @@ def test_env_r4_tooth_play_applies_press_play_economy_before_scoring_and_redraw(
     assert run.public.score == 0
     assert run.public.hands_remaining == 4
     assert run.public.discard_pile == []
+
+
+def test_env_r4_tooth_charges_for_playing_a_stone():
+    baseline = _boss_play_run()
+    run = _boss_play_run(stone_identity=_card_signature(baseline.public.hand[0]))
+    index = next(i for i, card in enumerate(run.public.hand) if card.is_stone)
+
+    result = apply_supported_ordinary_play(run, (index,))
+
+    assert result.public.money == -1
+    assert result.public.score == 55
+    assert result.public.discard_pile[-1].is_stone
+    assert result.rng_snapshot() == run.rng_snapshot()
 
 
 def test_env_r4_tooth_play_applies_economy_on_blind_clearing_hand():
