@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`86456831`.
+`68091c2b`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 86456831. GitHub Actions run 48268155496
-  logged 4,295 passed and 1,621 deselected.
+- Last verified implementation: 68091c2b. GitHub Actions run 48275911425
+  logged 4,298 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -149,10 +149,12 @@ only hand (CI run 48264158665, 4,292 passed and 1,621 deselected). The Water pre
 hand-type restrictions to Stone-only High Card (CI run 48268155496,
 4,295 passed and 1,621 deselected).
 
-The active section is Enhancements, starting with Stone. Review the pending
-Arm and Tooth CI reports as existing Stone evidence. Continue the Stone
-acquisition and lifecycle work, using Boss checks only where they affect
-Stone parity. Standalone Boss coverage resumes at its progression step.
+Enhancements remains active. The Arm reduces High Card level before Stone
+scores (CI 48274385215, 4,296 passed), and The Tooth charges $1 for the Stone
+(CI 48274853811, 4,297 passed). Stone deal, draw, and discard now also pass
+with inferred base-suit metadata (CI 48275911425, 4,298 passed). All three
+runs deselected 1,621 tests. Next verify Stone survives a blind clear and
+round-end settlement in the permanent deck. Standalone Boss work is deferred.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before

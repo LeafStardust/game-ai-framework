@@ -9,7 +9,8 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
 ## Regular Bosses
 
 - [ ] **The Arm**
-  - [ ] Audit Stone interaction. Lower the hand level before scoring.
+  - [x] Reduces High Card level before adding the Stone bonus.
+  - [ ] Audit the remaining lifecycle and modifier combinations.
 - [ ] **The Club**
   - [ ] Audit Stone interaction. Club debuff with Stone.
 - [ ] **The Eye**
@@ -50,7 +51,8 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
 - [ ] **The Serpent**
   - [ ] Audit Stone interaction. Three-card replacement draw.
 - [ ] **The Tooth**
-  - [ ] Audit Stone interaction. Cash loss per played card.
+  - [x] Charges $1 for playing one Stone.
+  - [ ] Audit the remaining lifecycle and modifier combinations.
 - [ ] **The Wall**
   - [x] Single-Stone scoring with inflated target.
   - [ ] Audit the remaining lifecycle and modifier combinations.
