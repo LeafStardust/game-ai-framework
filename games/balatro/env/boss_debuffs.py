@@ -149,8 +149,8 @@ def apply_plant_face_debuff(run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
-def clear_plant_face_debuff(run: HeadlessRunState) -> HeadlessRunState:
-    """Mirror Plant disable/defeat clearing on the exact owned base-card set."""
+def require_plant_face_debuff_state(run: HeadlessRunState) -> None:
+    """Require the exact active Plant debuff pattern."""
     if run.public.boss_name != "The Plant":
         raise HeadlessTransitionError("Plant cleanup requires The Plant boss")
 
@@ -165,10 +165,14 @@ def clear_plant_face_debuff(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError(
             "Plant cleanup requires active owned face-card debuffs"
         )
-    if any(card.debuffed for card in cards if card not in expected):
+    if any(card.debuffed for card in cards if not card_is_face(card, rules)):
         raise HeadlessTransitionError(
             "Plant cleanup encountered unowned card debuff"
         )
+
+def clear_plant_face_debuff(run: HeadlessRunState) -> HeadlessRunState:
+    """Mirror Plant disable/defeat clearing on the exact owned base-card set."""
+    require_plant_face_debuff_state(run)
 
     next_run = run.copy()
     for card in next_run.require_playing_card_order():

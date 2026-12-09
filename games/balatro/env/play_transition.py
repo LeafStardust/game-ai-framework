@@ -23,6 +23,7 @@ from games.balatro.boss_trigger import (
 )
 from games.balatro.env.boss_debuffs import (
     require_pillar_history_debuff_state,
+    require_plant_face_debuff_state,
     require_static_suit_boss_debuff_state,
 )
 from games.balatro.env.boss_facing import (
@@ -176,6 +177,7 @@ def _require_plain_base_cards(
             run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
             or _boss_name(run.public) in REQUIREMENT_ONLY_BOSS_NAMES
             or allow_static_suit_debuffs
+            or _boss_name(run.public) == "The Plant"
             or _boss_name(run.public) in {
                 "The Psychic", "The Flint", "The Needle", "The Water", "The Eye", "The Mouth",
                 "The Arm", "The Tooth",
@@ -246,6 +248,12 @@ def _require_plain_base_cards(
 
     if allow_static_suit_debuffs:
         require_static_suit_boss_debuff_state(run)
+        return
+
+    if _boss_name(run.public) == "The Plant":
+        if not allow_single_stone:
+            raise HeadlessTransitionError("Plant Play requires the audited single-Stone deck")
+        require_plant_face_debuff_state(run)
         return
 
     if not allow_pillar_history_debuffs:
@@ -345,7 +353,8 @@ def _require_supported_context(run: HeadlessRunState) -> None:
         "The Head",
         "The Club",
     }
-    if not ordinary and not supported_boss:
+    plant_without_jokers = blind_type == BlindType.BOSS and boss_name == "The Plant" and not state.jokers
+    if not (ordinary or supported_boss or plant_without_jokers):
         raise HeadlessTransitionError(
             "R4 baseline Play does not yet support active Boss "
             f"{boss_name!r}"

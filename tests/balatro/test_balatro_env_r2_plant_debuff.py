@@ -3,6 +3,7 @@ import pytest
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_start import prepare_supported_plant_start, start_supported_plant
 from games.balatro.env.boss_debuffs import clear_plant_face_debuff
+from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.jokers.pareidolia import PareidoliaJoker
 from games.balatro.state import BalatroState
@@ -111,6 +112,24 @@ def test_env_r2_plant_applies_effective_face_debuff_to_stone(pareidolia):
     assert not any(card.debuffed for card in cleared.require_playing_card_order())
     assert sum(card.is_stone for card in cleared.require_playing_card_order()) == 1
     assert cleared.rng_snapshot() == active.rng_snapshot()
+
+
+def test_env_r4_plant_scores_a_stone_and_rejects_an_inexact_debuff():
+    baseline = start_supported_plant(_run())
+    target = _identity(baseline.public.hand[0])
+    run = _run()
+    stone = next(card for card in run.require_playing_card_order() if _identity(card) == target)
+    stone.enhancement = "Stone"
+    dealt = start_supported_plant(run)
+    index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
+
+    result = apply_supported_ordinary_play(dealt, (index,))
+
+    assert result.public.score == 55
+    assert result.public.discard_pile[-1].is_stone
+    dealt.public.hand[index].debuffed = True
+    with pytest.raises(HeadlessTransitionError, match="unowned card debuff"):
+        apply_supported_ordinary_play(dealt, (index,))
 
 
 def test_env_r2_plant_start_isolates_input_cards_and_rng():
