@@ -45,6 +45,7 @@ def _require_exact_base_permanent_cards(
     run: HeadlessRunState,
     *,
     label: str,
+    allow_stone: bool = False,
 ) -> list[BalatroCard]:
     state = run.public
     cards = run.require_playing_card_order()
@@ -54,7 +55,10 @@ def _require_exact_base_permanent_cards(
         )
     if has_original_glass(cards, run.removed_base_six_suits) or any(
         card.live_id is not None
-        or card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        or (
+            card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+            and not (allow_stone and card.is_stone)
+        )
         or card.edition not in EXACT_PLAYING_CARD_EDITIONS
         or card.seal not in EXACT_PLAYING_CARD_SEALS
         or card.permanent_bonus != 0
@@ -95,7 +99,7 @@ def apply_static_suit_boss_debuff(run: HeadlessRunState) -> HeadlessRunState:
     suit = _STATIC_SUIT_BOSS_TO_SUIT.get(run.public.boss_name)
     if suit is None:
         raise HeadlessTransitionError("boss has no audited static suit debuff")
-    _require_exact_base_permanent_cards(run, label="static suit Boss debuff")
+    _require_exact_base_permanent_cards(run, label="static suit Boss debuff", allow_stone=True)
 
     next_run = run.copy()
     rules = hand_rules_for_state(next_run.public)

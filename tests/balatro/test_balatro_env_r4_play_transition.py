@@ -408,6 +408,36 @@ def test_env_r4_stone_survives_a_blind_clear_and_cash_out(restore_before_cash_ou
     assert len(settled.public.deck) == 52
 
 
+@pytest.mark.parametrize(
+    ("boss_name", "identity"),
+    [
+        ("The Club", ("5", "Clubs")),
+        ("The Goad", ("9", "Spades")),
+        ("The Head", ("K", "Hearts")),
+        ("The Window", ("Q", "Diamonds")),
+    ],
+)
+def test_env_r4_static_suit_boss_debuffs_base_suit_but_not_stone(boss_name, identity):
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.blind = Blind(BlindType.BOSS, 99_999)
+    run.public.boss_name = boss_name
+    stone = next(card for card in run.require_playing_card_order() if _card_signature(card) == identity)
+    stone.enhancement = "Stone"
+
+    dealt = start_supported_static_suit_debuff_boss(run)
+    index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
+    assert not dealt.public.hand[index].debuffed
+    assert all(
+        card.debuffed == (card.suit == identity[1] and not card.is_stone)
+        for card in dealt.require_playing_card_order()
+    )
+
+    result = apply_supported_ordinary_play(dealt, (index,))
+
+    assert result.public.score == 55
+    assert result.public.discard_pile[-1].is_stone
+
+
 def _dealt_glass_run(seed, *, boss=False):
     run = pristine_red_white_reset(seed)
     glass = BalatroCard("2", "Hearts", enhancement="Glass", seal="Red")

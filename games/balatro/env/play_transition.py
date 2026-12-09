@@ -175,6 +175,7 @@ def _require_plain_base_cards(
         (
             run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
             or _boss_name(run.public) in REQUIREMENT_ONLY_BOSS_NAMES
+            or allow_static_suit_debuffs
             or _boss_name(run.public) in {
                 "The Psychic", "The Flint", "The Needle", "The Water", "The Eye", "The Mouth",
                 "The Arm", "The Tooth",
