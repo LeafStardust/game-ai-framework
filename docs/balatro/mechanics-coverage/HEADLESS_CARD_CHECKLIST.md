@@ -179,6 +179,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] The Needle clears or ends the round on its only hand with one Stone.
   - [x] The Water scores one Stone and redraws while discards stay at zero.
   - [x] The Eye and The Mouth enforce hand-type restrictions on Stone-only High Card.
+  - [x] Stone survives blind clear and cash-out in the permanent deck.
   - [ ] Remaining Boss and Joker interactions and multiple-Stone Play.
 - **Gold**
   - [ ] Held round-end payout and callback order.

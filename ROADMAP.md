@@ -153,8 +153,10 @@ Enhancements remains active. The Arm reduces High Card level before Stone
 scores (CI 48274385215, 4,296 passed), and The Tooth charges $1 for the Stone
 (CI 48274853811, 4,297 passed). Stone deal, draw, and discard now also pass
 with inferred base-suit metadata (CI 48275911425, 4,298 passed). All three
-runs deselected 1,621 tests. Next verify Stone survives a blind clear and
-round-end settlement in the permanent deck. Standalone Boss work is deferred.
+runs deselected 1,621 tests. A played Stone survives blind clear and cash-out
+in the permanent deck (CI run 48278230980, 4,299 passed and 1,621 deselected).
+Next verify snapshot recovery at that boundary, then audit the remaining
+acquisition guards. Standalone Boss work is deferred.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
