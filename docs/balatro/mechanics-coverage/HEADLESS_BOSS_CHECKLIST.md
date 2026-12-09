@@ -17,7 +17,8 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
   - [x] Stone-only High Card scores once and repeats score zero.
   - [ ] Audit the remaining lifecycle and modifier combinations.
 - [ ] **The Fish**
-  - [ ] Audit Stone interaction. Post-play facing.
+  - [x] Redrawn Stone stays hidden until played, then reveals and scores.
+  - [ ] Audit remaining modifier combinations.
 - [ ] **The Flint**
   - [x] Halve the base score before the Stone bonus.
   - [ ] Audit the remaining lifecycle and modifier combinations.
