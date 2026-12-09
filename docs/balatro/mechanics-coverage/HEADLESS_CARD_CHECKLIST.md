@@ -173,6 +173,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Deal ordering, draw, discard identity, and single-Stone Play without Jokers in Small/Big Blinds, The Wall, and Violet Vessel.
   - [x] Base Joker +4 Mult and Raised Fist's held-card selection with one Stone.
   - [x] Splash, Photograph, and Scary Face scoring with one Stone.
+  - [x] Even Steven, Fibonacci, Odd Todd, and Scholar ignore the underlying rank of one Stone.
   - [ ] Remaining Boss and Joker interactions and multiple-Stone Play.
 - **Gold**
   - [ ] Held round-end payout and callback order.

@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`5337ab1d`.
+`a9c99051`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 5337ab1d. GitHub Actions run 47803900881
-  logged 4,280 passed and 1,621 deselected.
+- Last verified implementation: a9c99051. GitHub Actions run 47811452257
+  logged 4,284 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -109,10 +109,9 @@ selects the next eligible card (CI run 47800703122, 4,276 passed and
 Scary Face respond to the scored face card while skipping the Stone
 (CI run 47803900881, 4,280 passed and 1,621 deselected).
 
-Candidate a9c99051 admits Even Steven, Fibonacci, Odd Todd, and Scholar with
-one Stone. Compare their ordinary rank payoffs against the same cards as Stone.
-Review [CI run 47811452257](https://github.com/LeafStardust/game-ai-framework/actions/runs/47811452257)
-before marking them verified. Continue with the remaining callbacks and Bosses.
+Even Steven, Fibonacci, Odd Todd, and Scholar ignore a Stone's underlying
+rank (CI run 47811452257, 4,284 passed and 1,621 deselected). Next audit the
+four suit-scoring Jokers, then the remaining callbacks and Bosses.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
