@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`68091c2b`.
+`9e0021d1`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 68091c2b. GitHub Actions run 48275911425
-  logged 4,298 passed and 1,621 deselected.
+- Last verified implementation: 9e0021d1. GitHub Actions run 48288105869
+  logged 4,300 passed and 1,621 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -155,7 +155,9 @@ scores (CI 48274385215, 4,296 passed), and The Tooth charges $1 for the Stone
 with inferred base-suit metadata (CI 48275911425, 4,298 passed). All three
 runs deselected 1,621 tests. A played Stone survives blind clear and cash-out
 in the permanent deck (CI run 48278230980, 4,299 passed and 1,621 deselected).
-Snapshot recovery at that boundary is pending CI run 48288105869.
+Snapshot recovery preserves Stone identity before cash-out (CI run
+48288105869, 4,300 passed and 1,621 deselected). Next verify that 8 Ball
+skips its Tarot roll when the scored card is a Stone with base rank 8.
 The Tower remains outside the Arcana choice mask. Enabling the conversion
 now could produce a deck that later loses Play legality when it reaches an
 unsupported Blind or acquires an incompatible Joker. Close the reachable
