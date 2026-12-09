@@ -4,6 +4,7 @@ import pytest
 
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_start import start_supported_mutable_hand_rule_boss
+from games.balatro.env.deal import retain_original_suit_nominals
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.serialization import (
     restore_headless_run_state,
@@ -18,7 +19,10 @@ from games.balatro.scoring import BalatroScorer
 from games.balatro.state import BalatroState
 
 
-def _mutable_boss_run(*, seed="R4-MOUTH", requirement=99_999, boss_name="The Mouth"):
+def _mutable_boss_run(
+    *, seed="R4-MOUTH", requirement=99_999, boss_name="The Mouth",
+    stone_identity: tuple[str, str] | None = None,
+):
     state = BalatroState()
     state.deck_name = "RED"
     state.stake_name = "WHITE"
@@ -31,9 +35,40 @@ def _mutable_boss_run(*, seed="R4-MOUTH", requirement=99_999, boss_name="The Mou
     state.round_reset_hands = 4
     state.round_reset_discards_observed = True
     state.round_reset_discards = 3
-    return start_supported_mutable_hand_rule_boss(
-        HeadlessRunState(public=state, seed=seed)
-    )
+    run = HeadlessRunState(public=state, seed=seed)
+    if stone_identity is not None:
+        order = run.require_playing_card_order()
+        state.owned_deck = list(order)
+        retain_original_suit_nominals(order, run.removed_base_six_suits)
+        card = next(card for card in order if (card.rank, card.suit) == stone_identity)
+        card.enhancement = "Stone"
+    return start_supported_mutable_hand_rule_boss(run)
+
+
+@pytest.mark.parametrize("boss_name", ["The Eye", "The Mouth"])
+def test_env_r4_hand_type_boss_applies_its_restriction_to_stone(boss_name):
+    baseline = _mutable_boss_run(boss_name=boss_name)
+    card = baseline.public.hand[0]
+    run = _mutable_boss_run(boss_name=boss_name, stone_identity=(card.rank, card.suit))
+    index = next(i for i, card in enumerate(run.public.hand) if card.is_stone)
+    high_card = PokerHand.HIGH_CARD.value
+
+    accepted = apply_supported_ordinary_play(run, (index,))
+
+    assert accepted.public.score == 55
+    assert accepted.public.last_played_hand == high_card
+    if boss_name == "The Eye":
+        assert accepted.public.boss_blind_hands == {high_card}
+        run.public.boss_blind_hands = {high_card}
+    else:
+        assert accepted.public.boss_blind_only_hand == high_card
+        run.public.boss_blind_only_hand = PokerHand.PAIR.value
+
+    blocked = apply_supported_ordinary_play(run, (index,))
+
+    assert blocked.public.score == 0
+    assert blocked.public.hands_remaining == run.public.hands_remaining - 1
+    assert blocked.public.discard_pile[-1].is_stone
 
 
 def test_env_r4_eye_scores_first_hand_and_blocks_repeat_after_restore():
