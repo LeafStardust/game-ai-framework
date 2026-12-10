@@ -273,6 +273,30 @@ def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone, 
     assert result.rng_snapshot() == dealt.rng_snapshot()
 
 
+def test_env_r4_multiple_stones_do_not_pair_with_an_ordinary_matching_rank():
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    stones = {("9", "Clubs"), ("K", "Hearts")}
+    for card in run.require_playing_card_order():
+        if _card_signature(card) in stones:
+            card.enhancement = "Stone"
+    dealt = deal_supported_round_start(run)
+    selection = stones | {("9", "Spades")}
+    indices = tuple(
+        index for index, card in enumerate(dealt.public.hand)
+        if _card_signature(card) in selection
+    )
+    assert len(indices) == 3
+
+    result = apply_supported_ordinary_play(dealt, indices)
+
+    assert result.public.last_played_hand == PokerHand.HIGH_CARD.value
+    assert result.public.score == 114
+    assert sum(card.is_stone for card in result.public.discard_pile) == 2
+    assert result.rng_snapshot() == dealt.rng_snapshot()
+
+
 def test_env_r4_raised_fist_ignores_the_held_stone_with_lower_base_rank():
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
