@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`ebd99855`.
+`37df0c13`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: ebd99855. GitHub Actions run 48326198235
-  logged 4,324 passed and 1,622 deselected.
+- Last verified implementation: 37df0c13. GitHub Actions run 48552465195
+  logged 4,325 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -170,8 +170,10 @@ runs deselected 1,621 tests. The Wheel, The Hook, The Manacle, The Pillar, and V
 verified single-Stone Play cases (CI 48324903590, 4,317 passed and 1,621
 deselected). The tactical Joker batch widened single-Stone support
 (CI 48326198235, 4,324 passed and 1,622 deselected).
-Next verify multiple-Stone Play and DNA copying, including downstream
-deck and rank-dependent callbacks, before enabling Stone acquisition.
+Multiple-Stone Play, DNA copying, and Mail-In Rebate's all-Stone fallback
+passed CI run 48552465195 (4,325 passed and 1,622 deselected). Next verify a
+mixed hand where a Stone's underlying rank matches an ordinary card before
+reviewing acquisition guards.
 The Tower remains outside the Arcana choice mask. Enabling the conversion
 now could produce a deck that later loses Play legality when it reaches an
 unsupported Blind or acquires an incompatible Joker. Close the reachable

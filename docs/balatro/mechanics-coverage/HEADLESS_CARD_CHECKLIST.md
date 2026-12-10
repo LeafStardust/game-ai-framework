@@ -185,7 +185,8 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Stone facing and scoring under The Mark, The House, and The Fish.
   - [x] Single-Stone Play regressions for The Wheel, The Hook, The Manacle, The Pillar, and Verdant Leaf.
   - [x] Single-Stone tactical Joker scoring and callback regressions from CI run 48326198235.
-  - [ ] Multiple-Stone Play and DNA copying, plus remaining lifecycle and acquisition guards.
+  - [x] Two-Stone Play, DNA copy identity, and Mail-In Rebate's all-Stone fallback.
+  - [ ] Verify mixed-hand rank classification and remaining acquisition guards.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**
