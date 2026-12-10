@@ -3,6 +3,7 @@ import pytest
 from games.balatro.card import BalatroCard
 from games.balatro.env.blind_progression import BlindProgressionState, finalize_won_round_progression
 from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.mail_rebate_round import reset_mail_rebate_rank
 from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA, RANKS
 from games.balatro.env.rng import BalatroRNG
 from games.balatro.env.state import EnvStateFrame
@@ -58,3 +59,17 @@ def test_env_r2_mail_existing_observation_slot_contains_the_owned_target():
     observation = EnvStateFrame(run.public).encoded_observation()
     index = PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.0.rank")
     assert observation.values[index] == RANKS.index(run.mail_rebate_rank) + 1
+
+def test_env_r2_mail_defaults_to_ace_without_rolling_for_an_all_stone_deck():
+    run = pristine_red_white_reset("MAIL")
+    for card in run.require_playing_card_order():
+        card.enhancement = "Stone"
+    run.mail_rebate_rank = "K"
+    joker = MailInRebateJoker("K")
+    run.public.jokers = [joker]
+    before = run.rng_snapshot()
+
+    reset_mail_rebate_rank(run)
+
+    assert run.mail_rebate_rank == joker.rank == "A"
+    assert run.rng_snapshot() == before

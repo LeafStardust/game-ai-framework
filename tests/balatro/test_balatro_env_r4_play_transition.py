@@ -250,20 +250,26 @@ def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone, 
         if _card_signature(card) == ("K", "Hearts")
     )
 
+    indices = (index,)
     if additional_stone:
-        with pytest.raises(HeadlessTransitionError, match="modified/debuffed"):
-            apply_supported_ordinary_play(dealt, (index,))
-        return
+        second_index = next(
+            i for i, card in enumerate(dealt.public.hand)
+            if _card_signature(card) == ("9", "Clubs")
+        )
+        indices = (second_index, index)
 
-    result = apply_supported_ordinary_play(dealt, (index,))
+    result = apply_supported_ordinary_play(dealt, indices)
 
     assert result.public.last_played_hand == PokerHand.HIGH_CARD.value
-    assert result.public.score == (275 if flat_mult else 55)
-    (stone,) = result.discard_pile
-    assert stone.is_stone
-    assert _card_signature(stone) == ("K", "Hearts")
-    assert result.public.discard_pile[0] is stone
-    assert any(card is stone for card in result.require_playing_card_order())
+    expected_chips = 105 if additional_stone else 55
+    assert result.public.score == expected_chips * (5 if flat_mult else 1)
+    assert [_card_signature(card) for card in result.discard_pile] == [
+        _card_signature(dealt.public.hand[i]) for i in indices
+    ]
+    for stone, public_card in zip(result.discard_pile, result.public.discard_pile, strict=True):
+        assert stone.is_stone
+        assert public_card is stone
+        assert any(card is stone for card in result.require_playing_card_order())
     assert result.rng_snapshot() == dealt.rng_snapshot()
 
 
@@ -1794,5 +1800,13 @@ def test_env_r4_single_stone_scores_with_blue_and_half_joker_and_keeps_dna_guard
     next(card for card in dna_run.require_playing_card_order() if _card_signature(card) == ("K", "Hearts")).enhancement = "Stone"
     dealt_dna = deal_supported_round_start(dna_run)
     dna_stone_idx = next(i for i, c in enumerate(dealt_dna.public.hand) if c.is_stone)
-    with pytest.raises(HeadlessTransitionError, match="modified/debuffed"):
-        apply_supported_ordinary_play(dealt_dna, (dna_stone_idx,))
+    copied_run = apply_supported_ordinary_play(dealt_dna, (dna_stone_idx,))
+
+    original = copied_run.discard_pile[-1]
+    copied = copied_run.require_playing_card_order()[-1]
+    assert original.is_stone and copied.is_stone
+    assert _card_signature(original) == _card_signature(copied) == ("K", "Hearts")
+    assert original is not copied
+    assert any(card is copied for card in copied_run.public.hand)
+    assert any(card is copied for card in copied_run.public.owned_deck)
+    assert copied_run.public.score == 55

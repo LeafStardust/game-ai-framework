@@ -33,7 +33,10 @@ def append_dna_copy(run: HeadlessRunState, source: BalatroCard) -> BalatroCard:
     ):
         raise HeadlessTransitionError("DNA requires a retained deck within its copy bound")
     if (
-        source.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        (
+            not source.is_stone
+            and source.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        )
         or source.edition not in EXACT_PLAYING_CARD_EDITIONS
         or source.seal not in EXACT_PLAYING_CARD_SEALS
         or source.permanent_bonus != 0

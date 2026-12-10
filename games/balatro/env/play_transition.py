@@ -168,32 +168,24 @@ def _require_plain_base_cards(
     if has_original_glass(order, run.removed_base_six_suits):
         raise HeadlessTransitionError("Glass destruction of original deck cards is not owned")
 
-    # The ordinary scorer owns a single Stone's bonus and rank exclusion.
-    # Requirement-only Bosses share that scorer. Flat Mult ignores card
-    # identity, Raised Fist excludes held Stones, Splash scores every
-    # played card, and the face, rank, and suit callbacks use effective card identity.
-    allow_single_stone = (
-        (
-            run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
-            or _boss_name(run.public) in REQUIREMENT_ONLY_BOSS_NAMES
-            or allow_static_suit_debuffs
-            or _boss_name(run.public) == "The Plant"
-            or _boss_name(run.public) in {
-                "The Psychic", "The Flint", "The Needle", "The Water", "The Eye", "The Mouth",
-                "The Arm", "The Tooth", "The Mark", "The House", "The Fish",
-                "The Wheel", "The Hook", "The Manacle", "The Pillar", "Verdant Leaf",
-            }
-        )
-        and all(
-            type(joker) is not DNAJoker
-            for joker in run.public.jokers
-        )
-        and sum(card.is_stone for card in order) == 1
+    # The ordinary scorer owns Stone's bonus and rank exclusion across one or more
+    # Stones. Requirement-only Bosses and audited Play Bosses share that scorer,
+    # and all tactical Jokers exclude Stone's base rank/suit/face identity.
+    allow_stone = (
+        run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
+        or _boss_name(run.public) in REQUIREMENT_ONLY_BOSS_NAMES
+        or allow_static_suit_debuffs
+        or _boss_name(run.public) == "The Plant"
+        or _boss_name(run.public) in {
+            "The Psychic", "The Flint", "The Needle", "The Water", "The Eye", "The Mouth",
+            "The Arm", "The Tooth", "The Mark", "The House", "The Fish",
+            "The Wheel", "The Hook", "The Manacle", "The Pillar", "Verdant Leaf",
+        }
     )
     for card in order:
         enhancement_supported = (
             card.enhancement in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
-            or (allow_single_stone and card.is_stone)
+            or (allow_stone and card.is_stone)
         )
         if (
             not enhancement_supported
@@ -248,8 +240,8 @@ def _require_plain_base_cards(
         return
 
     if _boss_name(run.public) == "The Plant":
-        if not allow_single_stone:
-            raise HeadlessTransitionError("Plant Play requires the audited single-Stone deck")
+        if not allow_stone:
+            raise HeadlessTransitionError("Plant Play requires the audited Stone deck")
         require_plant_face_debuff_state(run)
         return
 
