@@ -183,7 +183,9 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] 8 Ball skips the Tarot roll for a Stone with base rank 8.
   - [x] Stone ignores suit debuffs. The Plant applies and clears its face debuff using effective face status. Single-Stone Play scores with no Jokers.
   - [x] Stone facing and scoring under The Mark, The House, and The Fish.
-  - [ ] Remaining Boss and Joker interactions and multiple-Stone Play.
+  - [x] Single-Stone Play regressions for The Wheel, The Hook, The Manacle, The Pillar, and Verdant Leaf.
+  - [x] Single-Stone tactical Joker scoring and callback regressions from CI run 48326198235.
+  - [ ] Multiple-Stone Play and DNA copying, plus remaining lifecycle and acquisition guards.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**
