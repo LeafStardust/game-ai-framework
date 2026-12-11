@@ -199,7 +199,10 @@ class PPOHeadlessBackend:
             pools = resolved_joker_generation_pools(run)
             if pools is not state.joker_generation_pools:
                 state = state.copy()
-                state.joker_generation_pools = pools
+                state.joker_generation_pools = {
+                    rarity: [dict(record) for record in pool]
+                    for rarity, pool in pools.items()
+                }
         if not run.pending_tags_are_exact():
             raise HeadlessTransitionError("strategy observation cannot represent unowned pending Tags")
         info = {

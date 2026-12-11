@@ -2615,6 +2615,7 @@ def _acquire_standard_tag_stone(seed, index, edition, seal):
     assert "j_stone" in {record["key"] for record in env.frame.observation().joker_generation_pools["2"]}
     env.restore(env.serialize())
     assert "j_stone" in {record["key"] for record in env.frame.observation().joker_generation_pools["2"]}
+    assert env.frame.state.joker_generation_pools["1"] is not backend.run.public.joker_generation_pools["1"]
     dealt = select_blind_exact(activate_selected_blind_progression(backend.run))
     stone = dealt.require_playing_card_order()[-1]
     assert stone.is_stone and stone.edition == edition and stone.seal == seal
