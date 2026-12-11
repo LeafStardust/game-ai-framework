@@ -235,6 +235,15 @@ class LiveJokerScoreProjector:
             and getattr(state, "owned_deck", None) is None
         ):
             return False
+        if class_name == "VampireJoker" and any(
+            getattr(card, "enhancement", None) == "Stone"
+            and (card.rank == "?" or card.suit == "?")
+            and not card.debuffed
+            for card in getattr(state, "hand", ())
+        ):
+            # Consuming a Stone enhancement reveals a base identity that the
+            # public scorer cannot reconstruct before the action.
+            return False
         if (
             class_name == "ErosionJoker"
             and starting_deck_size_for_name(

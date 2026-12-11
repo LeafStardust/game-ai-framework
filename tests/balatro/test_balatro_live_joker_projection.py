@@ -403,6 +403,20 @@ def test_vampire_removes_only_scoring_enhancements_on_isolated_cards():
     assert transition.state_after_scoring.jokers[0].x_mult == 1.1
 
 
+def test_vampire_projection_is_incomplete_when_stone_base_identity_is_hidden():
+    stone = BalatroCard("?", "?", enhancement="Stone")
+    state = _state([stone])
+    vampire = VampireJoker()
+    state.jokers = [vampire]
+
+    transition = VisibleCardScoreOutcomeModel().project_transition(PokerHand.HIGH_CARD, state, [stone])
+
+    assert not transition.joker_projection_complete
+    assert "Vampire" in transition.unsupported_jokers
+    assert transition.state_after_scoring.hand[0].is_stone
+    assert stone.is_stone and vampire.x_mult == 1.0
+
+
 def test_vampire_ignores_debuffed_enhanced_scoring_card():
     ace = BalatroCard("A", "Spades", enhancement="Mult", debuffed=True)
     state = _state([ace])
