@@ -375,6 +375,8 @@ def validate_choose_pack_option_exact(
         raise HeadlessTransitionError("no Joker capacity for Buffoon choice")
 
     joker = run.pack_choices[option_index]
+    if type(joker) is not GeneratedShopJokerItem and getattr(joker, "edition", None) is not None:
+        raise HeadlessTransitionError("Buffoon Joker editions require exact generated metadata")
     if type(joker) is GeneratedShopJokerItem:
         if not ShopTransitionEngine._joker_acquisition_is_exact(run, joker):
             raise HeadlessTransitionError("generated Buffoon Joker acquisition is not exact")
@@ -385,8 +387,6 @@ def validate_choose_pack_option_exact(
         raise HeadlessTransitionError(
             "Buffoon Joker acquisition lifecycle is not exactly owned"
         )
-    if getattr(joker, "edition", None) is not None:
-        raise HeadlessTransitionError("Buffoon Joker editions remain fail-closed")
     if type(joker) is JugglerJoker:
         raise HeadlessTransitionError(
             "resource-mutating Buffoon Joker acquisition remains fail-closed"

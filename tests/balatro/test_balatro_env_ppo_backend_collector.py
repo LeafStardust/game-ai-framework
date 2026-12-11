@@ -1627,6 +1627,37 @@ def test_env_ppo_edited_base_joker_shop_scoring_and_sale(seed, tag, slot, editio
     assert "j_joker" in {record["key"] for record in backend.run.public.joker_generation_pools["1"]}
 
 
+def test_env_ppo_buffoon_tag_acquires_holographic_base_joker_without_charging_shop_price():
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=458)
+    run = backend.run
+    progression = run.require_blind_progression_state()
+    run.public.ante = progression.blind_ante = 2
+    run.public.shop_inflation_observed = True
+    run.public.blind.tag_key = progression.small_tag = "tag_buffoon"
+    progression.big_tag = "tag_economy"
+    cash = run.public.money
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+    offer = backend.run.pack_choices[2]
+    assert (offer.center_key, offer.edition, offer.price) == ("j_joker", "Holographic", 5)
+    env.restore(env.serialize())
+
+    env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 2}))
+    env.step(EnvAction.from_alias("SKIP_PACK"))
+
+    (joker,) = backend.run.public.jokers
+    assert (joker.edition, joker.sell_cost) == ("Holographic", 2)
+    assert backend.run.public.money == cash
+    assert backend.run.public.joker_slots == 5
+    backend.run.public.hand_levels["HIGH_CARD"] = 100
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    cash = backend.run.public.money
+    env.step(EnvAction.from_alias("SELL_JOKER", {"joker_index": 0}))
+    assert backend.run.public.jokers == []
+    assert backend.run.public.money == cash + 2
+
+
 def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
     backend = PPOHeadlessBackend(_FiveCardTacticalPolicy())
     environment = BalatroHeadlessEnvironment(backend)
