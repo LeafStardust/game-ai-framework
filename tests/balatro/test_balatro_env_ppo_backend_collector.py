@@ -1577,38 +1577,51 @@ def test_env_ppo_blue_seal_requires_known_last_hand_only_with_room():
     assert run.rng_snapshot() == rng_before
 
 
-def test_env_ppo_foil_base_joker_shop_scoring_and_sale():
+@pytest.mark.parametrize(
+    ("seed", "tag", "slot", "edition", "price", "rank", "score"),
+    [
+        (143, None, 1, "Foil", 4, "A", 330),
+        (225, "tag_holo", 0, "Holographic", 5, "K", 225),
+        (225, "tag_polychrome", 0, "Polychrome", 7, "K", 112),
+    ],
+)
+def test_env_ppo_edited_base_joker_shop_scoring_and_sale(seed, tag, slot, edition, price, rank, score):
     from games.balatro.env.blind_progression import activate_selected_blind_progression
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.select_blind import select_blind_exact
 
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)
-    env.reset(seed=143)
+    env.reset(seed=seed)
     backend.run.public.hand_levels["HIGH_CARD"] = 100
+    if tag is not None:
+        backend.run.tags = [tag]
     env.step(EnvAction.from_alias("SELECT_BLIND"))
-    offer = backend.run.public.shop_jokers[1]
-    assert (offer.center_key, offer.edition, offer.base_cost, offer.price) == ("j_joker", "Foil", 2, 4)
+    offer = backend.run.public.shop_jokers[slot]
+    paid = 0 if tag is not None else price
+    assert (offer.center_key, offer.edition, offer.base_cost, offer.price) == ("j_joker", edition, 2, paid)
+    assert offer.coupon_original_price == (price if tag is not None else None)
     cash = backend.run.public.money
 
-    env.step(EnvAction.from_alias("BUY_JOKER", {"slot": 1}))
+    env.step(EnvAction.from_alias("BUY_JOKER", {"slot": slot}))
     joker = backend.run.public.jokers[0]
-    assert (joker.edition, joker.sell_cost) == ("Foil", 2)
-    assert backend.run.public.money == cash - 4
+    assert (joker.edition, joker.cost, joker.sell_cost) == (edition, price, price // 2)
+    assert backend.run.public.money == cash - paid
     assert backend.run.public.joker_slots == 5
     env.step(EnvAction.from_alias("END_SHOP"))
     backend.run.public.hand_levels["HIGH_CARD"] = 1
     dealt = select_blind_exact(activate_selected_blind_progression(backend.run))
-    assert dealt.public.hand[0].rank == "A"
+    assert dealt.public.hand[0].rank == rank
     played = apply_supported_ordinary_play(dealt, (0,))
-    assert played.public.score == (5 + 11 + 50) * (1 + 4)
+    assert played.public.score == score
 
+    backend.run.public.hand_levels["HIGH_CARD"] = 100
     env.step(EnvAction.from_alias("SELECT_BLIND"))
     assert env.frame.state.phase == "SHOP"
-    assert backend.run.public.jokers[0].edition == "Foil"
+    assert backend.run.public.jokers[0].edition == edition
     cash = backend.run.public.money
     env.step(EnvAction.from_alias("SELL_JOKER", {"joker_index": 0}))
-    assert backend.run.public.money == cash + 2
+    assert backend.run.public.money == cash + price // 2
     assert backend.run.public.jokers == []
     assert backend.run.public.joker_slots == 5
     assert "j_joker" in {record["key"] for record in backend.run.public.joker_generation_pools["1"]}

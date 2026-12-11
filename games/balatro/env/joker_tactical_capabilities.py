@@ -67,7 +67,9 @@ from games.balatro.jokers.zany_joker import ZanyJoker
 
 def joker_edition_lifecycle_is_exact(joker_type: type, edition: Any) -> bool:
     """Admit only editions whose scoring and inventory inverse are owned."""
-    return edition is None or (joker_type is FlatMultJoker and edition == "Foil")
+    return edition is None or (
+        joker_type is FlatMultJoker and edition in ("Foil", "Holographic", "Polychrome")
+    )
 
 
 def generated_joker_tactical_callbacks_are_exact(

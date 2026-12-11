@@ -261,9 +261,11 @@ Seal snapshots preserve generated Tarot and exact Planet inventory. CI
 48820440301 logged 4,411 passed and 1,622 deselected, covering duplicate
 Planet use, pool suppression, restored Hermit use, and invalid discovery
 or capacity. This closes the admitted Seals lifecycle.
-The active Editions task starts with a generated Foil base Joker in a
-normal shop. Verify purchase authority, scoring, cash-out, and the
-inventory-only sale inverse before expanding edition or Joker coverage.
+The active Editions candidate covers the base Joker with Foil, Holographic,
+or Polychrome. It verifies seeded normal shop generation and edition Tags,
+purchase price, scoring, cash-out, and the inventory-only sale inverse.
+Verify the candidate in CI. Negative capacity and other Joker lifecycles
+remain guarded.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
