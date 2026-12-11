@@ -669,15 +669,20 @@ def test_pack_immolate_short_hand_and_callback_gate():
         ("2", "Spades", "Lucky"), ("10", "Clubs", "Steel"),
     ]),
 ])
-def test_creation_spectrals_follow_seeded_destruction_and_creation_order(name, expected):
+@pytest.mark.parametrize("destroy_stone", [False, True])
+def test_creation_spectrals_follow_seeded_destruction_and_creation_order(name, expected, destroy_stone):
     center = f"c_{name}"
     run = _targeted_spectral_pack(center)
+    if destroy_stone:
+        victim = next(card for card in run.public.hand if (card.rank, card.suit) == ("7", "Spades"))
+        victim.enhancement = "Stone"
     before = run.rng_snapshot()
 
     used = use_pack_creation_spectral_exact(run, 1)
 
     assert [card.rank for card in used.public.hand[:7]] == ["A", "K", "Q", "J", "10", "9", "8"]
     assert all((card.rank, card.suit) != ("7", "Spades") for card in used.public.owned_deck)
+    assert all(not card.is_stone for card in used.require_playing_card_order())
     created = used.require_playing_card_order()[-len(expected):]
     assert [(card.rank, card.suit, card.enhancement) for card in created] == expected
     assert all(a is b for a, b in zip(created, used.public.hand[7:], strict=True))
