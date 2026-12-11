@@ -631,7 +631,10 @@ def use_arcana_enhancement_exact(
     target = run.public.hand[target_index]
     order = run.require_playing_card_order()
     if (
-        target.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        (
+            not target.is_stone
+            and target.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        )
         or target.edition not in EXACT_PLAYING_CARD_EDITIONS or target.seal not in EXACT_PLAYING_CARD_SEALS
         or target.permanent_bonus != 0 or target.debuffed or target.forced_selection
     ):

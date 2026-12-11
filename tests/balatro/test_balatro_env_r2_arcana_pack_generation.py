@@ -308,7 +308,10 @@ def test_arcana_targeted_spectral_on_first_and_shifted_second_pick(index, center
 @pytest.mark.parametrize(("center", "enhancement"), [
     ("c_chariot", "Steel"), ("c_devil", "Gold"), ("c_justice", "Glass"),
 ])
-def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(center, enhancement):
+@pytest.mark.parametrize("previous_enhancement", [None, "Stone"])
+def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
+    center, enhancement, previous_enhancement,
+):
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.dna_copy import append_playing_card_copy
     from games.balatro.env.pack import PackTransitionEngine
@@ -347,12 +350,15 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(center, e
         append_playing_card_copy(run, run.public.hand[0])
         target = len(run.public.hand) - 1
     source = run.public.hand[target]
+    source.enhancement = previous_enhancement
     source.seal = "Gold"
     position = next(i for i, card in enumerate(run.require_playing_card_order()) if card is source)
     result = engine.step(run, pick(3, target))
     card = result.require_playing_card_order()[position]
     assert card.enhancement == enhancement and card.seal == "Gold"
     assert any(other is card for other in result.draw_pile)
-    assert source.enhancement is None and result.public.phase == "BLIND_SELECT"
+    assert source.enhancement == previous_enhancement
+    assert (card.rank, card.suit) == (source.rank, source.suit)
+    assert result.public.phase == "BLIND_SELECT"
     assert result.consumable_usage_counts == {center: 1}
     assert result.rng_snapshot() == run.rng_snapshot()
