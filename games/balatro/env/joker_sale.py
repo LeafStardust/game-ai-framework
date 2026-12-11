@@ -15,6 +15,7 @@ from games.balatro.env.joker_removal import (
     INVENTORY_ONLY_JOKER_REMOVAL_TYPES,
     remove_validated_owned_joker,
 )
+from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import acquire_double_tag
 from games.balatro.events import BalatroEvent, BalatroEventType
@@ -73,7 +74,7 @@ def _validate_owned_joker_identity(
             )
     if getattr(joker, "eternal", False):
         raise HeadlessTransitionError("Eternal Joker cannot be sold")
-    if getattr(joker, "edition", None) is not None:
+    if not joker_edition_lifecycle_is_exact(type(joker), getattr(joker, "edition", None)):
         raise HeadlessTransitionError("Joker editions remain fail-closed for sale")
     if any(
         type(other) is CampfireJoker

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
 from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor
 from games.balatro.env.shop_pricing import (
     price_base_shop_joker_descriptor,
@@ -419,7 +420,7 @@ def materialize_generated_shop_joker_for_acquisition(
         raise HeadlessTransitionError("generated Joker rarity must be exact")
     if type(item.base_cost) is not int or item.base_cost != expected_base_cost:
         raise HeadlessTransitionError("generated Joker base cost must be exact")
-    if item.edition is not None:
+    if not joker_edition_lifecycle_is_exact(joker_type, item.edition):
         raise HeadlessTransitionError("generated Joker edition is not materializable")
     original_price = item.coupon_original_price
     if original_price is None:
@@ -442,7 +443,7 @@ def materialize_generated_shop_joker_for_acquisition(
     joker.center = item.center_key
     joker.label = label
     joker.rarity = item.rarity
-    joker.edition = None
+    joker.edition = item.edition
     joker.base_cost = item.base_cost
     joker.cost = original_price
     joker.sell_cost = vanilla_card_sell_cost(original_price)
