@@ -44,7 +44,7 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [ ] Held use remains open.
 - **The Tower**
-  - [ ] Apply Stone to one selected card. **Active.** Plain Arcana conversion and snapshot coverage are in CI. Audit held use and targets with editions or seals separately.
+  - [ ] Apply Stone to one selected card. **Active.** Conversion from an open Mega Arcana Pack and snapshot coverage are in CI. Charm entry still needs exact pack variant authority. Held use and edited or sealed targets remain guarded.
 - **The Star**
   - [ ] Convert up to three cards to Diamonds. Audit target counts, retained identity, and suit-dependent effects.
 - **The Moon**
@@ -199,7 +199,8 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [ ] Verify Arcana Tower acquisition in CI.
   - [ ] Verify in-progress Arcana snapshots after The Tower in CI.
   - [ ] Verify scoring on owned Stone with Foil, Holographic, Polychrome, Gold Seal, and Red Seal in CI.
-  - [ ] Verify remaining acquisition variants.
+  - [ ] Verify Purple Seal on discard and Blue Seal at round end on an owned Stone in CI.
+  - [ ] Verify remaining Standard Pack acquisition variants.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**

@@ -195,15 +195,20 @@ Face-scoring Joker coverage against The Plant passed (CI 48730396749,
 4,350 passed and 1,622 deselected). Owned Stone observations also conceal
 base identity (CI 48730638752, 4,351 passed and 1,622 deselected).
 
-The next candidate admits The Tower in Arcana for unedited, unsealed
+The open-pack candidate admits The Tower in Arcana for unedited, unsealed
 targets in a supported deck. It checks conversion, pack cleanup, and
 next-blind Play. A face-down discard is fully masked, including its
 enhancement. The initial Tower and Arcana snapshot CI runs each found one
 outdated tactical evidence expectation. Vanilla keeps the discard face-down.
 The corrected regression checks that the simulator retains its identity while
 policy evidence masks it. Verify the fix and the Arcana snapshot before
-expanding acquisition. Scoring tests for already-owned Stones now cover
-Foil, Holographic, Polychrome, Gold Seal, and Red Seal and are pending CI.
+expanding acquisition. Separate pending tests cover Foil, Holographic,
+Polychrome, Gold Seal, and Red Seal during Play, Purple Seal on discard,
+and Blue Seal at round end. Once green, start with an edition-only Standard
+Pack offer (seed 23, Ante 2, slot 1 zero-based, Foil without a seal).
+The Arcana tests begin with an open pack. The agent can acquire a Stone in
+Standard Pack today. Entering Arcana through Charm still needs the Tag
+variant authority described in the pack entry audit below.
 Sigil and Ouija now have verified Stone regressions covering physical base
 changes without exposing the base face to the agent. Vampire projections
 with a hidden Stone face fail closed. Vampire reveals the retained face in
@@ -216,8 +221,9 @@ rank ID and enumerates only positive slots. The other inspected direct ID
 consumers compare against normal ranks, check effective face status, or label
 a five-card Royal Flush before Stone scoring. First-shop Buffoon and Meteor
 read the unkeyed RNG for pack art variants. Their existing owners require the
-variant as input. Keep the exact live variant separate from the fixed PPO
-profile input and continue auditing other unkeyed consumers. Held use and unsupported Tower
+variant as input. Charm also uses the unkeyed RNG and its pack entry is
+guarded. Keep exact live variants separate from fixed PPO profile inputs
+and continue auditing other unkeyed consumers. Held use and unsupported Tower
 targets remain guarded. Higher stakes and training remain on hold.
 
 The Mark and The Plant share effective face detection, including
