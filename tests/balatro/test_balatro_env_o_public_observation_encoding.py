@@ -170,6 +170,21 @@ def test_env_o_owned_stone_hides_base_identity_in_every_public_zone():
     assert frame.observation().deck == public_order
 
 
+def test_env_o_facedown_discard_hides_the_stone_enhancement():
+    frame = _frame()
+    hidden = BalatroCard("6", "Spades", enhancement="Stone", edition="Foil", face_down=True)
+    frame.state.discard_pile = [hidden]
+
+    (public_card,) = frame.observation().discard_pile
+
+    assert (public_card.rank, public_card.suit) == ("?", "?")
+    assert public_card.face_down and public_card.enhancement is None and public_card.edition is None
+    assert hidden.is_stone
+    encoded = frame.encoded_observation()
+    assert _at(encoded, "discard.0.present") == 1
+    assert _at(encoded, "discard.0.enhancement") == 0
+
+
 def test_env_o_tag_features_preserve_the_legacy_prefix():
     frame = _frame()
     names = PUBLIC_OBSERVATION_SCHEMA.feature_names

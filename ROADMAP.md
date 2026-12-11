@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`a49ab08a`.
+`a9c873f7`.
 
 ## Objective
 
@@ -78,8 +78,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: a49ab08a. GitHub Actions run 48730256910
-  logged 4,347 passed and 1,622 deselected.
+- Last verified implementation: a9c873f7. GitHub Actions run 48730638752
+  logged 4,351 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -190,17 +190,20 @@ their base face while retaining visible modifiers (CI 48730256910, 4,347
 passed and 1,622 deselected). A candidate now admits a plain Stone from a
 Standard Pack and checks acquisition, snapshot restore, and next-blind
 scoring. Edited or sealed Stone offers remain guarded.
-Review pending owned-Stone visibility, Vampire projection, face-scoring
-Jokers, and Spectral lifecycle regressions before enabling The Tower.
-The Tower remains outside the Arcana choice mask. Enabling the conversion
-now could produce a deck that later loses Play legality when it reaches an
-unsupported Blind or acquires an incompatible Joker. Close the reachable
-Stone Play gaps before enabling acquisition. Standalone Boss work is deferred.
+Face-scoring Joker coverage against The Plant passed (CI 48730396749,
+4,350 passed and 1,622 deselected). Owned Stone observations also conceal
+base identity (CI 48730638752, 4,351 passed and 1,622 deselected).
+
+The next candidate admits The Tower in Arcana for unedited, unsealed
+targets in a supported deck. It checks conversion, pack cleanup, and
+next-blind Play. A face-down discard is fully masked, including its
+enhancement. Verify those regressions and the pending Standard acquisition,
+Vampire, and Spectral results before expanding the admitted variants.
+Standalone Boss work remains deferred.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
 rank ID and enumerates only positive slots. Audit the other ID consumers and
 whether any supported transition observes the global RNG draws before
-widening coverage. Keep The Tower guarded until its admitted acquisition
-path is exact. Higher stakes and training remain on hold.
+widening coverage. Held use and unsupported Tower targets remain guarded. Higher stakes and training remain on hold.
 
 The Mark and The Plant share effective face detection, including
 Pareidolia. Rank-sensitive scoring owners now exclude the underlying

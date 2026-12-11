@@ -117,4 +117,4 @@ The agent's [action contract](../../../games/balatro/env_contract.py) and
 independent gates. A mechanic can be represented in game state while still
 having no legal agent action. Treat rows without item-level evidence as open.
 
-Mega Arcana supports The Chariot and The Devil on admitted targets and Justice on added cards. The Tower remains guarded. Baron and Shoot the Moon ignore the underlying rank of held Stone cards, including retriggers. The Mark and The Plant share Stone-aware face detection, and audited rank-sensitive Jokers use effective rank.
+Mega Arcana supports The Chariot and The Devil on admitted targets and Justice on added cards. The Tower's first Arcana acquisition slice is pending CI. Baron and Shoot the Moon ignore the underlying rank of held Stone cards, including retriggers. The Mark and The Plant share Stone-aware face detection, and audited rank-sensitive Jokers use effective rank.

@@ -191,7 +191,9 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Immolate permanently removes a selected Stone.
   - [x] Supported Arcana picks replace Stone with Steel, Gold, or Glass on an eligible target.
   - [x] Standard Pack Stone offers expose visible modifiers while concealing rank and suit.
-  - [ ] Verify remaining acquisition guards.
+  - [x] Owned Stone observations conceal the base rank, suit, and original-suit metadata.
+  - [ ] Verify plain Standard Pack and Arcana Tower acquisition in CI.
+  - [ ] Verify remaining acquisition variants.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**

@@ -328,7 +328,7 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     def pick(option, target):
         return EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": option, "target_index": target})
 
-    blocked_tower = pick(0, 0)
+    blocked_tower = pick(0, len(run.public.hand))
     choices_before = tuple(run.pack_choices)
     hand_before = tuple(run.public.hand)
     enhancements_before = tuple(card.enhancement for card in hand_before)
@@ -362,3 +362,50 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     assert result.public.phase == "BLIND_SELECT"
     assert result.consumable_usage_counts == {center: 1}
     assert result.rng_snapshot() == run.rng_snapshot()
+
+@pytest.mark.parametrize("prior_enhancement", [None, "Gold", "Stone"])
+def test_arcana_tower_converts_plain_card_and_preserves_it_through_play(prior_enhancement):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.deal import deal_supported_round_start
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+
+    run = pristine_red_white_reset("TESTSEED")
+    run.draw_pile = list(run.require_playing_card_order())
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_tower", "c_lovers", "c_moon", "c_devil"]
+    run.pack_choices_remaining = 1
+    target = next(i for i, card in enumerate(run.public.hand) if (card.rank, card.suit) == ("9", "Spades"))
+    source = run.public.hand[target]
+    source.enhancement = prior_enhancement
+    action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": target})
+    engine = PackTransitionEngine()
+    source.edition = "Foil"
+    assert action not in engine.legal_actions(run)
+    source.edition = None
+    assert action in engine.legal_actions(run)
+
+    picked = engine.step(run, action)
+
+    assert picked.public.phase == "BLIND_SELECT"
+    assert picked.consumable_usage_counts == {"c_tower": 1}
+    assert picked.rng_snapshot() == run.rng_snapshot()
+    assert source.enhancement == prior_enhancement
+    picked.draw_pile.clear()
+    picked.public.phase = "DRAW_TO_HAND"
+    picked.public.hands_remaining = 4
+    dealt = deal_supported_round_start(picked)
+    index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
+    public = public_observation_state(dealt.public).hand[index]
+    assert (public.rank, public.suit) == ("?", "?")
+
+    result = apply_supported_ordinary_play(dealt, (index,))
+
+    assert result.public.score == 55
+    (stone,) = result.public.discard_pile
+    assert stone.is_stone and (stone.rank, stone.suit) == ("9", "Spades")
+    assert any(owned is stone for owned in result.public.owned_deck)

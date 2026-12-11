@@ -130,10 +130,21 @@ def _public_deck_cards(cards: list) -> list:
     )
 
 
+def _public_position_card(card: BalatroCard) -> BalatroCard:
+    if not card.face_down:
+        return mask_stone_base_identity(card) if card.is_stone else copy(card)
+    return BalatroCard(
+        rank=_UNKNOWN_CARD_VALUE,
+        suit=_UNKNOWN_CARD_VALUE,
+        forced_selection=card.forced_selection,
+        face_down=True,
+    )
+
+
 def public_observation_state(state: BalatroState) -> BalatroState:
     """Return an isolated policy observation with hidden identities/orders masked.
 
-    A face-down hand card remains represented as one hand position with
+    A face-down hand or discard card remains represented as one position with
     ``face_down=True``. Rank, suit, modifiers, stable physical id, debuff state,
     and permanent-card metadata are deliberately withheld because any of them can
     reveal the hidden card's identity. Forced-selection remains visible because
@@ -151,23 +162,9 @@ def public_observation_state(state: BalatroState) -> BalatroState:
         raise TypeError("state must be BalatroState")
 
     observation = state.copy()
-    masked_hand: list[BalatroCard] = []
-    for card in observation.hand:
-        if not card.face_down:
-            masked_hand.append(mask_stone_base_identity(card) if card.is_stone else copy(card))
-            continue
-        masked_hand.append(
-            BalatroCard(
-                rank=_UNKNOWN_CARD_VALUE,
-                suit=_UNKNOWN_CARD_VALUE,
-                live_id=None,
-                forced_selection=card.forced_selection,
-                face_down=True,
-            )
-        )
-    observation.hand = masked_hand
+    observation.hand = [_public_position_card(card) for card in observation.hand]
     observation.deck = _public_deck_cards(observation.deck)
-    observation.discard_pile = [mask_stone_base_identity(card) for card in observation.discard_pile]
+    observation.discard_pile = [_public_position_card(card) for card in observation.discard_pile]
     if observation.owned_deck is not None:
         observation.owned_deck = _public_deck_cards(observation.owned_deck)
     observation.jokers = _public_jokers(state)

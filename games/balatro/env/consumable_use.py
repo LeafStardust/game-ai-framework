@@ -58,7 +58,7 @@ from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
-from games.balatro.tarots import Chariot, Devil, Emperor, Fool, Hermit, HighPriestess, Judgement, Justice, Temperance
+from games.balatro.tarots import Chariot, Devil, Emperor, Fool, Hermit, HighPriestess, Judgement, Justice, Temperance, Tower
 
 
 _PLANET_KEY_BY_NAME = {
@@ -619,6 +619,7 @@ ARCANA_ENHANCEMENT_TAROTS = {
     "c_chariot": Chariot,
     "c_devil": Devil,
     "c_justice": Justice,
+    "c_tower": Tower,
 }
 
 
@@ -642,6 +643,12 @@ def use_arcana_enhancement_exact(
         or target.permanent_bonus != 0 or target.debuffed or target.forced_selection
     ):
         raise HeadlessTransitionError("Arcana enhancement target variant is not exact")
+    if key == "c_tower" and (
+        target.edition is not None
+        or target.seal is not None
+        or not has_bounded_base_copy_order(order, run.removed_base_six_suits)
+    ):
+        raise HeadlessTransitionError("Tower requires an unedited, unsealed target in a supported deck")
     if key == "c_justice":
         original_count = BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
         if (
