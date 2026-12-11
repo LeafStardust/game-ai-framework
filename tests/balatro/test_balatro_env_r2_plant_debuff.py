@@ -15,6 +15,7 @@ from games.balatro.jokers.odd_todd import OddToddJoker
 from games.balatro.jokers.scholar import ScholarJoker
 from games.balatro.jokers.wrathful_joker import WrathfulJoker
 from games.balatro.jokers.pareidolia import PareidoliaJoker
+from games.balatro.jokers.raised_fist import RaisedFistJoker
 from games.balatro.jokers.splash import SplashJoker
 from games.balatro.state import BalatroState
 
@@ -178,6 +179,24 @@ def test_env_r4_plant_rank_and_suit_jokers_ignore_stone_identity(
 
     assert score_target(ordinary) == base_score
     assert score_target(stone) == 55
+
+
+def test_env_r4_plant_raised_fist_ignores_the_held_stone():
+    run = _run()
+    joker = RaisedFistJoker()
+    joker.center = "j_raised_fist"
+    run.public.jokers = [joker]
+    ordinary = start_supported_plant(run)
+    lowest = next(card for card in run.require_playing_card_order() if _identity(card) == ("3", "Clubs"))
+    lowest.enhancement = "Stone"
+    modified = start_supported_plant(run)
+
+    def play_ace(dealt):
+        index = next(i for i, card in enumerate(dealt.public.hand) if _identity(card) == ("A", "Spades"))
+        return apply_supported_ordinary_play(dealt, (index,))
+
+    assert play_ace(ordinary).public.score == 112
+    assert play_ace(modified).public.score == 144
 
 
 def test_env_r4_plant_splash_scores_stone_and_skips_a_debuffed_face():

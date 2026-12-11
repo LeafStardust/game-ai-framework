@@ -51,6 +51,7 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
   - [x] Single-Stone Play scores with no Jokers and rejects a corrupted debuff pattern.
   - [x] The base Joker adds flat Mult to Stone scoring.
   - [x] Splash scores Stone and skips Chips from a debuffed face card.
+  - [x] The eight audited rank- and suit-scoring Jokers ignore Stone's underlying rank or suit.
   - [ ] Verify remaining Joker combinations.
 - [ ] **The Psychic**
   - [x] Stone counts toward five played cards.

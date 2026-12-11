@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`5576297d`.
+`06193953`.
 
 ## Objective
 
@@ -78,8 +78,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 5576297d. GitHub Actions run 48725433825
-  logged 4,333 passed and 1,622 deselected.
+- Last verified implementation: 06193953. GitHub Actions run 48727510256
+  logged 4,341 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -179,8 +179,10 @@ passed CI run 48552465195 (4,325 passed and 1,622 deselected). Mixed-hand scorin
 on supported targets, and Glass does so on added cards (CI 48720025399,
 4,331 passed and 1,622 deselected). The Plant scores a Stone with the base Joker (CI 48722479889, 4,332 passed
 and 1,622 deselected). Splash scores Stone while a debuffed face contributes no Chips
-(CI 48725433825, 4,333 passed and 1,622 deselected). Next exercise the
-admitted rank- and suit-scoring Jokers with Stone against The Plant.
+(CI 48725433825, 4,333 passed and 1,622 deselected). Eight rank- and suit-scoring Joker regressions passed against The Plant
+(CI 48727510256, 4,341 passed and 1,622 deselected). The next candidate
+checks that Raised Fist ignores a held Stone and uses the lowest eligible
+held card against The Plant.
 The Tower remains outside the Arcana choice mask. Enabling the conversion
 now could produce a deck that later loses Play legality when it reaches an
 unsupported Blind or acquires an incompatible Joker. Close the reachable

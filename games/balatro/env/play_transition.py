@@ -348,8 +348,8 @@ def _require_supported_context(run: HeadlessRunState) -> None:
         and all(
             type(joker) in (
                 EvenStevenJoker, FibonacciJoker, FlatMultJoker, GluttonousJoker,
-                GreedyJoker, LustyJoker, OddToddJoker, ScholarJoker,
-                SplashJoker, WrathfulJoker,
+                GreedyJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
+                ScholarJoker, SplashJoker, WrathfulJoker,
             )
             for joker in state.jokers
         )
