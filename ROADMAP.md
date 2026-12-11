@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`274bdeec`.
+`5576297d`.
 
 ## Objective
 
@@ -43,6 +43,7 @@ For every continuation:
 7. Push coherent commits directly to this branch.
 8. Use GitHub Actions as the test gate and report the exact passed/deselected
    counts from the actual job log.
+   Check the run 12 minutes after each push, then once per minute if pending.
 9. Update and verify this roadmap after every meaningful green checkpoint.
    For Joker acquisition work, update the [headless Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
    in the same checkpoint. Record the verified total, the current Joker's
@@ -77,8 +78,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 274bdeec. GitHub Actions run 48722479889
-  logged 4,332 passed and 1,622 deselected.
+- Last verified implementation: 5576297d. GitHub Actions run 48725433825
+  logged 4,333 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -177,8 +178,9 @@ passed CI run 48552465195 (4,325 passed and 1,622 deselected). Mixed-hand scorin
 (CI 48718740423, 4,328 passed and 1,622 deselected). Steel and Gold replace Stone
 on supported targets, and Glass does so on added cards (CI 48720025399,
 4,331 passed and 1,622 deselected). The Plant scores a Stone with the base Joker (CI 48722479889, 4,332 passed
-and 1,622 deselected). Next verify that Splash scores the Stone and skips
-other cards that The Plant has debuffed.
+and 1,622 deselected). Splash scores Stone while a debuffed face contributes no Chips
+(CI 48725433825, 4,333 passed and 1,622 deselected). Next exercise the
+admitted rank- and suit-scoring Jokers with Stone against The Plant.
 The Tower remains outside the Arcana choice mask. Enabling the conversion
 now could produce a deck that later loses Play legality when it reaches an
 unsupported Blind or acquires an incompatible Joker. Close the reachable
