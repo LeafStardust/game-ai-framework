@@ -237,8 +237,12 @@ cash-out reshuffle. A Pillar regression checks survivor debuff history.
 The next Glass candidate records removed originals by rank and suit in the
 retained creation order, and permits all original Glass ranks in an exact
 deck. Seeded Justice coverage shatters an original Nine while preserving
-its identical added copy. Snapshot restore accepts existing six-only
-history and rejects conflicting old and new histories.
+its identical added copy. Two original Glass Eights can shatter during
+one hand without losing survivor order at cash-out. Pillar retains the
+debuff history of surviving cards, and a simultaneous Sixth Sense and
+Glass shatter removes the card once while preserving both RNG effects.
+Snapshot restore accepts existing six-only history and rejects conflicting
+old and new histories.
 CI 48798566983 logged 3 failed, 4,398 passed, and 1,622 deselected. Those
 failures were the Stone Joker fixture making Steel Joker newly eligible
 while checking Stone removal. The correction isolates that condition
