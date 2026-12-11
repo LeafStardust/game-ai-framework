@@ -1583,6 +1583,7 @@ def test_env_ppo_blue_seal_requires_known_last_hand_only_with_room():
         (143, None, 1, "Foil", 4, "A", 330),
         (225, "tag_holo", 0, "Holographic", 5, "K", 225),
         (225, "tag_polychrome", 0, "Polychrome", 7, "K", 112),
+        (225, "tag_negative", 0, "Negative", 7, "K", 75),
     ],
 )
 def test_env_ppo_edited_base_joker_shop_scoring_and_sale(seed, tag, slot, edition, price, rank, score):
@@ -1607,7 +1608,7 @@ def test_env_ppo_edited_base_joker_shop_scoring_and_sale(seed, tag, slot, editio
     joker = backend.run.public.jokers[0]
     assert (joker.edition, joker.cost, joker.sell_cost) == (edition, price, price // 2)
     assert backend.run.public.money == cash - paid
-    assert backend.run.public.joker_slots == 5
+    assert backend.run.public.joker_slots == 5 + int(edition == "Negative")
     env.step(EnvAction.from_alias("END_SHOP"))
     backend.run.public.hand_levels["HIGH_CARD"] = 1
     dealt = select_blind_exact(activate_selected_blind_progression(backend.run))

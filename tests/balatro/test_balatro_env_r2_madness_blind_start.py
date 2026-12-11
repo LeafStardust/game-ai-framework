@@ -34,12 +34,13 @@ def _run(jokers, *, blind=BlindType.SMALL, seed=4):
     return HeadlessRunState(public=state, seed=seed)
 
 
-@pytest.mark.parametrize("edition", [None, "Polychrome"])
+@pytest.mark.parametrize("edition", [None, "Polychrome", "Negative"])
 def test_env_r2_madness_targets_the_physical_joker_order_with_retained_rng(edition):
     madness = MadnessJoker()
     first, last = FlatMultJoker(), JollyJoker()
     first.edition = edition
     run = _run([madness, first, last])
+    run.public.joker_slots += int(edition == "Negative")
     expected = BalatroRNG(4)
     assert expected.pseudorandom_element_index(2, "madness") == 0
 
@@ -49,7 +50,7 @@ def test_env_r2_madness_targets_the_physical_joker_order_with_retained_rng(editi
     assert result.public.jokers[0].x_mult == 1.5
     assert result.rng_snapshot() == expected.snapshot()
     assert result.public.money == run.public.money == 7
-    assert result.public.joker_slots == run.public.joker_slots
+    assert result.public.joker_slots == 5
     assert run.public.jokers == [madness, first, last]
     assert madness.x_mult == 1
     assert run.rng.nodes == {}

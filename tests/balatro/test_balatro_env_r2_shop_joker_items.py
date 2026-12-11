@@ -1870,7 +1870,9 @@ def test_env_r2_negative_base_joker_grants_and_releases_the_sixth_slot():
     assert len(bought.public.jokers) == bought.public.joker_slots == 6
     assert bought.public.jokers[-1].edition == "Negative"
     assert bought.public.money == run.public.money
-    assert not engine.joker_has_acquisition_capacity(bought.public, offer)
+    full = bought.copy()
+    full.public.shop_jokers = [offer]
+    assert buy not in engine.legal_actions(full)
     sold = engine.step(bought, EnvAction.from_alias("SELL_JOKER", {"joker_index": 5}))
     assert len(sold.public.jokers) == sold.public.joker_slots == 5
     assert sold.public.money == bought.public.money + 3
