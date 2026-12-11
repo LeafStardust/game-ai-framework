@@ -12,6 +12,7 @@ from games.balatro.card import BalatroCard
 from games.balatro.env.blind_progression import BlindProgressionState
 from games.balatro.env.boss_selection import BossSelectionState
 from games.balatro.env.joker_order import JokerOrderState
+from games.balatro.env.pack import validate_skip_pack_exact
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_items import GeneratedShopJokerItem
@@ -266,7 +267,7 @@ def _restore_shop_item(value: Any, expected_kind: str) -> Any:
 def _generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
     if phase == "SPECTRAL_PACK":
         return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
-    if phase == "STANDARD_PACK":
+    if phase in {"STANDARD_PACK", "TAROT_PACK"}:
         return origin == "BLIND_SELECT" and (picks, size) in {(2, 5), (1, 4)}
     return phase == "BUFFOON_PACK" and (
         (origin == "SHOP" and (picks, size) == (1, 2))
@@ -279,8 +280,10 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         raise TypeError("run must be HeadlessRunState")
     standard_pack = run.public.phase == "STANDARD_PACK"
     spectral_pack = run.public.phase == "SPECTRAL_PACK"
-    item_type = BalatroCard if standard_pack else str if spectral_pack else GeneratedShopJokerItem
-    if (run.pack_choices or spectral_pack) and (
+    tarot_pack = run.public.phase == "TAROT_PACK"
+    consumable_pack = spectral_pack or tarot_pack
+    item_type = BalatroCard if standard_pack else str if consumable_pack else GeneratedShopJokerItem
+    if (run.pack_choices or consumable_pack) and (
         not _generated_pack_shape_is_exact(
             run.public.phase, run.pack_return_phase, run.pack_choices_remaining,
             len(run.pack_choices),
@@ -292,6 +295,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         ))
     ):
         raise HeadlessTransitionError("headless snapshot does not yet support pack-choice objects")
+    if tarot_pack:
+        validate_skip_pack_exact(run)
     for name in _UNSUPPORTED_OBJECT_FIELDS:
         if getattr(run.public, name):
             raise HeadlessTransitionError(
@@ -355,7 +360,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         private["gros_michel_extinct"] = True
     if run.pack_choices:
         private["pack_choices"] = [
-            _card_payload(item) if standard_pack else item if spectral_pack else _shop_item_payload(item, "JOKER")
+            _card_payload(item) if standard_pack else item if consumable_pack else _shop_item_payload(item, "JOKER")
             for item in run.pack_choices
         ]
     return {
@@ -500,7 +505,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
             raise HeadlessTransitionError("invalid blind progression in headless snapshot") from exc
 
     try:
-        return HeadlessRunState(
+        restored = HeadlessRunState(
             public=state,
             seed=payload["seed"],
             rng_state=payload["rng"],
@@ -514,10 +519,14 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
             played_pile=card_refs(zones["played_pile"]) or [],
             pack_choices=[
                 _restore_card(item, card_fields) if state.phase == "STANDARD_PACK"
-                else item if state.phase == "SPECTRAL_PACK" else _restore_shop_item(item, "JOKER")
+                else item if state.phase in {"SPECTRAL_PACK", "TAROT_PACK"}
+                else _restore_shop_item(item, "JOKER")
                 for item in pack_payload
             ],
             **{key: _restore_plain(value) for key, value in private.items() if key != "pack_choices"},
         )
     except (TypeError, ValueError) as exc:
         raise HeadlessTransitionError("invalid headless run-state snapshot") from exc
+    if state.phase == "TAROT_PACK":
+        validate_skip_pack_exact(restored)
+    return restored

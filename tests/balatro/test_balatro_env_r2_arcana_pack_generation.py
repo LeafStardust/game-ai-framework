@@ -409,3 +409,37 @@ def test_arcana_tower_converts_plain_card_and_preserves_it_through_play(prior_en
     (stone,) = result.public.discard_pile
     assert stone.is_stone and (stone.rank, stone.suit) == ("9", "Spades")
     assert any(owned is stone for owned in result.public.owned_deck)
+
+
+def test_arcana_tower_snapshot_preserves_stone_during_second_pick():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = pristine_red_white_reset("TESTSEED")
+    run.draw_pile = list(run.require_playing_card_order())
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_tower", "c_lovers", "c_moon", "c_devil", "c_star"]
+    run.pack_choices_remaining = 2
+    original = run.public.hand[0]
+    engine = PackTransitionEngine()
+    action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0})
+
+    picked = engine.step(run, action)
+    snapshot = serialize_headless_run_state(picked)
+    restored = restore_headless_run_state(snapshot)
+    assert serialize_headless_run_state(restored) == snapshot
+    assert restored.public.phase == "TAROT_PACK"
+    assert restored.pack_choices == run.pack_choices[1:]
+    assert restored.pack_choices_remaining == 1
+    stone = restored.public.hand[0]
+    assert stone.is_stone and (stone.rank, stone.suit) == (original.rank, original.suit)
+    assert any(card is stone for card in restored.require_playing_card_order())
+
+    closed = engine.step(restored, EnvAction.from_alias("SKIP_PACK", {}))
+    assert closed.public.phase == "BLIND_SELECT"
+    (retained,) = [card for card in closed.draw_pile if card.is_stone]
+    assert any(card is retained for card in closed.public.owned_deck)
