@@ -1524,6 +1524,10 @@ def test_env_ppo_blue_seals_create_and_use_last_hand_planets_after_cashout(round
         env.step(EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0}))
         assert env.frame.state.hand_levels["HIGH_CARD"] == expected
         env.frame.encoded_observation()
+        if env.frame.state.consumables:
+            assert "c_pluto" not in {
+                record["key"] for record in env.frame.state.consumable_generation_pools["Planet"]
+            }
     assert "c_pluto" in {
         record["key"] for record in env.frame.state.consumable_generation_pools["Planet"]
     }
@@ -1553,6 +1557,24 @@ def test_env_ppo_blue_seal_mime_retriggers_respect_capacity(debuffed, slots, exp
     assert [planet.center_key for planet in result.public.consumables] == ["c_mercury"] * expected
     assert run.public.consumables == []
     assert result.rng_snapshot() == run.rng_snapshot()
+
+
+def test_env_ppo_blue_seal_requires_known_last_hand_only_with_room():
+    from games.balatro.env.round_end import apply_round_end_blue_seals
+
+    run = pristine_red_white_reset(24)
+    run.public.shop_inflation_observed = True
+    card = run.public.owned_deck[0]
+    card.seal = "Blue"
+    run.public.hand = [card]
+    rng_before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="exact last played hand"):
+        apply_round_end_blue_seals(run)
+
+    run.public.consumable_slots = 0
+    assert apply_round_end_blue_seals(run) is run
+    assert run.public.consumables == []
+    assert run.rng_snapshot() == rng_before
 
 
 def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
@@ -2767,6 +2789,9 @@ def test_env_ppo_purple_glass_discard_resamples_a_duplicate_without_a_shatter_ro
     assert restored.public.consumable_generation_pools == result.public.consumable_generation_pools
     snapshot["public"]["consumables"][0]["fields"]["center_key"] = "c_pluto"
     with pytest.raises(HeadlessTransitionError, match="invalid held consumable snapshot metadata"):
+        restore_headless_run_state(snapshot)
+    snapshot["public"]["consumables"][0]["fields"]["center_key"] = "c_magician"
+    with pytest.raises(HeadlessTransitionError, match="disagrees with discovery authority"):
         restore_headless_run_state(snapshot)
     snapshot["public"]["consumables"][0]["fields"]["center_key"] = "c_justice"
     snapshot["public"]["consumable_slots"] = 1

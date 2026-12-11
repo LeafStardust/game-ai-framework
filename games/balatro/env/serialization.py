@@ -313,6 +313,14 @@ def _validate_snapshot_consumable_capacity(state: BalatroState) -> None:
         raise HeadlessTransitionError("invalid held consumable snapshot capacity")
 
 
+def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
+    if any(
+        run.generated_center_discovered(item.center_key) is not True
+        for item in run.public.consumables
+    ):
+        raise HeadlessTransitionError("held consumable snapshot disagrees with discovery authority")
+
+
 def _generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
     if phase == "SPECTRAL_PACK":
         return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
@@ -379,6 +387,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
             ]
         else:
             public_payload[name] = _plain_value(value)
+
+    _validate_snapshot_consumable_discovery(run)
 
     joker_order = run.require_joker_order_state()
     if joker_order.creation_order or joker_order.physical_order:
@@ -596,6 +606,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         )
     except (TypeError, ValueError) as exc:
         raise HeadlessTransitionError("invalid headless run-state snapshot") from exc
+    _validate_snapshot_consumable_discovery(restored)
     if state.phase == "TAROT_PACK":
         validate_skip_pack_exact(restored)
     return restored

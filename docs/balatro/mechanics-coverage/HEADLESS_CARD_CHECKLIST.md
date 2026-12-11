@@ -154,12 +154,12 @@ See the [technical coverage](HEADLESS_MECHANICS_CHECKLIST.md#technical-coverage)
   - [x] Repeat held Steel and held Joker effects in activation order, including when Mime also retriggers the card.
 - **Blue**
   - [x] Generate the last hand's Planet at round end, respecting capacity and Mime repeats.
-  - [ ] Verify that the final Pair selects Mercury even when an original Glass card shatters.
+  - [x] Select Mercury for the final Pair even when an original Glass card shatters.
   - [ ] Restore duplicate generated Planets and use each in order.
 - **Purple**
   - [x] Generate Tarot on ordinary and Hook-forced discards, subject to capacity and debuff.
-  - [ ] Verify duplicate Tarot resampling when two Purple Glass cards are discarded without a shatter roll.
-  - [ ] Restore the generated Tarot inventory and its pool suppression.
+  - [x] Resample a duplicate Tarot when two Purple Glass cards are discarded without a shatter roll.
+  - [ ] Restore the generated Tarot inventory and its pool suppression, then use the Hermit.
 
 ## Enhancements
 
