@@ -67,30 +67,26 @@ EXACT_PLAYING_CARD_EDITIONS = frozenset({None, "Foil", "Holographic", "Polychrom
 EXACT_PLAYING_CARD_SEALS = frozenset({None, "Red", "Gold", "Blue", "Purple"})
 
 
-def has_unsupported_original_glass(cards: Sequence[BalatroCard], removed_base_six_suits: tuple[str, ...]) -> bool:
-    base_size = BASE_DECK_CARD_COUNT - len(removed_base_six_suits)
-    return any(card.enhancement == "Glass" and card.rank != "6" for card in cards[:base_size])
-
-
 def has_bounded_base_copy_order(
-    cards: Sequence[BalatroCard], removed_base_six_suits: tuple[str, ...] = (),
+    cards: Sequence[BalatroCard], removed_original_cards: tuple[tuple[str, str], ...] = (),
 ) -> bool:
     """Validate retained base survivors followed by distinct copy objects."""
-    if type(removed_base_six_suits) is not tuple:
+    if type(removed_original_cards) is not tuple or any(
+        type(identity) is not tuple
+        or len(identity) != 2
+        or any(type(value) is not str for value in identity)
+        or identity not in _VANILLA_BASE_IDENTITIES
+        for identity in removed_original_cards
+    ):
+        return False
+    removed = set(removed_original_cards)
+    if tuple(sorted(removed)) != removed_original_cards:
         return False
     expected = VANILLA_BASE_CREATION_ORDER
-    if removed_base_six_suits:
-        if (
-            any(type(suit) is not str or suit not in _VANILLA_SUIT_CODE
-                for suit in removed_base_six_suits)
-            or tuple(sorted(set(removed_base_six_suits))) != removed_base_six_suits
-        ):
-            return False
-        removed = {("6", suit) for suit in removed_base_six_suits}
+    if removed:
         expected = tuple(identity for identity in expected if identity not in removed)
-
     base_count = len(expected)
-    if not base_count <= len(cards) <= MAX_DNA_DECK_CARDS - len(removed_base_six_suits):
+    if not base_count <= len(cards) <= MAX_DNA_DECK_CARDS - len(removed_original_cards):
         return False
     if len({id(card) for card in cards}) != len(cards):
         return False

@@ -346,7 +346,7 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     assert run.rng_snapshot() == rng_before
     target = 0
     if center == "c_justice":
-        assert pick(3, 0) not in engine.legal_actions(run)
+        assert pick(3, 0) in engine.legal_actions(run)
         append_playing_card_copy(run, run.public.hand[0])
         target = len(run.public.hand) - 1
     source = run.public.hand[target]
@@ -494,7 +494,7 @@ def test_arcana_justice_original_six_preserves_removal_authority(seed, suit, sha
     engine = PackTransitionEngine()
     target = next(i for i, card in enumerate(run.public.hand) if card.rank == "6")
     other = next(i for i, card in enumerate(run.public.hand) if card.rank != "6")
-    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": other}) not in engine.legal_actions(run)
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": other}) in engine.legal_actions(run)
     picked = engine.step(
         run, EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": target})
     )
@@ -511,7 +511,7 @@ def test_arcana_justice_original_six_preserves_removal_authority(seed, suit, sha
 
     assert played.public.score == 22
     assert played.rng_snapshot() == expected_rng.rng_snapshot()
-    assert played.removed_base_six_suits == ((suit,) if shatters else ())
+    assert played.removed_original_cards == ((("6", suit),) if shatters else ())
     snapshot = serialize_headless_run_state(played)
     restored = restore_headless_run_state(snapshot)
     assert serialize_headless_run_state(restored) == snapshot
@@ -520,5 +520,52 @@ def test_arcana_justice_original_six_preserves_removal_authority(seed, suit, sha
     cashed_out = cash_out_baseline_ordinary_blind(restored)
     assert cashed_out.public.phase == "SHOP"
     assert len(cashed_out.draw_pile) == 52 - int(shatters)
-    assert cashed_out.removed_base_six_suits == played.removed_base_six_suits
+    assert cashed_out.removed_original_cards == played.removed_original_cards
     assert any(card.rank == "6" and card.suit == suit for card in cashed_out.draw_pile) is not shatters
+
+def test_arcana_justice_shatters_original_rank_without_removing_its_copy():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.deal import deal_supported_round_start
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = pristine_red_white_reset(73)
+    identity = ("9", "Spades")
+    original = next(card for card in run.require_playing_card_order() if (card.rank, card.suit) == identity)
+    append_playing_card_copy(run, original)
+    order = run.require_playing_card_order()
+    run.public.hand.clear()
+    run.public.deck = list(order)
+    run.draw_pile = [card for card in order if card is not original] + [original]
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_justice", "c_lovers", "c_moon", "c_devil"]
+    run.pack_choices_remaining = 1
+    duplicate = run.require_playing_card_order()[-1]
+    target = next(i for i, card in enumerate(run.public.hand) if card is not duplicate and (card.rank, card.suit) == identity)
+    action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": target})
+    picked = PackTransitionEngine().step(run, action)
+    picked.draw_pile.clear()
+    picked.public.phase = "DRAW_TO_HAND"
+    picked.public.hands_remaining = 4
+    dealt = deal_supported_round_start(picked)
+    index = next(i for i, card in enumerate(dealt.public.hand) if card.is_glass)
+
+    result = apply_supported_ordinary_play(dealt, (index,))
+
+    assert result.public.score == 28
+    assert result.removed_original_cards == (identity,)
+    snapshot = serialize_headless_run_state(result)
+    restored = restore_headless_run_state(snapshot)
+    assert serialize_headless_run_state(restored) == snapshot
+    survivors = restored.require_playing_card_order()
+    (copy,) = [card for card in survivors if (card.rank, card.suit) == identity]
+    assert copy is survivors[-1] and not copy.is_glass
+    assert any(card is copy for card in restored.public.owned_deck)
+    snapshot["private"]["removed_base_six_suits"] = {"$tuple": ["Spades"]}
+    with pytest.raises(HeadlessTransitionError, match="invalid original-card removal history"):
+        restore_headless_run_state(snapshot)

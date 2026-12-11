@@ -172,7 +172,7 @@ def test_env_r4_pillar_original_glass_shatter_preserves_survivor_debuff_history(
     played = apply_supported_ordinary_play(run, (index,))
 
     assert played.public.score == 22
-    assert played.removed_base_six_suits == ("Spades",)
+    assert played.removed_original_cards == (("6", "Spades"),)
     assert played.pillar_debuff_snapshot == (predeal[:position] + predeal[position + 1:], created)
     snapshot = serialize_headless_run_state(played)
     restored = restore_headless_run_state(snapshot)

@@ -18,7 +18,7 @@ def _psychic_run(*, seed: str, requirement: int = 9999, stone: bool = False) -> 
     if stone:
         order = run.require_playing_card_order()
         state.owned_deck = list(order)
-        retain_original_suit_nominals(order, run.removed_base_six_suits)
+        retain_original_suit_nominals(order, run.removed_original_cards)
         king = next(card for card in order if (card.rank, card.suit) == ("K", "Hearts"))
         king.enhancement = "Stone"
     return deal_supported_round_start(run)

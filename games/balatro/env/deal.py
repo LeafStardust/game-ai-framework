@@ -22,7 +22,6 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
-    has_unsupported_original_glass,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
@@ -63,7 +62,7 @@ def _can_infer_base_original_suit_nominals(
     cards: list[BalatroCard],
     *,
     allow_modifiers: bool = True,
-    removed_base_six_suits: tuple[str, ...] = (),
+    removed_original_cards: tuple[tuple[str, str], ...] = (),
 ) -> bool:
     """Prove original-suit nominals from the exact base identities.
 
@@ -71,9 +70,8 @@ def _can_infer_base_original_suit_nominals(
     original suits. A pristine check excludes all modifiers.
     """
     if (
-        has_unsupported_original_glass(cards, removed_base_six_suits)
-        or not has_bounded_base_copy_order(cards, removed_base_six_suits)
-        or (not allow_modifiers and (len(cards) != 52 or removed_base_six_suits))
+        not has_bounded_base_copy_order(cards, removed_original_cards)
+        or (not allow_modifiers and (len(cards) != 52 or removed_original_cards))
     ):
         return False
     return all(
@@ -121,11 +119,11 @@ def _card_original_suit_nominal(card: BalatroCard, *, pristine: bool) -> float:
 
 
 def retain_original_suit_nominals(
-    order: list[BalatroCard], removed_base_six_suits: tuple[str, ...],
+    order: list[BalatroCard], removed_original_cards: tuple[tuple[str, str], ...],
 ) -> None:
     """Retain exact original suits before a permanent deck composition change."""
     infer = _can_infer_base_original_suit_nominals(
-        order, removed_base_six_suits=removed_base_six_suits,
+        order, removed_original_cards=removed_original_cards,
     )
     nominals = [_card_original_suit_nominal(card, pristine=infer) for card in order]
     for card, nominal in zip(order, nominals, strict=True):
@@ -229,9 +227,9 @@ def deal_supported_round_start(run: HeadlessRunState) -> HeadlessRunState:
 
     order = run.require_playing_card_order()
     infer_base_original_suit = _can_infer_base_original_suit_nominals(
-        order, removed_base_six_suits=run.removed_base_six_suits
+        order, removed_original_cards=run.removed_original_cards
     )
-    if run.removed_base_six_suits or not infer_base_original_suit:
+    if run.removed_original_cards or not infer_base_original_suit:
         _require_complete_owned_deck(run, order)
     if not infer_base_original_suit:
         for card in order:
@@ -322,7 +320,7 @@ def draw_one_supported_card_to_hand(run: HeadlessRunState) -> HeadlessRunState:
 
     order = run.require_playing_card_order()
     infer_base_original_suit = _can_infer_base_original_suit_nominals(
-        order, removed_base_six_suits=run.removed_base_six_suits
+        order, removed_original_cards=run.removed_original_cards
     )
     if not infer_base_original_suit:
         for card in order:

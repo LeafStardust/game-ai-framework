@@ -9,7 +9,6 @@ from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.card_removal import remove_pack_hand_cards
 from games.balatro.env.card_order import (
-    BASE_DECK_CARD_COUNT,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
@@ -250,8 +249,8 @@ def use_pack_cryptid_exact(
     state = run.public
     order = run.require_playing_card_order()
     if (
-        not has_bounded_base_copy_order(order, run.removed_base_six_suits)
-        or len(order) + 2 > MAX_DNA_DECK_CARDS - len(run.removed_base_six_suits)
+        not has_bounded_base_copy_order(order, run.removed_original_cards)
+        or len(order) + 2 > MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
         or len(state.hand) + 2 > MAX_HAND_CARDS
     ):
         raise HeadlessTransitionError("Cryptid copies exceed the exact deck or hand boundary")
@@ -389,8 +388,8 @@ def use_pack_conversion_spectral_exact(run: HeadlessRunState, option_index: int)
 
     next_run = run.copy()
     next_state = next_run.public
-    retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_base_six_suits)
-    next_run.removed_base_six_suits = ()
+    retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
+    next_run.removed_original_cards = ()
     if key == "c_sigil":
         suit = _SPECTRAL_CREATION_SUITS[next_run.rng.pseudorandom_element_index(len(_SPECTRAL_CREATION_SUITS), "sigil")]
         for card in next_state.hand:
@@ -643,15 +642,10 @@ def use_arcana_enhancement_exact(
         or target.permanent_bonus != 0 or target.debuffed or target.forced_selection
     ):
         raise HeadlessTransitionError("Arcana enhancement target variant is not exact")
-    if key == "c_tower" and not has_bounded_base_copy_order(order, run.removed_base_six_suits):
+    if key == "c_tower" and not has_bounded_base_copy_order(order, run.removed_original_cards):
         raise HeadlessTransitionError("Tower requires a supported physical deck")
-    if key == "c_justice":
-        original_count = BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
-        if (
-            not has_bounded_base_copy_order(order, run.removed_base_six_suits)
-            or (target.rank != "6" and any(card is target for card in order[:original_count]))
-        ):
-            raise HeadlessTransitionError("Justice requires an original six or added card with exact Glass removal")
+    if key == "c_justice" and not has_bounded_base_copy_order(order, run.removed_original_cards):
+        raise HeadlessTransitionError("Justice requires a supported physical deck")
 
     next_run = run.copy()
     state = next_run.public

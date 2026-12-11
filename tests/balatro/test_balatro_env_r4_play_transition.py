@@ -263,7 +263,7 @@ def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone, 
     run.public.phase = "DRAW_TO_HAND"
     run.public.hands_remaining = 4
     order = run.require_playing_card_order()
-    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    retain_original_suit_nominals(order, run.removed_original_cards)
     stone_identities = {("K", "Hearts")}
     if additional_stone:
         stone_identities.add(("9", "Clubs"))
@@ -366,7 +366,7 @@ def test_env_r4_raised_fist_ignores_the_held_stone_with_lower_base_rank():
     joker.center = "j_raised_fist"
     run.public.jokers = [joker]
     order = run.require_playing_card_order()
-    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    retain_original_suit_nominals(order, run.removed_original_cards)
     stone = next(card for card in order if _card_signature(card) == ("4", "Clubs"))
     stone.enhancement = "Stone"
     dealt = deal_supported_round_start(run)
@@ -387,7 +387,7 @@ def test_env_r4_splash_scores_the_kicker_and_keeps_stone_bonus_once(splash, scor
     run.public.phase = "DRAW_TO_HAND"
     run.public.hands_remaining = 4
     order = run.require_playing_card_order()
-    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    retain_original_suit_nominals(order, run.removed_original_cards)
     stone_identity = ("K", "Hearts")
     stone = next(card for card in order if _card_signature(card) == stone_identity)
     stone.enhancement = "Stone"
@@ -421,7 +421,7 @@ def test_env_r4_face_scoring_jokers_exclude_stone_base_rank(joker_type, center, 
     joker.center = center
     run.public.jokers = [joker]
     order = run.require_playing_card_order()
-    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    retain_original_suit_nominals(order, run.removed_original_cards)
     stone = next(card for card in order if _card_signature(card) == ("K", "Hearts"))
     stone.enhancement = "Stone"
     dealt = deal_supported_round_start(run)
@@ -458,7 +458,7 @@ def test_env_r4_rank_and_suit_scoring_jokers_exclude_stone_base_identity(
     joker.center = center
     run.public.jokers = [joker]
     order = run.require_playing_card_order()
-    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    retain_original_suit_nominals(order, run.removed_original_cards)
     card = next(card for card in order if _card_signature(card) == identity)
     ordinary = deal_supported_round_start(run)
     card.enhancement = "Stone"
@@ -1781,7 +1781,7 @@ def test_env_r4_walkie_talkie_and_smiley_face_exclude_stone_base_rank(
     joker.center = center
     run.public.jokers = [joker]
     order = run.require_playing_card_order()
-    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    retain_original_suit_nominals(order, run.removed_original_cards)
     target = next(card for card in order if _card_signature(card) == identity)
     ordinary = deal_supported_round_start(run)
     target.enhancement = "Stone"

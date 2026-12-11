@@ -98,7 +98,6 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
-    has_unsupported_original_glass,
 )
 from games.balatro.env.card_removal import remove_played_glass, remove_played_six
 from games.balatro.jokers.vampire import VampireJoker
@@ -165,13 +164,10 @@ def _require_plain_base_cards(
     allow_verdant_leaf_debuffs: bool,
 ) -> None:
     order = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(order, run.removed_base_six_suits):
+    if not has_bounded_base_copy_order(order, run.removed_original_cards):
         raise HeadlessTransitionError(
             "R4 baseline Play currently requires the unmodified base-card composition"
         )
-
-    if has_unsupported_original_glass(order, run.removed_base_six_suits):
-        raise HeadlessTransitionError("Glass removal of original cards other than sixes is not owned")
 
     # The ordinary scorer owns Stone's bonus and rank exclusion across one or more
     # Stones. Requirement-only Bosses and audited Play Bosses share that scorer,

@@ -168,6 +168,6 @@ def test_env_r4_psychic_blocked_first_six_is_not_destroyed_or_used_for_generatio
     assert blocked.public.score == 0
     assert blocked.public.hand_play_counts["HIGH_CARD"] == 1
     assert blocked.discard_pile[0].rank == "6"
-    assert blocked.removed_base_six_suits == ()
+    assert blocked.removed_original_cards == ()
     assert blocked.public.consumables == []
     assert blocked.rng_snapshot() == run.rng_snapshot()

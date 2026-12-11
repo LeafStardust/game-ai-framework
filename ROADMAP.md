@@ -234,10 +234,16 @@ and Mult retriggers and replacement. Glass now has a bounded original-card
 candidate for sixes. Justice can create those cards and the existing
 permanent-six removal authority owns their shatter, snapshot restore, and
 cash-out reshuffle. A Pillar regression checks survivor debuff history.
-Other original ranks remain guarded. The current retained-deck contract
-records removed sixes by suit. Expanding it requires recording original
-identity across removal, deal, Pillar, and snapshots so a surviving copy
-cannot be mistaken for a removed original.
+The next Glass candidate records removed originals by rank and suit in the
+retained creation order, and permits all original Glass ranks in an exact
+deck. Seeded Justice coverage shatters an original Nine while preserving
+its identical added copy. Snapshot restore accepts existing six-only
+history and rejects conflicting old and new histories.
+CI 48798566983 logged 3 failed, 4,398 passed, and 1,622 deselected. Those
+failures were the Stone Joker fixture making Steel Joker newly eligible
+while checking Stone removal. The correction isolates that condition
+by replacing Stone with Gold. Verify the correction and original-card
+identity changes in CI.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

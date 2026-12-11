@@ -39,7 +39,7 @@ def _mutable_boss_run(
     if stone_identity is not None:
         order = run.require_playing_card_order()
         state.owned_deck = list(order)
-        retain_original_suit_nominals(order, run.removed_base_six_suits)
+        retain_original_suit_nominals(order, run.removed_original_cards)
         card = next(card for card in order if (card.rank, card.suit) == stone_identity)
         card.enhancement = "Stone"
     return start_supported_mutable_hand_rule_boss(run)

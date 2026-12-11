@@ -40,7 +40,7 @@ def _flint_run(
     if stone_identity is not None:
         order = run.require_playing_card_order()
         state.owned_deck = list(order)
-        retain_original_suit_nominals(order, run.removed_base_six_suits)
+        retain_original_suit_nominals(order, run.removed_original_cards)
         stone = next(card for card in order if (card.rank, card.suit) == stone_identity)
         stone.enhancement = "Stone"
     run = start_supported_start_inert_boss(run)

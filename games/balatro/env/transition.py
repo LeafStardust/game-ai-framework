@@ -241,7 +241,7 @@ class HeadlessRunState:
     mail_rebate_rank: str | None = None
     opening_draw_capacity: int | None = None
     pillar_debuff_snapshot: tuple[tuple[bool, ...], tuple[bool, ...]] | None = None
-    removed_base_six_suits: tuple[str, ...] = ()
+    removed_original_cards: tuple[tuple[str, str], ...] = ()
     gros_michel_extinct: bool = False
     staged_shop_jokers: tuple[Any, ...] = ()
 
@@ -423,7 +423,7 @@ class HeadlessRunState:
                     "playing_card_order must reference the authoritative owned cards exactly"
                 )
 
-        if self.removed_base_six_suits != ():
+        if self.removed_original_cards != ():
             self.require_playing_card_order()
 
         if self.joker_order_state is None:
@@ -529,10 +529,10 @@ class HeadlessRunState:
             raise HeadlessTransitionError(
                 "playing-card creation order is stale relative to the public deck"
             )
-        if self.removed_base_six_suits != () and (
+        if self.removed_original_cards != () and (
             self.public.owned_deck is None
             or not has_bounded_base_copy_order(
-                self.playing_card_order, self.removed_base_six_suits
+                self.playing_card_order, self.removed_original_cards
             )
         ):
             raise HeadlessTransitionError("invalid retained removed base sixes")
@@ -825,7 +825,7 @@ class ShopTransitionEngine:
                     return False
                 if item.center_key in ("j_dna", "j_sixth_sense") and (
                     state.owned_deck is None or not has_bounded_base_copy_order(
-                        run.require_playing_card_order(), run.removed_base_six_suits
+                        run.require_playing_card_order(), run.removed_original_cards
                     )
                 ):
                     return False

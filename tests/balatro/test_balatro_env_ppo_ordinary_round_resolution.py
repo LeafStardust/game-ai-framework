@@ -199,7 +199,7 @@ def test_env_ppo_removed_six_stays_out_of_redraw_and_next_blind():
 
     remove_played_six(dealt, six)
 
-    assert dealt.removed_base_six_suits == ("Hearts",)
+    assert dealt.removed_original_cards == (("6", "Hearts"),)
     assert [id(card) for card in dealt.require_playing_card_order()] == [id(card) for card in survivors]
     assert all(card is not six for card in dealt.public.owned_deck)
     assert dealt.played_pile == []
@@ -207,7 +207,7 @@ def test_env_ppo_removed_six_stays_out_of_redraw_and_next_blind():
 
     snapshot = serialize_headless_run_state(dealt)
     restored = restore_headless_run_state(snapshot)
-    assert restored.removed_base_six_suits == ("Hearts",)
+    assert restored.removed_original_cards == (("6", "Hearts"),)
     snapshot["private"]["removed_base_six_suits"] = {"$tuple": ["Clubs"]}
     with pytest.raises(HeadlessTransitionError, match="invalid headless run-state snapshot"):
         restore_headless_run_state(snapshot)

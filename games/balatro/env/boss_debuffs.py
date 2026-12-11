@@ -23,7 +23,6 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
-    has_unsupported_original_glass,
 )
 from games.balatro.hand_rules import card_matches_suit, hand_rules_for_state
 
@@ -49,11 +48,11 @@ def _require_exact_base_permanent_cards(
 ) -> list[BalatroCard]:
     state = run.public
     cards = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(cards, run.removed_base_six_suits):
+    if not has_bounded_base_copy_order(cards, run.removed_original_cards):
         raise HeadlessTransitionError(
             f"{label} requires exact base permanent-card composition"
         )
-    if has_unsupported_original_glass(cards, run.removed_base_six_suits) or any(
+    if any(
         card.live_id is not None
         or (
             card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
@@ -115,7 +114,7 @@ def require_static_suit_boss_debuff_state(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("boss has no audited static suit debuff")
 
     cards = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(cards, run.removed_base_six_suits):
+    if not has_bounded_base_copy_order(cards, run.removed_original_cards):
         raise HeadlessTransitionError(
             "static suit Boss state requires exact base permanent-card set"
         )
@@ -155,7 +154,7 @@ def require_plant_face_debuff_state(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("Plant cleanup requires The Plant boss")
 
     cards = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(cards, run.removed_base_six_suits):
+    if not has_bounded_base_copy_order(cards, run.removed_original_cards):
         raise HeadlessTransitionError(
             "Plant cleanup requires exact base permanent-card set"
         )
@@ -212,7 +211,7 @@ def require_pillar_history_debuff_state(run: HeadlessRunState) -> None:
     if run.public.boss_name != "The Pillar":
         raise HeadlessTransitionError("Pillar debuff state requires The Pillar boss")
     cards = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(cards, run.removed_base_six_suits) or any(
+    if not has_bounded_base_copy_order(cards, run.removed_original_cards) or any(
         not card.played_this_ante_observed for card in cards
     ):
         raise HeadlessTransitionError(
@@ -226,12 +225,12 @@ def require_pillar_history_debuff_state(run: HeadlessRunState) -> None:
     snapshot = run.pillar_debuff_snapshot
     predeal_count = len(cards)
     if snapshot is None:
-        if len(cards) != BASE_DECK_CARD_COUNT or run.removed_base_six_suits:
+        if len(cards) != BASE_DECK_CARD_COUNT or run.removed_original_cards:
             raise HeadlessTransitionError("modified Pillar deck requires retained debuff authority")
     else:
         predeal, created = snapshot
         predeal_count = len(predeal)
-        base_survivors = BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
+        base_survivors = BASE_DECK_CARD_COUNT - len(run.removed_original_cards)
         if predeal_count < base_survivors or len(predeal) + len(created) != len(cards):
             raise HeadlessTransitionError("retained Pillar debuffs do not cover the owned cards")
         if any(card.debuffed is not expected for card, expected in zip(cards, predeal + created)):

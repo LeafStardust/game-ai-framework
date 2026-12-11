@@ -27,7 +27,7 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
   - [ ] Held use remains open.
 - **Justice**
   - [x] Apply Glass to one selected card. Immediate Arcana use verified on supported added cards.
-  - [ ] Original-six shatter is in CI. Other original ranks and held use remain open.
+  - [ ] Original-card shatter is in CI. Held use remains open.
 - **The Hermit**
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
 - **The Wheel of Fortune**
@@ -167,7 +167,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Resolve suit-sensitive scoring on an active Wild card.
   - [x] Use the base suit for flush classification when Wild is debuffed, and apply all four static suit Boss debuffs.
 - **Glass**
-  - [ ] Original-six Justice conversion, scoring, shatter, snapshot restore, cash-out reshuffle, and Pillar history are in CI. Other original ranks still need retained-identity tracking.
+  - [ ] Justice conversion, scoring, shatter, snapshot restore, cash-out reshuffle, and Pillar history are in CI. A seeded original Nine shatters while its identical copy survives.
 - **Steel**
   - [ ] Held multiplier, retriggers, and effect order.
 - **Stone**

@@ -2129,7 +2129,7 @@ def test_env_ppo_trace_seed_completes_sixth_sense_purchase_destruction_and_sale(
         assert run.public.money == money
         assert [type(joker) for joker in run.public.jokers] == [SixthSenseJoker] * owns_sixth
         assert len(run.public.owned_deck) == 52 - int(destroyed)
-        assert run.removed_base_six_suits == ("Hearts",) * destroyed
+        assert run.removed_original_cards == (("6", "Hearts"),) * destroyed
         assert [card.center_key for card in run.public.consumables] == ["c_ouija"] * destroyed
         assert ("Spectralsixth1" in run.rng.nodes) is destroyed
         if owns_sixth:

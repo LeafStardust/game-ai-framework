@@ -18,7 +18,7 @@ def remove_played_six(run: HeadlessRunState, source: BalatroCard) -> None:
     """Remove the authoritative played object from the caller's isolated branch."""
     state = run.public
     order = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(order, run.removed_base_six_suits):
+    if not has_bounded_base_copy_order(order, run.removed_original_cards):
         raise HeadlessTransitionError("played-six removal requires exact retained deck order")
     position = next((index for index, card in enumerate(order) if card is source), None)
     if (
@@ -48,18 +48,16 @@ def remove_played_six(run: HeadlessRunState, source: BalatroCard) -> None:
 
 
 def remove_played_glass(run: HeadlessRunState, source: BalatroCard) -> None:
-    """Remove Glass with an exact original-six or added-card identity."""
+    """Remove the exact Glass object and retain any removed original identity."""
     order = run.require_playing_card_order()
     position = next((index for index, card in enumerate(order) if card is source), -1)
-    base_count = BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
     if (
         position < 0
-        or not has_bounded_base_copy_order(order, run.removed_base_six_suits)
-        or (position < base_count and source.rank != "6")
+        or not has_bounded_base_copy_order(order, run.removed_original_cards)
         or source.enhancement != "Glass"
         or not any(card is source for card in run.played_pile)
     ):
-        raise HeadlessTransitionError("Glass removal requires an exact original six or added card")
+        raise HeadlessTransitionError("Glass removal requires an exact played Glass card")
     _remove_played_card(run, source, position)
 
 
@@ -69,14 +67,15 @@ def _remove_played_card(run: HeadlessRunState, source: BalatroCard, position: in
     active_pillar = state.boss_name == "The Pillar" and not getattr(state.blind, "disabled", False)
     if active_pillar:
         if snapshot is None:
-            raise HeadlessTransitionError("played-six removal requires retained active Pillar debuffs")
+            raise HeadlessTransitionError("played-card removal requires retained active Pillar debuffs")
         require_pillar_history_debuff_state(run)
     elif snapshot is not None:
-        raise HeadlessTransitionError("played-six removal found stale Pillar debuff authority")
+        raise HeadlessTransitionError("played-card removal found stale Pillar debuff authority")
 
-    base_count = BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
+    base_count = BASE_DECK_CARD_COUNT - len(run.removed_original_cards)
     if position < base_count:
-        run.removed_base_six_suits = tuple(sorted((*run.removed_base_six_suits, source.suit)))
+        identity = (source.rank, source.suit)
+        run.removed_original_cards = tuple(sorted((*run.removed_original_cards, identity)))
     if snapshot is not None:
         predeal, created = snapshot
         if position < len(predeal):
@@ -100,9 +99,9 @@ def remove_pack_hand_cards(run: HeadlessRunState, cards: list[BalatroCard]) -> N
     if not removed or len(removed) != len(cards) or not removed <= {id(card) for card in state.hand}:
         raise HeadlessTransitionError("pack destruction requires distinct authoritative hand cards")
     order = run.require_playing_card_order()
-    retain_original_suit_nominals(order, run.removed_base_six_suits)
+    retain_original_suit_nominals(order, run.removed_original_cards)
     survivors = [card for card in order if id(card) not in removed]
     run.playing_card_order[:] = survivors
     state.owned_deck[:] = [card for card in state.owned_deck if id(card) not in removed]
     state.hand[:] = [card for card in state.hand if id(card) not in removed]
-    run.removed_base_six_suits = ()
+    run.removed_original_cards = ()

@@ -242,7 +242,7 @@ def draw_retained_spectral_pack_hand(run: HeadlessRunState) -> HeadlessRunState:
     next_state = next_run.public
     order = next_run.require_playing_card_order()
     pristine = _can_infer_base_original_suit_nominals(
-        order, removed_base_six_suits=next_run.removed_base_six_suits
+        order, removed_original_cards=next_run.removed_original_cards
     )
     creation_index = {id(card): index for index, card in enumerate(order)}
     count = min(len(next_run.draw_pile), next_state.hand_size)

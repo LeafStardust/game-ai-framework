@@ -52,7 +52,7 @@ def test_env_r2_stone_deal_draw_and_discard_keep_order_and_owned_identity(retain
     ordered = run.require_playing_card_order()
     run.public.owned_deck = list(ordered)
     if retain_nominals:
-        retain_original_suit_nominals(ordered, run.removed_base_six_suits)
+        retain_original_suit_nominals(ordered, run.removed_original_cards)
     stone_identities = {("K", "Hearts"), ("9", "Clubs")}
     for card in ordered:
         if _identity(card) in stone_identities:

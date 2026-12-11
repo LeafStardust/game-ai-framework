@@ -32,7 +32,7 @@ def _boss_play_run(
     if stone_identity is not None:
         order = run.require_playing_card_order()
         state.owned_deck = list(order)
-        retain_original_suit_nominals(order, run.removed_base_six_suits)
+        retain_original_suit_nominals(order, run.removed_original_cards)
         card = next(card for card in order if _card_signature(card) == stone_identity)
         card.enhancement = "Stone"
     return deal_supported_round_start(run)

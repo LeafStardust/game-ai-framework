@@ -191,7 +191,7 @@ def test_env_r2_sixth_sense_scores_then_removes_six_and_respects_spectral_room(f
     result = apply_supported_ordinary_play(run, (3,))
 
     assert result.public.score == 11
-    assert result.removed_base_six_suits == ("Hearts",)
+    assert result.removed_original_cards == (("6", "Hearts"),)
     assert result.played_pile == result.discard_pile == []
     sixes = [
         card for card in result.require_playing_card_order()
@@ -209,7 +209,7 @@ def test_env_r2_sixth_sense_scores_then_removes_six_and_respects_spectral_room(f
         assert result.public.consumables == [GeneratedHeldSpectral("c_ouija", 4)]
         assert result.generated_center_discovered("c_ouija") is True
         assert set(result.rng.nodes) - set(run.rng.nodes) == {"Spectralsixth1"}
-    assert run.removed_base_six_suits == ()
+    assert run.removed_original_cards == ()
     assert len(run.public.owned_deck) == 52
 
 
@@ -235,7 +235,7 @@ def test_env_r2_dna_copies_modified_six_before_sixth_sense_removes_source(
     result = apply_supported_ordinary_play(run, (3,))
 
     assert result.public.score == score
-    assert result.removed_base_six_suits == ("Hearts",)
+    assert result.removed_original_cards == (("6", "Hearts"),)
     copied = result.require_playing_card_order()[-1]
     assert (copied.rank, copied.suit, copied.enhancement) == ("6", "Hearts", enhancement)
     assert copied.edition == edition
@@ -255,7 +255,7 @@ def test_env_r2_sixth_sense_leaves_multicard_or_later_six_in_discard():
     later = apply_supported_ordinary_play(later, (six_index,))
 
     for result in (multicard, later):
-        assert result.removed_base_six_suits == ()
+        assert result.removed_original_cards == ()
         assert result.public.consumables == []
         assert result.rng_snapshot() == run.rng_snapshot()
         assert any((card.rank, card.suit) == ("6", "Hearts") for card in result.discard_pile)

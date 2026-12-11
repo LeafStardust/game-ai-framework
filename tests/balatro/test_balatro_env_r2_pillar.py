@@ -270,10 +270,10 @@ def test_env_r2_pillar_remove_played_six_preserves_copy_and_surviving_debuffs(de
     assert dealt.rng_snapshot() == before_rng
     if destroy_copy:
         assert dealt.pillar_debuff_snapshot == (predeal, ())
-        assert dealt.removed_base_six_suits == ()
+        assert dealt.removed_original_cards == ()
     else:
         assert dealt.pillar_debuff_snapshot == (predeal[:position] + predeal[position + 1:], created)
-        assert dealt.removed_base_six_suits == ("Clubs",)
+        assert dealt.removed_original_cards == (("6", "Clubs"),)
         assert not has_bounded_base_copy_order(survivors)
 
     restored = HeadlessRunState.restore(dealt.serialize())

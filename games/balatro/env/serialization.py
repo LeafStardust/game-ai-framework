@@ -356,8 +356,13 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         private["opening_draw_capacity"] = run.opening_draw_capacity
     if run.pillar_debuff_snapshot is not None:
         private["pillar_debuff_snapshot"] = _plain_value(run.pillar_debuff_snapshot)
-    if run.removed_base_six_suits:
-        private["removed_base_six_suits"] = _plain_value(run.removed_base_six_suits)
+    if run.removed_original_cards:
+        if all(rank == "6" for rank, _ in run.removed_original_cards):
+            private["removed_base_six_suits"] = _plain_value(
+                tuple(suit for _, suit in run.removed_original_cards)
+            )
+        else:
+            private["removed_original_cards"] = _plain_value(run.removed_original_cards)
     if run.gros_michel_extinct:
         private["gros_michel_extinct"] = True
     if run.pack_choices:
@@ -466,7 +471,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     private = payload["private"]
     optional_fields = {
         "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
-        "pillar_debuff_snapshot", "removed_base_six_suits", "gros_michel_extinct",
+        "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
         "pack_choices",
         "hands_played", "unused_discards", "d6_reroll_count",
     }
@@ -474,6 +479,14 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         raise HeadlessTransitionError("invalid private fields in headless snapshot")
     if any(private[key] is None for key in optional_fields & private.keys()):
         raise HeadlessTransitionError("invalid null optional field in headless snapshot")
+    private_values = {
+        key: _restore_plain(value) for key, value in private.items() if key != "pack_choices"
+    }
+    if "removed_base_six_suits" in private_values:
+        six_suits = private_values.pop("removed_base_six_suits")
+        if "removed_original_cards" in private_values or type(six_suits) is not tuple:
+            raise HeadlessTransitionError("invalid original-card removal history")
+        private_values["removed_original_cards"] = tuple(("6", suit) for suit in six_suits)
     pack_payload = private.get("pack_choices", [])
     if "pack_choices" in private and (
         not isinstance(pack_payload, list)
@@ -525,7 +538,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
                 else _restore_shop_item(item, "JOKER")
                 for item in pack_payload
             ],
-            **{key: _restore_plain(value) for key, value in private.items() if key != "pack_choices"},
+            **private_values,
         )
     except (TypeError, ValueError) as exc:
         raise HeadlessTransitionError("invalid headless run-state snapshot") from exc

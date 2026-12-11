@@ -418,8 +418,8 @@ def _validate_standard_pick(run: HeadlessRunState, index: int) -> None:
     order = run.require_playing_card_order()
     if (
         run.public.owned_deck is None
-        or not has_bounded_base_copy_order([*order, card], run.removed_base_six_suits)
-        or len(order) >= MAX_DNA_DECK_CARDS - len(run.removed_base_six_suits)
+        or not has_bounded_base_copy_order([*order, card], run.removed_original_cards)
+        or len(order) >= MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
     ):
         raise HeadlessTransitionError("Standard Pack pick exceeds retained deck authority")
 
