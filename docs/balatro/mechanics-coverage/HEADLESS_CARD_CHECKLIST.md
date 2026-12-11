@@ -148,16 +148,18 @@ See the [technical coverage](HEADLESS_MECHANICS_CHECKLIST.md#technical-coverage)
 
 - **Gold**
   - [x] Pay once per active scoring trigger and include that payout in Bull and round-end interest.
-  - [ ] Verify that an original Glass card and its DNA copy retain the seal and pay independently when played.
+  - [x] Preserve the seal on a Glass original and its DNA copy so both pay independently.
 - **Red**
   - [x] Repeat played card effects and editions, including seeded Lucky rolls.
   - [x] Repeat held Steel and held Joker effects in activation order, including when Mime also retriggers the card.
 - **Blue**
   - [x] Generate the last hand's Planet at round end, respecting capacity and Mime repeats.
   - [ ] Verify that the final Pair selects Mercury even when an original Glass card shatters.
+  - [ ] Restore duplicate generated Planets and use each in order.
 - **Purple**
   - [x] Generate Tarot on ordinary and Hook-forced discards, subject to capacity and debuff.
   - [ ] Verify duplicate Tarot resampling when two Purple Glass cards are discarded without a shatter roll.
+  - [ ] Restore the generated Tarot inventory and its pool suppression.
 
 ## Enhancements
 

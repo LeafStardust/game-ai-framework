@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`65ab343e`.
+`34825dbf`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 65ab343e. GitHub Actions run 48816823129
-  logged 4,406 passed and 1,622 deselected.
+- Last verified implementation: 34825dbf. GitHub Actions run 48817316191
+  logged 4,407 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -252,11 +252,13 @@ and verifies The Plant can disable an original Glass card without consuming
 the shatter RNG stream. The repaired suite passed CI 48816823129 with
 4,406 passed and 1,622 deselected. Enhancements is complete within the
 admitted Red/White mechanics boundary.
-Independent Glass and seal regressions also cover sequential shatters of
-a Gold-sealed original and its DNA copy, duplicate Tarot resampling on
-Purple Glass discards, and Blue Seal selecting the final Pair's Planet
-after a Glass shatter. Verify these regressions in CI while reviewing the
-remaining Seals interactions. Use the Seals checklist for the active task.
+A Gold-sealed original and its DNA copy pay independently before shatter
+(CI 48817316191, 4,407 passed, 1,622 deselected). Pending seal regressions
+cover duplicate Tarot resampling on Purple Glass discards and Blue Seal
+selecting the final Pair's Planet after a Glass shatter. The seal snapshot
+candidate preserves the admitted generated Tarot and exact Planet inventory,
+including duplicate Planets and their independent use after restore.
+Use the Seals checklist for the active task.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

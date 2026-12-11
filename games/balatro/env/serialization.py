@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import math
+from copy import deepcopy
 from dataclasses import asdict, fields
 from typing import Any, Mapping
 
 from games.balatro.blinds.blind import Blind, BlindType
-from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
+from games.balatro.consumable import PlanetCard
+from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
 from games.balatro.card import BalatroCard
 from games.balatro.env.blind_progression import BlindProgressionState
 from games.balatro.env.boss_selection import BossSelectionState
@@ -19,18 +21,14 @@ from games.balatro.env.shop_items import GeneratedShopJokerItem
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import TagProfileState
+from games.balatro.planets import PLANET_CARDS
 from games.balatro.state import BalatroState
 
 
 HEADLESS_RUN_STATE_SCHEMA = "balatro-headless-run-state-v4"
 _CARD_ZONE_FIELDS = frozenset({"deck", "owned_deck", "hand", "discard_pile"})
 _OPTIONAL_PROGRESSION_FIELDS = frozenset({"small_orbital_hand", "big_orbital_hand"})
-_UNSUPPORTED_OBJECT_FIELDS = frozenset(
-    {
-        "jokers",
-        "consumables",
-    }
-)
+_PLANET_PROTOTYPES = {f"c_{name.lower()}": card for name, card in PLANET_CARDS.items()}
 _SHOP_ITEM_TYPES = {
     "JOKER": GeneratedShopJokerItem,
     "CONSUMABLE": GeneratedShopConsumableItem,
@@ -264,6 +262,57 @@ def _restore_shop_item(value: Any, expected_kind: str) -> Any:
     return item
 
 
+def _validate_held_snapshot_item(item: GeneratedShopConsumableItem) -> None:
+    centers = VANILLA_TAROT_CENTER_ORDER if item.card_type == "Tarot" else _PLANET_PROTOTYPES
+    if (
+        item.center_key not in centers or item.base_cost != 3 or item.price < 1
+        or item.discovered is not True or item.coupon_original_price is not None
+    ):
+        raise HeadlessTransitionError("invalid held consumable snapshot metadata")
+
+
+def _held_snapshot_payload(item: Any) -> dict[str, Any]:
+    if type(item) is PlanetCard:
+        center = getattr(item, "center_key", None)
+        prototype = _PLANET_PROTOTYPES.get(center) if isinstance(center, str) else None
+        price = getattr(item, "price", None)
+        if prototype is None or vars(item) != {
+            **vars(prototype), "center_key": center, "base_cost": 3,
+            "price": price, "discovered": True,
+        } or type(item.chips) is not int or type(item.mult) is not int:
+            raise HeadlessTransitionError("invalid held Planet snapshot identity")
+        metadata = GeneratedShopConsumableItem("Planet", center, item.base_cost, price, item.discovered)
+    elif type(item) is GeneratedShopConsumableItem and item.card_type == "Tarot":
+        metadata = item
+    else:
+        raise HeadlessTransitionError("headless snapshot does not support this held consumable")
+    payload = _shop_item_payload(metadata, "CONSUMABLE")
+    _validate_held_snapshot_item(metadata)
+    return payload
+
+
+def _restore_held_snapshot_item(value: Any) -> PlanetCard | GeneratedShopConsumableItem:
+    metadata = _restore_shop_item(value, "CONSUMABLE")
+    _validate_held_snapshot_item(metadata)
+    if metadata.card_type == "Tarot":
+        return metadata
+    card = deepcopy(_PLANET_PROTOTYPES[metadata.center_key])
+    card.center_key = metadata.center_key
+    card.base_cost = metadata.base_cost
+    card.price = metadata.price
+    card.discovered = metadata.discovered
+    return card
+
+
+def _validate_snapshot_consumable_capacity(state: BalatroState) -> None:
+    held = state.consumables
+    if held and (
+        type(state.consumable_slots) is not int or len(held) > state.consumable_slots
+        or len({id(item) for item in held}) != len(held)
+    ):
+        raise HeadlessTransitionError("invalid held consumable snapshot capacity")
+
+
 def _generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
     if phase == "SPECTRAL_PACK":
         return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
@@ -299,11 +348,9 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         raise HeadlessTransitionError("headless snapshot does not yet support pack-choice objects")
     if tarot_pack:
         validate_skip_pack_exact(run)
-    for name in _UNSUPPORTED_OBJECT_FIELDS:
-        if getattr(run.public, name):
-            raise HeadlessTransitionError(
-                f"headless snapshot does not yet support nonempty {name}"
-            )
+    if run.public.jokers:
+        raise HeadlessTransitionError("headless snapshot does not yet support nonempty jokers")
+    _validate_snapshot_consumable_capacity(run.public)
 
     cards = run.require_playing_card_order()
     indices = {id(card): index for index, card in enumerate(cards)}
@@ -324,6 +371,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
             public_payload[name] = refs(value)
         elif name == "blind":
             public_payload[name] = _blind_payload(value)
+        elif name == "consumables":
+            public_payload[name] = [_held_snapshot_payload(item) for item in value]
         elif name in _SHOP_FIELDS:
             public_payload[name] = [
                 _shop_item_payload(item, _SHOP_FIELDS[name]) for item in value
@@ -452,6 +501,10 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
                     raise HeadlessTransitionError("invalid Blind in headless snapshot") from exc
             else:
                 raise HeadlessTransitionError("invalid Blind record in headless snapshot")
+        elif name == "consumables":
+            if not isinstance(value, list):
+                raise HeadlessTransitionError("invalid held consumable snapshot inventory")
+            state.consumables = [_restore_held_snapshot_item(item) for item in value]
         elif name in _SHOP_FIELDS:
             if not isinstance(value, list):
                 raise HeadlessTransitionError("invalid generated shop inventory")
@@ -463,6 +516,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         else:
             setattr(state, name, _restore_plain(value))
 
+    _validate_snapshot_consumable_capacity(state)
     zones = payload["private_zones"]
     if not isinstance(zones, Mapping) or set(zones) != {
         "draw_pile", "discard_pile", "played_pile"

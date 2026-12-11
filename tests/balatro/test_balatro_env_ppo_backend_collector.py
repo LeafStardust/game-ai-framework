@@ -1514,6 +1514,12 @@ def test_env_ppo_blue_seals_create_and_use_last_hand_planets_after_cashout(round
         record["key"] for record in env.frame.state.consumable_generation_pools["Planet"]
     }
     assert not any(key.startswith("Planetblusl") for key in backend.run.rng.nodes)
+    snapshot = env.serialize()
+    env.restore(snapshot)
+    assert env.serialize() == snapshot
+    planets = backend.run.public.consumables
+    assert len({id(card) for card in planets}) == count
+    assert [card.center_key for card in planets] == ["c_pluto"] * count
     for expected in range(1001, 1001 + count):
         env.step(EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0}))
         assert env.frame.state.hand_levels["HIGH_CARD"] == expected
@@ -2732,6 +2738,7 @@ def test_env_ppo_purple_glass_discard_resamples_a_duplicate_without_a_shatter_ro
     from games.balatro.env.blind_progression import activate_selected_blind_progression
     from games.balatro.env.consumable_centers import VANILLA_TAROT_CENTER_ORDER
     from games.balatro.env.select_blind import select_blind_exact
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
     from games.balatro.env.tactical_transition import apply_supported_tactical_discard
 
     run = pristine_red_white_reset(11)
@@ -2752,6 +2759,19 @@ def test_env_ppo_purple_glass_discard_resamples_a_duplicate_without_a_shatter_ro
     assert len(result.discard_pile) == 2 and all(card.is_glass for card in result.discard_pile)
     assert len(result.public.owned_deck) == 52
     assert result.removed_original_cards == ()
+
+    snapshot = serialize_headless_run_state(result)
+    restored = restore_headless_run_state(snapshot)
+    assert serialize_headless_run_state(restored) == snapshot
+    assert restored.public.consumables == result.public.consumables
+    assert restored.public.consumable_generation_pools == result.public.consumable_generation_pools
+    snapshot["public"]["consumables"][0]["fields"]["center_key"] = "c_pluto"
+    with pytest.raises(HeadlessTransitionError, match="invalid held consumable snapshot metadata"):
+        restore_headless_run_state(snapshot)
+    snapshot["public"]["consumables"][0]["fields"]["center_key"] = "c_justice"
+    snapshot["public"]["consumable_slots"] = 1
+    with pytest.raises(HeadlessTransitionError, match="invalid held consumable snapshot capacity"):
+        restore_headless_run_state(snapshot)
 
 
 def test_env_ppo_held_stone_blue_seal_generates_last_hand_planet():
