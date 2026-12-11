@@ -2589,26 +2589,15 @@ def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement,
     assert backend.run.require_playing_card_order()[-1].seal == seal
 
 
-@pytest.mark.parametrize(
-    ("seed", "index", "edition", "seal", "score", "payout"),
-    [
-        (37, 2, None, None, 55, 0),
-        (336, 3, "Foil", None, 105, 0),
-        (871, 3, "Holographic", None, 605, 0),
-        (3299, 3, "Polychrome", None, 82, 0),
-        (161, 0, None, "Gold", 55, 3),
-        (251, 1, None, "Red", 105, 0),
-    ],
-)
-def test_env_ppo_standard_tag_acquires_stone_and_scores_it_next_blind(seed, index, edition, seal, score, payout):
+def _acquire_standard_tag_stone(seed, index, edition, seal):
     from games.balatro.env.blind_progression import activate_selected_blind_progression
-    from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.select_blind import select_blind_exact
 
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)
     env.reset(seed=seed)
     run = backend.run
+    run.public.shop_inflation_observed = True
     progression = run.require_blind_progression_state()
     run.public.ante = progression.blind_ante = 2
     run.public.blind.tag_key = progression.small_tag = "tag_standard"
@@ -2627,13 +2616,60 @@ def test_env_ppo_standard_tag_acquires_stone_and_scores_it_next_blind(seed, inde
     stone = dealt.require_playing_card_order()[-1]
     assert stone.is_stone and stone.edition == edition and stone.seal == seal
     assert (stone.rank, stone.suit) == (offer.rank, offer.suit)
-    visible_index = next(i for i, card in enumerate(dealt.public.hand) if card is stone)
+    return dealt, next(i for i, card in enumerate(dealt.public.hand) if card is stone)
 
+
+@pytest.mark.parametrize(
+    ("seed", "index", "edition", "seal", "score", "payout"),
+    [
+        (37, 2, None, None, 55, 0),
+        (336, 3, "Foil", None, 105, 0),
+        (871, 3, "Holographic", None, 605, 0),
+        (3299, 3, "Polychrome", None, 82, 0),
+        (161, 0, None, "Gold", 55, 3),
+        (251, 1, None, "Red", 105, 0),
+    ],
+)
+def test_env_ppo_standard_tag_acquires_stone_and_scores_it_next_blind(seed, index, edition, seal, score, payout):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+
+    dealt, visible_index = _acquire_standard_tag_stone(seed, index, edition, seal)
     result = apply_supported_ordinary_play(dealt, (visible_index,))
 
     assert result.public.score == score
     assert result.public.money == dealt.public.money + payout
     assert result.public.discard_pile[-1] is result.require_playing_card_order()[-1]
+
+
+def test_env_ppo_standard_tag_acquires_purple_stone_and_discards_it():
+    from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    dealt, index = _acquire_standard_tag_stone(43, 4, None, "Purple")
+    expected = generate_held_tarot(dealt, key_append="8ba")
+    result = apply_supported_tactical_discard(dealt, (index,))
+
+    assert len(result.public.consumables) == 1
+    assert result.public.consumables == expected.public.consumables
+    assert result.rng_snapshot() == expected.rng_snapshot()
+    assert result.discard_pile[-1] is result.require_playing_card_order()[-1]
+
+
+def test_env_ppo_standard_tag_acquires_blue_stone_and_holds_it_at_round_end():
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_end import apply_round_end_blue_seals
+
+    dealt, index = _acquire_standard_tag_stone(1115, 0, None, "Blue")
+    dealt.public.hand_levels["HIGH_CARD"] = 1000
+    other_index = 1 if index == 0 else 0
+    cleared = apply_supported_ordinary_play(dealt, (other_index,))
+    assert cleared.public.phase == "ROUND_EVAL"
+    assert any(card is cleared.require_playing_card_order()[-1] for card in cleared.public.hand)
+
+    result = apply_round_end_blue_seals(cleared)
+
+    assert [card.center_key for card in result.public.consumables] == ["c_pluto"]
+    assert result.rng_snapshot() == cleared.rng_snapshot()
 
 
 @pytest.mark.parametrize("slots", [0, 1, 2])
