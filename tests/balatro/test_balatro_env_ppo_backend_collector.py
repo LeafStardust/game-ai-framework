@@ -2590,7 +2590,8 @@ def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement,
 
 
 @pytest.mark.parametrize(
-    ("seed", "index", "edition", "score"), [(37, 2, None, 55), (336, 3, "Foil", 105)]
+    ("seed", "index", "edition", "score"),
+    [(37, 2, None, 55), (336, 3, "Foil", 105), (871, 3, "Holographic", 605)],
 )
 def test_env_ppo_standard_tag_acquires_stone_and_scores_it_next_blind(seed, index, edition, score):
     from games.balatro.env.blind_progression import activate_selected_blind_progression
