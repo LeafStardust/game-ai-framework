@@ -378,7 +378,10 @@ def use_pack_conversion_spectral_exact(run: HeadlessRunState, option_index: int)
     if run.pillar_debuff_snapshot is not None or any(
         card.face_down or not card.facing_observed or card.debuffed or card.forced_selection
         or card.rank not in _OUIJA_RANKS or card.suit not in _SPECTRAL_CREATION_SUITS
-        or card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        or (
+            not card.is_stone
+            and card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        )
         or card.edition not in EXACT_PLAYING_CARD_EDITIONS or card.seal not in EXACT_PLAYING_CARD_SEALS
         for card in state.hand
     ):

@@ -708,9 +708,12 @@ def test_creation_spectral_rejects_glass_victim_and_unowned_callbacks():
     ("c_sigil", 1, None, "Diamonds", 8),
     ("c_ouija", 15, "4", None, 7),
 ])
-def test_pack_conversion_preserves_identity_metadata_and_next_deal(key, seed, rank, suit, capacity):
+@pytest.mark.parametrize("enhancement", ["Gold", "Stone"])
+def test_pack_conversion_preserves_identity_metadata_and_next_deal(
+    key, seed, rank, suit, capacity, enhancement,
+):
     run = _targeted_spectral_pack(key, seed)
-    run.public.hand[0].enhancement = "Gold"
+    run.public.hand[0].enhancement = enhancement
     run.public.hand[0].seal = "Red"
     order = run.require_playing_card_order()
     positions = [next(i for i, candidate in enumerate(order) if candidate is card) for card in run.public.hand]
@@ -722,7 +725,7 @@ def test_pack_conversion_preserves_identity_metadata_and_next_deal(key, seed, ra
     assert [card.suit for card in used.public.hand] == [suit or card.suit for card in run.public.hand]
     assert all(card.original_suit_nominal == 0.004 for card in used.public.hand)
     assert all(used.require_playing_card_order()[i] is card for i, card in zip(positions, used.public.hand, strict=True))
-    assert (used.public.hand[0].enhancement, used.public.hand[0].seal) == ("Gold", "Red")
+    assert (used.public.hand[0].enhancement, used.public.hand[0].seal) == (enhancement, "Red")
     assert used.public.hand_size == capacity and run.public.hand_size == 8
     assert set(used.rng.nodes) - set(run.rng.nodes) == {key.removeprefix("c_")}
     assert used.consumable_usage_counts == {key: 1}
@@ -734,13 +737,13 @@ def test_pack_conversion_preserves_identity_metadata_and_next_deal(key, seed, ra
     assert len(deal_supported_round_start(closed).public.hand) == capacity
 
 
-def test_pack_conversion_rejects_one_card_and_stone_without_advancing_rng():
+def test_pack_conversion_rejects_one_card_and_unknown_enhancement_without_advancing_rng():
     run = _targeted_spectral_pack("c_ouija", hand_size=1)
     with pytest.raises(HeadlessTransitionError, match="at least two cards"):
         use_pack_conversion_spectral_exact(run, 1)
 
     run = _targeted_spectral_pack("c_sigil")
-    run.public.hand[0].enhancement = "Stone"
+    run.public.hand[0].enhancement = "Unknown"
     before = run.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="hand variants"):
         use_pack_conversion_spectral_exact(run, 1)
