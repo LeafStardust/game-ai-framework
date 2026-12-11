@@ -147,7 +147,7 @@ def test_env_r4_red_seal_repeats_played_edition_and_held_steel_before_redraw():
     assert result.public.discard_pile[-1].seal == "Red"
 
 
-def test_env_r4_gold_seal_pays_after_scoring_and_before_interest():
+def test_env_r4_gold_seal_buffers_money_for_bull_before_interest():
     run = _play_run(requirement=1, seal="Gold")
     run.public.money = 4
     run.public.shop_discount_percent_observed = True
@@ -169,7 +169,8 @@ def test_env_r4_gold_seal_pays_after_scoring_and_before_interest():
     ordinary = apply_supported_ordinary_play(baseline, (0,))
     assert result.public.money == 7
     assert run.public.money == ordinary.public.money == 4
-    assert result.public.score == ordinary.public.score == 5 + rank_chips + 8
+    assert ordinary.public.score == 5 + rank_chips + 8
+    assert result.public.score == 5 + rank_chips + 14
     assert cash_out_baseline_ordinary_blind(result).public.money == (
         cash_out_baseline_ordinary_blind(ordinary).public.money + 4
     )
