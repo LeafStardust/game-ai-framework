@@ -2728,6 +2728,32 @@ def test_env_ppo_stone_purple_seal_generates_tarot_on_discard():
     assert any(card is discarded for card in result.require_playing_card_order())
 
 
+def test_env_ppo_purple_glass_discard_resamples_a_duplicate_without_a_shatter_roll():
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.consumable_centers import VANILLA_TAROT_CENTER_ORDER
+    from games.balatro.env.select_blind import select_blind_exact
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = pristine_red_white_reset(11)
+    run.public.shop_inflation_observed = True
+    dealt = select_blind_exact(activate_selected_blind_progression(run))
+    for card in dealt.public.hand[:2]:
+        card.enhancement = "Glass"
+        card.seal = "Purple"
+    unfiltered = dealt.copy()
+    for _ in range(2):
+        index = unfiltered.rng.pseudorandom_element_index(len(VANILLA_TAROT_CENTER_ORDER), "Tarot8ba1")
+        assert VANILLA_TAROT_CENTER_ORDER[index] == "c_justice"
+
+    result = apply_supported_tactical_discard(dealt, (0, 1))
+
+    assert [card.center_key for card in result.public.consumables] == ["c_justice", "c_strength"]
+    assert set(result.rng.nodes) - set(dealt.rng.nodes) == {"Tarot8ba1", "Tarot8ba1_resample2"}
+    assert len(result.discard_pile) == 2 and all(card.is_glass for card in result.discard_pile)
+    assert len(result.public.owned_deck) == 52
+    assert result.removed_original_cards == ()
+
+
 def test_env_ppo_held_stone_blue_seal_generates_last_hand_planet():
     from games.balatro.env.round_end import apply_round_end_blue_seals
 
