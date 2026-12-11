@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`69301b73`.
+`65ab343e`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 69301b73. GitHub Actions run 48801928307
-  logged 4,401 passed and 1,622 deselected.
+- Last verified implementation: 65ab343e. GitHub Actions run 48816823129
+  logged 4,406 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -101,10 +101,9 @@ visibility. Check interactions from other sections only when they are
 required to finish the current section. Keep the item checklists updated
 from CI evidence, and record any genuinely blocked cases under Held work.
 
-1. **Enhancements (active).** Finish Stone first, including The Tower's
-   conversion as the acquisition path under test. Then close the remaining
-   enhancement items.
-2. **Seals.** Verify scoring, retriggers, discard, and round-end effects.
+1. **Enhancements.** Verified for the admitted Red/White lifecycle, including
+   Stone conversion, original Glass shatter, and snapshot restore.
+2. **Seals (active).** Verify scoring, retriggers, discard, and round-end effects.
 3. **Editions.** Verify card and Joker editions, including Negative capacity.
 4. **Tarot.** Finish acquisition, targeting, immediate use, and held use.
 5. **Spectral.** Finish targeted effects, copying, destruction, and held use.
@@ -250,12 +249,14 @@ Original-card CI 48803010198 logged 2 failed, 4,403 passed, and 1,622
 deselected. Its two deal tests expected original Glass to be rejected.
 The repair preserves unsupported rank mutation and permanent bonus guards,
 and verifies The Plant can disable an original Glass card without consuming
-the shatter RNG stream. The repair is pending CI.
+the shatter RNG stream. The repaired suite passed CI 48816823129 with
+4,406 passed and 1,622 deselected. Enhancements is complete within the
+admitted Red/White mechanics boundary.
 Independent Glass and seal regressions also cover sequential shatters of
 a Gold-sealed original and its DNA copy, duplicate Tarot resampling on
 Purple Glass discards, and Blue Seal selecting the final Pair's Planet
-after a Glass shatter. These regressions are pending CI. Keep Enhancement
-as the active section until the corrected original Glass suite is verified.
+after a Glass shatter. Verify these regressions in CI while reviewing the
+remaining Seals interactions. Use the Seals checklist for the active task.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
@@ -448,7 +449,7 @@ post-scoring settlement path. Lucky Cat and probability modifiers remain
 outside the admitted surface. CI run `47490593912` logged 4,128 passed and
 1,621 deselected.
 
-Added Glass cards from Standard Packs score Ãƒâ€”2 per trigger and roll on the
+Added Glass cards from Standard Packs score ×2 per trigger and roll on the
 seeded `glass` stream once per active scoring card. A break removes the
 authoritative object from the played pile and permanent deck. Non-scoring
 and debuffed cards do not roll. Original-deck Glass conversion remains
@@ -494,7 +495,7 @@ CI run `47377274443` logged 4,091 passed and 1,621 deselected.
 
 Playing-card Polychrome is verified for unsealed Standard Pack picks,
 headless deal and play, Boss debuffs, DNA, and Sixth Sense. The scorer
-applies Ãƒâ€”1.5 on each valid scoring trigger before later additive effects.
+applies ×1.5 on each valid scoring trigger before later additive effects.
 CI run `47371546186` logged 4,087 passed and 1,621 deselected.
 
 Foil and Holographic playing cards are verified for unsealed Standard Pack
