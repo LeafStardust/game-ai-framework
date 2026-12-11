@@ -1,6 +1,7 @@
 """Shared inverse Joker lifecycle for the admitted headless boundaries."""
 
 from games.balatro.env.joker_order import JokerOrderError
+from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
 from games.balatro.env.transition import (
     HeadlessRunState,
     HeadlessTransitionError,
@@ -103,7 +104,7 @@ def _require_destructible_joker(run: HeadlessRunState, joker_index: int):
     joker = run.public.jokers[joker_index]
     if getattr(joker, "eternal", False) is not False:
         raise HeadlessTransitionError("Eternal Joker destruction is unavailable")
-    if getattr(joker, "edition", None) is not None:
+    if not joker_edition_lifecycle_is_exact(type(joker), getattr(joker, "edition", None)):
         raise HeadlessTransitionError("Joker editions remain fail-closed for destruction")
     run.require_joker_order_state()
     return joker
