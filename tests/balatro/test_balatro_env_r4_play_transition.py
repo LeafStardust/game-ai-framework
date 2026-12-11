@@ -625,6 +625,39 @@ def test_env_r4_sixth_sense_and_glass_shatter_remove_the_original_once():
     assert result.rng_snapshot()["nodes"]["glass"] == expected.rng_snapshot()["nodes"]["glass"]
 
 
+def test_env_r4_original_glass_and_dna_copy_shatter_without_losing_identity():
+    run = pristine_red_white_reset(23)
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    dna = DNAJoker()
+    dna.center = "j_dna"
+    run.public.jokers = [dna]
+    dealt = deal_supported_round_start(run)
+    identity = ("8", "Hearts")
+    index = next(i for i, card in enumerate(dealt.public.hand) if _card_signature(card) == identity)
+    dealt.public.hand[index].enhancement = "Glass"
+    dealt.public.hand[index].seal = "Gold"
+    expected_rng = dealt.copy()
+    assert all(expected_rng.rng.random("glass") < 0.25 for _ in range(2))
+
+    first = apply_supported_ordinary_play(dealt, (index,))
+    copied = first.require_playing_card_order()[-1]
+    assert first.removed_original_cards == (identity,)
+    assert len(first.public.owned_deck) == 52
+    assert _card_signature(copied) == identity and copied.is_glass and copied.seal == "Gold"
+    copied_index = next(i for i, card in enumerate(first.public.hand) if card is copied)
+
+    second = apply_supported_ordinary_play(first, (copied_index,))
+
+    assert second.public.score == 52
+    assert first.public.money == dealt.public.money + 3
+    assert second.public.money == first.public.money + 3
+    assert len(second.public.owned_deck) == 51
+    assert second.removed_original_cards == (identity,)
+    assert all(_card_signature(card) != identity for card in second.require_playing_card_order())
+    assert second.rng_snapshot() == expected_rng.rng_snapshot()
+
+
 def test_env_r4_non_scoring_glass_preserves_card_and_break_stream():
     run = _dealt_glass_run(5)
     glass = next(i for i, card in enumerate(run.public.hand) if card.is_glass)
