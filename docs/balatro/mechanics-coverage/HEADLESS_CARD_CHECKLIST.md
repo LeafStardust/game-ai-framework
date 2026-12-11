@@ -144,16 +144,20 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
 
 ## Seals
 
-These boxes track the remaining lifecycle audits. See the [technical coverage](HEADLESS_MECHANICS_CHECKLIST.md#technical-coverage) for effects already verified in isolation.
+See the [technical coverage](HEADLESS_MECHANICS_CHECKLIST.md#technical-coverage) for the admitted transitions.
 
 - **Gold**
-  - [ ] Scored-card payout, retriggers, and copied seals.
+  - [x] Pay once per active scoring trigger and include that payout in Bull and round-end interest.
+  - [ ] Verify that an original Glass card and its DNA copy retain the seal and pay independently when played.
 - **Red**
-  - [ ] Played and held retriggers, including Joker and edition combinations.
+  - [x] Repeat played card effects and editions, including seeded Lucky rolls.
+  - [x] Repeat held Steel and held Joker effects in activation order, including when Mime also retriggers the card.
 - **Blue**
-  - [ ] Round-end Planet, last-hand authority, and held capacity.
+  - [x] Generate the last hand's Planet at round end, respecting capacity and Mime repeats.
+  - [ ] Verify that the final Pair selects Mercury even when an original Glass card shatters.
 - **Purple**
-  - [ ] Discard Tarot generation, capacity, and pool suppression.
+  - [x] Generate Tarot on ordinary and Hook-forced discards, subject to capacity and debuff.
+  - [ ] Verify duplicate Tarot resampling when two Purple Glass cards are discarded without a shatter roll.
 
 ## Enhancements
 

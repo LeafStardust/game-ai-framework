@@ -251,6 +251,11 @@ deselected. Its two deal tests expected original Glass to be rejected.
 The repair preserves unsupported rank mutation and permanent bonus guards,
 and verifies The Plant can disable an original Glass card without consuming
 the shatter RNG stream. The repair is pending CI.
+Independent Glass and seal regressions also cover sequential shatters of
+a Gold-sealed original and its DNA copy, duplicate Tarot resampling on
+Purple Glass discards, and Blue Seal selecting the final Pair's Planet
+after a Glass shatter. These regressions are pending CI. Keep Enhancement
+as the active section until the corrected original Glass suite is verified.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
@@ -443,7 +448,7 @@ post-scoring settlement path. Lucky Cat and probability modifiers remain
 outside the admitted surface. CI run `47490593912` logged 4,128 passed and
 1,621 deselected.
 
-Added Glass cards from Standard Packs score Ã—2 per trigger and roll on the
+Added Glass cards from Standard Packs score Ãƒâ€”2 per trigger and roll on the
 seeded `glass` stream once per active scoring card. A break removes the
 authoritative object from the played pile and permanent deck. Non-scoring
 and debuffed cards do not roll. Original-deck Glass conversion remains
@@ -489,7 +494,7 @@ CI run `47377274443` logged 4,091 passed and 1,621 deselected.
 
 Playing-card Polychrome is verified for unsealed Standard Pack picks,
 headless deal and play, Boss debuffs, DNA, and Sixth Sense. The scorer
-applies Ã—1.5 on each valid scoring trigger before later additive effects.
+applies Ãƒâ€”1.5 on each valid scoring trigger before later additive effects.
 CI run `47371546186` logged 4,087 passed and 1,621 deselected.
 
 Foil and Holographic playing cards are verified for unsealed Standard Pack
