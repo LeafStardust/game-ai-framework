@@ -189,7 +189,8 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Mixed-hand scoring ignores a Stone's underlying rank when checking for a Pair.
   - [x] Cryptid keeps Stone on both copies through pack cleanup.
   - [x] Immolate permanently removes a selected Stone.
-  - [ ] Verify replacement and remaining acquisition guards.
+  - [x] Supported Arcana picks replace Stone with Steel, Gold, or Glass on an eligible target.
+  - [ ] Verify remaining acquisition guards.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**
