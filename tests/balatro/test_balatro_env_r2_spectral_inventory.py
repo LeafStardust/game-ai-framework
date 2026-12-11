@@ -626,6 +626,25 @@ def test_pack_immolate_destroys_seeded_cards_rewards_cash_and_retains_deal_order
     assert all(card.original_suit_nominal is not None for card in dealt.public.owned_deck)
 
 
+def test_pack_immolate_removes_stone_permanently_without_changing_the_draw():
+    run = _targeted_spectral_pack("c_immolate")
+    baseline = use_pack_immolate_exact(run, 1)
+    baseline_ids = {(card.rank, card.suit) for card in baseline.require_playing_card_order()}
+    stone = next(card for card in run.public.hand if (card.rank, card.suit) not in baseline_ids)
+    stone.enhancement = "Stone"
+    identity = (stone.rank, stone.suit)
+
+    used = use_pack_immolate_exact(run, 1)
+    returned = return_retained_spectral_pack_hand(used)
+
+    assert used.public.money == baseline.public.money
+    assert used.rng_snapshot() == baseline.rng_snapshot()
+    assert any(card is stone for card in run.public.owned_deck)
+    for zone in (returned.public.owned_deck, returned.require_playing_card_order(), returned.draw_pile):
+        assert len(zone) == 47
+        assert all((card.rank, card.suit) != identity for card in zone)
+
+
 def test_pack_immolate_short_hand_and_callback_gate():
     run = _targeted_spectral_pack("c_immolate", hand_size=2)
     assert not use_pack_immolate_exact(run, 1).public.hand
