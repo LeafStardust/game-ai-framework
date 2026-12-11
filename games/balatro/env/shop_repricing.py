@@ -2,9 +2,8 @@
 
 Clearance Sale and Liquidation assign ``G.GAME.discount_percent`` and then call
 ``Card:set_cost`` for existing cards.  This owner is deliberately narrower than
-that engine-wide loop: it reprices exact generated shop metadata and held
-Spectrals. Their immutable base cost (and Joker edition, when relevant) is
-authoritative, so neither price needs to be reverse-engineered.
+that engine-wide loop: it reprices exact generated shop metadata and admitted
+held items. Their immutable base costs and applicable editions are authoritative.
 """
 
 from __future__ import annotations
@@ -31,8 +30,10 @@ def reprice_exact_generated_shop(
     # module cycle while keeping the runtime type boundary explicit.
     from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
     from games.balatro.env.shop_items import GeneratedShopJokerItem
-    from games.balatro.env.shop_pricing import reprice_held_egg, vanilla_card_cost
+    from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
+    from games.balatro.env.shop_pricing import reprice_held_egg, vanilla_card_cost, vanilla_card_sell_cost
     from games.balatro.jokers.egg import EggJoker
+    from games.balatro.jokers.flat_mult import FlatMultJoker
     from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
     from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, reprice_held_spectral
     from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -114,6 +115,19 @@ def reprice_exact_generated_shop(
             reprice_held_egg(
                 joker, inflation=next_state.shop_inflation, discount_percent=discount_percent
             )
+        elif type(joker) is FlatMultJoker and getattr(joker, "edition", None) is not None:
+            if (
+                not joker_edition_lifecycle_is_exact(type(joker), joker.edition)
+                or getattr(joker, "center", None) != "j_joker"
+                or getattr(joker, "base_cost", None) != 2
+                or getattr(joker, "extra_value", 0) != 0
+            ):
+                raise HeadlessTransitionError("edited base Joker repricing requires exact metadata")
+            joker.cost = vanilla_card_cost(
+                joker.base_cost, edition=joker.edition, inflation=next_state.shop_inflation,
+                discount_percent=discount_percent,
+            )
+            joker.sell_cost = vanilla_card_sell_cost(joker.cost)
     next_state.shop_discount_percent_observed = True
     next_state.shop_discount_percent = discount_percent
     for index, item in enumerate(next_state.consumables):

@@ -272,7 +272,11 @@ preserve the removal inverse when Madness destroys one. The Negative
 base Joker candidate grants a slot at acquisition and releases it on
 sale or destruction. A full five-Joker shop can admit its sixth Joker
 with Negative, while the current action and observation schema keeps a
-seventh Joker unavailable. Verify these candidates in CI.
+seventh Joker unavailable. Separate regressions cover a full-board
+Buffoon selection, scoring without an edition bonus, and capacity release
+on Madness destruction. Clearance Sale reprices an already-owned edited
+base Joker and updates its sell value without changing its slot grant.
+Verify these candidates in CI.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

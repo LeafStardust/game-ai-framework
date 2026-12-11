@@ -191,3 +191,22 @@ def test_env_r2_discount_redemption_rejects_unaffordable_and_non_discount_vouche
     assert not discount_voucher_redemption_is_exact(other, 0)
     with pytest.raises(HeadlessTransitionError, match="exact discount family"):
         redeem_exact_discount_voucher(other, 0)
+
+def test_env_r2_clearance_reprices_owned_negative_joker_without_changing_capacity():
+    from games.balatro.env.shop_items import materialize_generated_shop_joker_for_acquisition
+
+    run = _run()
+    run.public.shop_vouchers = [GeneratedShopVoucherItem("v_clearance_sale", 10, 10)]
+    owned = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_joker", 1, 2, "Negative", 7, True)
+    )
+    run.public.jokers = [owned]
+    run.public.joker_slots = 6
+
+    redeemed = redeem_exact_discount_voucher(run, 0)
+
+    (repriced,) = redeemed.public.jokers
+    assert (repriced.edition, repriced.cost, repriced.sell_cost) == ("Negative", 5, 2)
+    assert redeemed.public.joker_slots == 6
+    assert (owned.cost, owned.sell_cost) == (7, 3)
+    assert redeemed.rng_snapshot() == run.rng_snapshot()
