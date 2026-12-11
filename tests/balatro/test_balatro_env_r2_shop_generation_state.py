@@ -142,8 +142,6 @@ def test_env_r2_shop_joker_visibility_restores_then_suppresses_exact_pool_record
 
 @pytest.mark.parametrize("zone", ["jokers", "shop_jokers", "pack_choices"])
 def test_ppo_stone_joker_pool_follows_the_owned_deck_and_used_centers(zone):
-    from types import SimpleNamespace
-
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.joker_centers import vanilla_joker_pool
     from games.balatro.env.shop_generation_state import (
@@ -172,3 +170,24 @@ def test_ppo_stone_joker_pool_follows_the_owned_deck_and_used_centers(zone):
     run.public.joker_generation_pools = resolved_joker_generation_pools(run)
     stone.enhancement = "Steel"
     assert eligible_joker_keys_from_state(run, 2) == baseline
+
+def test_ppo_seeded_uncommon_offer_changes_when_the_last_stone_is_replaced():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_generation_state import poll_base_shop_joker_center_from_state
+
+    run = pristine_red_white_reset(2)
+    run.public.phase = "SHOP"
+    run.public.shop_active = True
+    stone = run.public.owned_deck[0]
+    stone.enhancement = "Stone"
+
+    with_stone = poll_base_shop_joker_center_from_state(run, 2)
+    assert with_stone.center_key == "j_stone"
+    assert with_stone.run.rng_snapshot()["nodes"]["Joker2sho1"] == "0x1.782e525b66537p-2"
+
+    stone.enhancement = None
+    without_stone = poll_base_shop_joker_center_from_state(run, 2)
+    assert without_stone.center_key == "j_bull"
+    assert with_stone.resamples == 0
+    assert without_stone.resamples == 2
+    assert {"Joker2sho1_resample2", "Joker2sho1_resample3"} <= without_stone.run.rng.nodes.keys()

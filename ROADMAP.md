@@ -214,10 +214,11 @@ and seals, retains both modifiers, and checks snapshot restore, scoring,
 and payout. Unsupported modifiers and unowned deck shapes remain guarded.
 The next Stone interaction is its Joker pool gate. Vanilla checks for Stone
 across permanent playing cards when building the pool, including when the
-last Stone is removed or changed. The headless profile currently excludes
-Stone Joker at reset and does not re-evaluate that condition. Recompute it
-at the canonical pool owner. Verify first Stone acquisition, last Stone
-loss, and suppression by a visible or owned duplicate.
+last Stone is removed or changed. The pool candidate re-evaluates that condition for the deterministic PPO
+profile at generation and observation. Pending tests cover first Stone
+acquisition, last Stone loss, suppressing used or visible duplicates, and
+the exact Uncommon reroll when Stone Joker is unavailable. Stone Joker
+purchase and scoring are separate lifecycle work.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
