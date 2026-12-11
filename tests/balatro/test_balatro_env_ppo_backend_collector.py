@@ -2649,6 +2649,49 @@ def test_env_ppo_purple_discard_uses_eight_ball_stream_with_capacity(slots):
     assert run.public.consumables == []
 
 
+def test_env_ppo_stone_purple_seal_generates_tarot_on_discard():
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.select_blind import select_blind_exact
+    from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = pristine_red_white_reset(24)
+    run.public.shop_inflation_observed = True
+    dealt = select_blind_exact(activate_selected_blind_progression(run))
+    stone = dealt.public.hand[0]
+    stone.enhancement = "Stone"
+    stone.seal = "Purple"
+    expected = generate_held_tarot(dealt, key_append="8ba")
+
+    result = apply_supported_tactical_discard(dealt, (0,))
+
+    assert result.public.consumables == expected.public.consumables
+    assert len(result.public.consumables) == 1
+    assert result.rng_snapshot() == expected.rng_snapshot()
+    (discarded,) = result.discard_pile
+    assert discarded.is_stone and discarded.seal == "Purple"
+    assert any(card is discarded for card in result.require_playing_card_order())
+
+
+def test_env_ppo_held_stone_blue_seal_generates_last_hand_planet():
+    from games.balatro.env.round_end import apply_round_end_blue_seals
+
+    run = pristine_red_white_reset(24)
+    run.public.shop_inflation_observed = True
+    run.public.last_played_hand = "PAIR"
+    stone = run.require_playing_card_order()[0]
+    stone.enhancement = "Stone"
+    stone.seal = "Blue"
+    run.public.hand = [stone]
+
+    result = apply_round_end_blue_seals(run)
+
+    assert [card.center_key for card in result.public.consumables] == ["c_mercury"]
+    assert result.rng_snapshot() == run.rng_snapshot()
+    (held,) = result.public.hand
+    assert held.is_stone and held.seal == "Blue"
+
+
 def test_env_ppo_hook_forced_discards_create_purple_seal_tarots():
     backend = PPOHeadlessBackend(_FiveCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)
