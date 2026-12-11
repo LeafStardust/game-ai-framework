@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`87540e3a`.
+`3cf76ff0`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 87540e3a. GitHub Actions run 48790931872
-  logged 4,380 passed and 1,622 deselected.
+- Last verified implementation: 3cf76ff0. GitHub Actions run 48792667813
+  logged 4,382 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -209,15 +209,16 @@ Seal Stone acquisition passed CI 48790488250 (4,376 passed, 1,622 deselected).
 Blue and Purple Seal acquisition and callbacks passed CI 48790743319
 (4,378 passed, 1,622 deselected). Mixed Foil/Red scoring and Foil/Gold
 acquisition and restore passed CI 48790931872 (4,380 passed, 1,622 deselected).
-The Tower candidate applies Stone on targets with already-supported editions
-and seals, retains both modifiers, and checks snapshot restore, scoring,
-and payout. Unsupported modifiers and unowned deck shapes remain guarded.
+The Tower preserves supported editions and seals through conversion, snapshot
+restore, scoring, and payout (CI 48792667813, 4,382 passed, 1,622 deselected). Unsupported modifiers and unowned deck shapes remain guarded.
 The next Stone interaction is its Joker pool gate. Vanilla checks for Stone
 across permanent playing cards when building the pool, including when the
-last Stone is removed or changed. The pool candidate re-evaluates that condition for the deterministic PPO
-profile at generation and observation. Pending tests cover first Stone
+last Stone is removed or changed. The pool candidate re-evaluates that
+condition for the deterministic PPO profile at generation and observation. Pending tests cover first Stone
 acquisition, last Stone loss, suppressing used or visible duplicates, and
-the exact Uncommon reroll when Stone Joker is unavailable. Stone Joker
+the exact Uncommon reroll when Stone Joker is unavailable. Shop checks
+also cover suppressing duplicates before publishing slots and during an
+extra-slot refill. Stone Joker
 purchase and scoring are separate lifecycle work.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag

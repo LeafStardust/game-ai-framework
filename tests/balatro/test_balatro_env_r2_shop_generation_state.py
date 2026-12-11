@@ -229,3 +229,29 @@ def test_ppo_main_shop_suppresses_stone_joker_before_its_first_slot_is_published
     assert [item.center_key for item in generated.items] == ["j_stone", "j_delayed_grat"]
     assert generated.run.staged_shop_jokers == ()
     assert "j_stone" not in eligible_joker_keys_from_state(generated.run, 2)
+
+
+def test_ppo_extra_shop_slot_keeps_visible_stone_joker_suppressed():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_main_generation import (
+        generate_base_main_shop,
+        generate_one_base_main_shop_addition,
+    )
+
+    run = pristine_red_white_reset(122)
+    run.public.phase = "SHOP"
+    run.public.shop_active = True
+    run.public.shop_inflation_observed = True
+    run.public.owned_deck[0].enhancement = "Stone"
+    initial = generate_base_main_shop(run)
+    visible = initial.items[0]
+    assert visible.center_key == "j_stone"
+    # Keep the initial RNG boundary so the replenishment deterministically
+    # targets Stone Joker first and must fall through to the next eligible one.
+    run.public.shop_jokers = [visible]
+
+    addition = generate_one_base_main_shop_addition(run)
+
+    assert addition.item.center_key == "j_fibonacci"
+    assert [item.center_key for item in addition.run.public.shop_jokers] == ["j_stone", "j_fibonacci"]
+    assert addition.run.staged_shop_jokers == ()

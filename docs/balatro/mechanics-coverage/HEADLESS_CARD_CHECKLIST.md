@@ -44,7 +44,7 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [ ] Held use remains open.
 - **The Tower**
-  - [ ] Apply Stone to one selected card. **Active.** Conversion from an open Mega Arcana Pack and snapshot coverage passed CI. Charm entry still needs exact pack variant authority. Held use remains guarded. Conversion on edited or sealed targets is in CI.
+  - [ ] Apply Stone to one selected card. **Active.** Conversion from an open Mega Arcana Pack and snapshot coverage passed CI. Charm entry still needs exact pack variant authority. Held use remains guarded. Conversion on supported edited or sealed targets passed CI.
 - **The Star**
   - [ ] Convert up to three cards to Diamonds. Audit target counts, retained identity, and suit-dependent effects.
 - **The Moon**
@@ -202,7 +202,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Trigger Purple Seal on discard and Blue Seal at round end on owned Stone.
   - [x] Acquire unsealed Foil, Holographic, and Polychrome Stone from Standard Pack.
   - [x] Acquire unedited Gold Seal and Red Seal Stone from Standard Pack.
-  - [ ] Verify Tower conversion preserves supported editions and seals.
+  - [x] Verify Tower conversion preserves supported editions and seals.
   - [x] Acquire Blue and Purple Seal Stone and resolve their callbacks.
   - [x] Acquire a Stone with both an edition and a seal and preserve both through restore and Play.
   - [ ] Refresh Stone Joker pool eligibility when the permanent deck gains its first Stone or loses its last.
