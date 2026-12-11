@@ -272,11 +272,27 @@ def test_env_r2_plant_rejects_preexisting_unknown_debuff_and_permanent_mutation(
     assert run.rng_snapshot() == before_rng
 
     run = _run()
-    run.public.deck[0].enhancement = "Glass"
+    run.public.deck[0].permanent_bonus = 5
     before_rng = run.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="modified playing cards"):
         start_supported_plant(run)
     assert run.rng_snapshot() == before_rng
+
+
+def test_env_r2_plant_admits_original_glass_and_disables_its_shatter():
+    run = _run()
+    original = next(card for card in run.require_playing_card_order() if (card.rank, card.suit) == ("J", "Diamonds"))
+    original.enhancement = "Glass"
+    dealt = start_supported_plant(run)
+    index = next(i for i, card in enumerate(dealt.public.hand) if card.is_glass)
+    assert dealt.public.hand[index].debuffed
+
+    result = apply_supported_ordinary_play(dealt, (index,))
+
+    assert result.public.score == 5
+    assert result.discard_pile[-1].is_glass
+    assert result.removed_original_cards == ()
+    assert result.rng_snapshot() == dealt.rng_snapshot()
 
 
 def test_env_r2_plant_cleanup_rejects_unowned_debuff_pattern():

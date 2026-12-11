@@ -80,7 +80,7 @@ def test_env_r2_pristine_wrapper_still_rejects_transiently_debuffed_deck():
 
 def test_env_r2_permanent_card_mutation_without_history_still_fails_closed():
     run = _run()
-    run.public.deck[0].enhancement = "Glass"
+    run.public.deck[0].rank = "A" if run.public.deck[0].rank != "A" else "2"
 
     before_rng = run.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="authoritative owned deck"):
