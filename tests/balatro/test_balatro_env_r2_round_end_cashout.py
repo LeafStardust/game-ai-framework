@@ -221,6 +221,34 @@ def test_env_r2_gold_blue_seal_and_mime_preserve_payout_and_planet_capacity():
     assert cleared.public.consumables == []
 
 
+def test_env_r2_blue_seal_uses_the_last_hand_even_when_its_glass_card_shatters():
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.select_blind import select_blind_exact
+
+    run = pristine_red_white_reset(23)
+    run.public.shop_inflation_observed = True
+    run.public.hand_levels["PAIR"] = 1000
+    dealt = select_blind_exact(activate_selected_blind_progression(run))
+    glass = next(card for card in dealt.public.hand if (card.rank, card.suit) == ("8", "Hearts"))
+    glass.enhancement = "Glass"
+    dealt.public.hand[-1].seal = "Blue"
+    first = apply_supported_ordinary_play(dealt, (0,))
+    assert first.public.last_played_hand == "HIGH_CARD"
+    pair = tuple(i for i, card in enumerate(first.public.hand) if card.rank == "8" and card.suit in {"Hearts", "Clubs"})
+    assert len(pair) == 2
+    cleared = apply_supported_ordinary_play(first, pair)
+    assert cleared.public.last_played_hand == "PAIR"
+    assert cleared.removed_original_cards == (("8", "Hearts"),)
+
+    result = cash_out_baseline_ordinary_blind(cleared)
+
+    assert [card.center_key for card in result.public.consumables] == ["c_mercury"]
+    assert not any(key.startswith("Planet") for key in result.rng.nodes)
+    assert result.removed_original_cards == cleared.removed_original_cards
+
+
 def test_env_r2_cashout_pays_exact_materialized_generated_golden_joker():
     from games.balatro.env.shop_items import (
         GeneratedShopJokerItem,
