@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`fdf91a25`.
+`62762b83`.
 
 ## Objective
 
@@ -44,12 +44,13 @@ For every continuation:
 8. Use GitHub Actions as the test gate and report the exact passed/deselected
    counts from the actual job log.
    Check the run 12 minutes after each push, then once per minute if pending.
+   Continue developing and reviewing the next eligible part of the active task
+   while CI runs. Repair failures as they surface. Stop when an issue blocks
+   further independent work or when there is insufficient context to proceed.
 9. Update and verify this roadmap after every meaningful green checkpoint.
    For Joker acquisition work, update the [headless Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
    in the same checkpoint. Record the verified total, the current Joker's
    status, and the next Joker from the roadmap. Count support after CI passes.
-   Continue eligible Jokers sequentially while CI runs. Review completed jobs
-   between implementation steps and repair failures when they surface.
 10. Request a live Balatro run only for genuinely live-only validation, and
     provide the exact commands. The held Money Tree live check remains on hold.
 11. If context is insufficient, synchronize this roadmap and stop rather than
@@ -78,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: fdf91a25. GitHub Actions run 48731472497
-  logged 4,357 passed and 1,622 deselected.
+- Last verified implementation: 62762b83. GitHub Actions run 48731917212
+  logged 4,359 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -187,9 +188,9 @@ a held Stone and uses the lowest eligible card against The Plant
 Count-based Joker coverage against The Plant passed (CI 48730008393,
 4,346 passed and 1,622 deselected). Standard Pack Stone offers conceal
 their base face while retaining visible modifiers (CI 48730256910, 4,347
-passed and 1,622 deselected). A candidate now admits a plain Stone from a
-Standard Pack and checks acquisition, snapshot restore, and next-blind
-scoring. Edited or sealed Stone offers remain guarded.
+passed and 1,622 deselected). Plain Standard Pack Stone acquisition, snapshot
+restore, and next-blind scoring passed (CI 48731917212, 4,359 passed and 1,622
+deselected). Edited or sealed Stone offers remain guarded.
 Face-scoring Joker coverage against The Plant passed (CI 48730396749,
 4,350 passed and 1,622 deselected). Owned Stone observations also conceal
 base identity (CI 48730638752, 4,351 passed and 1,622 deselected).
@@ -197,8 +198,8 @@ base identity (CI 48730638752, 4,351 passed and 1,622 deselected).
 The next candidate admits The Tower in Arcana for unedited, unsealed
 targets in a supported deck. It checks conversion, pack cleanup, and
 next-blind Play. A face-down discard is fully masked, including its
-enhancement. Verify those regressions and the pending Standard acquisition
-results before expanding the admitted variants.
+enhancement. Verify that candidate and the in-progress Arcana snapshot before
+expanding the admitted variants.
 Sigil and Ouija now have verified Stone regressions covering physical base
 changes without exposing the base face to the agent. Vampire projections
 with a hidden Stone face fail closed. Vampire reveals the retained face in

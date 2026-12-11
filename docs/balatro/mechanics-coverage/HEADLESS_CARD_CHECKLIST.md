@@ -195,7 +195,8 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Sigil and Ouija can change the concealed base card while keeping Stone.
   - [x] Familiar, Grim, and Incantation permanently remove a selected Stone.
   - [x] Vampire removes Stone and reveals the retained face. Policy scoring reports incomplete projections when the face is hidden.
-  - [ ] Verify plain Standard Pack and Arcana Tower acquisition in CI.
+  - [x] Acquire a plain Stone in Standard Pack, restore a snapshot, and score it in the next blind (CI 48731917212).
+  - [ ] Verify Arcana Tower acquisition in CI.
   - [ ] Verify in-progress Arcana snapshots after The Tower in CI.
   - [ ] Verify remaining acquisition variants.
 - **Gold**
