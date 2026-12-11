@@ -1746,7 +1746,7 @@ def test_env_r2_exact_vampire_materialization_acquires_and_sells():
         GeneratedShopJokerItem("j_vampire", 2, 7, "Foil", 9, False),
         GeneratedShopJokerItem("j_joker", 2, 2, None, 2, True),
         GeneratedShopJokerItem("j_joker", 1, 3, None, 3, True),
-        GeneratedShopJokerItem("j_joker", 1, 2, "Negative", 7, True),
+        GeneratedShopJokerItem("j_banner", 1, 5, "Negative", 10, False),
         GeneratedShopJokerItem("j_joker", 1, 2, None, 2, None),
         GeneratedShopJokerItem("j_droll", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_droll", 1, 5, None, 5, False),
@@ -1838,3 +1838,40 @@ def test_env_r2_coupon_joker_uses_original_price_for_sale_value():
     joker = materialize_generated_shop_joker_for_acquisition(offer)
     assert joker.cost == 5
     assert joker.sell_cost == 2
+
+def test_env_r2_negative_base_joker_grants_and_releases_the_sixth_slot():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.joker_order import JokerOrderState
+    from games.balatro.env.shop_main_generation import generate_base_main_shop
+
+    run = pristine_red_white_reset(225)
+    run.public.phase = "SHOP"
+    run.public.shop_active = True
+    run.public.shop_inflation_observed = True
+    run.tags = ["tag_negative"]
+    run = generate_base_main_shop(run).run
+    offer = run.public.shop_jokers[0]
+    assert (offer.center_key, offer.edition, offer.price, offer.coupon_original_price) == (
+        "j_joker", "Negative", 0, 7,
+    )
+    for key, rarity, cost in (
+        ("j_banner", 1, 5), ("j_abstract", 1, 4), ("j_blue_joker", 1, 5),
+        ("j_bull", 2, 6), ("j_wily", 1, 4),
+    ):
+        item = GeneratedShopJokerItem(key, rarity, cost, None, cost, True)
+        run.public.jokers.append(materialize_generated_shop_joker_for_acquisition(item))
+    run.joker_order_state = JokerOrderState.from_public(run.public.jokers)
+    assert len(run.public.jokers) == run.public.joker_slots == 5
+    engine = ShopTransitionEngine()
+    buy = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
+
+    bought = engine.step(run, buy)
+
+    assert len(bought.public.jokers) == bought.public.joker_slots == 6
+    assert bought.public.jokers[-1].edition == "Negative"
+    assert bought.public.money == run.public.money
+    assert not engine.joker_has_acquisition_capacity(bought.public, offer)
+    sold = engine.step(bought, EnvAction.from_alias("SELL_JOKER", {"joker_index": 5}))
+    assert len(sold.public.jokers) == sold.public.joker_slots == 5
+    assert sold.public.money == bought.public.money + 3
+    assert "j_joker" in {record["key"] for record in sold.public.joker_generation_pools["1"]}

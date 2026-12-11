@@ -264,8 +264,15 @@ or capacity. This closes the admitted Seals lifecycle.
 The active Editions candidate covers the base Joker with Foil, Holographic,
 or Polychrome. It verifies seeded normal shop generation and edition Tags,
 purchase price, scoring, cash-out, and the inventory-only sale inverse.
-Verify the candidate in CI. Negative capacity and other Joker lifecycles
-remain guarded.
+Shop CI 48828254075 logged 1 failed, 4,413 passed, and 1,622 deselected.
+The failing fixture still expected Foil base Joker acquisition to fail.
+The replacement asserts that an unowned edited Joker remains unavailable.
+Additional candidates admit edited base Jokers from Buffoon Packs and
+preserve the removal inverse when Madness destroys one. The Negative
+base Joker candidate grants a slot at acquisition and releases it on
+sale or destruction. A full five-Joker shop can admit its sixth Joker
+with Negative, while the current action and observation schema keeps a
+seventh Joker unavailable. Verify these candidates in CI.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

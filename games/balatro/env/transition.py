@@ -627,13 +627,13 @@ class ShopTransitionEngine:
             for joker_index in range(len(state.jokers))
             if can_sell_joker_exact(run, joker_index)
         )
-        if len(state.jokers) < state.joker_slots:
-            actions.extend(
-                EnvAction.from_alias("BUY_JOKER", {"slot": slot})
-                for slot, item in enumerate(state.shop_jokers)
-                if self._joker_acquisition_is_exact(run, item)
-                and self._is_affordable(state, item)
-            )
+        actions.extend(
+            EnvAction.from_alias("BUY_JOKER", {"slot": slot})
+            for slot, item in enumerate(state.shop_jokers)
+            if self.joker_has_acquisition_capacity(state, item)
+            and self._joker_acquisition_is_exact(run, item)
+            and self._is_affordable(state, item)
+        )
         if len(state.consumables) < state.consumable_slots:
             actions.extend(
                 EnvAction.from_alias("BUY_CONSUMABLE", {"slot": slot})
@@ -784,7 +784,7 @@ class ShopTransitionEngine:
         from games.balatro.env.shop_items import materialize_generated_shop_joker_for_acquisition
         from games.balatro.env.tag_selection import TagProfileState
 
-        if not cls._joker_acquisition_is_exact(run, item):
+        if not cls.joker_has_acquisition_capacity(run.public, item) or not cls._joker_acquisition_is_exact(run, item):
             raise HeadlessTransitionError("generated Joker acquisition is not exact")
         joker = materialize_generated_shop_joker_for_acquisition(
             item, castle_suit=run.castle_suit, mail_rebate_rank=run.mail_rebate_rank,
@@ -802,6 +802,14 @@ class ShopTransitionEngine:
                 raise HeadlessTransitionError("cannot retain exact generated Joker order") from exc
         run.public.jokers.append(joker)
         cls._apply_joker_acquisition_effects(run.public, joker)
+
+    @staticmethod
+    def joker_has_acquisition_capacity(state: BalatroState, item: Any) -> bool:
+        from games.balatro.env.joker_tactical_capabilities import joker_edition_slot_bonus
+        from games.balatro.env.observation_encoding import MAX_JOKERS
+
+        capacity = state.joker_slots + joker_edition_slot_bonus(item)
+        return len(state.jokers) < min(MAX_JOKERS, capacity)
 
     @staticmethod
     def _joker_acquisition_is_exact(run: HeadlessRunState, item: Any) -> bool:
@@ -877,6 +885,9 @@ class ShopTransitionEngine:
 
     @staticmethod
     def _apply_joker_acquisition_effects(state: BalatroState, joker: Any) -> None:
+        from games.balatro.env.joker_tactical_capabilities import joker_edition_slot_bonus
+
+        state.joker_slots += joker_edition_slot_bonus(joker)
         if type(joker) is JugglerJoker:
             state.hand_size += 1
         elif type(joker) is StuntmanJoker:

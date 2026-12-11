@@ -226,10 +226,14 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
 These boxes track the remaining lifecycle audits. See the [technical coverage](HEADLESS_MECHANICS_CHECKLIST.md#technical-coverage) for effects already verified in isolation.
 
 - **Foil**
-  - [ ] Card and Joker Chip scoring, creation, pricing, and copy order.
+  - [x] Apply Foil Chips on playing-card triggers, including Red Seal retriggers.
+  - [ ] Verify seeded base Joker shop pricing, Foil scoring, and sale in CI.
 - **Holographic**
-  - [ ] Card and Joker Mult scoring, creation, pricing, and copy order.
+  - [x] Apply Holographic Mult on playing-card triggers, including Red Seal retriggers.
+  - [ ] Verify base Joker shop and Buffoon acquisition, scoring, and sale in CI.
 - **Polychrome**
-  - [ ] Multiplier timing, pricing, copying, and destruction.
+  - [x] Apply Polychrome after a playing card adds its own Mult.
+  - [ ] Verify base Joker pricing, scoring after its additive effect, sale, and Madness destruction in CI.
 - **Negative**
-  - [ ] Added capacity, eligible item types, pricing, copying, and removal.
+  - [ ] Verify a Negative base Joker can fill a sixth slot and releases it on sale.
+  - [ ] Verify capacity when destroyed or copied, and eligibility of other item types.

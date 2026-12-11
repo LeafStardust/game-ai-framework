@@ -65,10 +65,15 @@ from games.balatro.jokers.wrathful_joker import WrathfulJoker
 from games.balatro.jokers.zany_joker import ZanyJoker
 
 
+def joker_edition_slot_bonus(joker: Any) -> int:
+    """Return the additional Joker slot granted by an owned or offered edition."""
+    return int(getattr(joker, "edition", None) == "Negative")
+
+
 def joker_edition_lifecycle_is_exact(joker_type: type, edition: Any) -> bool:
     """Admit only editions whose scoring and inventory inverse are owned."""
     return edition is None or (
-        joker_type is FlatMultJoker and edition in ("Foil", "Holographic", "Polychrome")
+        joker_type is FlatMultJoker and edition in ("Foil", "Holographic", "Polychrome", "Negative")
     )
 
 

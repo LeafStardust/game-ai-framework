@@ -1,7 +1,10 @@
 """Shared inverse Joker lifecycle for the admitted headless boundaries."""
 
 from games.balatro.env.joker_order import JokerOrderError
-from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
+from games.balatro.env.joker_tactical_capabilities import (
+    joker_edition_lifecycle_is_exact,
+    joker_edition_slot_bonus,
+)
 from games.balatro.env.transition import (
     HeadlessRunState,
     HeadlessTransitionError,
@@ -86,6 +89,10 @@ def remove_validated_owned_joker(
         state.hand_size -= 1
     elif type(removed) is DrunkardJoker:
         state.round_reset_discards -= 1
+    slot_bonus = joker_edition_slot_bonus(removed)
+    if slot_bonus and (type(state.joker_slots) is not int or state.joker_slots < slot_bonus):
+        raise HeadlessTransitionError("Negative removal requires exact Joker capacity")
+    state.joker_slots -= slot_bonus
     state.jokers.pop(joker_index)
     if state.joker_generation_pool_observed:
         from games.balatro.env.shop_generation_state import (

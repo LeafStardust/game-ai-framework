@@ -27,6 +27,7 @@ from games.balatro.env.round_zones import (
     return_retained_spectral_pack_hand,
 )
 from games.balatro.env.spectral_inventory import generate_normal_spectral_pack
+from games.balatro.env.joker_tactical_capabilities import joker_edition_slot_bonus
 from games.balatro.env.joker_order import JokerOrderError
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 from games.balatro.env.shop_consumable_generation_state import (
@@ -371,10 +372,9 @@ def validate_choose_pack_option_exact(
         raise HeadlessTransitionError("pack option index is out of range")
     if state.hand or state.shop_active:
         raise HeadlessTransitionError("Buffoon choice requires exact isolated pack state")
-    if len(state.jokers) >= state.joker_slots:
-        raise HeadlessTransitionError("no Joker capacity for Buffoon choice")
-
     joker = run.pack_choices[option_index]
+    if not ShopTransitionEngine.joker_has_acquisition_capacity(state, joker):
+        raise HeadlessTransitionError("no Joker capacity for Buffoon choice")
     if type(joker) is not GeneratedShopJokerItem and getattr(joker, "edition", None) is not None:
         raise HeadlessTransitionError("Buffoon Joker editions require exact generated metadata")
     if type(joker) is GeneratedShopJokerItem:
@@ -479,6 +479,7 @@ def choose_pack_option_exact(
                 "cannot retain exact Joker order after Buffoon choice"
             ) from exc
     next_run.public.jokers.append(joker)
+    next_run.public.joker_slots += joker_edition_slot_bonus(joker)
     if type(offered) is GeneratedShopJokerItem:
         next_run.generation_discovery[offered.center_key] = True
         if next_run.tag_profile_state is not None:
