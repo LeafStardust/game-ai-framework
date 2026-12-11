@@ -203,7 +203,9 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Acquire unsealed Foil, Holographic, and Polychrome Stone from Standard Pack.
   - [x] Acquire unedited Gold Seal and Red Seal Stone from Standard Pack.
   - [ ] Verify Tower conversion preserves supported editions and seals.
-  - [ ] Verify sealed Stone acquisition and combined edition/seal behavior from Standard Pack in CI.
+  - [x] Acquire Blue and Purple Seal Stone and resolve their callbacks.
+  - [x] Acquire a Stone with both an edition and a seal and preserve both through restore and Play.
+  - [ ] Refresh Stone Joker pool eligibility when the permanent deck gains its first Stone or loses its last.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**
