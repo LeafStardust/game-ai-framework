@@ -252,15 +252,11 @@ def _card_values(card: BalatroCard | None, field: str) -> list[float]:
                        card.played_this_ante, card.played_this_ante_observed,
                        card.original_suit_nominal is not None)):
         raise PublicObservationEncodingError(f"{field} face-down identity was not fully masked")
-    masked_stone_offer = (
-        field.startswith("pack.cards[")
-        and card.is_stone
-        and card.rank == card.suit == "?"
-    )
+    masked_stone = card.is_stone and card.rank == card.suit == "?"
     original = -1.0 if card.original_suit_nominal is None else _number(card.original_suit_nominal, f"{field}.original_suit_nominal")
     return [
-        1.0, 0.0 if masked_stone_offer else _index(card.rank, rank_allowed, f"{field}.rank"),
-        0.0 if masked_stone_offer else _index(card.suit, suit_allowed, f"{field}.suit"),
+        1.0, 0.0 if masked_stone else _index(card.rank, rank_allowed, f"{field}.rank"),
+        0.0 if masked_stone else _index(card.suit, suit_allowed, f"{field}.suit"),
         _index(card.enhancement, ENHANCEMENT_ORDER, f"{field}.enhancement", optional=True),
         _index(card.edition, EDITION_ORDER, f"{field}.edition", optional=True),
         _index(card.seal, SEAL_ORDER, f"{field}.seal", optional=True),

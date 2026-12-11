@@ -8,6 +8,7 @@ observation boundary.
 from __future__ import annotations
 
 from copy import copy
+from dataclasses import replace
 from enum import Enum
 from typing import Any
 
@@ -94,8 +95,18 @@ def _public_jokers(state: BalatroState) -> list:
     return sorted(masked, key=_joker_public_fingerprint)
 
 
+def mask_stone_base_identity(card: BalatroCard) -> BalatroCard:
+    """Keep visible Stone modifiers without exposing the concealed card face."""
+    if not card.is_stone:
+        return card
+    return replace(
+        card, rank=_UNKNOWN_CARD_VALUE, suit=_UNKNOWN_CARD_VALUE,
+        live_id=None, original_suit_nominal=None,
+    )
+
+
 def _public_deck_cards(cards: list) -> list:
-    """Detach only cards carrying transient physical back-facing state."""
+    """Mask concealed card data before publishing deck composition."""
     public = []
     for card in cards:
         if isinstance(card, BalatroCard) and card.face_down:
@@ -104,10 +115,10 @@ def _public_deck_cards(cards: list) -> list:
             # physical card's identity-to-orientation assignment is not. The
             # retained draw order is private elsewhere and is never exposed here.
             clone.face_down = False
-            public.append(clone)
+            public.append(mask_stone_base_identity(clone))
         else:
-            public.append(card)
-    return public
+            public.append(mask_stone_base_identity(card) if isinstance(card, BalatroCard) else card)
+    return sorted(public, key=lambda card: isinstance(card, BalatroCard) and card.is_stone)
 
 
 def public_observation_state(state: BalatroState) -> BalatroState:
@@ -134,7 +145,7 @@ def public_observation_state(state: BalatroState) -> BalatroState:
     masked_hand: list[BalatroCard] = []
     for card in observation.hand:
         if not card.face_down:
-            masked_hand.append(copy(card))
+            masked_hand.append(mask_stone_base_identity(card) if card.is_stone else copy(card))
             continue
         masked_hand.append(
             BalatroCard(
@@ -147,6 +158,7 @@ def public_observation_state(state: BalatroState) -> BalatroState:
         )
     observation.hand = masked_hand
     observation.deck = _public_deck_cards(observation.deck)
+    observation.discard_pile = [mask_stone_base_identity(card) for card in observation.discard_pile]
     if observation.owned_deck is not None:
         observation.owned_deck = _public_deck_cards(observation.owned_deck)
     observation.jokers = _public_jokers(state)

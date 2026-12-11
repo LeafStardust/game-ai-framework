@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
 from games.balatro.card import BalatroCard
-from games.balatro.env.public_observation import public_observation_state
+from games.balatro.env.public_observation import mask_stone_base_identity, public_observation_state
 from games.balatro.state import BalatroState
 
 
@@ -52,7 +52,7 @@ class EnvStateFrame:
         if self.state.phase == "STANDARD_PACK":
             # The face of a Stone offer exposes its modifiers but no rank or suit.
             choices = tuple(
-                replace(card, rank="?", suit="?", live_id=None, original_suit_nominal=None)
+                mask_stone_base_identity(card)
                 if isinstance(card, BalatroCard) and card.is_stone
                 else card
                 for card in self.pack_choices

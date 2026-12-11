@@ -135,6 +135,36 @@ def test_env_o_standard_pack_masks_stone_base_identity_without_hiding_modifiers(
     assert _at(encoded, "pack.cards.0.face_down") == 0
 
 
+def test_env_o_owned_stone_hides_base_identity_in_every_public_zone():
+    frame = _frame()
+    stone = BalatroCard(
+        "6", "Spades", enhancement="Stone", edition="Foil", seal="Gold",
+        live_id=91, original_suit_nominal=0.004,
+    )
+    frame.state.hand = [stone]
+    frame.state.deck = [stone]
+    frame.state.owned_deck = [stone]
+    frame.state.discard_pile = [stone]
+
+    observation = frame.observation()
+
+    for zone in (observation.hand, observation.deck, observation.owned_deck, observation.discard_pile):
+        (public_card,) = zone
+        assert (public_card.rank, public_card.suit) == ("?", "?")
+        assert public_card.live_id is None and public_card.original_suit_nominal is None
+        assert (public_card.enhancement, public_card.edition, public_card.seal) == ("Stone", "Foil", "Gold")
+    assert (stone.rank, stone.suit, stone.live_id) == ("6", "Spades", 91)
+    encoded = frame.encoded_observation()
+    assert _at(encoded, "hand.0.rank") == _at(encoded, "hand.0.suit") == 0
+    assert _at(encoded, "hand.0.enhancement") > 0
+
+    ordinary = BalatroCard("K", "Hearts")
+    frame.state.deck = [stone, ordinary]
+    other_order = frame.observation().deck
+    frame.state.deck = [ordinary, replace(stone, rank="A", suit="Diamonds")]
+    assert frame.observation().deck == other_order
+
+
 def test_env_o_tag_features_preserve_the_legacy_prefix():
     frame = _frame()
     names = PUBLIC_OBSERVATION_SCHEMA.feature_names
