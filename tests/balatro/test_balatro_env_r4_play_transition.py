@@ -70,16 +70,19 @@ def _card_signature(card):
     return (card.rank, card.suit)
 
 
-@pytest.mark.parametrize(("enhancement", "extra_chips", "mult"), [
-    ("Bonus", 30, 1),
-    ("Mult", 0, 5),
+@pytest.mark.parametrize(("enhancement", "extra_chips", "extra_mult"), [
+    ("Bonus", 30, 0),
+    ("Mult", 0, 4),
 ])
-def test_env_r4_deals_and_scores_enhanced_high_card(enhancement, extra_chips, mult):
-    run = _play_run(enhancement=enhancement)
+@pytest.mark.parametrize("seal", [None, "Red"])
+def test_env_r4_deals_and_scores_enhanced_high_card(enhancement, extra_chips, extra_mult, seal):
+    run = _play_run(enhancement=enhancement, seal=seal)
     selected = run.public.hand[0]
     assert selected.enhancement == enhancement
     result = apply_supported_ordinary_play(run, (0,))
-    assert result.public.score == (5 + BalatroScorer.RANK_CHIPS[selected.rank] + extra_chips) * mult
+    triggers = 2 if seal == "Red" else 1
+    chips = 5 + triggers * (BalatroScorer.RANK_CHIPS[selected.rank] + extra_chips)
+    assert result.public.score == chips * (1 + triggers * extra_mult)
     assert result.public.discard_pile[-1].enhancement == enhancement
 
 

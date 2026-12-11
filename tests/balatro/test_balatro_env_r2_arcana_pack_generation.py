@@ -367,6 +367,8 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     ("prior_enhancement", "edition", "seal", "score", "payout"),
     [
         (None, None, None, 55, 0),
+        ("Bonus", None, None, 55, 0),
+        ("Mult", None, None, 55, 0),
         ("Gold", None, None, 55, 0),
         ("Stone", None, None, 55, 0),
         ("Gold", "Foil", "Red", 205, 0),
