@@ -147,6 +147,31 @@ def test_env_r4_red_seal_repeats_played_edition_and_held_steel_before_redraw():
     assert result.public.discard_pile[-1].seal == "Red"
 
 
+def test_env_r4_mime_repeats_red_steel_and_raised_fist_in_held_card_order():
+    from games.balatro.jokers.mime import MimeJoker
+
+    run = _play_run(seed="STEEL-MIME", requirement=999_999)
+    selected, *held = run.public.hand
+    lowest = RaisedFistJoker.lowest_held_target(held)
+    lowest.enhancement = "Steel"
+    lowest.seal = "Red"
+    mime = MimeJoker()
+    mime.center = "j_mime"
+    fist = RaisedFistJoker()
+    fist.center = "j_raised_fist"
+    run.public.jokers = [mime, fist]
+    added_mult = 2 * BalatroScorer.RANK_CHIPS[lowest.rank]
+    expected_mult = 1.0
+    for _ in range(3):
+        expected_mult = 1.5 * expected_mult + added_mult
+
+    result = apply_supported_ordinary_play(run, (0,))
+
+    chips = 5 + BalatroScorer.RANK_CHIPS[selected.rank]
+    assert result.public.score == int(chips * expected_mult)
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
 def test_env_r4_gold_seal_buffers_money_for_bull_before_interest():
     run = _play_run(requirement=1, seal="Gold")
     run.public.money = 4
