@@ -190,6 +190,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Cryptid keeps Stone on both copies through pack cleanup.
   - [x] Immolate permanently removes a selected Stone.
   - [x] Supported Arcana picks replace Stone with Steel, Gold, or Glass on an eligible target.
+  - [x] Standard Pack Stone offers expose visible modifiers while concealing rank and suit.
   - [ ] Verify remaining acquisition guards.
 - **Gold**
   - [ ] Held round-end payout and callback order.

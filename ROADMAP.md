@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`a3dbf782`.
+`a49ab08a`.
 
 ## Objective
 
@@ -78,8 +78,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: a3dbf782. GitHub Actions run 48729164562
-  logged 4,342 passed and 1,622 deselected.
+- Last verified implementation: a49ab08a. GitHub Actions run 48730256910
+  logged 4,347 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -184,10 +184,14 @@ and 1,622 deselected). Splash scores Stone while a debuffed face contributes no 
 a held Stone and uses the lowest eligible card against The Plant
 (CI 48729164562, 4,342 passed and 1,622 deselected).
 
-Pending CI: 7f272578 and a68e7062 cover count-based and face-based Jokers
-against The Plant. a49ab08a and a9c873f7 mask concealed Stone faces in
-Standard Pack offers and owned-card observations. Verify observation and
-Vampire projection behavior before revisiting Stone acquisition legality.
+Count-based Joker coverage against The Plant passed (CI 48730008393,
+4,346 passed and 1,622 deselected). Standard Pack Stone offers conceal
+their base face while retaining visible modifiers (CI 48730256910, 4,347
+passed and 1,622 deselected). A candidate now admits a plain Stone from a
+Standard Pack and checks acquisition, snapshot restore, and next-blind
+scoring. Edited or sealed Stone offers remain guarded.
+Review pending owned-Stone visibility, Vampire projection, face-scoring
+Jokers, and Spectral lifecycle regressions before enabling The Tower.
 The Tower remains outside the Arcana choice mask. Enabling the conversion
 now could produce a deck that later loses Play legality when it reaches an
 unsupported Blind or acquires an incompatible Joker. Close the reachable

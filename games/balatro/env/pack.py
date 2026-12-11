@@ -405,7 +405,10 @@ def _validate_standard_pick(run: HeadlessRunState, index: int) -> None:
     card = run.pack_choices[index]
     if (
         type(card) is not BalatroCard
-        or card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        or (
+            card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+            and not (card.is_stone and card.edition is None and card.seal is None)
+        )
         or card.edition not in EXACT_PLAYING_CARD_EDITIONS or card.seal not in EXACT_PLAYING_CARD_SEALS or card.face_down
         or card.debuffed or card.forced_selection or card.permanent_bonus != 0
     ):

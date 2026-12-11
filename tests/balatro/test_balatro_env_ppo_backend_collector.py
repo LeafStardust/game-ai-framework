@@ -2562,6 +2562,7 @@ def test_env_ppo_standard_tag_retains_two_picks_and_queues_its_double():
     (14, 4, "Wild", None, None),
     (1, 0, "Glass", None, "Red"),
     (5, 3, "Lucky", None, None),
+    (3, 4, "Stone", None, None),
 ])
 def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement, edition, seal):
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
@@ -2586,6 +2587,39 @@ def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement,
     assert backend.run.require_playing_card_order()[-1].enhancement == enhancement
     assert backend.run.require_playing_card_order()[-1].edition == edition
     assert backend.run.require_playing_card_order()[-1].seal == seal
+
+
+def test_env_ppo_standard_tag_acquires_a_plain_stone_and_scores_it_next_blind():
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.select_blind import select_blind_exact
+
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=37)
+    run = backend.run
+    progression = run.require_blind_progression_state()
+    run.public.ante = progression.blind_ante = 2
+    run.public.blind.tag_key = progression.small_tag = "tag_standard"
+    progression.big_tag = "tag_economy"
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+
+    index = 2
+    offer = backend.run.pack_choices[index]
+    assert offer.is_stone and offer.edition is None and offer.seal is None
+    assert env.frame.pack_choices[index].rank == env.frame.pack_choices[index].suit == "?"
+    env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": index}))
+    env.step(EnvAction.from_alias("SKIP_PACK"))
+    env.restore(env.serialize())
+    dealt = select_blind_exact(activate_selected_blind_progression(backend.run))
+    stone = dealt.require_playing_card_order()[-1]
+    assert (stone.rank, stone.suit) == (offer.rank, offer.suit)
+    visible_index = next(i for i, card in enumerate(dealt.public.hand) if card is stone)
+
+    result = apply_supported_ordinary_play(dealt, (visible_index,))
+
+    assert result.public.score == 55
+    assert result.public.discard_pile[-1] is result.require_playing_card_order()[-1]
 
 
 @pytest.mark.parametrize("slots", [0, 1, 2])

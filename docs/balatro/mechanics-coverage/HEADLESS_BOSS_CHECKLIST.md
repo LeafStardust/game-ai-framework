@@ -53,6 +53,7 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
   - [x] Splash scores Stone and skips Chips from a debuffed face card.
   - [x] The eight audited rank- and suit-scoring Jokers ignore Stone's underlying rank or suit.
   - [x] Raised Fist ignores a held Stone and uses the lowest eligible card.
+  - [x] Abstract, Banner, Blue, and Half Joker score a Stone with their existing count-based effects.
   - [ ] Verify remaining Joker combinations.
 - [ ] **The Psychic**
   - [x] Stone counts toward five played cards.
