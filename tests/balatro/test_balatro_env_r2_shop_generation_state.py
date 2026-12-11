@@ -168,7 +168,7 @@ def test_ppo_stone_joker_pool_follows_the_owned_deck_and_used_centers(zone):
     assert eligible_joker_keys_from_state(run, 2) == available
 
     run.public.joker_generation_pools = resolved_joker_generation_pools(run)
-    stone.enhancement = "Steel"
+    stone.enhancement = "Gold"
     assert eligible_joker_keys_from_state(run, 2) == baseline
 
 def test_ppo_seeded_uncommon_offer_changes_when_the_last_stone_is_replaced():
