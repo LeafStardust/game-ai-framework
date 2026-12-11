@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`62762b83`.
+`a0e6dec4`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 62762b83. GitHub Actions run 48731917212
-  logged 4,359 passed and 1,622 deselected.
+- Last verified implementation: a0e6dec4. GitHub Actions run 48734833693
+  logged 4,371 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -198,14 +198,14 @@ base identity (CI 48730638752, 4,351 passed and 1,622 deselected).
 The open-pack candidate admits The Tower in Arcana for unedited, unsealed
 targets in a supported deck. It checks conversion, pack cleanup, and
 next-blind Play. A face-down discard is fully masked, including its
-enhancement. The initial Tower and Arcana snapshot CI runs each found one
-outdated tactical evidence expectation. Vanilla keeps the discard face-down.
-The corrected regression checks that the simulator retains its identity while
-policy evidence masks it. Verify the fix and the Arcana snapshot before
-expanding acquisition. Separate pending tests cover Foil, Holographic,
-Polychrome, Gold Seal, and Red Seal during Play, Purple Seal on discard,
-and Blue Seal at round end. Once green, start with an edition-only Standard
-Pack offer (seed 23, Ante 2, slot 1 zero-based, Foil without a seal).
+enhancement. The corrected discard evidence and open Arcana snapshot passed
+CI 48734144919 (4,364 passed, 1,622 deselected). Owned Stone scoring with
+Foil, Holographic, Polychrome, Gold Seal, and Red Seal passed CI 48734460426
+(4,369 passed, 1,622 deselected). Purple and Blue Seal callbacks passed CI
+48734601591 (4,371 passed, 1,622 deselected).
+The Foil-only Standard Pack acquisition candidate covers seed 336, Ante 2,
+slot 3 zero-based, with restore and scoring in the next blind. Verify it in
+CI while auditing the remaining edition-only offers and seal variants.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

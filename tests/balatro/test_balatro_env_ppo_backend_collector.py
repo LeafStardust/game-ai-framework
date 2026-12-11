@@ -2589,14 +2589,17 @@ def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement,
     assert backend.run.require_playing_card_order()[-1].seal == seal
 
 
-def test_env_ppo_standard_tag_acquires_a_plain_stone_and_scores_it_next_blind():
+@pytest.mark.parametrize(
+    ("seed", "index", "edition", "score"), [(37, 2, None, 55), (336, 3, "Foil", 105)]
+)
+def test_env_ppo_standard_tag_acquires_stone_and_scores_it_next_blind(seed, index, edition, score):
     from games.balatro.env.blind_progression import activate_selected_blind_progression
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.select_blind import select_blind_exact
 
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)
-    env.reset(seed=37)
+    env.reset(seed=seed)
     run = backend.run
     progression = run.require_blind_progression_state()
     run.public.ante = progression.blind_ante = 2
@@ -2604,21 +2607,22 @@ def test_env_ppo_standard_tag_acquires_a_plain_stone_and_scores_it_next_blind():
     progression.big_tag = "tag_economy"
     env.step(EnvAction.from_alias("SKIP_BLIND"))
 
-    index = 2
     offer = backend.run.pack_choices[index]
-    assert offer.is_stone and offer.edition is None and offer.seal is None
+    assert offer.is_stone and offer.edition == edition and offer.seal is None
     assert env.frame.pack_choices[index].rank == env.frame.pack_choices[index].suit == "?"
+    assert env.frame.pack_choices[index].edition == edition
     env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": index}))
     env.step(EnvAction.from_alias("SKIP_PACK"))
     env.restore(env.serialize())
     dealt = select_blind_exact(activate_selected_blind_progression(backend.run))
     stone = dealt.require_playing_card_order()[-1]
+    assert stone.is_stone and stone.edition == edition and stone.seal is None
     assert (stone.rank, stone.suit) == (offer.rank, offer.suit)
     visible_index = next(i for i, card in enumerate(dealt.public.hand) if card is stone)
 
     result = apply_supported_ordinary_play(dealt, (visible_index,))
 
-    assert result.public.score == 55
+    assert result.public.score == score
     assert result.public.discard_pile[-1] is result.require_playing_card_order()[-1]
 
 

@@ -44,7 +44,7 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [ ] Held use remains open.
 - **The Tower**
-  - [ ] Apply Stone to one selected card. **Active.** Conversion from an open Mega Arcana Pack and snapshot coverage are in CI. Charm entry still needs exact pack variant authority. Held use and edited or sealed targets remain guarded.
+  - [ ] Apply Stone to one selected card. **Active.** Conversion from an open Mega Arcana Pack and snapshot coverage passed CI. Charm entry still needs exact pack variant authority. Held use and edited or sealed targets remain guarded.
 - **The Star**
   - [ ] Convert up to three cards to Diamonds. Audit target counts, retained identity, and suit-dependent effects.
 - **The Moon**
@@ -196,10 +196,11 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Familiar, Grim, and Incantation permanently remove a selected Stone.
   - [x] Vampire removes Stone and reveals the retained face. Policy scoring reports incomplete projections when the face is hidden.
   - [x] Acquire a plain Stone in Standard Pack, restore a snapshot, and score it in the next blind (CI 48731917212).
-  - [ ] Verify Arcana Tower acquisition in CI.
-  - [ ] Verify in-progress Arcana snapshots after The Tower in CI.
-  - [ ] Verify scoring on owned Stone with Foil, Holographic, Polychrome, Gold Seal, and Red Seal in CI.
-  - [ ] Verify Purple Seal on discard and Blue Seal at round end on an owned Stone in CI.
+  - [x] Convert an eligible card with The Tower in an open Mega Arcana Pack.
+  - [x] Restore an in-progress Arcana snapshot after The Tower.
+  - [x] Score owned Stone with Foil, Holographic, Polychrome, Gold Seal, or Red Seal.
+  - [x] Trigger Purple Seal on discard and Blue Seal at round end on owned Stone.
+  - [ ] Verify Foil-only Stone acquisition from Standard Pack in CI.
   - [ ] Verify remaining Standard Pack acquisition variants.
 - **Gold**
   - [ ] Held round-end payout and callback order.
