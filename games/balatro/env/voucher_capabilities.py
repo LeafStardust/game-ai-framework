@@ -295,13 +295,18 @@ def expected_base_reroll_cost_for_vouchers(state: BalatroState) -> int | None:
 
 
 def expected_red_deck_hand_size_for_vouchers(state: BalatroState) -> int | None:
-    """Return exact persistent Red Deck hand size from Voucher history."""
+    """Return persistent Red Deck hand size after Vouchers and Ectoplasm."""
     if not isinstance(state, BalatroState):
         raise TypeError("state must be BalatroState")
     owned = _owned_supported_vouchers(state)
     if owned is None or ("v_palette" in owned and "v_paint_brush" not in owned):
         return None
-    return 8 + int("v_paint_brush" in owned) + int("v_palette" in owned)
+    next_penalty = state.ectoplasm_hand_size_penalty
+    if type(next_penalty) is not int or next_penalty < 1:
+        return None
+    previous_penalties = (next_penalty - 1) * next_penalty // 2
+    capacity = 8 + int("v_paint_brush" in owned) + int("v_palette" in owned) - previous_penalties
+    return capacity if capacity > 0 else None
 
 
 def expected_red_deck_tactical_hand_size(state: BalatroState) -> int | None:

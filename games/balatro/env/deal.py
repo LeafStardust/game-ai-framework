@@ -169,7 +169,7 @@ def _hand_sort_key(
     )
 
 
-def _require_empty_round_start_zones(run: HeadlessRunState) -> None:
+def _require_round_start_zones(run: HeadlessRunState, *, allow_retained_deck: bool = False) -> None:
     state = run.public
     if state.phase != "DRAW_TO_HAND":
         raise HeadlessTransitionError("round-start deal requires DRAW_TO_HAND phase")
@@ -177,10 +177,14 @@ def _require_empty_round_start_zones(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError(
             "round-start deal requires empty public hand/discard zones"
         )
-    if run.draw_pile or run.discard_pile or run.played_pile:
+    if run.discard_pile or run.played_pile or (run.draw_pile and not allow_retained_deck):
         raise HeadlessTransitionError(
             "round-start deal requires empty private card zones"
         )
+    if run.draw_pile:
+        from games.balatro.env.round_zones import require_full_retained_preblind_deck
+
+        require_full_retained_preblind_deck(run)
 
 
 def _mark_drawn_card_face_up(card: BalatroCard) -> None:
@@ -223,7 +227,7 @@ def deal_supported_round_start(run: HeadlessRunState) -> HeadlessRunState:
     Vanilla draws ``min(#deck, hand capacity)`` cards, so short exact decks are
     allowed. The input state and RNG remain unchanged on every rejected path.
     """
-    _require_empty_round_start_zones(run)
+    _require_round_start_zones(run, allow_retained_deck=True)
 
     order = run.require_playing_card_order()
     infer_base_original_suit = _can_infer_base_original_suit_nominals(
@@ -348,7 +352,7 @@ def draw_one_supported_card_to_hand(run: HeadlessRunState) -> HeadlessRunState:
 
 def deal_pristine_round_start(run: HeadlessRunState) -> HeadlessRunState:
     """Backward-compatible exact pristine-base wrapper."""
-    _require_empty_round_start_zones(run)
+    _require_round_start_zones(run)
     order = run.require_playing_card_order()
     if not _is_provably_pristine_base_order(order):
         raise HeadlessTransitionError(

@@ -789,6 +789,47 @@ def test_pack_ectoplasm_filters_edited_jokers_and_escalates_persistent_penalty()
     assert run.rng_snapshot() == before and run.public.hand_size == 8
 
 
+@pytest.mark.parametrize(("initial_size", "penalty", "expected_size"), [(8, 1, 7), (7, 2, 5)])
+def test_pack_ectoplasm_retains_permanent_hand_penalty_through_deal_and_cashout(
+    initial_size, penalty, expected_size,
+):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+    from games.balatro.env.select_blind import select_blind_exact
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = _targeted_spectral_pack("c_ectoplasm", hand_size=initial_size)
+    run.public.ectoplasm_hand_size_penalty = penalty
+    run.public.shop_inflation_observed = True
+    run.require_blind_progression_state().blind_ante = 2
+    joker = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True)
+    )
+    run.require_joker_order_state().acquire(joker, run.public.jokers)
+    run.public.jokers.append(joker)
+    picked = PackTransitionEngine().step(
+        run, EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1})
+    )
+    picked.public.hand_levels["HIGH_CARD"] = 100
+    selected = activate_selected_blind_progression(picked)
+    incomplete = selected.copy()
+    incomplete.draw_pile.pop()
+    with pytest.raises(HeadlessTransitionError, match="physical/public deck composition disagrees"):
+        select_blind_exact(incomplete)
+
+    dealt = select_blind_exact(selected)
+    assert len(dealt.public.hand) == dealt.public.hand_size == expected_size
+    assert dealt.public.ectoplasm_hand_size_penalty == penalty + 1
+    assert dealt.public.joker_slots == 6
+    assert dealt.public.jokers[0].edition == "Negative"
+    cleared = apply_supported_ordinary_play(dealt, (0,))
+    cashed_out = cash_out_baseline_ordinary_blind(cleared)
+    assert cashed_out.public.hand_size == expected_size
+    assert cashed_out.public.joker_slots == 6
+
+
 def test_pack_ectoplasm_guards_slot_overflow_and_unknown_value_without_advancing_rng():
     run = _ectoplasm_pack()
     before = run.rng_snapshot()

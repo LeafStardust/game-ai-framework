@@ -28,6 +28,7 @@ from games.balatro.env.round_lifecycle import (
     apply_supported_setting_blind_effects,
     consume_round_bonuses,
 )
+from games.balatro.env.round_zones import require_full_retained_preblind_deck
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import blind_start_vouchers_are_exact
 
@@ -61,8 +62,10 @@ def _require_common_blind_start_boundary(run: HeadlessRunState, *, label: str) -
         raise HeadlessTransitionError(
             f"{label} requires exact supported vouchers ownership"
         )
-    if state.hand or state.discard_pile or run.draw_pile or run.discard_pile or run.played_pile:
+    if state.hand or state.discard_pile or run.discard_pile or run.played_pile:
         raise HeadlessTransitionError(f"{label} requires empty transition card zones")
+    if run.draw_pile:
+        require_full_retained_preblind_deck(run)
 
 
 def _require_boss_blind(run: HeadlessRunState, *, label: str) -> None:
