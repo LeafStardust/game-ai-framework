@@ -7,7 +7,9 @@ class BullJoker(Joker):
         if context.score is None:
             return context
 
-        money = max(0, int(getattr(context.state, "money", 0) or 0))
-        context.score.chips += money * 2
+        balance = int(getattr(context.state, "money", 0) or 0)
+        # Scored cards reserve their payouts in vanilla?s dollar buffer before Joker scoring.
+        balance += context.score.scored_card_dollars
+        context.score.chips += max(0, balance) * 2
 
         return context

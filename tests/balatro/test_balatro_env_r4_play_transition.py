@@ -558,8 +558,15 @@ def test_env_r4_debuffed_glass_does_not_score_or_roll_breakage():
     assert any(card.is_glass for card in result.public.discard_pile)
 
 
-def test_env_r4_lucky_retriggers_use_both_seeded_streams_before_edition():
+@pytest.mark.parametrize("include_bull", [False, True])
+def test_env_r4_lucky_retriggers_use_both_seeded_streams_before_edition(include_bull):
+    from games.balatro.jokers.bull import BullJoker
+
     run = _play_run(seed=6, enhancement="Lucky", edition="Polychrome", seal="Red")
+    if include_bull:
+        bull = BullJoker()
+        bull.center = "j_bull"
+        run.public.jokers = [bull]
     selected = run.public.hand[0]
     expected = run.copy()
     for triggers in ((False, False), (True, True)):
@@ -570,7 +577,10 @@ def test_env_r4_lucky_retriggers_use_both_seeded_streams_before_edition():
 
     result = apply_supported_ordinary_play(run, (0,))
 
-    assert result.public.score == int((5 + 2 * BalatroScorer.RANK_CHIPS[selected.rank]) * 32.25)
+    chips = 5 + 2 * BalatroScorer.RANK_CHIPS[selected.rank]
+    if include_bull:
+        chips += 2 * (run.public.money + 20)
+    assert result.public.score == int(chips * 32.25)
     assert result.public.money == run.public.money + 20
     assert result.rng_snapshot() == expected.rng_snapshot()
     assert "lucky_mult" not in run.rng.nodes

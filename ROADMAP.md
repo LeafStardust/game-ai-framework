@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`6ba42b6f`.
+`c323e7ad`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 6ba42b6f. GitHub Actions run 48793998627
-  logged 4,387 passed and 1,622 deselected.
+- Last verified implementation: c323e7ad. GitHub Actions run 48794674597
+  logged 4,388 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -217,12 +217,15 @@ last Stone is removed or changed. The pool candidate re-evaluates that
 condition for the deterministic PPO profile at generation and observation.
 First acquisition, final loss, used-center suppression, exact Uncommon
 resampling, and observation isolation passed CI 48793998627 (4,387 passed,
-1,622 deselected). Duplicate suppression before shop slots are published
-and during an extra-slot refill is pending CI. Stone Joker purchase and
+1,622 deselected). Duplicate suppression before shop slots are published passed CI
+48794674597 (4,388 passed, 1,622 deselected). The extra-slot refill check
+is pending CI. Stone Joker purchase and
 scoring are separate lifecycle work.
 Independent Gold coverage now checks that Blue and Red Seals with Mime
 preserve held Gold payments before interest, even when Planet capacity
-caps Blue Seal generation.
+caps Blue Seal generation. The Lucky candidate makes Bull read the scored
+card payout buffer during the same hand. Seeded coverage exercises a Red
+Seal retrigger that pays Lucky money and adds Mult before Joker scoring.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
