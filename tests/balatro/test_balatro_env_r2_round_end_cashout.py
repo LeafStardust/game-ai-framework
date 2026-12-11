@@ -193,6 +193,34 @@ def test_env_r2_held_gold_round_end_pays_retriggers_before_interest():
     assert sum(card.enhancement == "Gold" for card in result.public.owned_deck) == 3
 
 
+def test_env_r2_gold_blue_seal_and_mime_preserve_payout_and_planet_capacity():
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.select_blind import select_blind_exact
+    from games.balatro.jokers.mime import MimeJoker
+
+    run = pristine_red_white_reset(24)
+    run.public.shop_inflation_observed = True
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    run.public.money = 4
+    run.public.consumable_slots = 1
+    run = select_blind_exact(activate_selected_blind_progression(run))
+    run.public.hand[1].enhancement = run.public.hand[2].enhancement = "Gold"
+    run.public.hand[1].seal = "Blue"
+    run.public.hand[2].seal = "Red"
+    cleared = apply_supported_ordinary_play(run, (0,))
+    cleared.public.jokers = [MimeJoker()]
+
+    result = cash_out_baseline_ordinary_blind(cleared)
+
+    # Blue Gold pays twice, Red Gold pays three times, then $19 earns $3 interest.
+    assert result.public.money == 4 + 6 + 9 + 3 + 3 + 3
+    assert [card.center_key for card in result.public.consumables] == ["c_pluto"]
+    assert cleared.public.money == 4
+    assert cleared.public.consumables == []
+
+
 def test_env_r2_cashout_pays_exact_materialized_generated_golden_joker():
     from games.balatro.env.shop_items import (
         GeneratedShopJokerItem,

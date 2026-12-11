@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`3cf76ff0`.
+`6ba42b6f`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 3cf76ff0. GitHub Actions run 48792667813
-  logged 4,382 passed and 1,622 deselected.
+- Last verified implementation: 6ba42b6f. GitHub Actions run 48793998627
+  logged 4,387 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -214,12 +214,15 @@ restore, scoring, and payout (CI 48792667813, 4,382 passed, 1,622 deselected). U
 The next Stone interaction is its Joker pool gate. Vanilla checks for Stone
 across permanent playing cards when building the pool, including when the
 last Stone is removed or changed. The pool candidate re-evaluates that
-condition for the deterministic PPO profile at generation and observation. Pending tests cover first Stone
-acquisition, last Stone loss, suppressing used or visible duplicates, and
-the exact Uncommon reroll when Stone Joker is unavailable. Shop checks
-also cover suppressing duplicates before publishing slots and during an
-extra-slot refill. Stone Joker
-purchase and scoring are separate lifecycle work.
+condition for the deterministic PPO profile at generation and observation.
+First acquisition, final loss, used-center suppression, exact Uncommon
+resampling, and observation isolation passed CI 48793998627 (4,387 passed,
+1,622 deselected). Duplicate suppression before shop slots are published
+and during an extra-slot refill is pending CI. Stone Joker purchase and
+scoring are separate lifecycle work.
+Independent Gold coverage now checks that Blue and Red Seals with Mime
+preserve held Gold payments before interest, even when Planet capacity
+caps Blue Seal generation.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
