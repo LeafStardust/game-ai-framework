@@ -44,7 +44,7 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [ ] Held use remains open.
 - **The Tower**
-  - [ ] Apply Stone to one selected card. **Active.** Verify the remaining Boss, Joker, and multiple-Stone cases before enabling acquisition.
+  - [ ] Apply Stone to one selected card. **Active.** Plain Arcana conversion and snapshot coverage are in CI. Audit held use and targets with editions or seals separately.
 - **The Star**
   - [ ] Convert up to three cards to Diamonds. Audit target counts, retained identity, and suit-dependent effects.
 - **The Moon**
@@ -192,7 +192,11 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Supported Arcana picks replace Stone with Steel, Gold, or Glass on an eligible target.
   - [x] Standard Pack Stone offers expose visible modifiers while concealing rank and suit.
   - [x] Owned Stone observations conceal the base rank, suit, and original-suit metadata.
+  - [x] Sigil and Ouija can change the concealed base card while keeping Stone.
+  - [x] Familiar, Grim, and Incantation permanently remove a selected Stone.
+  - [x] Vampire removes Stone and reveals the retained face. Policy scoring reports incomplete projections when the face is hidden.
   - [ ] Verify plain Standard Pack and Arcana Tower acquisition in CI.
+  - [ ] Verify in-progress Arcana snapshots after The Tower in CI.
   - [ ] Verify remaining acquisition variants.
 - **Gold**
   - [ ] Held round-end payout and callback order.

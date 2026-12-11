@@ -443,3 +443,11 @@ def test_arcana_tower_snapshot_preserves_stone_during_second_pick():
     assert closed.public.phase == "BLIND_SELECT"
     (retained,) = [card for card in closed.draw_pile if card.is_stone]
     assert any(card is retained for card in closed.public.owned_deck)
+
+    snapshot["private"]["pack_choices"][0] = "c_pluto"
+    with pytest.raises(HeadlessTransitionError, match="exact blind-choice offer state"):
+        restore_headless_run_state(snapshot)
+
+    picked.pack_choices[0] = "c_pluto"
+    with pytest.raises(HeadlessTransitionError, match="exact blind-choice offer state"):
+        serialize_headless_run_state(picked)

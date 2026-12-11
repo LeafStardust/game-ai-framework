@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`77c4d36b`.
+`fdf91a25`.
 
 ## Objective
 
@@ -78,8 +78,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 77c4d36b. GitHub Actions run 48731076248
-  logged 4,354 passed and 1,622 deselected.
+- Last verified implementation: fdf91a25. GitHub Actions run 48731472497
+  logged 4,357 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -197,16 +197,21 @@ base identity (CI 48730638752, 4,351 passed and 1,622 deselected).
 The next candidate admits The Tower in Arcana for unedited, unsealed
 targets in a supported deck. It checks conversion, pack cleanup, and
 next-blind Play. A face-down discard is fully masked, including its
-enhancement. Verify those regressions and the pending Standard acquisition,
-Vampire, and Spectral results before expanding the admitted variants.
+enhancement. Verify those regressions and the pending Standard acquisition
+results before expanding the admitted variants.
 Sigil and Ouija now have verified Stone regressions covering physical base
 changes without exposing the base face to the agent. Vampire projections
-with a hidden Stone face fail closed. The Mega Arcana snapshot candidate
+with a hidden Stone face fail closed. Vampire reveals the retained face in
+the authoritative transition (CI 48731394374). Familiar, Grim, and Incantation
+permanently remove a selected Stone (CI 48731124464). Public deck sorting
+uses visible Stone modifiers (CI 48731472497). The Mega Arcana snapshot candidate
 preserves a Tower-created Stone between picks. Standalone Boss work remains deferred.
 For multiple Stones, vanilla's get_X_same stores groups under the returned
-rank ID and enumerates only positive slots. Audit the other ID consumers and
-whether any supported transition observes the global RNG draws before
-widening coverage. Held use and unsupported Tower targets remain guarded. Higher stakes and training remain on hold.
+rank ID and enumerates only positive slots. The other inspected direct ID
+consumers compare against normal ranks, check effective face status, or label
+a five-card Royal Flush before Stone scoring. Continue the audit of unkeyed
+RNG consumers before widening coverage. Held use and unsupported Tower
+targets remain guarded. Higher stakes and training remain on hold.
 
 The Mark and The Plant share effective face detection, including
 Pareidolia. Rank-sensitive scoring owners now exclude the underlying
