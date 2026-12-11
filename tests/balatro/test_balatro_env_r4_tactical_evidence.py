@@ -72,7 +72,7 @@ def test_env_r4_tactical_evidence_reuses_single_production_decision_and_stable_i
     assert evidence.before is not run.public
 
 
-def test_env_r4_tactical_evidence_masks_pre_action_face_down_identity():
+def test_env_r4_tactical_evidence_masks_face_down_identity_through_discard():
     run = _dealt_run(seed="R4-EVIDENCE-MASK")
     hidden_rank = run.public.hand[0].rank
     hidden_suit = run.public.hand[0].suit
@@ -90,12 +90,15 @@ def test_env_r4_tactical_evidence_masks_pre_action_face_down_identity():
     assert action_card is before_card
     assert action_card.rank == "?"
     assert action_card.suit == "?"
-    # Once discarded the card is public, so the post-state may expose its actual
-    # identity without leaking future/private information.
-    assert result.public.discard_pile[-1].rank == hidden_rank
-    assert result.public.discard_pile[-1].suit == hidden_suit
-    assert evidence.after.discard_pile[-1].rank == hidden_rank
-    assert evidence.after.discard_pile[-1].suit == hidden_suit
+    # Vanilla CardArea:emplace leaves a back-facing card flipped in discard.
+    retained = result.public.discard_pile[-1]
+    assert retained.face_down
+    assert (retained.rank, retained.suit) == (hidden_rank, hidden_suit)
+    assert result.discard_pile[-1] is retained
+    discarded = evidence.after.discard_pile[-1]
+    assert discarded.face_down
+    assert (discarded.rank, discarded.suit) == ("?", "?")
+    assert discarded.live_id is None
 
 
 def test_env_r4_tactical_evidence_contains_no_private_run_or_rng_authority():
