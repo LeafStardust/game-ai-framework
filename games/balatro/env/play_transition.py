@@ -77,6 +77,10 @@ from games.balatro.jokers.even_steven import EvenStevenJoker
 from games.balatro.jokers.fibonacci import FibonacciJoker
 from games.balatro.jokers.odd_todd import OddToddJoker
 from games.balatro.jokers.scholar import ScholarJoker
+from games.balatro.jokers.abstract_joker import AbstractJoker
+from games.balatro.jokers.banner import BannerJoker
+from games.balatro.jokers.blue_joker import BlueJoker
+from games.balatro.jokers.half_joker import HalfJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.gluttonous_joker import GluttonousJoker
 from games.balatro.jokers.greedy_joker import GreedyJoker
@@ -347,8 +351,8 @@ def _require_supported_context(run: HeadlessRunState) -> None:
         and boss_name == "The Plant"
         and all(
             type(joker) in (
-                EvenStevenJoker, FibonacciJoker, FlatMultJoker, GluttonousJoker,
-                GreedyJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
+                AbstractJoker, BannerJoker, BlueJoker, EvenStevenJoker,
+                FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
                 ScholarJoker, SplashJoker, WrathfulJoker,
             )
             for joker in state.jokers

@@ -5,6 +5,10 @@ from games.balatro.env.blind_start import prepare_supported_plant_start, start_s
 from games.balatro.env.boss_debuffs import clear_plant_face_debuff
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.jokers.abstract_joker import AbstractJoker
+from games.balatro.jokers.banner import BannerJoker
+from games.balatro.jokers.blue_joker import BlueJoker
+from games.balatro.jokers.half_joker import HalfJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.even_steven import EvenStevenJoker
 from games.balatro.jokers.fibonacci import FibonacciJoker
@@ -125,16 +129,26 @@ def test_env_r2_plant_applies_effective_face_debuff_to_stone(pareidolia):
     assert cleared.rng_snapshot() == active.rng_snapshot()
 
 
-@pytest.mark.parametrize(("with_joker", "score"), [(False, 55), (True, 275)])
-def test_env_r4_plant_scores_a_stone_and_rejects_an_inexact_debuff(with_joker, score):
+@pytest.mark.parametrize(
+    ("joker_type", "center", "score"),
+    [
+        (None, None, 55),
+        (FlatMultJoker, "j_joker", 275),
+        (AbstractJoker, "j_abstract", 220),
+        (BannerJoker, "j_banner", 145),
+        (BlueJoker, "j_blue_joker", 143),
+        (HalfJoker, "j_half", 1155),
+    ],
+)
+def test_env_r4_plant_scores_a_stone_and_rejects_an_inexact_debuff(joker_type, center, score):
     baseline = start_supported_plant(_run())
     target = _identity(baseline.public.hand[0])
     run = _run()
     stone = next(card for card in run.require_playing_card_order() if _identity(card) == target)
     stone.enhancement = "Stone"
-    if with_joker:
-        joker = FlatMultJoker()
-        joker.center = "j_joker"
+    if joker_type is not None:
+        joker = joker_type()
+        joker.center = center
         run.public.jokers = [joker]
     dealt = start_supported_plant(run)
     index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
