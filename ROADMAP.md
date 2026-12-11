@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`3d70815d`.
+`b254777a`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 3d70815d. GitHub Actions run 48817872005
-  logged 4,409 passed and 1,622 deselected.
+- Last verified implementation: b254777a. GitHub Actions run 48820440301
+  logged 4,411 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -103,8 +103,9 @@ from CI evidence, and record any genuinely blocked cases under Held work.
 
 1. **Enhancements.** Verified for the admitted Red/White lifecycle, including
    Stone conversion, original Glass shatter, and snapshot restore.
-2. **Seals (active).** Verify scoring, retriggers, discard, and round-end effects.
-3. **Editions.** Verify card and Joker editions, including Negative capacity.
+2. **Seals.** Verified scoring, retriggers, discard, round-end effects, and
+   snapshots of generated rewards within the admitted Red/White mechanics.
+3. **Editions (active).** Verify card and Joker editions, including Negative capacity.
 4. **Tarot.** Finish acquisition, targeting, immediate use, and held use.
 5. **Spectral.** Finish targeted effects, copying, destruction, and held use.
 6. **Planets and poker hands.** Verify leveling, hand unlocks, and interactions.
@@ -256,12 +257,13 @@ A Gold-sealed original and its DNA copy pay independently before shatter
 (CI 48817316191, 4,407 passed, 1,622 deselected). Purple Glass discard
 resampling and Blue Seal selecting the final Pair's Planet after a Glass
 shatter passed CI 48817872005 (4,409 passed, 1,622 deselected).
-The seal snapshot candidate preserves the admitted generated Tarot and
-exact Planet inventory. Pending tests cover duplicate Planet use and
-pool suppression, using a restored Purple Seal Hermit, and rejecting
-inconsistent discovery or capacity. A separate Blue Seal test checks
-last-hand authority only when a Planet can actually be generated.
-Use the Seals checklist for the active task.
+Seal snapshots preserve generated Tarot and exact Planet inventory. CI
+48820440301 logged 4,411 passed and 1,622 deselected, covering duplicate
+Planet use, pool suppression, restored Hermit use, and invalid discovery
+or capacity. This closes the admitted Seals lifecycle.
+The active Editions task starts with a generated Foil base Joker in a
+normal shop. Verify purchase authority, scoring, cash-out, and the
+inventory-only sale inverse before expanding edition or Joker coverage.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
