@@ -420,7 +420,7 @@ def materialize_generated_shop_joker_for_acquisition(
         raise HeadlessTransitionError("generated Joker rarity must be exact")
     if type(item.base_cost) is not int or item.base_cost != expected_base_cost:
         raise HeadlessTransitionError("generated Joker base cost must be exact")
-    if not joker_edition_lifecycle_is_exact(joker_type, item.edition):
+    if not joker_edition_lifecycle_is_exact(joker_type, item.edition, center_key=item.center_key):
         raise HeadlessTransitionError("generated Joker edition is not materializable")
     original_price = item.coupon_original_price
     if original_price is None:

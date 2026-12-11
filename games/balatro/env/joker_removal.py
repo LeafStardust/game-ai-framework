@@ -111,7 +111,9 @@ def _require_destructible_joker(run: HeadlessRunState, joker_index: int):
     joker = run.public.jokers[joker_index]
     if getattr(joker, "eternal", False) is not False:
         raise HeadlessTransitionError("Eternal Joker destruction is unavailable")
-    if not joker_edition_lifecycle_is_exact(type(joker), getattr(joker, "edition", None)):
+    if not joker_edition_lifecycle_is_exact(
+        type(joker), getattr(joker, "edition", None), center_key=getattr(joker, "center", None),
+    ):
         raise HeadlessTransitionError("Joker editions remain fail-closed for destruction")
     run.require_joker_order_state()
     return joker

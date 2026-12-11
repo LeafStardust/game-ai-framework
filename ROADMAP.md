@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`b254777a`.
+`cb494fae`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: b254777a. GitHub Actions run 48820440301
-  logged 4,411 passed and 1,622 deselected.
+- Last verified implementation: cb494fae. GitHub Actions run 48850488492
+  logged 4,416 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -267,8 +267,9 @@ purchase price, scoring, cash-out, and the inventory-only sale inverse.
 Shop CI 48828254075 logged 1 failed, 4,413 passed, and 1,622 deselected.
 The failing fixture still expected Foil base Joker acquisition to fail.
 The replacement asserts that an unowned edited Joker remains unavailable.
-Additional candidates admit edited base Jokers from Buffoon Packs and
-preserve the removal inverse when Madness destroys one. The Negative
+Shop and Buffoon acquisition, scoring, sale, and Madness destruction of
+non-capacity base Joker editions passed CI 48850488492 (4,416 passed and
+1,622 deselected). The Negative
 base Joker candidate grants a slot at acquisition and releases it on
 sale or destruction. A full five-Joker shop can admit its sixth Joker
 with Negative, while the current action and observation schema keeps a
@@ -276,7 +277,10 @@ seventh Joker unavailable. Separate regressions cover a full-board
 Buffoon selection, scoring without an edition bonus, and capacity release
 on Madness destruction. Clearance Sale reprices an already-owned edited
 base Joker and updates its sell value without changing its slot grant.
-Verify these candidates in CI.
+Latest Negative CI 48851773982 logged 2 failed, 4,419 passed, and 1,622
+deselected. The repair keeps edition ownership specific to the base Joker
+center and retains rejection coverage for unsupported Joker destruction.
+Verify the repair and capacity tests in CI.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

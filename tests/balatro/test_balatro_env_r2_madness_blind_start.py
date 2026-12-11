@@ -38,6 +38,7 @@ def _run(jokers, *, blind=BlindType.SMALL, seed=4):
 def test_env_r2_madness_targets_the_physical_joker_order_with_retained_rng(edition):
     madness = MadnessJoker()
     first, last = FlatMultJoker(), JollyJoker()
+    first.center = "j_joker"
     first.edition = edition
     run = _run([madness, first, last])
     run.public.joker_slots += int(edition == "Negative")

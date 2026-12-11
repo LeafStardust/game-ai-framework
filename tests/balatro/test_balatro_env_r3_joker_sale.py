@@ -21,6 +21,7 @@ from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.drunkard import DrunkardJoker
 from games.balatro.jokers.golden_joker import GoldenJoker
 from games.balatro.jokers.bull import BullJoker
+from games.balatro.jokers.jolly_joker import JollyJoker
 from games.balatro.jokers.juggler import JugglerJoker
 from games.balatro.jokers.rocket import RocketJoker
 from games.balatro.jokers.vampire import VampireJoker
@@ -69,12 +70,15 @@ def test_env_r3_joker_destruction_removes_order_without_proceeds_and_updates_poo
 
 @pytest.mark.parametrize("boundary", ["resource", "eternal", "edition"])
 def test_env_r3_joker_destruction_fails_closed_while_inverse_is_unowned(boundary):
-    run = _shop_run(JugglerJoker() if boundary == "resource" else FlatMultJoker())
+    joker_types = {"resource": JugglerJoker, "eternal": FlatMultJoker, "edition": JollyJoker}
+    run = _shop_run(joker_types[boundary]())
     joker = run.public.jokers[0]
     if boundary == "eternal":
         joker.eternal = True
     if boundary == "edition":
+        joker.center = "j_jolly"
         joker.edition = "Negative"
+        run.public.joker_slots += 1
 
     with pytest.raises(HeadlessTransitionError):
         destroy_inventory_only_joker_exact(run, 0)

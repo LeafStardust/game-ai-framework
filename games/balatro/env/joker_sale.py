@@ -74,7 +74,9 @@ def _validate_owned_joker_identity(
             )
     if getattr(joker, "eternal", False):
         raise HeadlessTransitionError("Eternal Joker cannot be sold")
-    if not joker_edition_lifecycle_is_exact(type(joker), getattr(joker, "edition", None)):
+    if not joker_edition_lifecycle_is_exact(
+        type(joker), getattr(joker, "edition", None), center_key=getattr(joker, "center", None),
+    ):
         raise HeadlessTransitionError("Joker editions remain fail-closed for sale")
     if any(
         type(other) is CampfireJoker

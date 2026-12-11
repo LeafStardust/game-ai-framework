@@ -227,13 +227,13 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
 
 - **Foil**
   - [x] Apply Foil Chips on playing-card triggers, including Red Seal retriggers.
-  - [ ] Verify seeded base Joker shop pricing, Foil scoring, and sale in CI.
+  - [x] Verify seeded base Joker shop pricing, Foil scoring, and sale.
 - **Holographic**
   - [x] Apply Holographic Mult on playing-card triggers, including Red Seal retriggers.
-  - [ ] Verify base Joker shop and Buffoon acquisition, scoring, and sale in CI.
+  - [x] Verify base Joker shop and Buffoon acquisition, scoring, and sale.
 - **Polychrome**
   - [x] Apply Polychrome after a playing card adds its own Mult.
-  - [ ] Verify base Joker pricing, scoring after its additive effect, sale, and Madness destruction in CI.
+  - [x] Verify base Joker pricing, scoring after its additive effect, sale, and Madness destruction.
 - **Negative**
   - [ ] Verify a Negative base Joker can fill a sixth slot and releases it on sale.
   - [ ] Verify capacity when destroyed or copied, and eligibility of other item types.

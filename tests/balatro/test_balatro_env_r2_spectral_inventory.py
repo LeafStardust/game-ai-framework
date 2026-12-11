@@ -840,6 +840,7 @@ def test_pack_hex_fails_atomically_if_removal_variant_is_unowned():
     run = _hex_pack()
     run.public.jokers[2].eternal = False
     run.public.jokers[2].edition = "Negative"
+    run.public.joker_slots += 1
     before = run.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="editions remain fail-closed"):
         use_pack_hex_exact(run, 1)

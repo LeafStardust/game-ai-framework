@@ -117,8 +117,9 @@ def reprice_exact_generated_shop(
             )
         elif type(joker) is FlatMultJoker and getattr(joker, "edition", None) is not None:
             if (
-                not joker_edition_lifecycle_is_exact(type(joker), joker.edition)
-                or getattr(joker, "center", None) != "j_joker"
+                not joker_edition_lifecycle_is_exact(
+                    type(joker), joker.edition, center_key=getattr(joker, "center", None),
+                )
                 or getattr(joker, "base_cost", None) != 2
                 or getattr(joker, "extra_value", 0) != 0
             ):

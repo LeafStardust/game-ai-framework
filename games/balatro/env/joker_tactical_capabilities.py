@@ -70,10 +70,11 @@ def joker_edition_slot_bonus(joker: Any) -> int:
     return int(getattr(joker, "edition", None) == "Negative")
 
 
-def joker_edition_lifecycle_is_exact(joker_type: type, edition: Any) -> bool:
+def joker_edition_lifecycle_is_exact(joker_type: type, edition: Any, *, center_key: Any) -> bool:
     """Admit only editions whose scoring and inventory inverse are owned."""
     return edition is None or (
-        joker_type is FlatMultJoker and edition in ("Foil", "Holographic", "Polychrome", "Negative")
+        joker_type is FlatMultJoker and center_key == "j_joker"
+        and edition in ("Foil", "Holographic", "Polychrome", "Negative")
     )
 
 
@@ -256,7 +257,7 @@ def generated_joker_tactical_callbacks_are_exact(
             return False
         if getattr(joker, "center", None) != expected_center:
             return False
-        if not joker_edition_lifecycle_is_exact(type(joker), getattr(joker, "edition", None)):
+        if not joker_edition_lifecycle_is_exact(type(joker), getattr(joker, "edition", None), center_key=expected_center):
             return False
         if getattr(joker, "debuffed", False) is not False:
             return False
