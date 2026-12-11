@@ -1839,9 +1839,19 @@ def test_env_r2_coupon_joker_uses_original_price_for_sale_value():
     assert joker.cost == 5
     assert joker.sell_cost == 2
 
+def _fill_five_joker_slots(run):
+    for key, rarity, cost in (
+        ("j_banner", 1, 5), ("j_abstract", 1, 4), ("j_blue_joker", 1, 5),
+        ("j_bull", 2, 6), ("j_wily", 1, 4),
+    ):
+        item = GeneratedShopJokerItem(key, rarity, cost, None, cost, True)
+        joker = materialize_generated_shop_joker_for_acquisition(item)
+        run.require_joker_order_state().acquire(joker, run.public.jokers)
+        run.public.jokers.append(joker)
+
+
 def test_env_r2_negative_base_joker_grants_and_releases_the_sixth_slot():
     from games.balatro.env.episode_backend import pristine_red_white_reset
-    from games.balatro.env.joker_order import JokerOrderState
     from games.balatro.env.shop_main_generation import generate_base_main_shop
 
     run = pristine_red_white_reset(225)
@@ -1854,13 +1864,7 @@ def test_env_r2_negative_base_joker_grants_and_releases_the_sixth_slot():
     assert (offer.center_key, offer.edition, offer.price, offer.coupon_original_price) == (
         "j_joker", "Negative", 0, 7,
     )
-    for key, rarity, cost in (
-        ("j_banner", 1, 5), ("j_abstract", 1, 4), ("j_blue_joker", 1, 5),
-        ("j_bull", 2, 6), ("j_wily", 1, 4),
-    ):
-        item = GeneratedShopJokerItem(key, rarity, cost, None, cost, True)
-        run.public.jokers.append(materialize_generated_shop_joker_for_acquisition(item))
-    run.joker_order_state = JokerOrderState.from_public(run.public.jokers)
+    _fill_five_joker_slots(run)
     assert len(run.public.jokers) == run.public.joker_slots == 5
     engine = ShopTransitionEngine()
     buy = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
@@ -1877,3 +1881,23 @@ def test_env_r2_negative_base_joker_grants_and_releases_the_sixth_slot():
     assert len(sold.public.jokers) == sold.public.joker_slots == 5
     assert sold.public.money == bought.public.money + 3
     assert "j_joker" in {record["key"] for record in sold.public.joker_generation_pools["1"]}
+
+def test_env_r2_buffoon_negative_base_joker_grants_capacity_at_a_full_board():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
+
+    run = pristine_red_white_reset(857)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.tags = ["tag_buffoon"]
+    _fill_five_joker_slots(run)
+    opened = open_pending_tag_pack_exact(run)
+    offer = opened.pack_choices[0]
+    assert (offer.center_key, offer.edition, offer.price) == ("j_joker", "Negative", 7)
+
+    picked = PackTransitionEngine().step(opened, EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0}))
+
+    assert len(picked.public.jokers) == picked.public.joker_slots == 6
+    assert picked.public.jokers[-1].edition == "Negative"
+    assert picked.public.jokers[-1].sell_cost == 3
+    assert picked.public.money == run.public.money
