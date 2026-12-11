@@ -16,6 +16,7 @@ from games.balatro.env.card_order import (
     VANILLA_ENHANCED_POOL,
     has_bounded_base_copy_order,
 )
+from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
 from games.balatro.env.joker_removal import (
     INVENTORY_ONLY_JOKER_REMOVAL_TYPES,
     destroy_inventory_only_joker_exact,
@@ -44,6 +45,7 @@ from games.balatro.env.transition import (
     _EXACT_R1_JOKER_ACQUISITION_TYPES,
     HeadlessRunState,
     HeadlessTransitionError,
+    ShopTransitionEngine,
 )
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
@@ -506,8 +508,11 @@ def use_pack_ankh_exact(run: HeadlessRunState, option_index: int) -> HeadlessRun
     next_run = run.copy()
     selected = next_run.rng.pseudorandom_element_index(len(state.jokers), "ankh_choice")
     source = next_run.public.jokers[selected]
+    source_edition = getattr(source, "edition", False)
     if (
-        getattr(source, "edition", False) is not None
+        not joker_edition_lifecycle_is_exact(
+            type(source), source_edition, center_key=getattr(source, "center", None),
+        )
         or type(source) not in (*_EXACT_R1_JOKER_ACQUISITION_TYPES, CampfireJoker)
         or type(source) not in INVENTORY_ONLY_JOKER_REMOVAL_TYPES
     ):
@@ -516,8 +521,11 @@ def use_pack_ankh_exact(run: HeadlessRunState, option_index: int) -> HeadlessRun
     copied.live_id = None
     if hasattr(copied, "area_index"):
         copied.area_index = None
-    _set_pack_joker_edition(next_run.public, copied, None, "Ankh")
+    copied_edition = None if source_edition == "Negative" else source_edition
+    _set_pack_joker_edition(next_run.public, copied, copied_edition, "Ankh")
     next_run = _destroy_other_non_eternal_jokers(next_run, selected)
+    if not ShopTransitionEngine.joker_has_acquisition_capacity(next_run.public, copied):
+        raise HeadlessTransitionError("Ankh copy exceeds supported Joker capacity")
     next_run.require_joker_order_state().acquire(copied, next_run.public.jokers)
     next_run.public.jokers.append(copied)
     _record_consumable_use(next_run, "c_ankh", "spectral")

@@ -884,3 +884,36 @@ def test_pack_ankh_rejects_full_area_and_unsupported_selected_edition_atomically
     with pytest.raises(HeadlessTransitionError, match="copy variant"):
         use_pack_ankh_exact(run, 1)
     assert run.rng_snapshot() == before and len(run.public.jokers) == 3
+
+@pytest.mark.parametrize(
+    ("edition", "price", "copy_edition", "copy_price", "slots"),
+    [("Foil", 4, "Foil", 4, 5), ("Negative", 7, None, 2, 6)],
+)
+def test_pack_ankh_copies_base_joker_edition_except_negative_capacity(
+    edition, price, copy_edition, copy_price, slots,
+):
+    from games.balatro.env.shop_items import (
+        GeneratedShopJokerItem,
+        materialize_generated_shop_joker_for_acquisition,
+    )
+
+    run = _targeted_spectral_pack("c_ankh")
+    run.public.shop_inflation_observed = True
+    original = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_joker", 1, 2, edition, price, True)
+    )
+    run.require_joker_order_state().acquire(original, run.public.jokers)
+    run.public.jokers.append(original)
+    run.public.joker_slots = slots
+
+    result = use_pack_ankh_exact(run, 1)
+
+    kept, copied = result.public.jokers
+    assert (kept.edition, kept.cost) == (edition, price)
+    assert copied is not kept
+    assert (copied.edition, copied.cost, copied.sell_cost) == (
+        copy_edition, copy_price, max(1, copy_price // 2),
+    )
+    assert result.public.joker_slots == slots
+    assert result.require_joker_order_state().creation_order == [kept, copied]
+    assert run.public.jokers == [original]
