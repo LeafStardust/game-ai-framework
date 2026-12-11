@@ -228,6 +228,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
 - **Foil**
   - [x] Apply Foil Chips on playing-card triggers, including Red Seal retriggers.
   - [x] Verify seeded base Joker shop pricing, Foil scoring, and sale.
+  - [ ] Verify Ankh preserves Foil on a copied base Joker.
 - **Holographic**
   - [x] Apply Holographic Mult on playing-card triggers, including Red Seal retriggers.
   - [x] Verify base Joker shop and Buffoon acquisition, scoring, and sale.
@@ -236,4 +237,6 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Verify base Joker pricing, scoring after its additive effect, sale, and Madness destruction.
 - **Negative**
   - [ ] Verify a Negative base Joker can fill a sixth slot and releases it on sale.
-  - [ ] Verify capacity when destroyed or copied, and eligibility of other item types.
+  - [ ] Verify capacity when destroyed or copied. Ankh clears Negative on the copy.
+  - [ ] Verify snapshot restore preserves the edition, slot grant, and Joker order.
+  - [ ] Audit eligibility of other item types.

@@ -281,6 +281,12 @@ Latest Negative CI 48851773982 logged 2 failed, 4,419 passed, and 1,622
 deselected. The repair keeps edition ownership specific to the base Joker
 center and retains rejection coverage for unsupported Joker destruction.
 Verify the repair and capacity tests in CI.
+Ankh now copies non-capacity editions from an admitted base Joker and
+clears Negative on the copy while retaining the original's slot grant.
+The edited base Joker snapshot candidate preserves pricing, edition,
+capacity, debuff status, and both Joker orders. Its lifecycle test
+restores after shop acquisition and then scores and sells the Joker.
+Verify the copy and snapshot candidates in CI.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

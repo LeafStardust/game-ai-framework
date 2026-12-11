@@ -163,3 +163,33 @@ def test_env_r6_headless_state_serialize_fails_closed_on_unowned_objects():
     pack_run.pack_choices = [object()]
     with pytest.raises(HeadlessTransitionError, match="pack-choice"):
         pack_run.serialize()
+
+def test_env_r6_edited_base_jokers_restore_edition_capacity_and_both_orders():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = pristine_red_white_reset(41)
+    order = run.require_joker_order_state()
+    for edition, price in (("Foil", 4), ("Negative", 7)):
+        joker = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_joker", 1, 2, edition, price, True)
+        )
+        order.acquire(joker, run.public.jokers)
+        run.public.jokers.append(joker)
+    run.public.joker_slots = 6
+    run.public.jokers[1].debuffed = True
+    order.set_physical_order(list(reversed(run.public.jokers)), run.public.jokers)
+    snapshot = run.serialize()
+
+    restored = HeadlessRunState.restore(snapshot)
+
+    assert restored.serialize() == snapshot
+    foil, negative = restored.public.jokers
+    assert (foil.edition, foil.cost, foil.sell_cost) == ("Foil", 4, 2)
+    assert (negative.edition, negative.cost, negative.sell_cost, negative.debuffed) == ("Negative", 7, 3, True)
+    assert restored.public.joker_slots == 6
+    assert restored.require_joker_order_state().creation_order == [foil, negative]
+    assert restored.require_joker_order_state().physical_order == [negative, foil]
+    snapshot["private"]["joker_order"]["creation"] = [0, 0]
+    with pytest.raises(HeadlessTransitionError, match="order is not a permutation"):
+        HeadlessRunState.restore(snapshot)

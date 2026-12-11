@@ -17,10 +17,14 @@ from games.balatro.env.joker_order import JokerOrderState
 from games.balatro.env.pack import validate_skip_pack_exact
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
-from games.balatro.env.shop_items import GeneratedShopJokerItem
+from games.balatro.env.shop_items import (
+    GeneratedShopJokerItem,
+    materialize_generated_shop_joker_for_acquisition,
+)
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import TagProfileState
+from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.state import BalatroState
 
@@ -321,6 +325,50 @@ def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("held consumable snapshot disagrees with discovery authority")
 
 
+def _owned_joker_payload(joker: Any) -> dict[str, Any]:
+    if type(joker) is not FlatMultJoker or getattr(joker, "center", None) != "j_joker":
+        raise HeadlessTransitionError("headless snapshot does not yet support nonempty jokers of this type")
+    metadata = GeneratedShopJokerItem(
+        "j_joker", getattr(joker, "rarity", None), getattr(joker, "base_cost", None),
+        getattr(joker, "edition", None), getattr(joker, "cost", None), getattr(joker, "discovered", None),
+    )
+    rebuilt = materialize_generated_shop_joker_for_acquisition(metadata)
+    debuffed = getattr(joker, "debuffed", False)
+    runtime = {key: value for key, value in vars(joker).items() if key != "debuffed"}
+    for key in ("live_id", "area_index"):
+        if runtime.get(key) is None:
+            runtime.pop(key, None)
+    if type(debuffed) is not bool or type(joker.mult) is not int or runtime != vars(rebuilt):
+        raise HeadlessTransitionError("headless snapshot does not yet support nonempty jokers with these fields")
+    return {"item": _shop_item_payload(metadata, "JOKER"), "debuffed": debuffed}
+
+
+def _restore_owned_joker(payload: Any) -> FlatMultJoker:
+    if not isinstance(payload, Mapping) or set(payload) != {"item", "debuffed"} or type(payload["debuffed"]) is not bool:
+        raise HeadlessTransitionError("invalid owned Joker snapshot")
+    metadata = _restore_shop_item(payload["item"], "JOKER")
+    if metadata.center_key != "j_joker" or metadata.discovered is not True or metadata.coupon_original_price is not None:
+        raise HeadlessTransitionError("unsupported owned Joker snapshot")
+    joker = materialize_generated_shop_joker_for_acquisition(metadata)
+    joker.debuffed = payload["debuffed"]
+    return joker
+
+
+def _restore_owned_joker_order(state: BalatroState, payload: Any) -> JokerOrderState:
+    if payload is None and not state.jokers:
+        return JokerOrderState([], [])
+    if not state.jokers or not isinstance(payload, Mapping) or set(payload) != {"creation", "physical"}:
+        raise HeadlessTransitionError("owned Joker snapshot requires exact creation and physical order")
+    orders = []
+    expected = list(range(len(state.jokers)))
+    for key in ("creation", "physical"):
+        indices = payload[key]
+        if not isinstance(indices, list) or any(type(index) is not int for index in indices) or sorted(indices) != expected:
+            raise HeadlessTransitionError("owned Joker snapshot order is not a permutation")
+        orders.append([state.jokers[index] for index in indices])
+    return JokerOrderState(*orders)
+
+
 def _generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
     if phase == "SPECTRAL_PACK":
         return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
@@ -356,8 +404,6 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         raise HeadlessTransitionError("headless snapshot does not yet support pack-choice objects")
     if tarot_pack:
         validate_skip_pack_exact(run)
-    if run.public.jokers:
-        raise HeadlessTransitionError("headless snapshot does not yet support nonempty jokers")
     _validate_snapshot_consumable_capacity(run.public)
 
     cards = run.require_playing_card_order()
@@ -379,6 +425,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
             public_payload[name] = refs(value)
         elif name == "blind":
             public_payload[name] = _blind_payload(value)
+        elif name == "jokers":
+            public_payload[name] = [_owned_joker_payload(joker) for joker in value]
         elif name == "consumables":
             public_payload[name] = [_held_snapshot_payload(item) for item in value]
         elif name in _SHOP_FIELDS:
@@ -391,8 +439,6 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     _validate_snapshot_consumable_discovery(run)
 
     joker_order = run.require_joker_order_state()
-    if joker_order.creation_order or joker_order.physical_order:
-        raise HeadlessTransitionError("headless snapshot does not yet support Joker objects")
 
     progression = (
         None
@@ -403,6 +449,13 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         })
     )
     private = {name: _plain_value(getattr(run, name)) for name in _PRIVATE_SCALARS}
+    if run.public.jokers:
+        joker_indices = {id(joker): index for index, joker in enumerate(run.public.jokers)}
+        private["joker_order"] = {
+            "creation": [joker_indices[id(joker)] for joker in joker_order.creation_order],
+            "physical": [joker_indices[id(joker)] for joker in joker_order.physical_order],
+        }
+
     for name in ("hands_played", "unused_discards", "d6_reroll_count"):
         counter = getattr(run, name)
         if counter is not None:
@@ -511,6 +564,10 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
                     raise HeadlessTransitionError("invalid Blind in headless snapshot") from exc
             else:
                 raise HeadlessTransitionError("invalid Blind record in headless snapshot")
+        elif name == "jokers":
+            if not isinstance(value, list):
+                raise HeadlessTransitionError("invalid owned Joker snapshot inventory")
+            state.jokers = [_restore_owned_joker(item) for item in value]
         elif name == "consumables":
             if not isinstance(value, list):
                 raise HeadlessTransitionError("invalid held consumable snapshot inventory")
@@ -536,7 +593,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     optional_fields = {
         "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
-        "pack_choices",
+        "pack_choices", "joker_order",
         "hands_played", "unused_discards", "d6_reroll_count",
     }
     if not isinstance(private, Mapping) or set(private) - optional_fields != set(_PRIVATE_SCALARS):
@@ -544,7 +601,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     if any(private[key] is None for key in optional_fields & private.keys()):
         raise HeadlessTransitionError("invalid null optional field in headless snapshot")
     private_values = {
-        key: _restore_plain(value) for key, value in private.items() if key != "pack_choices"
+        key: _restore_plain(value) for key, value in private.items() if key not in {"pack_choices", "joker_order"}
     }
     if "removed_base_six_suits" in private_values:
         six_suits = private_values.pop("removed_base_six_suits")
@@ -583,13 +640,14 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         except (TypeError, ValueError) as exc:
             raise HeadlessTransitionError("invalid blind progression in headless snapshot") from exc
 
+    joker_order = _restore_owned_joker_order(state, private.get("joker_order"))
     try:
         restored = HeadlessRunState(
             public=state,
             seed=payload["seed"],
             rng_state=payload["rng"],
             playing_card_order=cards,
-            joker_order_state=JokerOrderState([], []),
+            joker_order_state=joker_order,
             blind_progression_state=progression,
             boss_selection_state=_restore_boss_selection(payload["boss_selection"]),
             tag_profile_state=_restore_tag_profile(payload["tag_profile"]),

@@ -1609,6 +1609,11 @@ def test_env_ppo_edited_base_joker_shop_scoring_and_sale(seed, tag, slot, editio
     assert (joker.edition, joker.cost, joker.sell_cost) == (edition, price, price // 2)
     assert backend.run.public.money == cash - paid
     assert backend.run.public.joker_slots == 5 + int(edition == "Negative")
+    snapshot = env.serialize()
+    env.restore(snapshot)
+    assert env.serialize() == snapshot
+    assert backend.run.public.joker_slots == 5 + int(edition == "Negative")
+    assert backend.run.public.jokers[0].edition == edition
     env.step(EnvAction.from_alias("END_SHOP"))
     backend.run.public.hand_levels["HIGH_CARD"] = 1
     dealt = select_blind_exact(activate_selected_blind_progression(backend.run))
