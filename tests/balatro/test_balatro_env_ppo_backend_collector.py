@@ -2774,6 +2774,34 @@ def test_env_ppo_purple_glass_discard_resamples_a_duplicate_without_a_shatter_ro
         restore_headless_run_state(snapshot)
 
 
+def test_env_ppo_purple_seal_tarot_can_be_used_after_snapshot_restore():
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.consumable_use import ConsumableTransitionEngine
+    from games.balatro.env.select_blind import select_blind_exact
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = pristine_red_white_reset(27)
+    run.public.shop_inflation_observed = True
+    dealt = select_blind_exact(activate_selected_blind_progression(run))
+    dealt.public.hand[0].seal = "Purple"
+    discarded = apply_supported_tactical_discard(dealt, (0,))
+    assert [item.center_key for item in discarded.public.consumables] == ["c_hermit"]
+    assert "c_hermit" not in {record["key"] for record in discarded.public.consumable_generation_pools["Tarot"]}
+    restored = restore_headless_run_state(serialize_headless_run_state(discarded))
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    engine = ConsumableTransitionEngine()
+
+    used = engine.step(restored, action)
+
+    assert used.public.money == 8
+    assert used.public.consumables == []
+    assert used.consumable_usage_counts == {"c_hermit": 1}
+    assert "c_hermit" in {record["key"] for record in used.public.consumable_generation_pools["Tarot"]}
+    assert used.rng_snapshot() == discarded.rng_snapshot()
+    assert serialize_headless_run_state(used) == serialize_headless_run_state(engine.step(discarded, action))
+
+
 def test_env_ppo_held_stone_blue_seal_generates_last_hand_planet():
     from games.balatro.env.round_end import apply_round_end_blue_seals
 
