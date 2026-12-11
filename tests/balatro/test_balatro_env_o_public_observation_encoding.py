@@ -113,6 +113,28 @@ def test_env_o_standard_pack_exposes_five_ordered_cards_in_new_suffix():
         replace(full, pack_choices=(hidden, *cards[1:])).encoded_observation()
 
 
+def test_env_o_standard_pack_masks_stone_base_identity_without_hiding_modifiers():
+    frame = _frame()
+    frame.state.phase = "STANDARD_PACK"
+    stone = BalatroCard("6", "Spades", enhancement="Stone", edition="Foil", seal="Gold")
+    other_stone = replace(stone, rank="A", suit="Hearts")
+    visible_card = BalatroCard("J", "Clubs")
+    first = replace(frame, pack_choices=(stone, visible_card), pack_choices_remaining=1)
+    second = replace(frame, pack_choices=(other_stone, visible_card), pack_choices_remaining=1)
+
+    public_stone = first.pack_choices[0]
+    assert (public_stone.rank, public_stone.suit) == ("?", "?")
+    assert (stone.rank, stone.suit) == ("6", "Spades")
+    assert first.pack_choices[1] == visible_card
+    encoded = first.encoded_observation()
+    assert encoded == second.encoded_observation()
+    for field in ("rank", "suit"):
+        assert _at(encoded, f"pack.cards.0.{field}") == 0
+    for field in ("present", "enhancement", "edition", "seal"):
+        assert _at(encoded, f"pack.cards.0.{field}") > 0
+    assert _at(encoded, "pack.cards.0.face_down") == 0
+
+
 def test_env_o_tag_features_preserve_the_legacy_prefix():
     frame = _frame()
     names = PUBLIC_OBSERVATION_SCHEMA.feature_names

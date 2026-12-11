@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Any
 
+from games.balatro.card import BalatroCard
 from games.balatro.env.public_observation import public_observation_state
 from games.balatro.state import BalatroState
 
@@ -48,6 +49,15 @@ class EnvStateFrame:
             raise ValueError("remaining pack picks require exact visible choices")
         if self.pack_choices and self.state.phase not in {"BUFFOON_PACK", "PLANET_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "TAROT_PACK"}:
             raise ValueError("visible pack choices require a supported pack phase")
+        if self.state.phase == "STANDARD_PACK":
+            # The face of a Stone offer exposes its modifiers but no rank or suit.
+            choices = tuple(
+                replace(card, rank="?", suit="?", live_id=None, original_suit_nominal=None)
+                if isinstance(card, BalatroCard) and card.is_stone
+                else card
+                for card in self.pack_choices
+            )
+            object.__setattr__(self, "pack_choices", choices)
         if type(self.pending_double_tags) is not int or self.pending_double_tags < 0:
             raise ValueError("pending Double Tags require a nonnegative integer count")
         if type(self.pending_investment_tags) is not int or self.pending_investment_tags < 0:
