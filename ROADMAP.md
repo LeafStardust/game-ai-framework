@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`a1494720`.
+`69301b73`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: a1494720. GitHub Actions run 48796389267
-  logged 4,390 passed and 1,622 deselected.
+- Last verified implementation: 69301b73. GitHub Actions run 48801928307
+  logged 4,401 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -243,11 +243,14 @@ debuff history of surviving cards, and a simultaneous Sixth Sense and
 Glass shatter removes the card once while preserving both RNG effects.
 Snapshot restore accepts existing six-only history and rejects conflicting
 old and new histories.
-CI 48798566983 logged 3 failed, 4,398 passed, and 1,622 deselected. Those
-failures were the Stone Joker fixture making Steel Joker newly eligible
-while checking Stone removal. The correction isolates that condition
-by replacing Stone with Gold. Verify the correction and original-card
-identity changes in CI.
+The Stone Joker fixture correction passed CI 48801928307 with 4,401
+passed and 1,622 deselected. That run also verified Bonus and Mult
+replacement and retriggers, Steel held order, and Bull?s Lucky payouts.
+Original-card CI 48803010198 logged 2 failed, 4,403 passed, and 1,622
+deselected. Its two deal tests expected original Glass to be rejected.
+The repair preserves unsupported rank mutation and permanent bonus guards,
+and verifies The Plant can disable an original Glass card without consuming
+the shatter RNG stream. The repair is pending CI.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
@@ -440,7 +443,7 @@ post-scoring settlement path. Lucky Cat and probability modifiers remain
 outside the admitted surface. CI run `47490593912` logged 4,128 passed and
 1,621 deselected.
 
-Added Glass cards from Standard Packs score ×2 per trigger and roll on the
+Added Glass cards from Standard Packs score Ã—2 per trigger and roll on the
 seeded `glass` stream once per active scoring card. A break removes the
 authoritative object from the played pile and permanent deck. Non-scoring
 and debuffed cards do not roll. Original-deck Glass conversion remains
@@ -486,7 +489,7 @@ CI run `47377274443` logged 4,091 passed and 1,621 deselected.
 
 Playing-card Polychrome is verified for unsealed Standard Pack picks,
 headless deal and play, Boss debuffs, DNA, and Sixth Sense. The scorer
-applies ×1.5 on each valid scoring trigger before later additive effects.
+applies Ã—1.5 on each valid scoring trigger before later additive effects.
 CI run `47371546186` logged 4,087 passed and 1,621 deselected.
 
 Foil and Holographic playing cards are verified for unsealed Standard Pack

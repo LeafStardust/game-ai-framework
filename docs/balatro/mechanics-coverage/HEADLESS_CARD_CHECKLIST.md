@@ -160,16 +160,16 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
 These boxes track the remaining lifecycle audits. See the [technical coverage](HEADLESS_MECHANICS_CHECKLIST.md#technical-coverage) for effects already verified in isolation.
 
 - **Bonus**
-  - [ ] Added Chips, replacement, and retriggers.
+  - [x] Added Chips, replacement, and retriggers.
 - **Mult**
-  - [ ] Added Mult, replacement, and retriggers.
+  - [x] Added Mult, replacement, and retriggers.
 - **Wild**
   - [x] Resolve suit-sensitive scoring on an active Wild card.
   - [x] Use the base suit for flush classification when Wild is debuffed, and apply all four static suit Boss debuffs.
 - **Glass**
   - [ ] Justice conversion, scoring, shatter, snapshot restore, cash-out reshuffle, and Pillar history are in CI. A seeded original Nine shatters while its identical copy survives.
 - **Steel**
-  - [ ] Held multiplier, retriggers, and effect order.
+  - [x] Held multiplier, retriggers, and effect order.
 - **Stone**
   - [x] Deal ordering, draw, discard identity, and single-Stone Play without Jokers in Small/Big Blinds, The Wall, and Violet Vessel.
   - [x] Base Joker +4 Mult and Raised Fist's held-card selection with one Stone.
@@ -212,8 +212,8 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Pay held Gold and its Red Seal and Mime repeats before interest, including when Blue Seal Planet generation is capped.
 - **Lucky**
   - [x] Seeded Mult and money rolls, including Red Seal retriggers and debuffed cards.
-  - [ ] Verify Bull includes the current hand?s Lucky payout during Joker scoring.
-  - [ ] Verify Lucky Cat pool eligibility follows the owned deck.
+  - [x] Include the current hand?s Lucky payout in Bull scoring.
+  - [x] Update Lucky Cat pool eligibility from the owned deck.
 
 ## Editions
 
