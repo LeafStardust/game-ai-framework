@@ -6,6 +6,14 @@ from games.balatro.env.boss_debuffs import clear_plant_face_debuff
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.jokers.flat_mult import FlatMultJoker
+from games.balatro.jokers.even_steven import EvenStevenJoker
+from games.balatro.jokers.fibonacci import FibonacciJoker
+from games.balatro.jokers.gluttonous_joker import GluttonousJoker
+from games.balatro.jokers.greedy_joker import GreedyJoker
+from games.balatro.jokers.lusty_joker import LustyJoker
+from games.balatro.jokers.odd_todd import OddToddJoker
+from games.balatro.jokers.scholar import ScholarJoker
+from games.balatro.jokers.wrathful_joker import WrathfulJoker
 from games.balatro.jokers.pareidolia import PareidoliaJoker
 from games.balatro.jokers.splash import SplashJoker
 from games.balatro.state import BalatroState
@@ -137,6 +145,39 @@ def test_env_r4_plant_scores_a_stone_and_rejects_an_inexact_debuff(with_joker, s
     dealt.public.hand[index].debuffed = True
     with pytest.raises(HeadlessTransitionError, match="unowned card debuff"):
         apply_supported_ordinary_play(dealt, (index,))
+
+
+@pytest.mark.parametrize(
+    ("joker_type", "center", "identity", "base_score"),
+    [
+        (EvenStevenJoker, "j_even_steven", ("8", "Clubs"), 65),
+        (FibonacciJoker, "j_fibonacci", ("8", "Clubs"), 117),
+        (GluttonousJoker, "j_gluttenous_joker", ("8", "Clubs"), 52),
+        (GreedyJoker, "j_greedy_joker", ("7", "Diamonds"), 48),
+        (LustyJoker, "j_lusty_joker", ("4", "Hearts"), 36),
+        (OddToddJoker, "j_odd_todd", ("7", "Clubs"), 43),
+        (ScholarJoker, "j_scholar", ("A", "Spades"), 180),
+        (WrathfulJoker, "j_wrathful_joker", ("A", "Spades"), 64),
+    ],
+)
+def test_env_r4_plant_rank_and_suit_jokers_ignore_stone_identity(
+    joker_type, center, identity, base_score,
+):
+    run = _run()
+    joker = joker_type()
+    joker.center = center
+    run.public.jokers = [joker]
+    ordinary = start_supported_plant(run)
+    card = next(card for card in run.require_playing_card_order() if _identity(card) == identity)
+    card.enhancement = "Stone"
+    stone = start_supported_plant(run)
+
+    def score_target(dealt):
+        index = next(i for i, card in enumerate(dealt.public.hand) if _identity(card) == identity)
+        return apply_supported_ordinary_play(dealt, (index,)).public.score
+
+    assert score_target(ordinary) == base_score
+    assert score_target(stone) == 55
 
 
 def test_env_r4_plant_splash_scores_stone_and_skips_a_debuffed_face():
