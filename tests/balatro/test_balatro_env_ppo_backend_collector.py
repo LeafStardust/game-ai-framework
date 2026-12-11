@@ -2527,7 +2527,7 @@ def test_env_ppo_standard_tag_retains_two_picks_and_queues_its_double():
     assert len(env.frame.pack_choices) == 5
     assert backend.run.tags == ["tag_standard"]
     assert backend.run.generated_center_discovered("p_standard_mega_1")
-    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1}) not in env.legal_actions()
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1}) in env.legal_actions()
     env.restore(env.serialize())
 
     for index, rank in ((3, "6"), (2, "7")):
@@ -2563,6 +2563,7 @@ def test_env_ppo_standard_tag_retains_two_picks_and_queues_its_double():
     (1, 0, "Glass", None, "Red"),
     (5, 3, "Lucky", None, None),
     (3, 4, "Stone", None, None),
+    (3, 1, "Stone", "Foil", "Gold"),
 ])
 def test_env_ppo_standard_tag_picks_supported_modifiers(seed, slot, enhancement, edition, seal):
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
@@ -2628,6 +2629,7 @@ def _acquire_standard_tag_stone(seed, index, edition, seal):
         (3299, 3, "Polychrome", None, 82, 0),
         (161, 0, None, "Gold", 55, 3),
         (251, 1, None, "Red", 105, 0),
+        (1489, 3, "Foil", "Red", 205, 0),
     ],
 )
 def test_env_ppo_standard_tag_acquires_stone_and_scores_it_next_blind(seed, index, edition, seal, score, payout):

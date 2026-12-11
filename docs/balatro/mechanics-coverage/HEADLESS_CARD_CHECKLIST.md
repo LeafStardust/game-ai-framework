@@ -201,7 +201,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Score owned Stone with Foil, Holographic, Polychrome, Gold Seal, or Red Seal.
   - [x] Trigger Purple Seal on discard and Blue Seal at round end on owned Stone.
   - [ ] Verify unsealed Foil, Holographic, and Polychrome Stone acquisition from Standard Pack in CI.
-  - [ ] Verify remaining Standard Pack acquisition variants.
+  - [ ] Verify sealed Stone acquisition and combined edition/seal behavior from Standard Pack in CI.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**

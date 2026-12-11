@@ -190,7 +190,7 @@ Count-based Joker coverage against The Plant passed (CI 48730008393,
 their base face while retaining visible modifiers (CI 48730256910, 4,347
 passed and 1,622 deselected). Plain Standard Pack Stone acquisition, snapshot
 restore, and next-blind scoring passed (CI 48731917212, 4,359 passed and 1,622
-deselected). Edited or sealed Stone offers remain guarded.
+deselected).
 Face-scoring Joker coverage against The Plant passed (CI 48730396749,
 4,350 passed and 1,622 deselected). Owned Stone observations also conceal
 base identity (CI 48730638752, 4,351 passed and 1,622 deselected).
@@ -203,10 +203,12 @@ CI 48734144919 (4,364 passed, 1,622 deselected). Owned Stone scoring with
 Foil, Holographic, Polychrome, Gold Seal, and Red Seal passed CI 48734460426
 (4,369 passed, 1,622 deselected). Purple and Blue Seal callbacks passed CI
 48734601591 (4,371 passed, 1,622 deselected).
-The unsealed Standard Pack edition candidates cover Foil, Holographic,
-and Polychrome acquisition, restore, and next-blind scoring at Ante 2.
-Their seeds are 336, 871, and 3299 respectively, all in slot 3 zero-based.
-Verify them in CI while auditing acquisition of sealed Stones.
+The Standard Pack acquisition candidates cover all supported playing-card
+editions and seals on Stone. Tests cover restore, scoring and Gold payout,
+Red retriggers, and Blue and Purple Seal callbacks. A mixed Foil/Red case
+checks that Red repeats the Stone Chips and Foil together. A mixed Foil/Gold
+case verifies seeded acquisition and restore. Verify these in CI, then
+review Tower conversion on targets with modifiers.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
