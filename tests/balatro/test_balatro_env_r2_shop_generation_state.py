@@ -138,3 +138,37 @@ def test_env_r2_shop_joker_visibility_restores_then_suppresses_exact_pool_record
     assert [record["key"] for record in suppressed.public.joker_generation_pools["1"]] == [
         "j_greedy_joker",
     ]
+
+
+@pytest.mark.parametrize("zone", ["jokers", "shop_jokers", "pack_choices"])
+def test_ppo_stone_joker_pool_follows_the_owned_deck_and_used_centers(zone):
+    from types import SimpleNamespace
+
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.joker_centers import vanilla_joker_pool
+    from games.balatro.env.shop_generation_state import (
+        joker_center_cost_from_state,
+        resolved_joker_generation_pools,
+    )
+
+    run = pristine_red_white_reset(37)
+    baseline = eligible_joker_keys_from_state(run, 2)
+    assert "j_stone" not in baseline
+
+    stone = run.public.owned_deck[0]
+    stone.enhancement = "Stone"
+    available = eligible_joker_keys_from_state(run, 2)
+    assert available == tuple(
+        key for key in vanilla_joker_pool(2) if key in {*baseline, "j_stone"}
+    )
+    assert joker_center_cost_from_state(run, 2, "j_stone") == 6
+
+    area = run.pack_choices if zone == "pack_choices" else getattr(run.public, zone)
+    area.append(SimpleNamespace(center_key="j_stone"))
+    assert eligible_joker_keys_from_state(run, 2) == baseline
+    area.pop()
+    assert eligible_joker_keys_from_state(run, 2) == available
+
+    run.public.joker_generation_pools = resolved_joker_generation_pools(run)
+    stone.enhancement = "Steel"
+    assert eligible_joker_keys_from_state(run, 2) == baseline

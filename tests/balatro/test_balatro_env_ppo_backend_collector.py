@@ -2612,7 +2612,9 @@ def _acquire_standard_tag_stone(seed, index, edition, seal):
     assert env.frame.pack_choices[index].seal == seal
     env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": index}))
     env.step(EnvAction.from_alias("SKIP_PACK"))
+    assert "j_stone" in {record["key"] for record in env.frame.observation().joker_generation_pools["2"]}
     env.restore(env.serialize())
+    assert "j_stone" in {record["key"] for record in env.frame.observation().joker_generation_pools["2"]}
     dealt = select_blind_exact(activate_selected_blind_progression(backend.run))
     stone = dealt.require_playing_card_order()[-1]
     assert stone.is_stone and stone.edition == edition and stone.seal == seal

@@ -192,7 +192,14 @@ class PPOHeadlessBackend:
         run: HeadlessRunState,
         tactical_actions: int,
     ) -> EnvStateFrame:
+        from games.balatro.env.shop_generation_state import resolved_joker_generation_pools
+
         state = run.public
+        if state.joker_generation_pool_observed:
+            pools = resolved_joker_generation_pools(run)
+            if pools is not state.joker_generation_pools:
+                state = state.copy()
+                state.joker_generation_pools = pools
         if not run.pending_tags_are_exact():
             raise HeadlessTransitionError("strategy observation cannot represent unowned pending Tags")
         info = {

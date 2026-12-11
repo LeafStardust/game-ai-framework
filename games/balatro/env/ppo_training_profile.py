@@ -87,6 +87,14 @@ def pristine_profile_discovery(center_key: str) -> bool:
     return center_key == "j_joker"
 
 
+def uses_ppo_generation_profile(run: HeadlessRunState) -> bool:
+    """Recognize the full catalogue installed by the pristine PPO reset."""
+    return (
+        run.generation_discovery is not None
+        and run.generation_discovery.keys() == _PROFILE_GENERATED_CENTER_KEYS
+    )
+
+
 def _joker_pools() -> dict[str, list[dict]]:
     metadata: dict[str, tuple[int, int]] = {}
     for token in _DEFAULT_UNLOCKED_JOKERS:

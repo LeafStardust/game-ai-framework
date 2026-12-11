@@ -243,12 +243,43 @@ def _validate_observed_joker_generation_pools(run: HeadlessRunState) -> dict[str
     return pools
 
 
+def resolved_joker_generation_pools(run: HeadlessRunState) -> dict[str, list[dict]]:
+    """Apply the Stone Joker gate using the PPO profile and permanent deck."""
+    from games.balatro.env.ppo_training_profile import uses_ppo_generation_profile
+
+    pools = _validate_observed_joker_generation_pools(run)
+    if not uses_ppo_generation_profile(run):
+        return pools
+
+    records = {record["key"]: record for record in pools["2"]}
+    state = run.public
+    visible = (*state.jokers, *state.shop_jokers, *run.pack_choices)
+    stone_joker_used = not _showman_present(run) and any(
+        (getattr(item, "center_key", None) or getattr(item, "center", None)) == "j_stone"
+        for item in visible
+    )
+    if not stone_joker_used and state.owned_deck is not None and any(
+        card.is_stone for card in state.owned_deck
+    ):
+        if "j_stone" in records:
+            return pools
+        records["j_stone"] = {
+            "rarity": 2, "key": "j_stone", "cost": 6, "unlocked": True,
+            "no_pool_flag": None, "yes_pool_flag": None,
+        }
+    elif "j_stone" in records:
+        del records["j_stone"]
+    else:
+        return pools
+    return {**pools, "2": _ordered_joker_records(2, records)}
+
+
 def eligible_joker_keys_from_state(run: HeadlessRunState, rarity: int) -> tuple[str, ...]:
     """Return one exact observed rarity's eligible center keys or fail closed."""
     if type(rarity) is not int or rarity not in (1, 2, 3, 4):
         raise HeadlessTransitionError("Joker rarity must be exact 1, 2, 3, or 4")
 
-    pools = _validate_observed_joker_generation_pools(run)
+    pools = resolved_joker_generation_pools(run)
     records = pools[str(rarity)]
     return tuple(record["key"] for record in records)
 
@@ -260,7 +291,7 @@ def joker_center_cost_from_state(run: HeadlessRunState, rarity: int, center_key:
     if not isinstance(center_key, str) or not center_key:
         raise HeadlessTransitionError("Joker center key must be a nonempty string")
 
-    pools = _validate_observed_joker_generation_pools(run)
+    pools = resolved_joker_generation_pools(run)
     records = pools[str(rarity)]
     for record in records:
         if record["key"] == center_key:
