@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`b35aff63`.
+`274bdeec`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: b35aff63. GitHub Actions run 48720025399
-  logged 4,331 passed and 1,622 deselected.
+- Last verified implementation: 274bdeec. GitHub Actions run 48722479889
+  logged 4,332 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -176,8 +176,9 @@ passed CI run 48552465195 (4,325 passed and 1,622 deselected). Mixed-hand scorin
 (CI 48716673813, 4,327 passed and 1,622 deselected). Immolate removes a seeded Stone from the permanent deck
 (CI 48718740423, 4,328 passed and 1,622 deselected). Steel and Gold replace Stone
 on supported targets, and Glass does so on added cards (CI 48720025399,
-4,331 passed and 1,622 deselected). Next check The Plant's Stone scoring
-with the base Joker so its flat Mult combines with the Stone bonus.
+4,331 passed and 1,622 deselected). The Plant scores a Stone with the base Joker (CI 48722479889, 4,332 passed
+and 1,622 deselected). Next verify that Splash scores the Stone and skips
+other cards that The Plant has debuffed.
 The Tower remains outside the Arcana choice mask. Enabling the conversion
 now could produce a deck that later loses Play legality when it reaches an
 unsupported Blind or acquires an incompatible Joker. Close the reachable
