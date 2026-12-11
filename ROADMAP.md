@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`ed8a70fb`.
+`a1494720`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: ed8a70fb. GitHub Actions run 48794813033
-  logged 4,389 passed and 1,622 deselected.
+- Last verified implementation: a1494720. GitHub Actions run 48796389267
+  logged 4,390 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -221,9 +221,9 @@ resampling, and observation isolation passed CI 48793998627 (4,387 passed,
 48794674597 (4,388 passed, 1,622 deselected). The extra-slot refill passed
 CI 48794813033 (4,389 passed, 1,622 deselected). Stone Joker purchase and
 scoring are separate lifecycle work.
-Independent Gold coverage now checks that Blue and Red Seals with Mime
-preserve held Gold payments before interest, even when Planet capacity
-caps Blue Seal generation. The Lucky candidate makes Bull read the scored
+Gold with Blue and Red Seals and Mime preserves held payouts before
+interest when Planet capacity caps Blue Seal generation. CI 48796389267
+logged 4,390 passed and 1,622 deselected. The Lucky candidate makes Bull read the scored
 card payout buffer during the same hand. Seeded coverage exercises a Red
 Seal retrigger that pays Lucky money and adds Mult before Joker scoring.
 The same canonical pool owner now evaluates the equivalent Lucky Cat and
@@ -232,9 +232,12 @@ exact base cost. These gates affect generation eligibility.
 Independent regressions cover Steel with Mime and Raised Fist, and Bonus
 and Mult retriggers and replacement. Glass now has a bounded original-card
 candidate for sixes. Justice can create those cards and the existing
-permanent-six removal authority owns their shatter and snapshot restore.
-Other original Glass ranks remain guarded pending exact retained-identity
-tracking.
+permanent-six removal authority owns their shatter, snapshot restore, and
+cash-out reshuffle. A Pillar regression checks survivor debuff history.
+Other original ranks remain guarded. The current retained-deck contract
+records removed sixes by suit. Expanding it requires recording original
+identity across removal, deal, Pillar, and snapshots so a surviving copy
+cannot be mistaken for a removed original.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

@@ -478,6 +478,7 @@ def test_arcana_justice_original_six_preserves_removal_authority(seed, suit, sha
     from games.balatro.env.deal import deal_supported_round_start
     from games.balatro.env.pack import PackTransitionEngine
     from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
     from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
 
@@ -500,6 +501,7 @@ def test_arcana_justice_original_six_preserves_removal_authority(seed, suit, sha
     picked.draw_pile.clear()
     picked.public.phase = "DRAW_TO_HAND"
     picked.public.hands_remaining = 4
+    picked.public.blind.requirement = 20
     dealt = deal_supported_round_start(picked)
     index = next(i for i, card in enumerate(dealt.public.hand) if card.is_glass)
     expected_rng = dealt.copy()
@@ -515,3 +517,8 @@ def test_arcana_justice_original_six_preserves_removal_authority(seed, suit, sha
     assert serialize_headless_run_state(restored) == snapshot
     assert len(restored.require_playing_card_order()) == 52 - int(shatters)
     assert any(card.rank == "6" and card.suit == suit for card in restored.public.owned_deck) is not shatters
+    cashed_out = cash_out_baseline_ordinary_blind(restored)
+    assert cashed_out.public.phase == "SHOP"
+    assert len(cashed_out.draw_pile) == 52 - int(shatters)
+    assert cashed_out.removed_base_six_suits == played.removed_base_six_suits
+    assert any(card.rank == "6" and card.suit == suit for card in cashed_out.draw_pile) is not shatters

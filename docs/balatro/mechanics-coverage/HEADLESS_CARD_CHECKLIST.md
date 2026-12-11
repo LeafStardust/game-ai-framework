@@ -164,9 +164,10 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
 - **Mult**
   - [ ] Added Mult, replacement, and retriggers.
 - **Wild**
-  - [ ] Suit matching under Boss debuffs and suit-sensitive Jokers.
+  - [x] Resolve suit-sensitive scoring on an active Wild card.
+  - [x] Use the base suit for flush classification when Wild is debuffed, and apply all four static suit Boss debuffs.
 - **Glass**
-  - [ ] Original-six Justice conversion, scoring, shatter, and snapshot restore are in CI. Other original ranks still need retained-identity tracking.
+  - [ ] Original-six Justice conversion, scoring, shatter, snapshot restore, cash-out reshuffle, and Pillar history are in CI. Other original ranks still need retained-identity tracking.
 - **Steel**
   - [ ] Held multiplier, retriggers, and effect order.
 - **Stone**
@@ -208,7 +209,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Refresh Stone Joker pool eligibility when the permanent deck gains its first Stone or loses its last.
   - [x] Suppress duplicate Stone Joker offers during shop slot generation and extra-slot refill.
 - **Gold**
-  - [ ] Held round-end payout and callback order.
+  - [x] Pay held Gold and its Red Seal and Mime repeats before interest, including when Blue Seal Planet generation is capped.
 - **Lucky**
   - [x] Seeded Mult and money rolls, including Red Seal retriggers and debuffed cards.
   - [ ] Verify Bull includes the current hand?s Lucky payout during Joker scoring.
