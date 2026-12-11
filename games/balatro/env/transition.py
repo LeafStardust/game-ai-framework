@@ -243,6 +243,7 @@ class HeadlessRunState:
     pillar_debuff_snapshot: tuple[tuple[bool, ...], tuple[bool, ...]] | None = None
     removed_base_six_suits: tuple[str, ...] = ()
     gros_michel_extinct: bool = False
+    staged_shop_jokers: tuple[Any, ...] = ()
 
     def __post_init__(self) -> None:
         if type(self.gros_michel_extinct) is not bool:

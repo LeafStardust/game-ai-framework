@@ -191,6 +191,7 @@ def generate_base_main_shop(run: HeadlessRunState) -> GeneratedMainShop:
                 generated_run,
                 (item,),
             )
+            generated_run.staged_shop_jokers += (item,)
         elif isinstance(item, GeneratedShopConsumableItem):
             generated_run = suppress_visible_shop_consumables_from_generation_pool(
                 generated_run,
@@ -198,6 +199,7 @@ def generate_base_main_shop(run: HeadlessRunState) -> GeneratedMainShop:
             )
 
     published = generated_run
+    published.staged_shop_jokers = ()
     for item in items:
         published = _insert_generated_main_item(published, item)
 
@@ -230,6 +232,7 @@ def generate_one_base_main_shop_addition(run: HeadlessRunState) -> GeneratedMain
     existing_vouchers = list(state.shop_vouchers)
 
     generation_view = run.copy()
+    generation_view.staged_shop_jokers = tuple(existing_jokers)
     generation_view.public.shop_jokers = []
     generation_view.public.shop_consumables = []
     generation_view.public.shop_boosters = []
@@ -247,6 +250,7 @@ def generate_one_base_main_shop_addition(run: HeadlessRunState) -> GeneratedMain
             generated_run,
             (item,),
         )
+    generated_run.staged_shop_jokers = ()
     generated_run.public.shop_jokers = existing_jokers
     generated_run.public.shop_consumables = existing_consumables
     generated_run.public.shop_boosters = existing_boosters

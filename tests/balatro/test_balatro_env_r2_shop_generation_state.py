@@ -199,3 +199,33 @@ def test_ppo_stone_joker_eligibility_requires_the_permanent_deck():
     run.public.owned_deck = None
     with pytest.raises(HeadlessTransitionError, match="eligibility requires the permanent deck"):
         eligible_joker_keys_from_state(run, 2)
+
+
+def test_ppo_main_shop_suppresses_stone_joker_before_its_first_slot_is_published(monkeypatch):
+    from games.balatro.env import shop_main_generation
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+
+    run = pristine_red_white_reset(122)
+    run.public.phase = "SHOP"
+    run.public.shop_active = True
+    run.public.shop_inflation_observed = True
+    run.public.owned_deck[0].enhancement = "Stone"
+
+    generate_one = shop_main_generation._generate_one_main_shop_item
+    checkpoints = []
+
+    def observe_generation(current):
+        checkpoints.append("j_stone" in eligible_joker_keys_from_state(current, 2))
+        assert current.public.shop_jokers == []
+        if current.staged_shop_jokers:
+            with pytest.raises(HeadlessTransitionError, match="requires published shop inventory"):
+                current.serialize()
+        return generate_one(current)
+
+    monkeypatch.setattr(shop_main_generation, "_generate_one_main_shop_item", observe_generation)
+    generated = shop_main_generation.generate_base_main_shop(run)
+
+    assert checkpoints == [True, False]
+    assert [item.center_key for item in generated.items] == ["j_stone", "j_delayed_grat"]
+    assert generated.run.staged_shop_jokers == ()
+    assert "j_stone" not in eligible_joker_keys_from_state(generated.run, 2)

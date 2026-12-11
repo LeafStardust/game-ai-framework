@@ -255,7 +255,7 @@ def resolved_joker_generation_pools(run: HeadlessRunState) -> dict[str, list[dic
     if state.owned_deck is None:
         raise HeadlessTransitionError("Stone Joker eligibility requires the permanent deck")
     records = {record["key"]: record for record in pools["2"]}
-    visible = (*state.jokers, *state.shop_jokers, *run.pack_choices)
+    visible = (*state.jokers, *state.shop_jokers, *run.pack_choices, *run.staged_shop_jokers)
     stone_joker_used = not _showman_present(run) and any(
         (getattr(item, "center_key", None) or getattr(item, "center", None)) == "j_stone"
         for item in visible

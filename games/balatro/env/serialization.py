@@ -278,6 +278,8 @@ def _generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
 def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
+    if run.staged_shop_jokers:
+        raise HeadlessTransitionError("headless snapshot requires published shop inventory")
     standard_pack = run.public.phase == "STANDARD_PACK"
     spectral_pack = run.public.phase == "SPECTRAL_PACK"
     tarot_pack = run.public.phase == "TAROT_PACK"
