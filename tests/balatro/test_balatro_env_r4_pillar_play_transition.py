@@ -12,7 +12,7 @@ from games.balatro.scoring import BalatroScorer
 from games.balatro.state import BalatroState
 
 
-def _pillar_run(*, seed="R4-PILLAR", requirement=99_999, mark_all=False, juggler=False):
+def _pillar_run(*, seed="R4-PILLAR", requirement=99_999, mark_all=False, juggler=False, marked_card=None):
     state = BalatroState()
     state.deck_name = "RED"
     state.stake_name = "WHITE"
@@ -33,7 +33,7 @@ def _pillar_run(*, seed="R4-PILLAR", requirement=99_999, mark_all=False, juggler
     run = HeadlessRunState(public=state, seed=seed)
     for card in run.require_playing_card_order():
         card.played_this_ante_observed = True
-        card.played_this_ante = mark_all
+        card.played_this_ante = mark_all or (card.rank, card.suit) == marked_card
     return start_supported_pillar(run)
 
 
@@ -157,3 +157,25 @@ def test_env_r4_pillar_stone_scores_when_clean_and_loses_bonus_when_played_this_
     assert result.public.discard_pile[-1].is_stone is True
     assert result.public.discard_pile[-1].played_this_ante is True
     assert result.public.discard_pile[-1].debuffed is played_before
+
+def test_env_r4_pillar_original_glass_shatter_preserves_survivor_debuff_history():
+    from games.balatro.env.serialization import restore_headless_run_state
+
+    run = _pillar_run(seed=12, marked_card=("A", "Spades"))
+    order = run.require_playing_card_order()
+    index = next(i for i, card in enumerate(run.public.hand) if (card.rank, card.suit) == ("6", "Spades"))
+    six = run.public.hand[index]
+    six.enhancement = "Glass"
+    position = next(i for i, card in enumerate(order) if card is six)
+    predeal, created = run.pillar_debuff_snapshot
+
+    played = apply_supported_ordinary_play(run, (index,))
+
+    assert played.public.score == 22
+    assert played.removed_base_six_suits == ("Spades",)
+    assert played.pillar_debuff_snapshot == (predeal[:position] + predeal[position + 1:], created)
+    snapshot = serialize_headless_run_state(played)
+    restored = restore_headless_run_state(snapshot)
+    assert serialize_headless_run_state(restored) == snapshot
+    ace = next(card for card in restored.require_playing_card_order() if (card.rank, card.suit) == ("A", "Spades"))
+    assert ace.debuffed and ace.played_this_ante
