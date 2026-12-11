@@ -203,9 +203,10 @@ CI 48734144919 (4,364 passed, 1,622 deselected). Owned Stone scoring with
 Foil, Holographic, Polychrome, Gold Seal, and Red Seal passed CI 48734460426
 (4,369 passed, 1,622 deselected). Purple and Blue Seal callbacks passed CI
 48734601591 (4,371 passed, 1,622 deselected).
-The Foil-only Standard Pack acquisition candidate covers seed 336, Ante 2,
-slot 3 zero-based, with restore and scoring in the next blind. Verify it in
-CI while auditing the remaining edition-only offers and seal variants.
+The unsealed Standard Pack edition candidates cover Foil, Holographic,
+and Polychrome acquisition, restore, and next-blind scoring at Ante 2.
+Their seeds are 336, 871, and 3299 respectively, all in slot 3 zero-based.
+Verify them in CI while auditing acquisition of sealed Stones.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

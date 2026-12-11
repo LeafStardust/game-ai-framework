@@ -200,7 +200,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Restore an in-progress Arcana snapshot after The Tower.
   - [x] Score owned Stone with Foil, Holographic, Polychrome, Gold Seal, or Red Seal.
   - [x] Trigger Purple Seal on discard and Blue Seal at round end on owned Stone.
-  - [ ] Verify Foil-only Stone acquisition from Standard Pack in CI.
+  - [ ] Verify unsealed Foil, Holographic, and Polychrome Stone acquisition from Standard Pack in CI.
   - [ ] Verify remaining Standard Pack acquisition variants.
 - **Gold**
   - [ ] Held round-end payout and callback order.
