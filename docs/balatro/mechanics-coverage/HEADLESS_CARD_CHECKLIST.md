@@ -205,11 +205,14 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Verify Tower conversion preserves supported editions and seals.
   - [x] Acquire Blue and Purple Seal Stone and resolve their callbacks.
   - [x] Acquire a Stone with both an edition and a seal and preserve both through restore and Play.
-  - [ ] Refresh Stone Joker pool eligibility when the permanent deck gains its first Stone or loses its last.
+  - [x] Refresh Stone Joker pool eligibility when the permanent deck gains its first Stone or loses its last.
+  - [x] Suppress duplicate Stone Joker offers during shop slot generation and extra-slot refill.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**
-  - [ ] Seeded Mult and money rolls and downstream Joker callbacks.
+  - [x] Seeded Mult and money rolls, including Red Seal retriggers and debuffed cards.
+  - [ ] Verify Bull includes the current hand?s Lucky payout during Joker scoring.
+  - [ ] Verify Lucky Cat pool eligibility follows the owned deck.
 
 ## Editions
 

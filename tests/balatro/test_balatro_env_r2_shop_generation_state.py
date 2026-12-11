@@ -255,3 +255,21 @@ def test_ppo_extra_shop_slot_keeps_visible_stone_joker_suppressed():
     assert addition.item.center_key == "j_fibonacci"
     assert [item.center_key for item in addition.run.public.shop_jokers] == ["j_stone", "j_fibonacci"]
     assert addition.run.staged_shop_jokers == ()
+
+@pytest.mark.parametrize(
+    ("enhancement", "key", "cost"),
+    [("Lucky", "j_lucky_cat", 6), ("Steel", "j_steel_joker", 7)],
+)
+def test_ppo_uncommon_pool_follows_lucky_and_steel_enhancement_gates(enhancement, key, cost):
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+
+    run = pristine_red_white_reset(2)
+    card = run.public.owned_deck[-1]
+    assert key not in eligible_joker_keys_from_state(run, 2)
+
+    card.enhancement = enhancement
+    assert key in eligible_joker_keys_from_state(run, 2)
+    assert joker_center_cost_from_state(run, 2, key) == cost
+
+    card.enhancement = "Gold"
+    assert key not in eligible_joker_keys_from_state(run, 2)

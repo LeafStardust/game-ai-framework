@@ -244,7 +244,7 @@ def _validate_observed_joker_generation_pools(run: HeadlessRunState) -> dict[str
 
 
 def resolved_joker_generation_pools(run: HeadlessRunState) -> dict[str, list[dict]]:
-    """Apply the Stone Joker gate using the PPO profile and permanent deck."""
+    """Apply unlocked enhancement gates using the PPO profile and permanent deck."""
     from games.balatro.env.ppo_training_profile import uses_ppo_generation_profile
 
     pools = _validate_observed_joker_generation_pools(run)
@@ -253,25 +253,28 @@ def resolved_joker_generation_pools(run: HeadlessRunState) -> dict[str, list[dic
 
     state = run.public
     if state.owned_deck is None:
-        raise HeadlessTransitionError("Stone Joker eligibility requires the permanent deck")
-    records = {record["key"]: record for record in pools["2"]}
+        raise HeadlessTransitionError("Enhancement-gated Joker eligibility requires the permanent deck")
+    baseline = {record["key"]: record for record in pools["2"]}
+    records = baseline.copy()
     visible = (*state.jokers, *state.shop_jokers, *run.pack_choices, *run.staged_shop_jokers)
-    stone_joker_used = not _showman_present(run) and any(
-        (getattr(item, "center_key", None) or getattr(item, "center", None)) == "j_stone"
+    used = set() if _showman_present(run) else {
+        getattr(item, "center_key", None) or getattr(item, "center", None)
         for item in visible
-    )
-    if not stone_joker_used and any(
-        card.is_stone for card in state.owned_deck
+    }
+    enhancements = {card.enhancement for card in state.owned_deck}
+    for enhancement, key, cost in (
+        ("Steel", "j_steel_joker", 7),
+        ("Stone", "j_stone", 6),
+        ("Lucky", "j_lucky_cat", 6),
     ):
-        if "j_stone" in records:
-            return pools
-        records["j_stone"] = {
-            "rarity": 2, "key": "j_stone", "cost": 6, "unlocked": True,
-            "no_pool_flag": None, "yes_pool_flag": None,
-        }
-    elif "j_stone" in records:
-        del records["j_stone"]
-    else:
+        if enhancement in enhancements and key not in used:
+            records.setdefault(key, {
+                "rarity": 2, "key": key, "cost": cost, "unlocked": True,
+                "no_pool_flag": None, "yes_pool_flag": None,
+            })
+        else:
+            records.pop(key, None)
+    if records.keys() == baseline.keys():
         return pools
     return {**pools, "2": _ordered_joker_records(2, records)}
 
