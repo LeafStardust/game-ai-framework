@@ -287,6 +287,11 @@ The edited base Joker snapshot candidate preserves pricing, edition,
 capacity, debuff status, and both Joker orders. Its lifecycle test
 restores after shop acquisition and then scores and sells the Joker.
 Verify the copy and snapshot candidates in CI.
+The Ectoplasm candidate carries the cumulative hand-size penalty into
+blind start and cash-out. Round-start shuffle accepts a retained deck
+only after it is proven complete. Selling the resulting Negative base
+Joker releases the Joker slot and keeps the permanent hand penalty.
+CI verification is pending.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

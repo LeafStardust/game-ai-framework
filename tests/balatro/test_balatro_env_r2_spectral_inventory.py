@@ -799,6 +799,7 @@ def test_pack_ectoplasm_retains_permanent_hand_penalty_through_deal_and_cashout(
     from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
     from games.balatro.env.select_blind import select_blind_exact
     from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+    from games.balatro.env.transition import ShopTransitionEngine
 
     run = _targeted_spectral_pack("c_ectoplasm", hand_size=initial_size)
     run.public.ectoplasm_hand_size_penalty = penalty
@@ -828,6 +829,11 @@ def test_pack_ectoplasm_retains_permanent_hand_penalty_through_deal_and_cashout(
     cashed_out = cash_out_baseline_ordinary_blind(cleared)
     assert cashed_out.public.hand_size == expected_size
     assert cashed_out.public.joker_slots == 6
+
+    sold = ShopTransitionEngine().step(cashed_out, EnvAction.from_alias("SELL_JOKER", {"joker_index": 0}))
+    assert sold.public.joker_slots == 5
+    assert sold.public.hand_size == expected_size
+    assert sold.public.ectoplasm_hand_size_penalty == penalty + 1
 
 
 def test_pack_ectoplasm_guards_slot_overflow_and_unknown_value_without_advancing_rng():

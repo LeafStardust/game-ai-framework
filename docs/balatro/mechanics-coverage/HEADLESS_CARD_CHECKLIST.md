@@ -239,4 +239,5 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [ ] Verify a Negative base Joker can fill a sixth slot and releases it on sale.
   - [ ] Verify capacity when destroyed or copied. Ankh clears Negative on the copy.
   - [ ] Verify snapshot restore preserves the edition, slot grant, and Joker order.
+  - [ ] Verify Ectoplasm hand penalties survive pack exit, deal, cash-out, and sale.
   - [ ] Audit eligibility of other item types.
