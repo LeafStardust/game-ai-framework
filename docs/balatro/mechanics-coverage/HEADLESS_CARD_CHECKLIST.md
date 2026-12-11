@@ -187,7 +187,8 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Single-Stone tactical Joker scoring and callback regressions from CI run 48326198235.
   - [x] Two-Stone Play, DNA copy identity, and Mail-In Rebate's all-Stone fallback.
   - [x] Mixed-hand scoring ignores a Stone's underlying rank when checking for a Pair.
-  - [ ] Verify other copy paths and remaining acquisition guards.
+  - [x] Cryptid keeps Stone on both copies through pack cleanup.
+  - [ ] Verify destruction and remaining acquisition guards.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**
