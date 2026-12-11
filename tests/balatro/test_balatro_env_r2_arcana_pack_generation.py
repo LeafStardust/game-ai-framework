@@ -470,3 +470,48 @@ def test_arcana_tower_snapshot_preserves_stone_during_second_pick():
     picked.pack_choices[0] = "c_pluto"
     with pytest.raises(HeadlessTransitionError, match="exact blind-choice offer state"):
         serialize_headless_run_state(picked)
+
+
+@pytest.mark.parametrize(("seed", "suit", "shatters"), [(4, "Diamonds", True), (6, "Spades", False)])
+def test_arcana_justice_original_six_preserves_removal_authority(seed, suit, shatters):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.deal import deal_supported_round_start
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = pristine_red_white_reset(seed)
+    order = run.require_playing_card_order()
+    six = next(card for card in order if (card.rank, card.suit) == ("6", suit))
+    run.draw_pile = [card for card in order if card is not six] + [six]
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_justice", "c_lovers", "c_moon", "c_devil"]
+    run.pack_choices_remaining = 1
+    engine = PackTransitionEngine()
+    target = next(i for i, card in enumerate(run.public.hand) if card.rank == "6")
+    other = next(i for i, card in enumerate(run.public.hand) if card.rank != "6")
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": other}) not in engine.legal_actions(run)
+    picked = engine.step(
+        run, EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": target})
+    )
+    picked.draw_pile.clear()
+    picked.public.phase = "DRAW_TO_HAND"
+    picked.public.hands_remaining = 4
+    dealt = deal_supported_round_start(picked)
+    index = next(i for i, card in enumerate(dealt.public.hand) if card.is_glass)
+    expected_rng = dealt.copy()
+    assert (expected_rng.rng.random("glass") < 0.25) is shatters
+
+    played = apply_supported_ordinary_play(dealt, (index,))
+
+    assert played.public.score == 22
+    assert played.rng_snapshot() == expected_rng.rng_snapshot()
+    assert played.removed_base_six_suits == ((suit,) if shatters else ())
+    snapshot = serialize_headless_run_state(played)
+    restored = restore_headless_run_state(snapshot)
+    assert serialize_headless_run_state(restored) == snapshot
+    assert len(restored.require_playing_card_order()) == 52 - int(shatters)
+    assert any(card.rank == "6" and card.suit == suit for card in restored.public.owned_deck) is not shatters

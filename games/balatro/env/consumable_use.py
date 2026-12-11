@@ -649,9 +649,9 @@ def use_arcana_enhancement_exact(
         original_count = BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
         if (
             not has_bounded_base_copy_order(order, run.removed_base_six_suits)
-            or any(card is target for card in order[:original_count])
+            or (target.rank != "6" and any(card is target for card in order[:original_count]))
         ):
-            raise HeadlessTransitionError("Justice requires an added card with exact Glass removal")
+            raise HeadlessTransitionError("Justice requires an original six or added card with exact Glass removal")
 
     next_run = run.copy()
     state = next_run.public

@@ -229,6 +229,12 @@ Seal retrigger that pays Lucky money and adds Mult before Joker scoring.
 The same canonical pool owner now evaluates the equivalent Lucky Cat and
 Steel Joker gates. CI checks first acquisition, final replacement, and
 exact base cost. These gates affect generation eligibility.
+Independent regressions cover Steel with Mime and Raised Fist, and Bonus
+and Mult retriggers and replacement. Glass now has a bounded original-card
+candidate for sixes. Justice can create those cards and the existing
+permanent-six removal authority owns their shatter and snapshot restore.
+Other original Glass ranks remain guarded pending exact retained-identity
+tracking.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

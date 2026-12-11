@@ -48,15 +48,18 @@ def remove_played_six(run: HeadlessRunState, source: BalatroCard) -> None:
 
 
 def remove_played_glass(run: HeadlessRunState, source: BalatroCard) -> None:
-    """Remove Glass added after the original deck, preserving its retained prefix."""
+    """Remove Glass with an exact original-six or added-card identity."""
     order = run.require_playing_card_order()
     position = next((index for index, card in enumerate(order) if card is source), -1)
+    base_count = BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
     if (
-        position < BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
+        position < 0
+        or not has_bounded_base_copy_order(order, run.removed_base_six_suits)
+        or (position < base_count and source.rank != "6")
         or source.enhancement != "Glass"
         or not any(card is source for card in run.played_pile)
     ):
-        raise HeadlessTransitionError("Glass removal requires an exact added playing card")
+        raise HeadlessTransitionError("Glass removal requires an exact original six or added card")
     _remove_played_card(run, source, position)
 
 

@@ -67,9 +67,9 @@ EXACT_PLAYING_CARD_EDITIONS = frozenset({None, "Foil", "Holographic", "Polychrom
 EXACT_PLAYING_CARD_SEALS = frozenset({None, "Red", "Gold", "Blue", "Purple"})
 
 
-def has_original_glass(cards: Sequence[BalatroCard], removed_base_six_suits: tuple[str, ...]) -> bool:
+def has_unsupported_original_glass(cards: Sequence[BalatroCard], removed_base_six_suits: tuple[str, ...]) -> bool:
     base_size = BASE_DECK_CARD_COUNT - len(removed_base_six_suits)
-    return any(card.enhancement == "Glass" for card in cards[:base_size])
+    return any(card.enhancement == "Glass" and card.rank != "6" for card in cards[:base_size])
 
 
 def has_bounded_base_copy_order(

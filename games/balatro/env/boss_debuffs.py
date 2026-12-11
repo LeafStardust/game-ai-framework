@@ -23,7 +23,7 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
-    has_original_glass,
+    has_unsupported_original_glass,
 )
 from games.balatro.hand_rules import card_matches_suit, hand_rules_for_state
 
@@ -53,7 +53,7 @@ def _require_exact_base_permanent_cards(
         raise HeadlessTransitionError(
             f"{label} requires exact base permanent-card composition"
         )
-    if has_original_glass(cards, run.removed_base_six_suits) or any(
+    if has_unsupported_original_glass(cards, run.removed_base_six_suits) or any(
         card.live_id is not None
         or (
             card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
