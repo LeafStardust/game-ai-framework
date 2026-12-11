@@ -599,6 +599,32 @@ def test_env_r4_two_original_glass_shatters_keep_survivors_in_creation_order():
     assert {_card_signature(card) for card in cashed_out.draw_pile} == set(survivors)
 
 
+def test_env_r4_sixth_sense_and_glass_shatter_remove_the_original_once():
+    from games.balatro.jokers.sixth_sense import SixthSenseJoker
+
+    run = pristine_red_white_reset(4)
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    run.public.shop_inflation_observed = True
+    joker = SixthSenseJoker()
+    joker.center = "j_sixth_sense"
+    run.public.jokers = [joker]
+    dealt = deal_supported_round_start(run)
+    index = next(i for i, card in enumerate(dealt.public.hand) if card.rank == "6")
+    dealt.public.hand[index].enhancement = "Glass"
+    expected = dealt.copy()
+    assert expected.rng.random("glass") < 0.25
+
+    result = apply_supported_ordinary_play(dealt, (index,))
+
+    assert result.public.score == 22
+    assert result.removed_original_cards == (("6", "Diamonds"),)
+    assert len(result.require_playing_card_order()) == 51
+    assert not result.discard_pile
+    assert [card.center_key for card in result.public.consumables] == ["c_trance"]
+    assert result.rng_snapshot()["nodes"]["glass"] == expected.rng_snapshot()["nodes"]["glass"]
+
+
 def test_env_r4_non_scoring_glass_preserves_card_and_break_stream():
     run = _dealt_glass_run(5)
     glass = next(i for i, card in enumerate(run.public.hand) if card.is_glass)

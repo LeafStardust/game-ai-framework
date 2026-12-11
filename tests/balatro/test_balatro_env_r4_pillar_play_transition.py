@@ -158,21 +158,22 @@ def test_env_r4_pillar_stone_scores_when_clean_and_loses_bonus_when_played_this_
     assert result.public.discard_pile[-1].played_this_ante is True
     assert result.public.discard_pile[-1].debuffed is played_before
 
-def test_env_r4_pillar_original_glass_shatter_preserves_survivor_debuff_history():
+@pytest.mark.parametrize(("identity", "score"), [(("6", "Spades"), 22), (("9", "Hearts"), 28)])
+def test_env_r4_pillar_original_glass_shatter_preserves_survivor_debuff_history(identity, score):
     from games.balatro.env.serialization import restore_headless_run_state
 
     run = _pillar_run(seed=12, marked_card=("A", "Spades"))
     order = run.require_playing_card_order()
-    index = next(i for i, card in enumerate(run.public.hand) if (card.rank, card.suit) == ("6", "Spades"))
-    six = run.public.hand[index]
-    six.enhancement = "Glass"
-    position = next(i for i, card in enumerate(order) if card is six)
+    index = next(i for i, card in enumerate(run.public.hand) if (card.rank, card.suit) == identity)
+    glass = run.public.hand[index]
+    glass.enhancement = "Glass"
+    position = next(i for i, card in enumerate(order) if card is glass)
     predeal, created = run.pillar_debuff_snapshot
 
     played = apply_supported_ordinary_play(run, (index,))
 
-    assert played.public.score == 22
-    assert played.removed_original_cards == (("6", "Spades"),)
+    assert played.public.score == score
+    assert played.removed_original_cards == (identity,)
     assert played.pillar_debuff_snapshot == (predeal[:position] + predeal[position + 1:], created)
     snapshot = serialize_headless_run_state(played)
     restored = restore_headless_run_state(snapshot)
