@@ -20,6 +20,9 @@ from games.balatro.jokers.scholar import ScholarJoker
 from games.balatro.jokers.wrathful_joker import WrathfulJoker
 from games.balatro.jokers.pareidolia import PareidoliaJoker
 from games.balatro.jokers.raised_fist import RaisedFistJoker
+from games.balatro.jokers.photograph import PhotographJoker
+from games.balatro.jokers.scary_face import ScaryFaceJoker
+from games.balatro.jokers.smiley_face import SmileyFaceJoker
 from games.balatro.jokers.splash import SplashJoker
 from games.balatro.state import BalatroState
 
@@ -213,7 +216,16 @@ def test_env_r4_plant_raised_fist_ignores_the_held_stone():
     assert play_ace(modified).public.score == 144
 
 
-def test_env_r4_plant_splash_scores_stone_and_skips_a_debuffed_face():
+@pytest.mark.parametrize(
+    ("face_joker", "center"),
+    [
+        (None, None),
+        (PhotographJoker, "j_photograph"),
+        (ScaryFaceJoker, "j_scary_face"),
+        (SmileyFaceJoker, "j_smiley"),
+    ],
+)
+def test_env_r4_plant_splash_scores_stone_and_skips_a_debuffed_face(face_joker, center):
     run = _run()
     baseline = start_supported_plant(run)
     target = _identity(next(card for card in baseline.public.hand if not card.debuffed))
@@ -222,6 +234,10 @@ def test_env_r4_plant_splash_scores_stone_and_skips_a_debuffed_face():
     joker = SplashJoker()
     joker.center = "j_splash"
     run.public.jokers = [joker]
+    if face_joker is not None:
+        other = face_joker()
+        other.center = center
+        run.public.jokers.append(other)
     dealt = start_supported_plant(run)
     stone_index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
     face_index = next(i for i, card in enumerate(dealt.public.hand) if card.debuffed)

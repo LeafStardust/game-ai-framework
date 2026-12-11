@@ -70,6 +70,7 @@ from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
 from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, generate_held_spectral
 from games.balatro.jokers.seance import SeanceJoker
+from games.balatro.jokers.smiley_face import SmileyFaceJoker
 from games.balatro.jokers.splash import SplashJoker
 from games.balatro.jokers.midas_mask import MidasMaskJoker
 from games.balatro.jokers.dna import DNAJoker
@@ -352,8 +353,8 @@ def _require_supported_context(run: HeadlessRunState) -> None:
         and all(
             type(joker) in (
                 AbstractJoker, BannerJoker, BlueJoker, EvenStevenJoker,
-                FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
-                ScholarJoker, SplashJoker, WrathfulJoker,
+                FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
+                ScaryFaceJoker, ScholarJoker, SmileyFaceJoker, SplashJoker, WrathfulJoker,
             )
             for joker in state.jokers
         )
