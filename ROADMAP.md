@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`a0e6dec4`.
+`571a7f29`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: a0e6dec4. GitHub Actions run 48734833693
-  logged 4,371 passed and 1,622 deselected.
+- Last verified implementation: 571a7f29. GitHub Actions run 48790488250
+  logged 4,376 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -195,7 +195,7 @@ Face-scoring Joker coverage against The Plant passed (CI 48730396749,
 4,350 passed and 1,622 deselected). Owned Stone observations also conceal
 base identity (CI 48730638752, 4,351 passed and 1,622 deselected).
 
-The open-pack candidate admits The Tower in Arcana for unedited, unsealed
+An open Mega Arcana pack supports The Tower on unedited, unsealed
 targets in a supported deck. It checks conversion, pack cleanup, and
 next-blind Play. A face-down discard is fully masked, including its
 enhancement. The corrected discard evidence and open Arcana snapshot passed
@@ -203,12 +203,17 @@ CI 48734144919 (4,364 passed, 1,622 deselected). Owned Stone scoring with
 Foil, Holographic, Polychrome, Gold Seal, and Red Seal passed CI 48734460426
 (4,369 passed, 1,622 deselected). Purple and Blue Seal callbacks passed CI
 48734601591 (4,371 passed, 1,622 deselected).
-The Standard Pack acquisition candidates cover all supported playing-card
+Standard Pack acquisition of unsealed Foil, Holographic, and Polychrome
+Stone passed CI 48790386192 (4,374 passed, 1,622 deselected). Gold and Red
+Seal Stone acquisition passed CI 48790488250 (4,376 passed, 1,622 deselected).
+The remaining Standard Pack acquisition candidates cover all supported playing-card
 editions and seals on Stone. Tests cover restore, scoring and Gold payout,
 Red retriggers, and Blue and Purple Seal callbacks. A mixed Foil/Red case
 checks that Red repeats the Stone Chips and Foil together. A mixed Foil/Gold
-case verifies seeded acquisition and restore. Verify these in CI, then
-review Tower conversion on targets with modifiers.
+case verifies seeded acquisition and restore. The Tower candidate applies
+Stone on targets with already-supported editions and seals, retains both
+modifiers, and verifies snapshot restore, scoring, and payout. Its shared
+authority still rejects unsupported modifiers and unowned deck shapes.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

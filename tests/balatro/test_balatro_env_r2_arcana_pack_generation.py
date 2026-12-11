@@ -363,14 +363,26 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     assert result.consumable_usage_counts == {center: 1}
     assert result.rng_snapshot() == run.rng_snapshot()
 
-@pytest.mark.parametrize("prior_enhancement", [None, "Gold", "Stone"])
-def test_arcana_tower_converts_plain_card_and_preserves_it_through_play(prior_enhancement):
+@pytest.mark.parametrize(
+    ("prior_enhancement", "edition", "seal", "score", "payout"),
+    [
+        (None, None, None, 55, 0),
+        ("Gold", None, None, 55, 0),
+        ("Stone", None, None, 55, 0),
+        ("Gold", "Foil", "Red", 205, 0),
+        (None, "Polychrome", "Gold", 82, 3),
+    ],
+)
+def test_arcana_tower_converts_card_and_preserves_modifiers_through_play(
+    prior_enhancement, edition, seal, score, payout,
+):
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.deal import deal_supported_round_start
     from games.balatro.env.pack import PackTransitionEngine
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.public_observation import public_observation_state
     from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
 
     run = pristine_red_white_reset("TESTSEED")
     run.draw_pile = list(run.require_playing_card_order())
@@ -384,9 +396,10 @@ def test_arcana_tower_converts_plain_card_and_preserves_it_through_play(prior_en
     source.enhancement = prior_enhancement
     action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": target})
     engine = PackTransitionEngine()
-    source.edition = "Foil"
+    source.edition = "Negative"
     assert action not in engine.legal_actions(run)
-    source.edition = None
+    source.edition = edition
+    source.seal = seal
     assert action in engine.legal_actions(run)
 
     picked = engine.step(run, action)
@@ -395,6 +408,7 @@ def test_arcana_tower_converts_plain_card_and_preserves_it_through_play(prior_en
     assert picked.consumable_usage_counts == {"c_tower": 1}
     assert picked.rng_snapshot() == run.rng_snapshot()
     assert source.enhancement == prior_enhancement
+    picked = restore_headless_run_state(serialize_headless_run_state(picked))
     picked.draw_pile.clear()
     picked.public.phase = "DRAW_TO_HAND"
     picked.public.hands_remaining = 4
@@ -402,11 +416,14 @@ def test_arcana_tower_converts_plain_card_and_preserves_it_through_play(prior_en
     index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
     public = public_observation_state(dealt.public).hand[index]
     assert (public.rank, public.suit) == ("?", "?")
+    assert (public.edition, public.seal) == (edition, seal)
 
     result = apply_supported_ordinary_play(dealt, (index,))
 
-    assert result.public.score == 55
+    assert result.public.score == score
+    assert result.public.money == dealt.public.money + payout
     (stone,) = result.public.discard_pile
+    assert (stone.edition, stone.seal) == (edition, seal)
     assert stone.is_stone and (stone.rank, stone.suit) == ("9", "Spades")
     assert any(owned is stone for owned in result.public.owned_deck)
 

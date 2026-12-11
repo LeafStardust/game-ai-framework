@@ -643,12 +643,8 @@ def use_arcana_enhancement_exact(
         or target.permanent_bonus != 0 or target.debuffed or target.forced_selection
     ):
         raise HeadlessTransitionError("Arcana enhancement target variant is not exact")
-    if key == "c_tower" and (
-        target.edition is not None
-        or target.seal is not None
-        or not has_bounded_base_copy_order(order, run.removed_base_six_suits)
-    ):
-        raise HeadlessTransitionError("Tower requires an unedited, unsealed target in a supported deck")
+    if key == "c_tower" and not has_bounded_base_copy_order(order, run.removed_base_six_suits):
+        raise HeadlessTransitionError("Tower requires a supported physical deck")
     if key == "c_justice":
         original_count = BASE_DECK_CARD_COUNT - len(run.removed_base_six_suits)
         if (
