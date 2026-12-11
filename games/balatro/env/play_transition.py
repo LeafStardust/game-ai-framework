@@ -342,8 +342,12 @@ def _require_supported_context(run: HeadlessRunState) -> None:
         "The Head",
         "The Club",
     }
-    plant_without_jokers = blind_type == BlindType.BOSS and boss_name == "The Plant" and not state.jokers
-    if not (ordinary or supported_boss or plant_without_jokers):
+    plant_with_flat_mult = (
+        blind_type == BlindType.BOSS
+        and boss_name == "The Plant"
+        and all(type(joker) is FlatMultJoker for joker in state.jokers)
+    )
+    if not (ordinary or supported_boss or plant_with_flat_mult):
         raise HeadlessTransitionError(
             "R4 baseline Play does not yet support active Boss "
             f"{boss_name!r}"
