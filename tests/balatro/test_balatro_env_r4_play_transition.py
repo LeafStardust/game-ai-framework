@@ -567,6 +567,38 @@ def test_env_r4_scored_glass_retriggers_but_rolls_breakage_once(seed, breaks):
     assert not any(card.is_glass for card in result.public.deck)
 
 
+def test_env_r4_two_original_glass_shatters_keep_survivors_in_creation_order():
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = pristine_red_white_reset(23)
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.requirement = 200
+    run.public.hands_remaining = 4
+    dealt = deal_supported_round_start(run)
+    indices = tuple(i for i, card in enumerate(dealt.public.hand) if card.rank == "8")
+    assert len(indices) == 2
+    for index in indices:
+        dealt.public.hand[index].enhancement = "Glass"
+    removed = (("8", "Clubs"), ("8", "Hearts"))
+    survivors = [
+        _card_signature(card) for card in dealt.require_playing_card_order()
+        if _card_signature(card) not in removed
+    ]
+    expected_rng = dealt.copy()
+    assert all(expected_rng.rng.random("glass") < 0.25 for _ in indices)
+
+    result = apply_supported_ordinary_play(dealt, indices)
+
+    assert result.public.score == 208
+    assert result.removed_original_cards == removed
+    assert result.rng_snapshot() == expected_rng.rng_snapshot()
+    restored = restore_headless_run_state(serialize_headless_run_state(result))
+    assert [_card_signature(card) for card in restored.require_playing_card_order()] == survivors
+    cashed_out = cash_out_baseline_ordinary_blind(restored)
+    assert [_card_signature(card) for card in cashed_out.require_playing_card_order()] == survivors
+    assert {_card_signature(card) for card in cashed_out.draw_pile} == set(survivors)
+
+
 def test_env_r4_non_scoring_glass_preserves_card_and_break_stream():
     run = _dealt_glass_run(5)
     glass = next(i for i, card in enumerate(run.public.hand) if card.is_glass)
