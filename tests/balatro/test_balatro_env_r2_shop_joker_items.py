@@ -1746,7 +1746,7 @@ def test_env_r2_exact_vampire_materialization_acquires_and_sells():
         GeneratedShopJokerItem("j_vampire", 2, 7, "Foil", 9, False),
         GeneratedShopJokerItem("j_joker", 2, 2, None, 2, True),
         GeneratedShopJokerItem("j_joker", 1, 3, None, 3, True),
-        GeneratedShopJokerItem("j_joker", 1, 2, "Foil", 4, True),
+        GeneratedShopJokerItem("j_joker", 1, 2, "Negative", 7, True),
         GeneratedShopJokerItem("j_joker", 1, 2, None, 2, None),
         GeneratedShopJokerItem("j_droll", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_droll", 1, 5, None, 5, False),
