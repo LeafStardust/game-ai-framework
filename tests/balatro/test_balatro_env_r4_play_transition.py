@@ -274,6 +274,37 @@ def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone, 
     assert result.rng_snapshot() == dealt.rng_snapshot()
 
 
+@pytest.mark.parametrize(
+    ("edition", "seal", "score", "payout"),
+    [
+        ("Foil", None, 105, 0),
+        ("Holographic", None, 605, 0),
+        ("Polychrome", None, 82, 0),
+        (None, "Gold", 55, 3),
+        (None, "Red", 105, 0),
+    ],
+)
+def test_env_r4_stone_play_applies_visible_edition_or_scoring_seal(edition, seal, score, payout):
+    run = pristine_red_white_reset("TESTSEED")
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.hands_remaining = 4
+    stone = next(card for card in run.require_playing_card_order() if _card_signature(card) == ("K", "Hearts"))
+    stone.enhancement = "Stone"
+    stone.edition = edition
+    stone.seal = seal
+    dealt = deal_supported_round_start(run)
+    index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
+
+    result = apply_supported_ordinary_play(dealt, (index,))
+
+    assert result.public.score == score
+    assert result.public.money == dealt.public.money + payout
+    (played,) = result.discard_pile
+    assert (played.enhancement, played.edition, played.seal) == ("Stone", edition, seal)
+    assert any(card is played for card in result.require_playing_card_order())
+    assert result.rng_snapshot() == dealt.rng_snapshot()
+
+
 def test_env_r4_multiple_stones_do_not_pair_with_an_ordinary_matching_rank():
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"

@@ -198,6 +198,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Acquire a plain Stone in Standard Pack, restore a snapshot, and score it in the next blind (CI 48731917212).
   - [ ] Verify Arcana Tower acquisition in CI.
   - [ ] Verify in-progress Arcana snapshots after The Tower in CI.
+  - [ ] Verify scoring on owned Stone with Foil, Holographic, Polychrome, Gold Seal, and Red Seal in CI.
   - [ ] Verify remaining acquisition variants.
 - **Gold**
   - [ ] Held round-end payout and callback order.
