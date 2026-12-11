@@ -7,6 +7,7 @@ from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.pareidolia import PareidoliaJoker
+from games.balatro.jokers.splash import SplashJoker
 from games.balatro.state import BalatroState
 
 
@@ -136,6 +137,26 @@ def test_env_r4_plant_scores_a_stone_and_rejects_an_inexact_debuff(with_joker, s
     dealt.public.hand[index].debuffed = True
     with pytest.raises(HeadlessTransitionError, match="unowned card debuff"):
         apply_supported_ordinary_play(dealt, (index,))
+
+
+def test_env_r4_plant_splash_scores_stone_and_skips_a_debuffed_face():
+    run = _run()
+    baseline = start_supported_plant(run)
+    target = _identity(next(card for card in baseline.public.hand if not card.debuffed))
+    stone = next(card for card in run.require_playing_card_order() if _identity(card) == target)
+    stone.enhancement = "Stone"
+    joker = SplashJoker()
+    joker.center = "j_splash"
+    run.public.jokers = [joker]
+    dealt = start_supported_plant(run)
+    stone_index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
+    face_index = next(i for i, card in enumerate(dealt.public.hand) if card.debuffed)
+
+    result = apply_supported_ordinary_play(dealt, (face_index, stone_index))
+
+    assert result.public.score == 55
+    assert sum(card.is_stone for card in result.public.discard_pile) == 1
+    assert sum(card.debuffed for card in result.public.discard_pile) == 1
 
 
 def test_env_r2_plant_start_isolates_input_cards_and_rng():
