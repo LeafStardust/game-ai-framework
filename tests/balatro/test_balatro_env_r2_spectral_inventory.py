@@ -558,10 +558,11 @@ def test_pack_aura_rejects_edited_or_hidden_targets_without_rng():
     assert run.rng_snapshot() == before and not run.consumable_usage_counts
 
 
-def test_pack_cryptid_appends_two_owned_copies_and_returns_them_to_deck():
+@pytest.mark.parametrize("enhancement", ["Gold", "Stone"])
+def test_pack_cryptid_appends_two_owned_copies_and_returns_them_to_deck(enhancement):
     run = _targeted_spectral_pack("c_cryptid")
     source = run.public.hand[1]
-    source.enhancement, source.edition, source.seal = "Gold", "Foil", "Red"
+    source.enhancement, source.edition, source.seal = enhancement, "Foil", "Red"
     source.played_this_ante = True
     before = run.rng_snapshot()
 

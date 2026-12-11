@@ -257,7 +257,10 @@ def use_pack_cryptid_exact(
         raise HeadlessTransitionError("Cryptid copies exceed the exact deck or hand boundary")
     source = state.hand[target_index]
     if (
-        source.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        (
+            not source.is_stone
+            and source.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
+        )
         or source.edition not in EXACT_PLAYING_CARD_EDITIONS
         or source.seal not in EXACT_PLAYING_CARD_SEALS
         or source.permanent_bonus != 0 or source.forced_selection or source.debuffed
