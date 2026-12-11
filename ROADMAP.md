@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`21704d0f`.
+`a60d929a`.
 
 ## Objective
 
@@ -77,8 +77,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 21704d0f. GitHub Actions run 48716673813
-  logged 4,327 passed and 1,622 deselected.
+- Last verified implementation: a60d929a. GitHub Actions run 48718740423
+  logged 4,328 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -173,8 +173,9 @@ deselected). The tactical Joker batch widened single-Stone support
 Multiple-Stone Play, DNA copying, and Mail-In Rebate's all-Stone fallback
 passed CI run 48552465195 (4,325 passed and 1,622 deselected). Mixed-hand scoring also passed
 (CI 48616563475, 4,326 passed and 1,622 deselected). Cryptid preserves Stone through copy creation and pack cleanup
-(CI 48716673813, 4,327 passed and 1,622 deselected). Next verify that
-Immolate removes a seeded Stone from the permanent deck.
+(CI 48716673813, 4,327 passed and 1,622 deselected). Immolate removes a seeded Stone from the permanent deck
+(CI 48718740423, 4,328 passed and 1,622 deselected). Next verify replacing
+Stone with already supported Arcana enhancements.
 The Tower remains outside the Arcana choice mask. Enabling the conversion
 now could produce a deck that later loses Play legality when it reaches an
 unsupported Blind or acquires an incompatible Joker. Close the reachable

@@ -188,7 +188,8 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Two-Stone Play, DNA copy identity, and Mail-In Rebate's all-Stone fallback.
   - [x] Mixed-hand scoring ignores a Stone's underlying rank when checking for a Pair.
   - [x] Cryptid keeps Stone on both copies through pack cleanup.
-  - [ ] Verify destruction and remaining acquisition guards.
+  - [x] Immolate permanently removes a selected Stone.
+  - [ ] Verify replacement and remaining acquisition guards.
 - **Gold**
   - [ ] Held round-end payout and callback order.
 - **Lucky**
