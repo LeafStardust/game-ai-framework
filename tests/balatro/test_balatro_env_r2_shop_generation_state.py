@@ -191,3 +191,11 @@ def test_ppo_seeded_uncommon_offer_changes_when_the_last_stone_is_replaced():
     assert with_stone.resamples == 0
     assert without_stone.resamples == 2
     assert {"Joker2sho1_resample2", "Joker2sho1_resample3"} <= without_stone.run.rng.nodes.keys()
+
+def test_ppo_stone_joker_eligibility_requires_the_permanent_deck():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+
+    run = pristine_red_white_reset(2)
+    run.public.owned_deck = None
+    with pytest.raises(HeadlessTransitionError, match="eligibility requires the permanent deck"):
+        eligible_joker_keys_from_state(run, 2)
