@@ -118,7 +118,16 @@ def _public_deck_cards(cards: list) -> list:
             public.append(mask_stone_base_identity(clone))
         else:
             public.append(mask_stone_base_identity(card) if isinstance(card, BalatroCard) else card)
-    return sorted(public, key=lambda card: isinstance(card, BalatroCard) and card.is_stone)
+    # Stone slots in the internal deck can be ordered by concealed base values.
+    # Preserve other cards' order and sort Stones only by the visible fields.
+    return sorted(
+        public,
+        key=lambda card: (
+            card.edition or "", card.seal or "", card.debuffed, card.permanent_bonus,
+            card.forced_selection, card.facing_observed,
+            card.played_this_ante, card.played_this_ante_observed,
+        ) if isinstance(card, BalatroCard) and card.is_stone else (),
+    )
 
 
 def public_observation_state(state: BalatroState) -> BalatroState:

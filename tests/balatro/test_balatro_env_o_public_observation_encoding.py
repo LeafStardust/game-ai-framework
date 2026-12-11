@@ -159,10 +159,15 @@ def test_env_o_owned_stone_hides_base_identity_in_every_public_zone():
     assert _at(encoded, "hand.0.enhancement") > 0
 
     ordinary = BalatroCard("K", "Hearts")
-    frame.state.deck = [stone, ordinary]
-    other_order = frame.observation().deck
-    frame.state.deck = [ordinary, replace(stone, rank="A", suit="Diamonds")]
-    assert frame.observation().deck == other_order
+    red_stone = replace(stone, rank="K", suit="Hearts", seal="Red")
+    frame.state.deck = [stone, ordinary, red_stone]
+    public_order = frame.observation().deck
+    frame.state.deck = [
+        replace(red_stone, rank="2", suit="Clubs"),
+        ordinary,
+        replace(stone, rank="A", suit="Diamonds"),
+    ]
+    assert frame.observation().deck == public_order
 
 
 def test_env_o_tag_features_preserve_the_legacy_prefix():
