@@ -8,6 +8,7 @@ from games.balatro.env.blind_start import start_supported_static_suit_debuff_bos
 from games.balatro.env.deal import deal_supported_round_start, retain_original_suit_nominals
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.play_transition import apply_supported_ordinary_play
+from games.balatro.env.public_observation import public_observation_state
 from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
 from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
@@ -1788,6 +1789,10 @@ def test_env_r4_vampire_consumes_stone_and_keeps_it_in_scoring_cards():
     ace_idx = next(i for i, c in enumerate(dealt.public.hand) if _card_signature(c) == ("A", "Hearts"))
     stone_idx = next(i for i, c in enumerate(dealt.public.hand) if c.is_stone)
 
+    public_stone = public_observation_state(dealt.public).hand[stone_idx]
+    assert _card_signature(public_stone) == ("?", "?")
+    assert public_stone.is_stone
+
     result = apply_supported_ordinary_play(dealt, (ace_idx, stone_idx))
 
     # Vampire consumes Stone before scoring while keeping the card in scoring_hand:
@@ -1795,9 +1800,11 @@ def test_env_r4_vampire_consumes_stone_and_keeps_it_in_scoring_cards():
     assert result.public.score == 22
     assert result.public.jokers[0].x_mult == pytest.approx(1.1)
     assert all(card.enhancement is None for card in result.public.discard_pile)
+    revealed = public_observation_state(result.public).discard_pile[-1]
+    assert _card_signature(revealed) == ("4", "Clubs")
 
 
-def test_env_r4_single_stone_scores_with_blue_and_half_joker_and_keeps_dna_guarded():
+def test_env_r4_stone_scores_with_blue_and_half_and_can_be_copied_by_dna():
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
     run.public.hands_remaining = 4
