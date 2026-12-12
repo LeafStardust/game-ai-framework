@@ -307,6 +307,7 @@ def test_arcana_targeted_spectral_on_first_and_shifted_second_pick(index, center
 
 @pytest.mark.parametrize(("center", "enhancement"), [
     ("c_chariot", "Steel"), ("c_devil", "Gold"), ("c_justice", "Glass"),
+    ("c_lovers", "Wild"),
 ])
 @pytest.mark.parametrize("previous_enhancement", [None, "Stone"])
 def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
@@ -322,7 +323,7 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     run = draw_retained_spectral_pack_hand(run)
     run.public.phase = "TAROT_PACK"
     run.pack_return_phase = "BLIND_SELECT"
-    run.pack_choices = ["c_tower", "c_lovers", "c_moon", center]
+    run.pack_choices = ["c_tower", "c_star", "c_moon", center]
     run.pack_choices_remaining = 1
     engine = PackTransitionEngine()
     def pick(option, target):
@@ -350,6 +351,11 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
         append_playing_card_copy(run, run.public.hand[0])
         target = len(run.public.hand) - 1
     source = run.public.hand[target]
+    if center == "c_lovers":
+        source.enhancement = "Wild"
+        assert pick(3, target) not in engine.legal_actions(run)
+        with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
+            engine.step(run, pick(3, target))
     source.enhancement = previous_enhancement
     source.seal = "Gold"
     position = next(i for i, card in enumerate(run.require_playing_card_order()) if card is source)

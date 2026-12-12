@@ -61,7 +61,7 @@ from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
-from games.balatro.tarots import Chariot, Devil, Emperor, Fool, Hermit, HighPriestess, Judgement, Justice, Temperance, Tower, WheelOfFortune
+from games.balatro.tarots import Chariot, Devil, Emperor, Fool, Hermit, HighPriestess, Judgement, Justice, Lovers, Temperance, Tower, WheelOfFortune
 
 
 _PLANET_KEY_BY_NAME = {
@@ -654,6 +654,7 @@ ARCANA_ENHANCEMENT_TAROTS = {
     "c_chariot": Chariot,
     "c_devil": Devil,
     "c_justice": Justice,
+    "c_lovers": Lovers,
     "c_tower": Tower,
 }
 
@@ -668,6 +669,8 @@ def use_arcana_enhancement_exact(
         raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
     _require_pack_hand_target(run, target_index, "Arcana enhancement")
     target = run.public.hand[target_index]
+    if key == "c_lovers" and target.enhancement == "Wild":
+        raise HeadlessTransitionError("The Lovers requires a non-Wild target")
     order = run.require_playing_card_order()
     if (
         (
