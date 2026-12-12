@@ -163,6 +163,39 @@ See the [technical coverage](HEADLESS_MECHANICS_CHECKLIST.md#technical-coverage)
 
 ## Enhancements
 
+### Checks to plan before testing
+
+Use this list for every enhancement in Red Deck / White Stake. Mark a check
+as applicable, already covered by a named regression or CI run, or
+inapplicable with a reason. For each applicable gap, write down the starting
+state, action, and expected result before adding a test. The boxes farther
+down record verified coverage.
+
+| Area | Cases to check |
+| --- | --- |
+| Acquisition and targeting | Every source that can grant the enhancement in the audited scope. Check pack or held use, legal counts and target order, targetless and invalid actions, already-matching cards, ownership, and what the player can see. Check the source's availability in the normal episode path. |
+| Applying, replacing, and removing | Apply to a base card and replace an existing enhancement. Check what happens when another effect overwrites or removes it. Preserve the underlying rank, suit, physical identity, edition, seal, and permanent bonus unless the effect changes one of them. |
+| Hand detection and scoring | Scoring versus non-scoring played cards, held cards, and discarded cards. Check rank and suit matching, scoring order, Chips and Mult, always-scoring rules, debuffs, and repeated triggers where relevant. |
+| Joker, Boss, seal, and edition interactions | Check each distinct dependency such as rank, suit, face status, scoring membership, held effects, discard, destruction, or round-end triggers. Check combined modifiers where order matters. Reuse existing coverage for interactions owned by the same rule. |
+| RNG, removal, and money | Check exact RNG stream, draw count, and success/failure for random effects. Check retriggers, debuffs, and invalid actions that must consume no RNG. Where relevant, check money timing, destruction order, callbacks, and removal of the correct physical copy. |
+| Persistence and observation | Follow the card across pack close, draw, play or discard, blind completion, cash-out, next blind, and snapshot restore where relevant. Check physical versus public deck composition, ordering, hidden fields, and information available to the policy. |
+| Effect on later offers | Check first gain, last loss, duplicate suppression, and refill if eligibility depends on owning that enhancement. Check that unrelated pools and offers are unaffected. |
+
+### Cases specific to each enhancement
+
+| Enhancement | Checks beyond the shared list |
+| --- | --- |
+| Bonus | +30 Chips on each qualifying scored trigger. Cover retriggers, debuff, and replacement. |
+| Mult | +4 Mult on each qualifying scored trigger. Cover retriggers, debuff, replacement, and order relative to multiplication. |
+| Wild | Suit matching for Flush-family hands, suit-sensitive Jokers, and suit Bosses. Check debuffed fallback to base suit, overlapping suit matches, and what remains after removal. |
+| Glass | ?2 Mult when scored and the seeded shatter decision. Check retriggers, destruction callbacks, physical-copy identity, and the retained deck after both outcomes. |
+| Steel | ?1.5 Mult while held. Check Red Seal and Mime repeats, held-card order, debuff, and moving the card from held to played. |
+| Stone | +50 Chips and always-scoring membership. Check Stone-only and mixed hands, multiple Stones, rank/suit/face exclusions and exceptions, visible versus hidden base attributes, ordering, copying, destruction, base-face changes, and revealing the base face after replacement or removal. Check Stone-dependent Joker availability. |
+| Gold | $3 while held at round end. Check Red Seal and Mime repeats, payout timing relative to interest and other end-of-round effects, debuff, and played or discarded cards. |
+| Lucky | Separate seeded +20 Mult and $20 rolls. Check misses, each success, both successes, rerolls from retriggers, debuffs, Lucky Cat eligibility and growth, and Bull seeing money earned during scoring. |
+
+### Verified coverage
+
 These boxes track the remaining lifecycle audits. See the [technical coverage](HEADLESS_MECHANICS_CHECKLIST.md#technical-coverage) for effects already verified in isolation.
 
 - **Bonus**
