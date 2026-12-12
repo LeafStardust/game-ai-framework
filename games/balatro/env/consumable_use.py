@@ -62,7 +62,7 @@ from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
 from games.balatro.tarots import (
-    Chariot, Devil, Emperor, Empress, Fool, HangedMan, Hermit, Hierophant, HighPriestess,
+    Chariot, Death, Devil, Emperor, Empress, Fool, HangedMan, Hermit, Hierophant, HighPriestess,
     Judgement, Justice, Lovers, Magician, Moon, Star, Strength, Sun, Temperance, Tower,
     WheelOfFortune, World,
 )
@@ -655,6 +655,7 @@ def _require_judgement_slot(run: HeadlessRunState) -> None:
 
 
 _ARCANA_BASE_CONVERSION_TAROTS = {
+    "c_death": Death,
     "c_moon": Moon,
     "c_star": Star,
     "c_strength": Strength,
@@ -663,7 +664,9 @@ _ARCANA_BASE_CONVERSION_TAROTS = {
 }
 
 
-ARCANA_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_hanged_man", "c_heirophant", "c_magician", "c_strength"})
+ARCANA_TWO_TARGET_TAROTS = frozenset({
+    "c_death", "c_empress", "c_hanged_man", "c_heirophant", "c_magician", "c_strength",
+})
 
 
 ARCANA_TARGETED_TAROTS = {
@@ -719,6 +722,11 @@ def use_arcana_targeted_exact(
         or any(card.rank not in _OUIJA_RANKS or card.suit not in _SPECTRAL_CREATION_SUITS for card in targets)
     ):
         raise HeadlessTransitionError("Arcana base conversion target is not exact")
+
+    if key == "c_death" and any(
+        card.played_this_ante_observed is not True or card.played_this_ante is not False for card in targets
+    ):
+        raise HeadlessTransitionError("Death requires authoritative unplayed target history")
 
     if key == "c_hanged_man" and (
         any(card.enhancement == "Glass" for card in targets) or run.pillar_debuff_snapshot is not None

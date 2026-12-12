@@ -709,6 +709,70 @@ def test_arcana_strength_advances_both_targets_in_one_pick():
     assert action not in engine.legal_actions(run)
 
 
+def test_arcana_death_copies_right_card_onto_left_without_replacing_either_identity():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = pristine_red_white_reset(15)
+    order = run.require_playing_card_order()
+    run.draw_pile = order[1:-1] + [order[0], order[-1]]
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_death", "c_tower", "c_lovers", "c_hermit", "c_devil"]
+    run.pack_choices_remaining = 2
+    order = run.require_playing_card_order()
+    offsets = sorted(index for index, card in enumerate(run.public.hand) if card is order[0] or card is order[-1])
+    assert len(offsets) == 2
+    left, right = (run.public.hand[index] for index in offsets)
+    assert left.suit != right.suit
+    left.enhancement, left.edition, left.seal = "Steel", "Polychrome", "Blue"
+    right.enhancement, right.edition, right.seal = "Stone", "Foil", "Gold"
+    engine = PackTransitionEngine()
+    def pick(first, second=None):
+        payload = {"option_index": 0, "target_index": first}
+        if second is not None:
+            payload["second_target_index"] = second
+        return EnvAction.from_alias("CHOOSE_PACK_OPTION", payload)
+
+    action = pick(*offsets)
+    assert pick(offsets[0]) not in engine.legal_actions(run)
+    assert pick(*reversed(offsets)) not in engine.legal_actions(run)
+    right.played_this_ante = True
+    before = serialize_headless_run_state(run)
+    assert action not in engine.legal_actions(run)
+    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
+        engine.step(run, action)
+    assert serialize_headless_run_state(run) == before
+    right.played_this_ante = False
+
+    snapshot = serialize_headless_run_state(run)
+    result = engine.step(run, action)
+    replayed = engine.step(restore_headless_run_state(snapshot), action)
+    assert serialize_headless_run_state(result) == serialize_headless_run_state(replayed)
+    after = result.require_playing_card_order()
+    assert len(after) == len(order)
+    for original in (left, right):
+        position = next(i for i, card in enumerate(order) if card is original)
+        card = after[position]
+        assert card is result.public.hand[offsets[0] if original is left else offsets[1]]
+        assert (card.rank, card.suit, card.enhancement, card.edition, card.seal) == (
+            right.rank, right.suit, "Stone", "Foil", "Gold",
+        )
+        assert card.original_suit_nominal == {
+            "Diamonds": 0.001, "Clubs": 0.002, "Hearts": 0.003, "Spades": 0.004,
+        }[original.suit]
+    assert result.consumable_usage_counts == {"c_death": 1}
+    assert result.pack_choices_remaining == 1
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert serialize_headless_run_state(run) == snapshot
+
+    run.pack_return_phase = "SHOP"
+    assert action not in engine.legal_actions(run)
+
+
 @pytest.mark.parametrize("count", [1, 2])
 def test_arcana_hanged_man_removes_only_the_selected_physical_cards(count):
     from games.balatro.env.actions import EnvAction
