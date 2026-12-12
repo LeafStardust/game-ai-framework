@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from games.balatro.blinds.blind import BlindType
 from games.balatro.card import BalatroCard
 from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
@@ -23,7 +24,7 @@ from games.balatro.env.joker_removal import (
 )
 from games.balatro.env.deal import _card_original_suit_nominal, retain_original_suit_nominals
 from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_playing_card_copy
-from games.balatro.env.round_zones import require_retained_spectral_pack_zones
+from games.balatro.env.round_zones import require_exact_selecting_hand_zones, require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
 from games.balatro.env.shop_generation import edition_from_roll
 from games.balatro.env.shop_pricing import vanilla_card_cost, vanilla_card_sell_cost
@@ -194,6 +195,10 @@ def _require_pack_spectral_offer(
 
 def _require_pack_hand_target(run: HeadlessRunState, target_index: int, name: str) -> None:
     require_retained_spectral_pack_zones(run)
+    _require_visible_hand_target(run, target_index, name)
+
+
+def _require_visible_hand_target(run: HeadlessRunState, target_index: int, name: str) -> None:
     hand = run.public.hand
     if (
         type(target_index) is not int or not 0 <= target_index < len(hand)
@@ -686,6 +691,14 @@ ARCANA_TARGETED_TAROTS = {
 }
 
 
+def _is_exact_tarot_target(card: BalatroCard) -> bool:
+    return (
+        (card.is_stone or card.enhancement in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS)
+        and card.edition in EXACT_PLAYING_CARD_EDITIONS and card.seal in EXACT_PLAYING_CARD_SEALS
+        and card.permanent_bonus == 0 and not card.debuffed and not card.forced_selection
+    )
+
+
 def use_arcana_targeted_exact(
     run: HeadlessRunState, key: str, target_index: int, *,
     second_target_index: int | None = None, third_target_index: int | None = None,
@@ -717,12 +730,7 @@ def use_arcana_targeted_exact(
     ):
         raise HeadlessTransitionError("Arcana Tarot cannot affect the selected cards")
     order = run.require_playing_card_order()
-    if any(
-        (not card.is_stone and card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS)
-        or card.edition not in EXACT_PLAYING_CARD_EDITIONS or card.seal not in EXACT_PLAYING_CARD_SEALS
-        or card.permanent_bonus != 0 or card.debuffed or card.forced_selection
-        for card in targets
-    ):
+    if not all(_is_exact_tarot_target(card) for card in targets):
         raise HeadlessTransitionError("Arcana Tarot target variant is not exact")
     if key == "c_tower" and not has_bounded_base_copy_order(order, run.removed_original_cards):
         raise HeadlessTransitionError("Tower requires a supported physical deck")
@@ -780,6 +788,33 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
     next_run = _apply_tarot_effect(run.copy(), key, occupied=frozenset(run.pack_choices))
     _record_tarot_use(next_run, key)
     return next_run
+
+
+def use_held_targeted_tarot_exact(run: HeadlessRunState, index: int, target_index: int) -> HeadlessRunState:
+    """Apply held Lovers in an ordinary hand with authoritative card zones."""
+    item = _require_held_consumable(run, index)
+    state = run.public
+    if (
+        state.phase != "SELECTING_HAND" or state.deck_name != "RED" or state.stake_name != "WHITE"
+        or getattr(state.blind, "type", None) not in {BlindType.SMALL, BlindType.BIG}
+        or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
+        or (item.card_type, item.center_key) != ("Tarot", "c_lovers")
+        or type(run.generated_center_discovered("c_lovers")) is not bool
+    ):
+        raise HeadlessTransitionError("held targeted Tarot requires exact Lovers in an ordinary hand")
+    require_exact_selecting_hand_zones(run)
+    _require_visible_hand_target(run, target_index, "Held Lovers")
+    card = state.hand[target_index]
+    effect = Lovers()
+    if not _is_exact_tarot_target(card) or not effect.can_use(ConsumableContext(state=state, cards=[card])):
+        raise HeadlessTransitionError("Held Lovers target is not exact")
+
+    next_run = run.copy()
+    next_state = next_run.public
+    consumed = next_state.consumables.pop(index)
+    effect.use(ConsumableContext(state=next_state, cards=[next_state.hand[target_index]]))
+    _record_tarot_use(next_run, "c_lovers")
+    return _restore_consumed_center(next_run, consumed)
 
 
 def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:

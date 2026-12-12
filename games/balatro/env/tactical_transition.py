@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, BalatroAction
+from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, USE_CONSUMABLE, BalatroAction
 from games.balatro.blinds.blind import BlindType
 from games.balatro.env.boss_facing import (
     draw_fish_post_discard_cards,
@@ -30,6 +30,7 @@ from games.balatro.env.round_zones import (
 from games.balatro.env.tactical_evidence import (
     PublicTacticalTransitionEvidence,
     build_public_tactical_transition_evidence,
+    visible_consumable_index,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import (
@@ -393,6 +394,10 @@ def _apply_decided_tactical_action(
         return apply_supported_tactical_discard(run, indices)
     if action.name == PLAY_CARDS:
         return apply_supported_ordinary_play(run, indices)
+    if action.name == USE_CONSUMABLE and len(indices) == 1:
+        from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+
+        return use_held_targeted_tarot_exact(run, visible_consumable_index(observation, action), indices[0])
     raise HeadlessTransitionError(
         f"tactical decision engine returned unsupported action {action.name!r}"
     )

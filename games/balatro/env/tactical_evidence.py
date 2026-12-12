@@ -10,7 +10,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass
 
-from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, BalatroAction
+from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, USE_CONSUMABLE, BalatroAction
 from games.balatro.env.public_observation import public_observation_state
 from games.balatro.env.round_zones import normalize_visible_card_indices
 from games.balatro.env.transition import HeadlessTransitionError
@@ -33,15 +33,22 @@ class PublicTacticalTransitionEvidence:
     after: BalatroState
 
 
+def visible_consumable_index(observation: BalatroState, action: BalatroAction) -> int:
+    matches = [index for index, item in enumerate(observation.consumables) if item is action.target]
+    if len(matches) != 1:
+        raise HeadlessTransitionError("tactical consumable requires one item from its public observation")
+    return matches[0]
+
+
 def _selected_public_indices(
     observation: BalatroState,
     action: BalatroAction,
 ) -> tuple[int, ...]:
-    if action.name not in {PLAY_CARDS, DISCARD_CARDS}:
+    if action.name not in {PLAY_CARDS, DISCARD_CARDS, USE_CONSUMABLE}:
         raise HeadlessTransitionError(
             f"tactical evidence does not support action {action.name!r}"
         )
-    if action.target is not None:
+    if action.name != USE_CONSUMABLE and action.target is not None:
         raise HeadlessTransitionError(
             "tactical evidence does not own non-card action targets"
         )
@@ -94,11 +101,13 @@ def build_public_tactical_transition_evidence(
         raise TypeError("after_state must be BalatroState")
 
     indices = _selected_public_indices(before_observation, action)
+    consumable_index = visible_consumable_index(before_observation, action) if action.name == USE_CONSUMABLE else None
     before = _isolated_public_snapshot(before_observation)
     after = _isolated_public_snapshot(after_state)
     safe_action = BalatroAction(
         action.name,
         cards=[before.hand[index] for index in indices],
+        target=before.consumables[consumable_index] if consumable_index is not None else None,
     )
     return PublicTacticalTransitionEvidence(
         before=before,

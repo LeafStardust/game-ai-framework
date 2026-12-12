@@ -1,11 +1,13 @@
 from types import SimpleNamespace
 
-from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, BalatroAction
+import pytest
+
+from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, USE_CONSUMABLE, BalatroAction
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.deal import deal_supported_round_start
 from games.balatro.env.tactical_evidence import PublicTacticalTransitionEvidence
 from games.balatro.env.tactical_transition import apply_planned_tactical_step_with_evidence
-from games.balatro.env.transition import HeadlessRunState
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.state import BalatroState
 
 
@@ -50,6 +52,48 @@ def _card_signature(card):
         card.permanent_bonus,
         card.face_down,
     )
+
+
+def test_env_r4_tactical_held_lovers_consumes_once_and_records_public_target():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    run = pristine_red_white_reset("HELD-LOVERS")
+    run.public.phase = "DRAW_TO_HAND"
+    run = deal_supported_round_start(run)
+    lovers = GeneratedShopConsumableItem("Tarot", "c_lovers", 3, 3)
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (lovers,))
+    run.public.consumables.append(lovers)
+    source = run.public.hand[0]
+    source.enhancement, source.edition, source.seal = "Stone", "Foil", "Gold"
+    position = next(i for i, card in enumerate(run.require_playing_card_order()) if card is source)
+
+    def plan(state):
+        return SimpleNamespace(action=BalatroAction(
+            USE_CONSUMABLE, cards=[state.hand[0]], target=state.consumables[0],
+        ))
+
+    engine = SimpleNamespace(decide=plan)
+    source.face_down = True
+    with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+        apply_planned_tactical_step_with_evidence(run, engine)
+    assert run.public.consumables == [lovers] and not run.consumable_usage_counts
+    source.face_down = False
+
+    result, evidence = apply_planned_tactical_step_with_evidence(run, engine)
+    converted = result.public.hand[0]
+    assert converted is result.require_playing_card_order()[position]
+    assert (converted.rank, converted.suit) == (source.rank, source.suit)
+    assert (converted.enhancement, converted.edition, converted.seal) == ("Wild", "Foil", "Gold")
+    assert result.public.phase == "SELECTING_HAND" and not result.public.consumables
+    assert result.consumable_usage_counts == {"c_lovers": 1}
+    assert result.public.last_tarot_planet == "c_lovers"
+    assert any(record["key"] == "c_lovers" for record in result.public.consumable_generation_pools["Tarot"])
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert evidence.action.target is evidence.before.consumables[0]
+    assert evidence.action.cards[0] is evidence.before.hand[0]
+    assert evidence.after.hand[0].enhancement == "Wild"
 
 
 def test_env_r4_tactical_evidence_reuses_single_production_decision_and_stable_indices():
