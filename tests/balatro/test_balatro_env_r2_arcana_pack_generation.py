@@ -71,8 +71,14 @@ def test_arcana_picks_apply_hermit_and_temperance_without_held_inventory_changes
     run.public.jokers = [joker]
     engine = PackTransitionEngine()
     pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
-    assert tuple(action.alias for action in engine.legal_actions(run)) == (
-        "CHOOSE_PACK_OPTION", "CHOOSE_PACK_OPTION", "SKIP_PACK",
+    assert engine.legal_actions(run) == (
+        pick,
+        EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1}),
+        *(
+            EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 2, "target_index": index})
+            for index in range(len(run.public.hand))
+        ),
+        EnvAction.from_alias("SKIP_PACK"),
     )
 
     partial = engine.step(run, pick)
