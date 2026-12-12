@@ -156,7 +156,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.
   - [ ] Glass and dependent callbacks, and held use.
 - **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
-  - [ ] Convert the left card into the right card. Audit selection order and copied attributes.
+  - [x] Copy the right card onto the left in an open Arcana pack within the verified card-history and deck guards.
+  - [ ] Held use and remaining card-history variants.
 - **Temperance**. Current sell values, editions and accrued values, $50 cap, and no Jokers.
   - [x] Pay Joker sell value up to $50. Held and immediate Arcana use verified with exact sell values.
 - **The Devil**. Gold replacement, held end-round payout and interest order, and held use.
@@ -165,19 +166,23 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Tower**. Stone replacement, hidden face, modifier retention, pack entry and held use.
   - [ ] Apply Stone to one selected card. **Active.** Conversion from an open Mega Arcana Pack and snapshot coverage passed CI. Charm entry still needs exact pack variant authority. Held use remains guarded. Conversion on supported edited or sealed targets passed CI.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
-  - [x] Convert one eligible card to Diamonds in an open Arcana pack.
-  - [ ] Two- or three-card Arcana selection and held use.
+  - [x] Convert one or two eligible cards to Diamonds through public Arcana choices.
+  - [x] Apply three-card conversion atomically in the pack transition.
+  - [ ] Public three-card selection and held use.
 - **The Moon**. One to three targets, Clubs including same-suit picks, retained base order and held use.
-  - [x] Convert one eligible card to Clubs in an open Arcana pack.
-  - [ ] Two- or three-card Arcana selection and held use.
+  - [x] Convert one or two eligible cards to Clubs through public Arcana choices.
+  - [x] Apply three-card conversion atomically in the pack transition.
+  - [ ] Public three-card selection and held use.
 - **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
-  - [x] Convert one eligible card to Hearts in an open Arcana pack.
-  - [ ] Two- or three-card Arcana selection and held use.
+  - [x] Convert one or two eligible cards to Hearts through public Arcana choices.
+  - [x] Apply three-card conversion atomically in the pack transition.
+  - [ ] Public three-card selection and held use.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.
 - **The World**. One to three targets, Spades including same-suit picks, retained base order and held use.
-  - [x] Convert one eligible card to Spades in an open Arcana pack.
-  - [ ] Two- or three-card Arcana selection and held use.
+  - [x] Convert one or two eligible cards to Spades through public Arcana choices.
+  - [x] Apply three-card conversion atomically in the pack transition.
+  - [ ] Public three-card selection and held use.
 
 ## Spectrals
 
