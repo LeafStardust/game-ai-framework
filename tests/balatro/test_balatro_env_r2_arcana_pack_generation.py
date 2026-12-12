@@ -313,7 +313,7 @@ def test_arcana_targeted_spectral_on_first_and_shifted_second_pick(index, center
 
 @pytest.mark.parametrize(("center", "enhancement"), [
     ("c_chariot", "Steel"), ("c_devil", "Gold"), ("c_justice", "Glass"),
-    ("c_lovers", "Wild"),
+    ("c_lovers", "Wild"), ("c_empress", "Mult"), ("c_heirophant", "Bonus"),
 ])
 @pytest.mark.parametrize("previous_enhancement", [None, "Stone"])
 def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
@@ -357,13 +357,13 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
         append_playing_card_copy(run, run.public.hand[0])
         target = len(run.public.hand) - 1
     source = run.public.hand[target]
-    if center == "c_lovers":
+    if center in {"c_empress", "c_heirophant", "c_lovers"}:
         untargeted = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 3})
         assert untargeted not in engine.legal_actions(run)
         source.face_down = True
         assert pick(3, target) not in engine.legal_actions(run)
         source.face_down = False
-        source.enhancement = "Wild"
+        source.enhancement = enhancement
         assert pick(3, target) not in engine.legal_actions(run)
         with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
             engine.step(run, pick(3, target))

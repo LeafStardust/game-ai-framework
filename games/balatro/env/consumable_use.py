@@ -61,7 +61,10 @@ from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
-from games.balatro.tarots import Chariot, Devil, Emperor, Fool, Hermit, HighPriestess, Judgement, Justice, Lovers, Temperance, Tower, WheelOfFortune
+from games.balatro.tarots import (
+    Chariot, Devil, Emperor, Empress, Fool, Hermit, Hierophant, HighPriestess,
+    Judgement, Justice, Lovers, Temperance, Tower, WheelOfFortune,
+)
 
 
 _PLANET_KEY_BY_NAME = {
@@ -653,6 +656,8 @@ def _require_judgement_slot(run: HeadlessRunState) -> None:
 ARCANA_ENHANCEMENT_TAROTS = {
     "c_chariot": Chariot,
     "c_devil": Devil,
+    "c_empress": Empress,
+    "c_heirophant": Hierophant,
     "c_justice": Justice,
     "c_lovers": Lovers,
     "c_tower": Tower,
@@ -670,8 +675,10 @@ def use_arcana_enhancement_exact(
     _require_pack_hand_target(run, target_index, "Arcana enhancement")
     target = run.public.hand[target_index]
     effect = ARCANA_ENHANCEMENT_TAROTS[key]()
-    if key == "c_lovers" and not effect.can_use(ConsumableContext(state=run.public, cards=[target])):
-        raise HeadlessTransitionError("The Lovers requires a non-Wild target")
+    if key in {"c_empress", "c_heirophant", "c_lovers"} and not effect.can_use(
+        ConsumableContext(state=run.public, cards=[target])
+    ):
+        raise HeadlessTransitionError("Arcana Tarot cannot enhance the selected card")
     order = run.require_playing_card_order()
     if (
         (
