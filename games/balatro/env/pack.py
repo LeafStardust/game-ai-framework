@@ -378,7 +378,8 @@ def _choose_spectral(
 
 
 def _choose_mega_consumable(
-    run: HeadlessRunState, index: int, target_index: int | None, *, second_target_index: int | None = None,
+    run: HeadlessRunState, index: int, target_index: int | None, *,
+    second_target_index: int | None = None, third_target_index: int | None = None,
 ) -> HeadlessRunState:
     from games.balatro.env.consumable_use import (
         ARCANA_TARGETED_TAROTS, use_arcana_targeted_exact, use_arcana_tarot_exact, use_celestial_offer_exact,
@@ -389,10 +390,13 @@ def _choose_mega_consumable(
         raise HeadlessTransitionError("Mega consumable pack option index is out of range")
     center = run.pack_choices[index]
     if run.public.phase == "TAROT_PACK" and center in ARCANA_TARGETED_TAROTS:
-        result = use_arcana_targeted_exact(run, center, target_index, second_target_index=second_target_index)
+        result = use_arcana_targeted_exact(
+            run, center, target_index,
+            second_target_index=second_target_index, third_target_index=third_target_index,
+        )
         return _finish_pick(result, index)
-    if second_target_index is not None:
-        raise HeadlessTransitionError("Pack offer does not accept a second hand target")
+    if second_target_index is not None or third_target_index is not None:
+        raise HeadlessTransitionError("Pack offer does not accept multiple hand targets")
     if run.public.phase == "TAROT_PACK" and center in VANILLA_SPECTRAL_CENTER_ORDER:
         return _choose_spectral(run, index, target_index)
     if target_index is not None:
@@ -410,18 +414,22 @@ def validate_choose_pack_option_exact(
     target_index: int | None = None,
     *,
     second_target_index: int | None = None,
+    third_target_index: int | None = None,
 ) -> None:
     """Validate an exact pack choice and its optional visible hand targets."""
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
     state = run.public
-    if second_target_index is not None and state.phase != "TAROT_PACK":
-        raise HeadlessTransitionError("Pack phase does not accept a second hand target")
+    if (second_target_index is not None or third_target_index is not None) and state.phase != "TAROT_PACK":
+        raise HeadlessTransitionError("Pack phase does not accept multiple hand targets")
     if state.phase == "SPECTRAL_PACK":
         _choose_spectral(run, option_index, target_index)
         return
     if state.phase in {"PLANET_PACK", "TAROT_PACK"}:
-        _choose_mega_consumable(run, option_index, target_index, second_target_index=second_target_index)
+        _choose_mega_consumable(
+            run, option_index, target_index,
+            second_target_index=second_target_index, third_target_index=third_target_index,
+        )
         return
     if target_index is not None:
         raise HeadlessTransitionError("Pack phase does not accept a hand target")
@@ -503,10 +511,13 @@ def _validate_standard_pick(run: HeadlessRunState, index: int) -> None:
 
 def can_choose_pack_option_exact(
     run: HeadlessRunState, option_index: int, target_index: int | None = None,
-    *, second_target_index: int | None = None,
+    *, second_target_index: int | None = None, third_target_index: int | None = None,
 ) -> bool:
     try:
-        validate_choose_pack_option_exact(run, option_index, target_index, second_target_index=second_target_index)
+        validate_choose_pack_option_exact(
+            run, option_index, target_index,
+            second_target_index=second_target_index, third_target_index=third_target_index,
+        )
     except (TypeError, HeadlessTransitionError):
         return False
     return True
@@ -518,15 +529,19 @@ def choose_pack_option_exact(
     target_index: int | None = None,
     *,
     second_target_index: int | None = None,
+    third_target_index: int | None = None,
 ) -> HeadlessRunState:
-    if second_target_index is not None and (
+    if (second_target_index is not None or third_target_index is not None) and (
         not isinstance(run, HeadlessRunState) or run.public.phase != "TAROT_PACK"
     ):
-        raise HeadlessTransitionError("Pack phase does not accept a second hand target")
+        raise HeadlessTransitionError("Pack phase does not accept multiple hand targets")
     if isinstance(run, HeadlessRunState) and run.public.phase == "SPECTRAL_PACK":
         return _choose_spectral(run, option_index, target_index)
     if isinstance(run, HeadlessRunState) and run.public.phase in {"PLANET_PACK", "TAROT_PACK"}:
-        return _choose_mega_consumable(run, option_index, target_index, second_target_index=second_target_index)
+        return _choose_mega_consumable(
+            run, option_index, target_index,
+            second_target_index=second_target_index, third_target_index=third_target_index,
+        )
     validate_choose_pack_option_exact(run, option_index, target_index)
     next_run = run.copy()
     offered = next_run.pack_choices[option_index]

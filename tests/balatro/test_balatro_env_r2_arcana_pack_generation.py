@@ -626,16 +626,18 @@ def test_arcana_suit_tarot_preserves_card_identity_and_modifiers(center, suit, s
 @pytest.mark.parametrize(("center", "suit"), [
     ("c_moon", "Clubs"), ("c_star", "Diamonds"), ("c_sun", "Hearts"), ("c_world", "Spades"),
 ])
-def test_arcana_suit_tarot_can_select_two_cards_including_one_already_matching(center, suit):
+@pytest.mark.parametrize("count", [2, 3])
+def test_arcana_suit_tarot_can_select_multiple_cards_including_one_already_matching(center, suit, count):
     from games.balatro.env.actions import EnvAction
-    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.pack import PackTransitionEngine, can_choose_pack_option_exact, choose_pack_option_exact
     from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
     from games.balatro.env.serialization import serialize_headless_run_state
 
     run = pristine_red_white_reset(15)
     order = run.require_playing_card_order()
-    selected = [next(i for i, card in enumerate(order) if (card.suit == suit) == match)
-                for match in (False, True)]
+    matching = next(i for i, card in enumerate(order) if card.suit == suit)
+    different = [i for i, card in enumerate(order) if card.suit != suit]
+    selected = [matching, *different[:count - 1]]
     run.draw_pile = [card for i, card in enumerate(order) if i not in selected]
     run.draw_pile.extend(order[i] for i in selected)
     run = draw_retained_spectral_pack_hand(run)
@@ -645,22 +647,34 @@ def test_arcana_suit_tarot_can_select_two_cards_including_one_already_matching(c
     run.pack_choices_remaining = 1
     order = run.require_playing_card_order()
     hand_index = {id(card): i for i, card in enumerate(run.public.hand)}
-    first, second = sorted(hand_index[id(order[i])] for i in selected)
+    indices = sorted(hand_index[id(order[i])] for i in selected)
+    first, second = indices[:2]
+    extra = {"second_target_index": second}
+    if count == 3:
+        extra["third_target_index"] = indices[2]
     action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {
-        "option_index": 0, "target_index": first, "second_target_index": second,
+        "option_index": 0, "target_index": first, **extra,
     })
     engine = PackTransitionEngine()
-    run.public.hand[second].face_down = True
+    run.public.hand[indices[-1]].face_down = True
     before = serialize_headless_run_state(run)
-    assert action not in engine.legal_actions(run)
-    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
-        engine.step(run, action)
+    assert not can_choose_pack_option_exact(run, 0, first, **extra)
+    with pytest.raises(HeadlessTransitionError):
+        choose_pack_option_exact(run, 0, first, **extra)
     assert serialize_headless_run_state(run) == before
-    run.public.hand[second].face_down = False
+    run.public.hand[indices[-1]].face_down = False
 
     order[selected[0]].enhancement = "Stone"
     order[selected[1]].seal = "Blue"
-    result = engine.step(run, action)
+    if count == 2:
+        result = engine.step(run, action)
+    else:
+        assert action not in engine.legal_actions(run)
+        assert can_choose_pack_option_exact(run, 0, first, **extra)
+        assert not can_choose_pack_option_exact(run, 0, first, third_target_index=indices[2])
+        assert not can_choose_pack_option_exact(run, 0, first, second_target_index=second, third_target_index=second)
+        assert not can_choose_pack_option_exact(run, 1, first, **extra)
+        result = choose_pack_option_exact(run, 0, first, **extra)
     after = result.require_playing_card_order()
     assert [(card.rank, card.suit) for card in after] == [
         (card.rank, suit if i in selected else card.suit) for i, card in enumerate(order)

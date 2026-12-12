@@ -664,6 +664,9 @@ _ARCANA_BASE_CONVERSION_TAROTS = {
 }
 
 
+ARCANA_THREE_TARGET_TAROTS = frozenset({"c_moon", "c_star", "c_sun", "c_world"})
+
+
 ARCANA_TWO_TARGET_TAROTS = frozenset({
     *_ARCANA_BASE_CONVERSION_TAROTS, "c_empress", "c_hanged_man", "c_heirophant", "c_magician",
 })
@@ -684,7 +687,8 @@ ARCANA_TARGETED_TAROTS = {
 
 
 def use_arcana_targeted_exact(
-    run: HeadlessRunState, key: str, target_index: int, *, second_target_index: int | None = None,
+    run: HeadlessRunState, key: str, target_index: int, *,
+    second_target_index: int | None = None, third_target_index: int | None = None,
 ) -> HeadlessRunState:
     """Apply a verified targeted Tarot within the retained deck lifecycle."""
     if run.public.phase != "TAROT_PACK" or key not in ARCANA_TARGETED_TAROTS:
@@ -698,6 +702,14 @@ def use_arcana_targeted_exact(
         if key not in ARCANA_TWO_TARGET_TAROTS or second_target_index <= target_index:
             raise HeadlessTransitionError("Arcana Tarot requires distinct targets in hand order")
         indices = (target_index, second_target_index)
+    if third_target_index is not None:
+        _require_pack_hand_target(run, third_target_index, "Arcana Tarot")
+        if (
+            key not in ARCANA_THREE_TARGET_TAROTS or second_target_index is None
+            or third_target_index <= second_target_index
+        ):
+            raise HeadlessTransitionError("Arcana suit conversion requires three distinct targets in hand order")
+        indices += (third_target_index,)
     targets = [run.public.hand[index] for index in indices]
     effect = ARCANA_TARGETED_TAROTS[key]()
     if (key in ARCANA_TWO_TARGET_TAROTS or key == "c_lovers") and not effect.can_use(
