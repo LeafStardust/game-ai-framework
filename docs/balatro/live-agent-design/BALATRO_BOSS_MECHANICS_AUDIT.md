@@ -1,4 +1,4 @@
-# Balatro Boss Mechanics Authority Audit
+# Live Balatro Boss authority reference
 
 This is a mechanics ownership reference. The [roadmap](../../../ROADMAP.md) defines the current CI gate and held parity checks.
 

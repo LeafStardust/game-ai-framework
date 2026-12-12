@@ -2,7 +2,7 @@
 
 **Generated shop acquisition verified for 58 of 150 Jokers.**
 
-Red Deck / White Stake snapshot through `be2f431d`. Hallucination is the latest verified acquisition. Its [CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.
+The 58-item shop acquisition baseline is from `be2f431d` for Red Deck / White Stake. The [baseline CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.
 
 A checked acquisition box covers the indicated source and variant. An open effect box means the full set of checks listed for that Joker still needs verification, even if some individual cases already have evidence. Training and promotion follow the [roadmap](../../../ROADMAP.md).
 

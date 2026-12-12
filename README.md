@@ -51,13 +51,7 @@ Exact development and CI procedures, source pins, fail-closed rules, live-valida
 
 ## Balatro
 
-Strategy references:
-
-- [Balatro documentation index](docs/balatro/README.md)
-- [Strategy contributions](docs/balatro/strategy-books/BALATRO_STRATEGY_CONTRIBUTIONS.md)
-- [Strategy catalogue](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md)
-- [Relationships and motifs](docs/balatro/live-agent-design/BALATRO_RELATIONSHIPS_MOTIFS.md)
-- [Runtime policy authority](docs/balatro/live-agent-design/RUNTIME_POLICY_AUTHORITY.md)
+The [Balatro development docs](docs/balatro/README.md) link to mechanics progress, strategy references, and runtime design.
 
 Install Python dependencies:
 

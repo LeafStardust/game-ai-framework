@@ -1,9 +1,9 @@
 # Headless Boss mechanics checklist
 
-[Mechanics progress](HEADLESS_MECHANICS_CHECKLIST.md) ? [Live-agent Boss audit](../live-agent-design/BALATRO_BOSS_MECHANICS_AUDIT.md)
+[Back to mechanics coverage](HEADLESS_MECHANICS_CHECKLIST.md)
 
-This tracks Red Deck / White Stake. Checked boxes mark specific Stone
-interactions verified in CI. Each Boss stays open for a full lifecycle audit,
+This checklist tracks Red Deck / White Stake. Checked subentries record
+specific CI evidence. Each Boss's main checkbox covers the full lifecycle,
 including entry from a legal pool, score requirement and active state,
 Play and Discard legality, defeat or loss, disable and cleanup, and
 cash-out or next-blind restore. For every Boss, resolve its specific

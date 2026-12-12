@@ -9,18 +9,19 @@ correct outcome. Other decks and higher stakes are on hold. Training stays pause
 See the [roadmap](../../../ROADMAP.md#exact-active-task) for the active task and
 verified implementation checkpoint.
 
-See the [section order](../../../ROADMAP.md#mechanics-progression) for what comes after Enhancements.
+See the [development order](../../../ROADMAP.md#mechanics-progression) for the sequence of audits.
 
 ## Detailed checklists
 
 | Area | Progress at a glance | Open the list |
 | --- | --- | --- |
 | Jokers | 58 of 150 have verified generated shop acquisition for supported variants. Effects, callbacks, and interactions have their own coverage. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
-| Tarot | Several immediate Arcana effects are verified. Multi-card and held effects still need audits. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
+| Tarot | Paid entry from ordinary shops and several immediate uses are verified. Multi-card and held audits remain open. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
 | Spectrals | All 18 have guarded immediate effects. Held use and additional variants remain open. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
 | Planets and poker hands | Immediate Mega Celestial picks are verified. Secret-hand and other interactions still need audits. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
 | Card modifiers | Individual effects have evidence. Interactions across scoring, targeting, copying, and removal still need coverage. | [Seals](HEADLESS_CARD_CHECKLIST.md#seals), [Enhancements](HEADLESS_CARD_CHECKLIST.md#enhancements), [Editions](HEADLESS_CARD_CHECKLIST.md#editions) |
-| Run systems | Includes packs, Tags, Vouchers, economy, Bosses, progression, and the agent interface. | [Run systems checklist](HEADLESS_SYSTEMS_CHECKLIST.md), [Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md), [Boss checklist](HEADLESS_BOSS_CHECKLIST.md), [Boss audit](../live-agent-design/BALATRO_BOSS_MECHANICS_AUDIT.md) |
+| Boss Blinds | Per-Boss checks for entry, play, discard, disable, and cleanup. | [Headless Boss checklist](HEADLESS_BOSS_CHECKLIST.md) |
+| Run systems | Packs, Tags, Vouchers, economy, progression, and the agent interface. | [Run systems checklist](HEADLESS_SYSTEMS_CHECKLIST.md) |
 | Future decks and stakes | Includes deck-specific rules and Eternal, Perishable, and Rental Jokers. | [On-hold checklist](HEADLESS_SYSTEMS_CHECKLIST.md#future-deck-and-stake-coverage-on-hold) |
 
 ## How to read progress
@@ -57,31 +58,19 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 ### Consumables
 
-**Implemented.** [Generation](../../../games/balatro/env/consumable_generation.py) and shop acquisition own admitted pools. [Strategic use](../../../games/balatro/env/consumable_use.py) supports guarded held Planets, The Hermit, Temperance, The Fool, The Emperor, The High Priestess, Judgement, and Wraith.
+**Implemented.** [Generation](../../../games/balatro/env/consumable_generation.py) and shop acquisition own admitted pools. [Strategic use](../../../games/balatro/env/consumable_use.py) supports guarded held Planets, The Hermit, Temperance, The Fool, The Emperor, The High Priestess, Judgement, Wheel of Fortune, and Wraith.
 
 **Boundaries and evidence.** Other Tarot and Spectral use and targeting remain outside that action boundary. Generation or purchase does not verify use.
 
 ### Packs
 
-**Implemented.** [Pack transitions](../../../games/balatro/env/pack.py) own paid ordinary Buffoon and free Mega Buffoon Tag entry, admitted picks, and the guarded skip path. Mega Buffoon offers expose four Jokers and two picks. [Mega Standard generation](../../../games/balatro/env/standard_pack_generation.py) produces five exact seeded playing-card offers. Observation v12 exposes all five in order, and action v3 supports the fifth pick index. [Normal Spectral generation](../../../games/balatro/env/spectral_inventory.py) produces two ordered seeded offers for Ethereal.
+[Pack transitions](../../../games/balatro/env/pack.py) own entry, legal picks, skip, and return. The run-system checklist tracks [remaining pack work](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs). The card checklist tracks [Tarot](HEADLESS_CARD_CHECKLIST.md#tarot), [Spectral](HEADLESS_CARD_CHECKLIST.md#spectrals), and [Planet](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) effects.
 
-**Boundaries and evidence.** Standard Tag opens a free Mega Standard Pack and admits Base, Gold, Bonus, Mult, Steel, Wild, and Lucky picks with no edition, Foil, Holographic, or Polychrome and with no seal or any of the four verified seals. Added Glass cards have verified scoring and permanent removal on a seeded break. Stone scoring order is verified in isolation. Stone acquisition still requires exact rank comparison and card lifecycle coverage. Other Standard modifiers, non-Standard/non-Buffoon pack transitions, Joker editions, and resource-mutating Buffoon acquisitions remain outside the admitted transition surface.
-
-Ethereal's [temporary hand draw and return](../../../games/balatro/env/round_zones.py) are verified for the retained pre-blind physical deck. Observation v13 exposes the hand and both ordered Spectral offers, including the Soul and Black Hole.
-
-Immediate Black Hole, Wraith, and The Soul effects are verified in isolation. The Soul admits unedited Triboulet. Talisman, Deja Vu, Trance, and Medium apply or replace seals on the temporary hand. Aura applies a seeded edition to one visible editionless card. Cryptid adds two permanent copies within its supported card and callback boundary. Immolate destroys up to five seeded hand cards and adds $20 within its guarded destruction boundary. Familiar, Grim, and Incantation replace a seeded hand card with enhanced cards in exact creation order. Sigil and Ouija convert the temporary hand while preserving original suit and creation order. Ouija reduces hand size.
-
-Ectoplasm adds Negative to a seeded editionless Joker and escalates the hand-size penalty within supported capacity. Hex applies seeded Polychrome and removes other non-Eternal Jokers within the verified removal boundary.
-
-Ankh copies supported unedited Jokers and uses the same destruction boundary. [Mega Celestial generation](../../../games/balatro/env/celestial_pack_generation.py) has five seeded offers with Telescope, suppression, and Black Hole. Observation v14 exposes both Mega Celestial pick states, including Black Hole.
-
-Immediate Planet and Black Hole picks are verified through the pack engine. [Mega Arcana generation](../../../games/balatro/env/arcana_pack_generation.py) produces five seeded offers with held-card suppression, The Soul, and Omen Globe. Observation v15 exposes their ordered offers and both pick states.
-
-Immediate Hermit, Temperance, Fool, Emperor, High Priestess, Judgement, The Soul, and supported targeted and untargeted Omen Globe picks are verified in the pack engine.
-
-The Meteor center resolver accepts authoritative variant results. Headless entry remains guarded because the global draw is unavailable.
-
-Guarded Ethereal entry, skip, and supported untargeted and single-card targeted picks are available. Action v4 exposes the offer and visible hand indices. Owned-Joker snapshots remain unavailable.
+- **Buffoon.** Ordinary paid packs and the free Mega Buffoon Tag use the supported Joker acquisition and capacity rules.
+- **Standard.** The free Mega Standard Tag produces five seeded offers. Supported modifiers and their downstream coverage are tracked under [seals, enhancements, and editions](HEADLESS_CARD_CHECKLIST.md#seals).
+- **Spectral.** Ethereal opens a Normal Spectral Pack with a [temporary hand](../../../games/balatro/env/round_zones.py). Individual effects retain their card, Joker, and callback guards.
+- **Celestial.** [Mega Celestial generation](../../../games/balatro/env/celestial_pack_generation.py) and immediate Planet and Black Hole picks are verified in the pack engine. Meteor requires an authoritative variant result.
+- **Arcana.** Normal, Jumbo, and Mega packs can be bought from ordinary shops with exact offers and temporary-hand return. [Generation](../../../games/balatro/env/arcana_pack_generation.py) covers held-card suppression, The Soul, and Omen Globe within its supported inputs. Picks that would leave an unsupported next-blind deck stay guarded in paid packs. Charm requires an authoritative variant result.
 
 ### Vouchers
 
@@ -120,4 +109,5 @@ The agent's [action contract](../../../games/balatro/env_contract.py) and
 independent gates. A mechanic can be represented in game state while still
 having no legal agent action. Treat rows without item-level evidence as open.
 
-Mega Arcana supports The Chariot and The Devil on admitted targets and Justice on added cards. The Tower's first Arcana acquisition slice is pending CI. Baron and Shoot the Moon ignore the underlying rank of held Stone cards, including retriggers. The Mark and The Plant share Stone-aware face detection, and audited rank-sensitive Jokers use effective rank.
+See the card entries for verified targeted Tarot effects and the
+[roadmap](../../../ROADMAP.md#exact-active-task) for the current action audit.
