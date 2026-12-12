@@ -226,6 +226,17 @@ def _open_buffoon(
     return next_run
 
 
+def generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
+    if phase == "SPECTRAL_PACK":
+        return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
+    if phase in {"STANDARD_PACK", "TAROT_PACK"}:
+        return origin == "BLIND_SELECT" and (picks, size) in {(2, 5), (1, 4)}
+    return phase == "BUFFOON_PACK" and (
+        (origin == "SHOP" and (picks, size) == (1, 2))
+        or (origin == "BLIND_SELECT" and (picks, size) in {(2, 4), (1, 3)})
+    )
+
+
 def validate_skip_pack_exact(run: HeadlessRunState) -> None:
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")

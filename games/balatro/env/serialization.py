@@ -14,7 +14,7 @@ from games.balatro.card import BalatroCard
 from games.balatro.env.blind_progression import BlindProgressionState
 from games.balatro.env.boss_selection import BossSelectionState
 from games.balatro.env.joker_order import JokerOrderState
-from games.balatro.env.pack import validate_skip_pack_exact
+from games.balatro.env.pack import generated_pack_shape_is_exact, validate_skip_pack_exact
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_items import (
@@ -369,17 +369,6 @@ def _restore_owned_joker_order(state: BalatroState, payload: Any) -> JokerOrderS
     return JokerOrderState(*orders)
 
 
-def _generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
-    if phase == "SPECTRAL_PACK":
-        return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
-    if phase in {"STANDARD_PACK", "TAROT_PACK"}:
-        return origin == "BLIND_SELECT" and (picks, size) in {(2, 5), (1, 4)}
-    return phase == "BUFFOON_PACK" and (
-        (origin == "SHOP" and (picks, size) == (1, 2))
-        or (origin == "BLIND_SELECT" and (picks, size) in {(2, 4), (1, 3)})
-    )
-
-
 def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
@@ -391,7 +380,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     consumable_pack = spectral_pack or tarot_pack
     item_type = BalatroCard if standard_pack else str if consumable_pack else GeneratedShopJokerItem
     if (run.pack_choices or consumable_pack) and (
-        not _generated_pack_shape_is_exact(
+        not generated_pack_shape_is_exact(
             run.public.phase, run.pack_return_phase, run.pack_choices_remaining,
             len(run.pack_choices),
         )
@@ -611,7 +600,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     pack_payload = private.get("pack_choices", [])
     if "pack_choices" in private and (
         not isinstance(pack_payload, list)
-        or not _generated_pack_shape_is_exact(
+        or not generated_pack_shape_is_exact(
             state.phase, private["pack_return_phase"], private["pack_choices_remaining"],
             len(pack_payload),
         )

@@ -164,19 +164,19 @@ def _record_consumable_use(run: HeadlessRunState, key: str, category: str) -> No
 def _require_pack_spectral_offer(
     run: HeadlessRunState, option_index: int, key: str, name: str,
 ) -> None:
+    from games.balatro.env.pack import generated_pack_shape_is_exact
+
     state = run.public
-    shape = (len(run.pack_choices), run.pack_choices_remaining)
+    centers = VANILLA_SPECTRAL_CENTER_ORDER
     if state.phase == "TAROT_PACK":
-        valid_shape = shape in {(5, 2), (4, 1)}
-        centers = (*VANILLA_TAROT_CENTER_ORDER, *VANILLA_SPECTRAL_CENTER_ORDER)
-    else:
-        valid_shape = (
-            state.phase == "SPECTRAL_PACK" and shape == (2, 1)
-            and run.pack_choices[0] != run.pack_choices[1]
-        )
-        centers = VANILLA_SPECTRAL_CENTER_ORDER
+        centers = (*VANILLA_TAROT_CENTER_ORDER, *centers)
     if (
-        not valid_shape or run.pack_return_phase != "BLIND_SELECT" or state.shop_active
+        state.phase not in {"TAROT_PACK", "SPECTRAL_PACK"}
+        or not generated_pack_shape_is_exact(
+            state.phase, run.pack_return_phase, run.pack_choices_remaining, len(run.pack_choices),
+        )
+        or (state.phase == "SPECTRAL_PACK" and run.pack_choices[0] == run.pack_choices[1])
+        or state.shop_active
         or state.deck_name != "RED" or state.stake_name != "WHITE" or run.played_pile
         or any(center not in centers for center in run.pack_choices)
         or type(option_index) is not int or not 0 <= option_index < len(run.pack_choices)
