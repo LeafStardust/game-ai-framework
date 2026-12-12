@@ -4,7 +4,7 @@ from collections import Counter
 from dataclasses import replace
 
 from games.balatro.aces_dna_hand_policy import _dna_aces_fit
-from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS
+from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, USE_CONSUMABLE
 from games.balatro.bonds.evaluation import evaluate_bond_structure
 from games.balatro.bonds.model import BondRank, BondRealization
 from games.balatro.burnt_bond_execution_policy import _burnt_strategy_fit
@@ -335,6 +335,12 @@ class StrategyAwareLiveHandActionPolicy(BuildAwareLiveHandActionPolicy):
                         *baseline.rationale,
                     ),
                 )
+
+            if (
+                baseline.action.name == USE_CONSUMABLE and baseline.selected_plan.exact
+                and baseline.selected_plan.value.clear_probability >= 1.0 - self.EPSILON
+            ):
+                return baseline
 
             pace_plays = tuple(
                 plan

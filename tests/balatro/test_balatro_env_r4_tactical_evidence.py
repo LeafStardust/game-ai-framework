@@ -96,6 +96,33 @@ def test_env_r4_tactical_held_lovers_consumes_once_and_records_public_target():
     assert evidence.after.hand[0].enhancement == "Wild"
 
 
+def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    run = pristine_red_white_reset(0)
+    run.public.phase = "DRAW_TO_HAND"
+    run = deal_supported_round_start(run)
+    run.public.blind.requirement = 200
+    run.public.hands_remaining = 1
+    run.public.discards_remaining = 0
+    lovers = GeneratedShopConsumableItem("Tarot", "c_lovers", 3, 3)
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (lovers,))
+    run.public.consumables.append(lovers)
+    engine = make_ppo_tactical_decision_engine()
+
+    converted, evidence = apply_planned_tactical_step_with_evidence(run, engine)
+    assert evidence.action.name == USE_CONSUMABLE
+    assert converted.consumable_usage_counts == {"c_lovers": 1}
+    assert run.public.consumables == [lovers]
+    assert converted.public.hands_remaining == 1
+    result, evidence = apply_planned_tactical_step_with_evidence(converted, engine)
+    assert evidence.action.name == PLAY_CARDS
+    assert result.public.phase == "ROUND_EVAL"
+
+
 def test_env_r4_tactical_evidence_reuses_single_production_decision_and_stable_indices():
     run = _dealt_run(seed="R4-EVIDENCE-DISCARD")
     engine = _CountingDecisionEngine(DISCARD_CARDS, (3, 1))

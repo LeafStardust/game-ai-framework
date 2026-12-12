@@ -817,6 +817,25 @@ def use_held_targeted_tarot_exact(run: HeadlessRunState, index: int, target_inde
     return _restore_consumed_center(next_run, consumed)
 
 
+def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> None:
+    """Materialize held Lovers for the existing planner only when its candidates are exact."""
+    for index, item in enumerate(run.public.consumables):
+        if type(item) is not GeneratedShopConsumableItem or (item.card_type, item.center_key) != ("Tarot", "c_lovers"):
+            continue
+        effect = Lovers()
+        candidates = [i for i, card in enumerate(observation.hand) if card.enhancement != "Wild"]
+        if not candidates or any(observation.hand[i].is_stone for i in candidates):
+            continue
+        try:
+            for target in candidates:
+                use_held_targeted_tarot_exact(run, index, target)
+        except HeadlessTransitionError:
+            continue
+        effect.price = item.price
+        effect.discovered = item.discovered
+        observation.consumables[index] = effect
+
+
 def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
     held = _require_held_consumable(run, index)
     if type(held) is GeneratedHeldSpectral:

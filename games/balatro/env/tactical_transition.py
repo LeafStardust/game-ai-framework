@@ -374,7 +374,10 @@ def _planned_tactical_decision(run: HeadlessRunState, decision_engine):
     if not callable(decide_method):
         raise TypeError("decision_engine must provide decide(state)")
 
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy
+
     observation = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, observation)
     decision = decide_method(observation)
     action = getattr(decision, "action", None)
     if not isinstance(action, BalatroAction):
