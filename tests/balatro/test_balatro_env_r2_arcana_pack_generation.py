@@ -381,6 +381,61 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     assert result.consumable_usage_counts == {center: 1}
     assert result.rng_snapshot() == run.rng_snapshot()
 
+@pytest.mark.parametrize(("center", "suit"), [
+    ("c_moon", "Clubs"), ("c_star", "Diamonds"),
+    ("c_sun", "Hearts"), ("c_world", "Spades"),
+])
+@pytest.mark.parametrize("same_suit", [False, True])
+def test_arcana_suit_tarot_preserves_card_identity_and_modifiers(center, suit, same_suit):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = pristine_red_white_reset(15)
+    order = run.require_playing_card_order()
+    position, source = next(
+        (index, card) for index, card in enumerate(order)
+        if (card.suit == suit) == same_suit
+    )
+    run.draw_pile = [card for index, card in enumerate(order) if index != position] + [source]
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = [center, "c_tower", "c_devil", "c_justice", "c_lovers"]
+    run.pack_choices_remaining = 2
+    source = run.require_playing_card_order()[position]
+    target = next(index for index, card in enumerate(run.public.hand) if card is source)
+    source.enhancement, source.edition, source.seal = "Bonus", "Foil", "Gold"
+    original = (source.rank, source.suit)
+    engine = PackTransitionEngine()
+    action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": target})
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0}) not in engine.legal_actions(run)
+    source.face_down = True
+    assert action not in engine.legal_actions(run)
+    source.face_down = False
+
+    partial = engine.step(run, action)
+    converted = partial.require_playing_card_order()[position]
+    assert converted is partial.public.hand[target]
+    assert (converted.rank, converted.suit) == (original[0], suit)
+    assert (converted.enhancement, converted.edition, converted.seal) == ("Bonus", "Foil", "Gold")
+    assert converted.original_suit_nominal == {
+        "Diamonds": 0.01, "Clubs": 0.02, "Hearts": 0.03, "Spades": 0.04,
+    }[original[1]]
+    assert public_observation_state(partial.public).hand[target].suit == suit
+    assert (source.rank, source.suit) == original
+    assert partial.consumable_usage_counts == {center: 1}
+
+    restored = restore_headless_run_state(serialize_headless_run_state(partial))
+    closed = engine.step(restored, EnvAction.from_alias("SKIP_PACK"))
+    retained = closed.require_playing_card_order()[position]
+    assert (retained.rank, retained.suit) == (original[0], suit)
+    assert any(card is retained for card in closed.draw_pile)
+    assert closed.rng_snapshot() == run.rng_snapshot()
+
+
 @pytest.mark.parametrize(
     ("prior_enhancement", "edition", "seal", "score", "payout"),
     [

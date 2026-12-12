@@ -63,7 +63,8 @@ from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
 from games.balatro.tarots import (
     Chariot, Devil, Emperor, Empress, Fool, Hermit, Hierophant, HighPriestess,
-    Judgement, Justice, Lovers, Magician, Temperance, Tower, WheelOfFortune,
+    Judgement, Justice, Lovers, Magician, Moon, Star, Sun, Temperance, Tower,
+    WheelOfFortune, World,
 )
 
 
@@ -653,7 +654,16 @@ def _require_judgement_slot(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("Judgement requires a vacant Joker slot")
 
 
-ARCANA_ENHANCEMENT_TAROTS = {
+_ARCANA_SUIT_TAROTS = {
+    "c_moon": Moon,
+    "c_star": Star,
+    "c_sun": Sun,
+    "c_world": World,
+}
+
+
+ARCANA_SINGLE_TARGET_TAROTS = {
+    **_ARCANA_SUIT_TAROTS,
     "c_chariot": Chariot,
     "c_devil": Devil,
     "c_empress": Empress,
@@ -665,17 +675,17 @@ ARCANA_ENHANCEMENT_TAROTS = {
 }
 
 
-def use_arcana_enhancement_exact(
+def use_arcana_single_target_exact(
     run: HeadlessRunState, key: str, target_index: int,
 ) -> HeadlessRunState:
-    """Apply a verified one-card enhancement within the retained deck lifecycle."""
-    if run.public.phase != "TAROT_PACK" or key not in ARCANA_ENHANCEMENT_TAROTS:
+    """Apply a verified one-card Tarot within the retained deck lifecycle."""
+    if run.public.phase != "TAROT_PACK" or key not in ARCANA_SINGLE_TARGET_TAROTS:
         raise HeadlessTransitionError("Arcana enhancement is outside the exact boundary")
     if run.consumable_usage_observed is not True or type(run.generated_center_discovered(key)) is not bool:
         raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
-    _require_pack_hand_target(run, target_index, "Arcana enhancement")
+    _require_pack_hand_target(run, target_index, "Arcana Tarot")
     target = run.public.hand[target_index]
-    effect = ARCANA_ENHANCEMENT_TAROTS[key]()
+    effect = ARCANA_SINGLE_TARGET_TAROTS[key]()
     if key in {"c_empress", "c_heirophant", "c_lovers", "c_magician"} and not effect.can_use(
         ConsumableContext(state=run.public, cards=[target])
     ):
@@ -695,8 +705,17 @@ def use_arcana_enhancement_exact(
     if key == "c_justice" and not has_bounded_base_copy_order(order, run.removed_original_cards):
         raise HeadlessTransitionError("Justice requires a supported physical deck")
 
+    if key in _ARCANA_SUIT_TAROTS and (
+        target.rank not in _OUIJA_RANKS or target.suit not in _SPECTRAL_CREATION_SUITS
+        or run.pillar_debuff_snapshot is not None
+    ):
+        raise HeadlessTransitionError("Arcana suit conversion target is not exact")
+
     next_run = run.copy()
     state = next_run.public
+    if key in _ARCANA_SUIT_TAROTS:
+        retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
+        next_run.removed_original_cards = ()
     effect.use(ConsumableContext(state=state, cards=[state.hand[target_index]]))
     _record_tarot_use(next_run, key)
     return next_run
