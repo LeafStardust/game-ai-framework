@@ -10,6 +10,7 @@ purchased pack from a Tag-opened pack.
 from __future__ import annotations
 
 from dataclasses import replace
+from itertools import combinations
 
 from games.balatro.card import BalatroCard
 from games.balatro.blinds.blind import BlindType
@@ -407,16 +408,20 @@ def validate_choose_pack_option_exact(
     run: HeadlessRunState,
     option_index: int,
     target_index: int | None = None,
+    *,
+    second_target_index: int | None = None,
 ) -> None:
-    """Validate an exact pack choice and its optional visible hand target."""
+    """Validate an exact pack choice and its optional visible hand targets."""
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
     state = run.public
+    if second_target_index is not None and state.phase != "TAROT_PACK":
+        raise HeadlessTransitionError("Pack phase does not accept a second hand target")
     if state.phase == "SPECTRAL_PACK":
         _choose_spectral(run, option_index, target_index)
         return
     if state.phase in {"PLANET_PACK", "TAROT_PACK"}:
-        _choose_mega_consumable(run, option_index, target_index)
+        _choose_mega_consumable(run, option_index, target_index, second_target_index=second_target_index)
         return
     if target_index is not None:
         raise HeadlessTransitionError("Pack phase does not accept a hand target")
@@ -498,9 +503,10 @@ def _validate_standard_pick(run: HeadlessRunState, index: int) -> None:
 
 def can_choose_pack_option_exact(
     run: HeadlessRunState, option_index: int, target_index: int | None = None,
+    *, second_target_index: int | None = None,
 ) -> bool:
     try:
-        validate_choose_pack_option_exact(run, option_index, target_index)
+        validate_choose_pack_option_exact(run, option_index, target_index, second_target_index=second_target_index)
     except (TypeError, HeadlessTransitionError):
         return False
     return True
@@ -629,7 +635,7 @@ class PackTransitionEngine:
             if can_choose_pack_option_exact(run, index)
         ]
         if run.public.phase in {"SPECTRAL_PACK", "TAROT_PACK"}:
-            from games.balatro.env.consumable_use import ARCANA_TARGETED_TAROTS
+            from games.balatro.env.consumable_use import ARCANA_TARGETED_TAROTS, ARCANA_TWO_TARGET_TAROTS
 
             for option, center in enumerate(run.pack_choices):
                 if center in _TARGETED_SPECTRAL_CENTERS or (
@@ -640,6 +646,12 @@ class PackTransitionEngine:
                             actions.append(EnvAction.from_alias(
                                 "CHOOSE_PACK_OPTION", {"option_index": option, "target_index": target},
                             ))
+                if run.public.phase == "TAROT_PACK" and center in ARCANA_TWO_TARGET_TAROTS:
+                    for first, second in combinations(range(len(run.public.hand)), 2):
+                        if can_choose_pack_option_exact(run, option, first, second_target_index=second):
+                            actions.append(EnvAction.from_alias("CHOOSE_PACK_OPTION", {
+                                "option_index": option, "target_index": first, "second_target_index": second,
+                            }))
         if can_skip_pack_exact(run):
             actions.append(EnvAction.from_alias("SKIP_PACK"))
         return tuple(actions)
@@ -649,7 +661,10 @@ class PackTransitionEngine:
             raise HeadlessTransitionError(f"illegal pack transition: {action.alias}")
         if action.alias == "CHOOSE_PACK_OPTION":
             payload = action.payload()
-            return choose_pack_option_exact(run, payload["option_index"], payload.get("target_index"))
+            return choose_pack_option_exact(
+                run, payload["option_index"], payload.get("target_index"),
+                second_target_index=payload.get("second_target_index"),
+            )
         if action.alias == "SKIP_PACK":
             return skip_pack_exact(run)
         raise HeadlessTransitionError(f"unimplemented pack transition: {action.alias}")

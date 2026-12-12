@@ -516,7 +516,9 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     ("c_empress", "Mult"), ("c_heirophant", "Bonus"), ("c_magician", "Lucky"),
 ])
 def test_two_target_arcana_pick_applies_atomically(center, enhancement):
-    from games.balatro.env.pack import choose_pack_option_exact
+    from games.balatro.env.action_encoding import action_index, legal_action_mask
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine, choose_pack_option_exact
     from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
 
@@ -530,6 +532,10 @@ def test_two_target_arcana_pick_applies_atomically(center, enhancement):
     first, second = run.public.hand[:2]
     first.enhancement, first.edition = "Stone", "Foil"
     second.seal = "Gold"
+    engine = PackTransitionEngine()
+    action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {
+        "option_index": 0, "target_index": 0, "second_target_index": 1,
+    })
 
     for pair in ((0, 0), (1, 0), (0, True)):
         with pytest.raises(HeadlessTransitionError):
@@ -537,6 +543,7 @@ def test_two_target_arcana_pick_applies_atomically(center, enhancement):
     with pytest.raises(HeadlessTransitionError):
         choose_pack_option_exact(run, 1, 0, second_target_index=1)
     second.face_down = True
+    assert not legal_action_mask(engine.legal_actions(run)).values[action_index(action)]
     with pytest.raises(HeadlessTransitionError):
         choose_pack_option_exact(run, 0, 0, second_target_index=1)
     second.face_down = False
@@ -547,7 +554,10 @@ def test_two_target_arcana_pick_applies_atomically(center, enhancement):
 
     second.enhancement = None
     baseline = serialize_headless_run_state(run)
-    partial = choose_pack_option_exact(run, 0, 0, second_target_index=1)
+    assert legal_action_mask(engine.legal_actions(run)).values[action_index(action)]
+    partial = engine.step(run, action)
+    replayed = engine.step(restore_headless_run_state(baseline), action)
+    assert serialize_headless_run_state(replayed) == serialize_headless_run_state(partial)
     assert [card.enhancement for card in partial.public.hand[:3]] == [enhancement, enhancement, None]
     assert (partial.public.hand[0].edition, partial.public.hand[1].seal) == ("Foil", "Gold")
     assert partial.pack_choices == run.pack_choices[1:] and partial.pack_choices_remaining == 1

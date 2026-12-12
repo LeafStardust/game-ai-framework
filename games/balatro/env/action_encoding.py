@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import combinations
 from math import isfinite
 from typing import Iterable, Sequence
 
@@ -19,7 +20,7 @@ from games.balatro.env.observation_encoding import (
 from games.balatro.env_contract import training_action_contracts
 
 
-PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v5"
+PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v6"
 MAX_PACK_CHOICES = 5
 MAX_TARGETED_PACK_CHOICES = MAX_PACK_CHOICES
 _LEGACY_PACK_CHOICES = 4
@@ -91,6 +92,10 @@ def _build_slots() -> tuple[ActionSlot, ...]:
     for option in range(MAX_TARGETED_PACK_CHOICES):
         for target in range(MAX_HAND_CARDS):
             parameters = (("option_index", option), ("target_index", target))
+            slots.append(ActionSlot(len(slots), "CHOOSE_PACK_OPTION", pack_id, parameters))
+    for option in range(MAX_TARGETED_PACK_CHOICES):
+        for first, second in combinations(range(MAX_HAND_CARDS), 2):
+            parameters = (("option_index", option), ("target_index", first), ("second_target_index", second))
             slots.append(ActionSlot(len(slots), "CHOOSE_PACK_OPTION", pack_id, parameters))
     return tuple(slots)
 
