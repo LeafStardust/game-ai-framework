@@ -63,7 +63,7 @@ from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
 from games.balatro.tarots import (
     Chariot, Devil, Emperor, Empress, Fool, Hermit, Hierophant, HighPriestess,
-    Judgement, Justice, Lovers, Temperance, Tower, WheelOfFortune,
+    Judgement, Justice, Lovers, Magician, Temperance, Tower, WheelOfFortune,
 )
 
 
@@ -660,6 +660,7 @@ ARCANA_ENHANCEMENT_TAROTS = {
     "c_heirophant": Hierophant,
     "c_justice": Justice,
     "c_lovers": Lovers,
+    "c_magician": Magician,
     "c_tower": Tower,
 }
 
@@ -675,7 +676,7 @@ def use_arcana_enhancement_exact(
     _require_pack_hand_target(run, target_index, "Arcana enhancement")
     target = run.public.hand[target_index]
     effect = ARCANA_ENHANCEMENT_TAROTS[key]()
-    if key in {"c_empress", "c_heirophant", "c_lovers"} and not effect.can_use(
+    if key in {"c_empress", "c_heirophant", "c_lovers", "c_magician"} and not effect.can_use(
         ConsumableContext(state=run.public, cards=[target])
     ):
         raise HeadlessTransitionError("Arcana Tarot cannot enhance the selected card")
