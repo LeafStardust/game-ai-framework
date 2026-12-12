@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 87062c9e. GitHub Actions run 48991204042
-  logged 4,482 passed and 1,622 deselected.
+- Last verified implementation: eae1f573. GitHub Actions run 48991540721
+  logged 4,486 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -348,16 +348,17 @@ append 27 actions and three features while preserving existing indices.
 Earlier PPO checkpoints need migration or retraining before use.
 
 The active Tarot task is held targeted use. CI verified ordinary-hand
-Lovers, Chariot, Devil, and up to two targets for Magician, Empress, and
-Hierophant. Production tactical arbitration also verified the held Lovers
-clear. The newer Justice, Tower, settlement, base-conversion, destruction,
-and exact planner-target checkpoints are awaiting CI. They retain the
-guard on unsupported deck composition and destruction callbacks.
+Lovers, Chariot, Devil, Justice, Tower, and up to two targets for Magician,
+Empress, and Hierophant. It also verified production Lovers selection,
+held Steel scoring, and Gold paying before interest. The rank/suit
+conversion, Death, Hanged Man, and exact planner-target checkpoints
+are pushed and awaiting CI. They remain guarded by deck composition,
+card-history and callback authority.
 
-Charm's pack owner has an explicit known-variant path pending CI.
-Automatic Charm entry remains unavailable without the unkeyed result.
-Boss contexts and arbitrary original-card base changes still require exact
-ownership and coverage before broader Tarot legality.
+Charm entry with a known variant is pushed through both the pack and skip
+owners and awaits CI. Automatic Charm entry remains unavailable without
+the unkeyed result. Boss contexts and arbitrary original-card base changes
+require separate ownership and coverage.
 The verified Arcana effect tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

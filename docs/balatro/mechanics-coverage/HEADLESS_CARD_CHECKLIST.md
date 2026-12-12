@@ -147,10 +147,13 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.
-  - [ ] Verify settlement regression and remaining held contexts.
+  - [x] Apply Steel before the following held-score multiplier.
+  - [ ] Remaining held contexts.
 - **Justice**. Glass scoring, seeded shatter or survival, identical copy identity, and held use.
   - [x] Apply Glass to one selected card. Immediate Arcana use verified on supported added cards.
-  - [ ] Original-card shatter passed CI. Held use remains open.
+  - [x] Verify seeded original-card shatter.
+  - [x] Apply held Justice to an eligible ordinary-hand target on an exact deck.
+  - [ ] Remaining held contexts.
 - **The Hermit**. Balance at activation, cap at $20 gain, debt or zero balance, and held versus pack timing.
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
 - **The Wheel of Fortune**. No eligible Joker, chance and target streams, edited Jokers, odds modifiers, and sale price.
@@ -169,9 +172,12 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Devil**. Gold replacement, held end-round payout and interest order, and held use.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.
-  - [ ] Verify settlement regression and remaining held contexts.
+  - [x] Pay $3 for held Gold before interest in the following cash-out.
+  - [ ] Remaining held contexts.
 - **The Tower**. Stone replacement, hidden face, modifier retention, pack entry and held use.
-  - [ ] Apply Stone to one selected card. **Active.** Conversion from an open Mega Arcana Pack and snapshot coverage passed CI. Charm entry still needs exact pack variant authority. Held use remains guarded. Conversion on supported edited or sealed targets passed CI.
+  - [x] Apply Stone to an eligible card in open Arcana, including supported editions and seals and snapshot restore.
+  - [x] Apply held Tower to an eligible ordinary-hand target on an exact deck.
+  - [ ] Remaining held contexts and automatic Charm entry.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Diamonds through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
