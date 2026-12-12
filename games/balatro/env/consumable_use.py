@@ -790,10 +790,13 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
     return next_run
 
 
-_HELD_SINGLE_TARGET_TAROTS = frozenset({"c_chariot", "c_devil", "c_lovers"})
+_HELD_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_heirophant", "c_magician"})
+_HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | {"c_chariot", "c_devil", "c_lovers"}
 
 
-def use_held_targeted_tarot_exact(run: HeadlessRunState, index: int, target_index: int) -> HeadlessRunState:
+def use_held_targeted_tarot_exact(
+    run: HeadlessRunState, index: int, target_indices: tuple[int, ...],
+) -> HeadlessRunState:
     """Apply an admitted held enhancement in an authoritative ordinary hand."""
     item = _require_held_consumable(run, index)
     state = run.public
@@ -801,21 +804,31 @@ def use_held_targeted_tarot_exact(run: HeadlessRunState, index: int, target_inde
         state.phase != "SELECTING_HAND" or state.deck_name != "RED" or state.stake_name != "WHITE"
         or getattr(state.blind, "type", None) not in {BlindType.SMALL, BlindType.BIG}
         or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
-        or item.card_type != "Tarot" or item.center_key not in _HELD_SINGLE_TARGET_TAROTS
+        or item.card_type != "Tarot" or item.center_key not in _HELD_TARGETED_TAROTS
         or type(run.generated_center_discovered(item.center_key)) is not bool
     ):
         raise HeadlessTransitionError("held targeted Tarot requires an exact supported consumable in an ordinary hand")
     require_exact_selecting_hand_zones(run)
-    _require_visible_hand_target(run, target_index, "Held Tarot")
-    card = state.hand[target_index]
+    maximum = 2 if item.center_key in _HELD_TWO_TARGET_TAROTS else 1
+    if (
+        type(target_indices) is not tuple or not 1 <= len(target_indices) <= maximum
+        or any(type(target) is not int for target in target_indices)
+        or tuple(sorted(set(target_indices))) != target_indices
+    ):
+        raise HeadlessTransitionError("Held Tarot requires distinct targets in hand order")
+    for target in target_indices:
+        _require_visible_hand_target(run, target, "Held Tarot")
+    cards = [state.hand[target] for target in target_indices]
     effect = ARCANA_TARGETED_TAROTS[item.center_key]()
-    if not _is_exact_tarot_target(card) or not effect.can_use(ConsumableContext(state=state, cards=[card])):
+    if not all(_is_exact_tarot_target(card) for card in cards) or not effect.can_use(
+        ConsumableContext(state=state, cards=cards)
+    ):
         raise HeadlessTransitionError("Held Tarot target is not exact")
 
     next_run = run.copy()
     next_state = next_run.public
     consumed = next_state.consumables.pop(index)
-    effect.use(ConsumableContext(state=next_state, cards=[next_state.hand[target_index]]))
+    effect.use(ConsumableContext(state=next_state, cards=[next_state.hand[target] for target in target_indices]))
     _record_tarot_use(next_run, item.center_key)
     return _restore_consumed_center(next_run, consumed)
 
@@ -826,16 +839,16 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
     for index, item in enumerate(run.public.consumables):
         if (
             type(item) is not GeneratedShopConsumableItem or item.card_type != "Tarot"
-            or item.center_key not in _HELD_SINGLE_TARGET_TAROTS
+            or item.center_key not in _HELD_TARGETED_TAROTS
         ):
             continue
         effect = ARCANA_TARGETED_TAROTS[item.center_key]()
-        candidates = [positions[id(card)] for (card,) in effect.get_target_cards(observation)]
+        candidates = sorted({positions[id(card)] for group in effect.get_target_cards(observation) for card in group})
         if not candidates or any(observation.hand[i].is_stone for i in candidates):
             continue
         try:
             for target in candidates:
-                use_held_targeted_tarot_exact(run, index, target)
+                use_held_targeted_tarot_exact(run, index, (target,))
         except HeadlessTransitionError:
             continue
         effect.price = item.price

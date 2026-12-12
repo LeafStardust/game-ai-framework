@@ -397,10 +397,10 @@ def _apply_decided_tactical_action(
         return apply_supported_tactical_discard(run, indices)
     if action.name == PLAY_CARDS:
         return apply_supported_ordinary_play(run, indices)
-    if action.name == USE_CONSUMABLE and len(indices) == 1:
+    if action.name == USE_CONSUMABLE:
         from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
 
-        return use_held_targeted_tarot_exact(run, visible_consumable_index(observation, action), indices[0])
+        return use_held_targeted_tarot_exact(run, visible_consumable_index(observation, action), indices)
     raise HeadlessTransitionError(
         f"tactical decision engine returned unsupported action {action.name!r}"
     )

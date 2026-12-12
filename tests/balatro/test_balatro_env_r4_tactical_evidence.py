@@ -54,10 +54,11 @@ def _card_signature(card):
     )
 
 
-@pytest.mark.parametrize(("center", "enhancement"), [
-    ("c_lovers", "Wild"), ("c_chariot", "Steel"), ("c_devil", "Gold"),
+@pytest.mark.parametrize(("center", "enhancement", "count"), [
+    ("c_lovers", "Wild", 1), ("c_chariot", "Steel", 1), ("c_devil", "Gold", 1),
+    ("c_empress", "Mult", 2), ("c_heirophant", "Bonus", 2), ("c_magician", "Lucky", 2),
 ])
-def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(center, enhancement):
+def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(center, enhancement, count):
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
     from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
@@ -70,23 +71,27 @@ def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(cent
     run.public.consumables.append(item)
     source = run.public.hand[0]
     source.enhancement, source.edition, source.seal = "Stone", "Foil", "Gold"
-    position = next(i for i, card in enumerate(run.require_playing_card_order()) if card is source)
+    targets = run.public.hand[:count]
+    positions = {id(card): i for i, card in enumerate(run.require_playing_card_order())}
 
     def plan(state):
         return SimpleNamespace(action=BalatroAction(
-            USE_CONSUMABLE, cards=[state.hand[0]], target=state.consumables[0],
+            USE_CONSUMABLE, cards=list(reversed(state.hand[:count])), target=state.consumables[0],
         ))
 
     engine = SimpleNamespace(decide=plan)
-    source.face_down = True
+    targets[-1].face_down = True
     with pytest.raises(HeadlessTransitionError, match="visible hand target"):
         apply_planned_tactical_step_with_evidence(run, engine)
     assert run.public.consumables == [item] and not run.consumable_usage_counts
-    source.face_down = False
+    targets[-1].face_down = False
 
     result, evidence = apply_planned_tactical_step_with_evidence(run, engine)
     converted = result.public.hand[0]
-    assert converted is result.require_playing_card_order()[position]
+    order = result.require_playing_card_order()
+    for original, card in zip(targets, result.public.hand[:count], strict=True):
+        assert card is order[positions[id(original)]]
+        assert (card.rank, card.suit, card.enhancement) == (original.rank, original.suit, enhancement)
     assert (converted.rank, converted.suit) == (source.rank, source.suit)
     assert (converted.enhancement, converted.edition, converted.seal) == (enhancement, "Foil", "Gold")
     assert result.public.phase == "SELECTING_HAND" and not result.public.consumables
@@ -95,6 +100,7 @@ def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(cent
     assert any(record["key"] == center for record in result.public.consumable_generation_pools["Tarot"])
     assert result.rng_snapshot() == run.rng_snapshot()
     assert evidence.action.target is evidence.before.consumables[0]
+    assert evidence.selected_hand_indices == tuple(range(count))
     assert evidence.action.cards[0] is evidence.before.hand[0]
     assert evidence.after.hand[0].enhancement == enhancement
 
