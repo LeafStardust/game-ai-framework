@@ -422,7 +422,7 @@ def test_arcana_suit_tarot_preserves_card_identity_and_modifiers(center, suit, s
     assert (converted.rank, converted.suit) == (original[0], suit)
     assert (converted.enhancement, converted.edition, converted.seal) == ("Bonus", "Foil", "Gold")
     assert converted.original_suit_nominal == {
-        "Diamonds": 0.01, "Clubs": 0.02, "Hearts": 0.03, "Spades": 0.04,
+        "Diamonds": 0.001, "Clubs": 0.002, "Hearts": 0.003, "Spades": 0.004,
     }[original[1]]
     assert public_observation_state(partial.public).hand[target].suit == suit
     assert (source.rank, source.suit) == original
@@ -466,7 +466,7 @@ def test_arcana_strength_raises_one_rank_and_preserves_the_physical_card(rank, e
 
     result = engine.step(run, pick)
     retained = result.require_playing_card_order()[position]
-    assert (retained.rank, retained.suit, retained.original_suit_nominal) == (expected, "Hearts", 0.03)
+    assert (retained.rank, retained.suit, retained.original_suit_nominal) == (expected, "Hearts", 0.003)
     assert (retained.enhancement, retained.edition, retained.seal) == ("Steel", "Holographic", "Red")
     assert any(card is retained for card in result.draw_pile)
     assert source.rank == rank and result.public.phase == "BLIND_SELECT"
