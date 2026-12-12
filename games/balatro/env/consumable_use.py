@@ -706,6 +706,18 @@ def _require_tarot_enhancement_deck(run: HeadlessRunState, key: str) -> None:
         raise HeadlessTransitionError(f"{ARCANA_TARGETED_TAROTS[key]().name} requires a supported physical deck")
 
 
+def _require_tarot_base_conversion(run: HeadlessRunState, cards: list[BalatroCard]) -> None:
+    if run.pillar_debuff_snapshot is not None or any(
+        card.rank not in _OUIJA_RANKS or card.suit not in _SPECTRAL_CREATION_SUITS for card in cards
+    ):
+        raise HeadlessTransitionError("Tarot base conversion target is not exact")
+
+
+def _retain_tarot_base_order(run: HeadlessRunState) -> None:
+    retain_original_suit_nominals(run.require_playing_card_order(), run.removed_original_cards)
+    run.removed_original_cards = ()
+
+
 def use_arcana_targeted_exact(
     run: HeadlessRunState, key: str, target_index: int, *,
     second_target_index: int | None = None, third_target_index: int | None = None,
@@ -740,11 +752,8 @@ def use_arcana_targeted_exact(
         raise HeadlessTransitionError("Arcana Tarot target variant is not exact")
     _require_tarot_enhancement_deck(run, key)
 
-    if key in _ARCANA_BASE_CONVERSION_TAROTS and (
-        run.pillar_debuff_snapshot is not None
-        or any(card.rank not in _OUIJA_RANKS or card.suit not in _SPECTRAL_CREATION_SUITS for card in targets)
-    ):
-        raise HeadlessTransitionError("Arcana base conversion target is not exact")
+    if key in _ARCANA_BASE_CONVERSION_TAROTS:
+        _require_tarot_base_conversion(run, targets)
 
     if key == "c_death" and any(
         card.played_this_ante_observed is not True or card.played_this_ante is not False for card in targets
@@ -760,8 +769,7 @@ def use_arcana_targeted_exact(
     next_run = run.copy()
     state = next_run.public
     if key in _ARCANA_BASE_CONVERSION_TAROTS:
-        retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
-        next_run.removed_original_cards = ()
+        _retain_tarot_base_order(next_run)
     copied_targets = [state.hand[index] for index in indices]
     if key == "c_hanged_man":
         remove_pack_hand_cards(next_run, copied_targets)
@@ -793,14 +801,16 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
     return next_run
 
 
-_HELD_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_heirophant", "c_magician"})
-_HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | {"c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower"}
+_HELD_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_heirophant", "c_magician", "c_strength"})
+_HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
+    "c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower",
+}
 
 
 def use_held_targeted_tarot_exact(
     run: HeadlessRunState, index: int, target_indices: tuple[int, ...],
 ) -> HeadlessRunState:
-    """Apply an admitted held enhancement in an authoritative ordinary hand."""
+    """Apply an admitted held Tarot in an authoritative ordinary hand."""
     item = _require_held_consumable(run, index)
     state = run.public
     if (
@@ -813,7 +823,11 @@ def use_held_targeted_tarot_exact(
         raise HeadlessTransitionError("held targeted Tarot requires an exact supported consumable in an ordinary hand")
     require_exact_selecting_hand_zones(run)
     _require_tarot_enhancement_deck(run, item.center_key)
-    maximum = 2 if item.center_key in _HELD_TWO_TARGET_TAROTS else 1
+    maximum = 1
+    if item.center_key in _HELD_TWO_TARGET_TAROTS:
+        maximum = 2
+    elif item.center_key in ARCANA_THREE_TARGET_TAROTS:
+        maximum = 3
     if (
         type(target_indices) is not tuple or not 1 <= len(target_indices) <= maximum
         or any(type(target) is not int for target in target_indices)
@@ -828,11 +842,22 @@ def use_held_targeted_tarot_exact(
         ConsumableContext(state=state, cards=cards)
     ):
         raise HeadlessTransitionError("Held Tarot target is not exact")
+    converts_base = item.center_key in _ARCANA_BASE_CONVERSION_TAROTS
+    if converts_base:
+        _require_tarot_base_conversion(run, cards)
+        if not has_bounded_base_copy_order(run.require_playing_card_order(), run.removed_original_cards):
+            raise HeadlessTransitionError("Held Tarot conversion requires exact base and copy order")
 
     next_run = run.copy()
     next_state = next_run.public
     consumed = next_state.consumables.pop(index)
+    if converts_base:
+        _retain_tarot_base_order(next_run)
     effect.use(ConsumableContext(state=next_state, cards=[next_state.hand[target] for target in target_indices]))
+    if converts_base and not has_bounded_base_copy_order(
+        next_run.require_playing_card_order(), next_run.removed_original_cards,
+    ):
+        raise HeadlessTransitionError("Held Tarot conversion exceeds supported next-play deck composition")
     _record_tarot_use(next_run, item.center_key)
     return _restore_consumed_center(next_run, consumed)
 

@@ -112,6 +112,45 @@ def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(cent
     assert evidence.after.hand[0].enhancement == enhancement
 
 
+@pytest.mark.parametrize(("center", "count", "suit"), [
+    ("c_strength", 2, None), ("c_star", 3, "Diamonds"), ("c_moon", 3, "Clubs"),
+    ("c_sun", 3, "Hearts"), ("c_world", 3, "Spades"),
+])
+def test_env_r4_held_base_conversion_preserves_original_deck_authority(center, count, suit):
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    run = pristine_red_white_reset(0)
+    run.public.phase = "DRAW_TO_HAND"
+    run = deal_supported_round_start(run)
+    item = GeneratedShopConsumableItem("Tarot", center, 3, 3)
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
+    run.public.consumables.append(item)
+    original_index, original = next((i, card) for i, card in enumerate(run.public.hand) if card.suit != suit)
+    original.enhancement, original.edition, original.seal = "Bonus", "Foil", "Red"
+    with pytest.raises(HeadlessTransitionError, match="supported next-play deck composition"):
+        use_held_targeted_tarot_exact(run, 0, (original_index,))
+    assert run.public.consumables == [item] and not run.consumable_usage_counts
+
+    first_copy = len(run.public.hand)
+    for _ in range(count):
+        append_playing_card_copy(run, original)
+    indices = tuple(range(first_copy, first_copy + count))
+    result = use_held_targeted_tarot_exact(run, 0, indices)
+    ranks = ("2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A")
+    expected_rank = original.rank if suit else ranks[(ranks.index(original.rank) + 1) % len(ranks)]
+    assert (result.public.hand[original_index].rank, result.public.hand[original_index].suit) == (original.rank, original.suit)
+    for card, owned in zip(result.public.hand[first_copy:], result.require_playing_card_order()[-count:], strict=True):
+        assert card is owned
+        assert (card.rank, card.suit) == (expected_rank, suit or original.suit)
+        assert (card.enhancement, card.edition, card.seal) == ("Bonus", "Foil", "Red")
+    assert result.consumable_usage_counts == {center: 1} and not result.public.consumables
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
