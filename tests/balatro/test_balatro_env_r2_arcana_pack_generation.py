@@ -709,11 +709,13 @@ def test_arcana_strength_advances_both_targets_in_one_pick():
     assert action not in engine.legal_actions(run)
 
 
-def test_arcana_hanged_man_removes_only_the_selected_physical_card():
+@pytest.mark.parametrize("count", [1, 2])
+def test_arcana_hanged_man_removes_only_the_selected_physical_cards(count):
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.dna_copy import append_playing_card_copy
     from games.balatro.env.pack import PackTransitionEngine
     from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import serialize_headless_run_state
 
     run = pristine_red_white_reset(15)
     run.draw_pile = run.require_playing_card_order()
@@ -727,22 +729,40 @@ def test_arcana_hanged_man_removes_only_the_selected_physical_card():
     copy = run.public.hand[-1]
     assert copy is not source and (copy.rank, copy.suit) == (source.rank, source.suit)
     engine = PackTransitionEngine()
-    pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0})
+    params = {"option_index": 0, "target_index": 0}
+    if count == 2:
+        params["second_target_index"] = 1
+    pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", params)
 
-    source.enhancement = "Glass"
+    forbidden = run.public.hand[count - 1]
+    forbidden.enhancement = "Glass"
+    before = serialize_headless_run_state(run)
     assert pick not in engine.legal_actions(run)
+    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
+        engine.step(run, pick)
+    assert serialize_headless_run_state(run) == before
+    forbidden.enhancement = None
     source.enhancement = "Stone"
+    removed_faces = [(card.rank, card.suit) for card in run.public.hand[:count]]
+    expected_faces = [(card.rank, card.suit) for card in run.require_playing_card_order()]
+    for face in removed_faces:
+        expected_faces.remove(face)
     result = engine.step(run, pick)
 
     assert result.public.phase == "BLIND_SELECT"
     assert len(run.require_playing_card_order()) == 53
-    assert len(result.require_playing_card_order()) == len(result.draw_pile) == 52
+    assert len(result.require_playing_card_order()) == len(result.draw_pile) == 53 - count
+    assert [(card.rank, card.suit) for card in result.require_playing_card_order()] == expected_faces
     retained = result.require_playing_card_order()[-1]
     assert (retained.rank, retained.suit, retained.enhancement) == (copy.rank, copy.suit, copy.enhancement)
     assert any(card is retained for card in result.draw_pile)
     assert not any(card.is_stone for card in result.public.owned_deck)
     assert result.consumable_usage_counts == {"c_hanged_man": 1}
     assert result.rng_snapshot() == run.rng_snapshot()
+
+    run.pack_return_phase = "SHOP"
+    run.pack_choices.append("c_hermit")
+    assert pick not in engine.legal_actions(run)
 
 
 @pytest.mark.parametrize(

@@ -663,7 +663,7 @@ _ARCANA_BASE_CONVERSION_TAROTS = {
 }
 
 
-ARCANA_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_heirophant", "c_magician", "c_strength"})
+ARCANA_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_hanged_man", "c_heirophant", "c_magician", "c_strength"})
 
 
 ARCANA_TARGETED_TAROTS = {
@@ -696,7 +696,6 @@ def use_arcana_targeted_exact(
             raise HeadlessTransitionError("Arcana Tarot requires distinct targets in hand order")
         indices = (target_index, second_target_index)
     targets = [run.public.hand[index] for index in indices]
-    target = targets[0]
     effect = ARCANA_TARGETED_TAROTS[key]()
     if (key in ARCANA_TWO_TARGET_TAROTS or key == "c_lovers") and not effect.can_use(
         ConsumableContext(state=run.public, cards=targets)
@@ -722,7 +721,7 @@ def use_arcana_targeted_exact(
         raise HeadlessTransitionError("Arcana base conversion target is not exact")
 
     if key == "c_hanged_man" and (
-        target.enhancement == "Glass" or run.pillar_debuff_snapshot is not None
+        any(card.enhancement == "Glass" for card in targets) or run.pillar_debuff_snapshot is not None
         or any(isinstance(joker, (CanioJoker, GlassJoker)) for joker in run.public.jokers)
     ):
         raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")
@@ -732,10 +731,11 @@ def use_arcana_targeted_exact(
     if key in _ARCANA_BASE_CONVERSION_TAROTS:
         retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
         next_run.removed_original_cards = ()
+    copied_targets = [state.hand[index] for index in indices]
     if key == "c_hanged_man":
-        remove_pack_hand_cards(next_run, [state.hand[target_index]])
+        remove_pack_hand_cards(next_run, copied_targets)
     else:
-        effect.use(ConsumableContext(state=state, cards=[state.hand[index] for index in indices]))
+        effect.use(ConsumableContext(state=state, cards=copied_targets))
     _record_tarot_use(next_run, key)
     return next_run
 
