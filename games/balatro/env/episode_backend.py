@@ -211,6 +211,8 @@ class PPOHeadlessBackend:
             "game_seed": str(run.seed),
             "tactical_actions": tactical_actions,
         }
+        if state.phase == "TAROT_PACK":
+            info["pack_return_phase"] = run.pack_return_phase
         pending_investments = run.tags.count("tag_investment")
         if pending_investments:
             info["pending_investment_tags"] = pending_investments

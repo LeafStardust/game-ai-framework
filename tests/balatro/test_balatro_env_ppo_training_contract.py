@@ -14,6 +14,8 @@ from games.balatro.env.joker_sale import can_sell_joker_exact
 from games.balatro.env.transition import ShopTransitionEngine
 from games.balatro.env.observation_encoding import (
     JOKER_CENTER_KEYS,
+    MAX_SHOP_BOOSTERS,
+    PACK_CENTER_KEYS,
     PUBLIC_OBSERVATION_SCHEMA,
     TAG_KEYS,
     VOUCHER_KEYS,
@@ -283,17 +285,24 @@ def test_env_ppo_rollout_acquires_exact_tarot_merchant(
 
 
 def _legacy_lifecycle_inference(run):
-    """Preserve the scripted fixture paths as new Tag skips become legal."""
+    """Preserve the legacy fixture paths as new actions become legal."""
     infer = PPOActorCritic(run).infer
     skip = action_index(EnvAction.from_alias("SKIP_BLIND"))
     added_tags = {TAG_KEYS.index(tag) + 1 for tag in ("tag_skip", "tag_juggle", "tag_coupon")}
+    arcana_centers = {i + 1 for i, key in enumerate(PACK_CENTER_KEYS) if key.startswith("p_arcana_")}
+    pack_actions = tuple(
+        action_index(EnvAction.from_alias("OPEN_PACK", {"slot": slot}))
+        for slot in range(MAX_SHOP_BOOSTERS)
+    )
 
     def policy(observation, mask):
-        if mask.values[skip] and _observation_feature(observation, "state.blind.tag") in added_tags:
-            values = list(mask.values)
+        values = list(mask.values)
+        if values[skip] and _observation_feature(observation, "state.blind.tag") in added_tags:
             values[skip] = False
-            mask = replace(mask, values=tuple(values))
-        return infer(observation, mask)
+        for slot, index in enumerate(pack_actions):
+            if values[index] and _observation_feature(observation, f"shop.boosters.{slot}.center") in arcana_centers:
+                values[index] = False
+        return infer(observation, replace(mask, values=tuple(values)))
 
     return policy
 

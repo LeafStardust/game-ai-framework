@@ -78,6 +78,7 @@ def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, pi
 
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.ppo_campaign import make_ppo_training_environment
+    from games.balatro.env.ppo_contract import PPORolloutBoundary
     from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 
     environment = make_ppo_training_environment(0)
@@ -106,6 +107,7 @@ def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, pi
     opened = environment._backend.run
     assert opened.public.phase == "TAROT_PACK" and not opened.public.shop_active
     assert opened.pack_return_phase == "SHOP"
+    assert PPORolloutBoundary.from_frame(environment.frame).blind_requirement is None
     assert opened.public.money == shop.public.money - price
     assert opened.public.shop_boosters == untouched_offers
     assert (len(opened.pack_choices), opened.pack_choices_remaining) == (count, picks)
