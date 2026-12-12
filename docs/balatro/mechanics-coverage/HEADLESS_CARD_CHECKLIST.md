@@ -153,8 +153,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Raise one or two eligible cards by one rank in an open Arcana pack, including Ace to 2.
   - [ ] Held use.
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
-  - [x] Remove one eligible non-Glass card while preserving an identical physical copy.
-  - [ ] Two-card selection, Glass and dependent callbacks, and held use.
+  - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.
+  - [ ] Glass and dependent callbacks, and held use.
 - **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
   - [ ] Convert the left card into the right card. Audit selection order and copied attributes.
 - **Temperance**. Current sell values, editions and accrued values, $50 cap, and no Jokers.

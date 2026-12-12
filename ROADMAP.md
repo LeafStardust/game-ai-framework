@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: e639fe01. GitHub Actions run 48971429150
-  logged 4,464 passed and 1,622 deselected.
+- Last verified implementation: 620ef8c5. GitHub Actions run 48972617580
+  logged 4,465 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -332,11 +332,16 @@ Two-card Strength passed CI for open Arcana. It advances both eligible
 targets, including Ace wrap, with one pick and one usage event. Paid
 picks that exceed the supported next-blind deck composition remain guarded.
 
-The active Tarot audit is two-card Hanged Man. Verify two distinct physical
-removals, survival of identical unselected copies, atomic rejection when
-either card is ineligible, and one pick and use without advancing RNG.
-Glass shatter and unowned destruction callbacks remain guarded. Death,
-three-card selection, and held use remain open. Charm requires variant authority.
+Two-card Hanged Man passed CI for eligible non-Glass targets. It removes
+only the selected physical cards in one use. Glass, unowned destruction
+callbacks, and paid outcomes outside exact next-blind support stay guarded.
+
+The active Tarot audit is Death. Verify exactly two ordered visible targets,
+copy from the right card onto the left physical card, preserve the left
+card's original suit ordering, and retain the donor and deck size. Check
+supported modifier copying, snapshot replay, and atomic rejection for
+unowned card history, unsupported variants, and paid deck outcomes.
+Three-card selection and held use remain open. Charm requires variant authority.
 The verified Arcana effect tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
