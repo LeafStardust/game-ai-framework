@@ -139,10 +139,12 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Lovers**. Wild replacement and debuffed suit behavior, pack restore, and held use.
   - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.
   - [x] Apply held Lovers through an exact ordinary-hand tactical decision.
-  - [ ] Production planner CI and remaining held variants.
+  - [x] Use held Lovers through the production tactical planner when it enables an exact clear.
+  - [ ] Remaining held variants and Boss contexts.
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.
-  - [ ] Held use remains open.
+  - [x] Apply the held Tarot to an eligible ordinary-hand target.
+  - [ ] Verify settlement regression and remaining held contexts.
 - **Justice**. Glass scoring, seeded shatter or survival, identical copy identity, and held use.
   - [x] Apply Glass to one selected card. Immediate Arcana use verified on supported added cards.
   - [ ] Original-card shatter passed CI. Held use remains open.
@@ -163,7 +165,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Pay Joker sell value up to $50. Held and immediate Arcana use verified with exact sell values.
 - **The Devil**. Gold replacement, held end-round payout and interest order, and held use.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
-  - [ ] Held use remains open.
+  - [x] Apply the held Tarot to an eligible ordinary-hand target.
+  - [ ] Verify settlement regression and remaining held contexts.
 - **The Tower**. Stone replacement, hidden face, modifier retention, pack entry and held use.
   - [ ] Apply Stone to one selected card. **Active.** Conversion from an open Mega Arcana Pack and snapshot coverage passed CI. Charm entry still needs exact pack variant authority. Held use remains guarded. Conversion on supported edited or sealed targets passed CI.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.

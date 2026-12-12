@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: c50ebb58. GitHub Actions run 48989604735
-  logged 4,476 passed and 1,622 deselected.
+- Last verified implementation: 44b0ec57. GitHub Actions run 48990246484
+  logged 4,479 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -347,13 +347,14 @@ and commits one pick after the third card. Action v7 and observation v16
 append 27 actions and three features while preserving existing indices.
 Earlier PPO checkpoints need migration or retraining before use.
 
-The active Tarot task is held targeted use. The ordinary-hand tactical
-transition for held Lovers passed CI. Verify that the production policy
-can select it on an exact clear and that the selected target, inventory,
-pool restoration, scoring, and RNG stay exact. The production-policy
-Lovers case and guarded Chariot and Devil execution are pending CI
-(b3c79e98 and 44b0ec57). Boss scenarios and other held targets remain
-guarded. Charm requires variant authority.
+The active Tarot task is held targeted use. CI verified ordinary-hand
+held Lovers, Chariot, and Devil. The production planner selects Lovers
+when it establishes an exact clear, and the tactical owner preserves
+target identity, inventory, pool restoration, and RNG. The settlement
+regression for Chariot and Devil, two-card Magician/Empress/Hierophant,
+and guarded Justice/Tower execution are pushed and awaiting their CI gates.
+Boss scenarios and later base-composition changes require separate exact
+ownership. Charm still requires variant authority.
 The verified Arcana effect tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
