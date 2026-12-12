@@ -139,6 +139,36 @@ def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     assert result.public.phase == "ROUND_EVAL"
 
 
+@pytest.mark.parametrize("center", ["c_chariot", "c_devil"])
+def test_env_r4_held_enhancements_apply_to_the_following_round_settlement(center):
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+    from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    run = pristine_red_white_reset(0)
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.requirement = 1
+    run = deal_supported_round_start(run)
+    item = GeneratedShopConsumableItem("Tarot", center, 3, 3)
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
+    run.public.consumables.append(item)
+
+    before = apply_supported_ordinary_play(run, (1,))
+    transformed = use_held_targeted_tarot_exact(run, 0, (0,))
+    after = apply_supported_ordinary_play(transformed, (1,))
+    assert before.public.phase == after.public.phase == "ROUND_EVAL"
+    if center == "c_chariot":
+        assert after.public.score == int(before.public.score * 1.5)
+    else:
+        assert after.public.score == before.public.score
+        ordinary_cash = cash_out_baseline_ordinary_blind(before).public.money
+        enhanced_cash = cash_out_baseline_ordinary_blind(after).public.money
+        assert enhanced_cash == ordinary_cash + 4  # $3 Gold brings $4 across the first $5 interest threshold.
+
+
 def test_env_r4_tactical_evidence_reuses_single_production_decision_and_stable_indices():
     run = _dealt_run(seed="R4-EVIDENCE-DISCARD")
     engine = _CountingDecisionEngine(DISCARD_CARDS, (3, 1))
