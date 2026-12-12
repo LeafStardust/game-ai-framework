@@ -27,7 +27,10 @@ See the [section order](../../../ROADMAP.md#mechanics-progression) for what come
 
 Read each item in context. A verified shop acquisition, immediate pack effect,
 or scoring rule establishes that specific behavior. The detailed checklists
-show the remaining uses and interactions where they are known. The
+put audit notes alongside the existing entries. Before testing a mechanic,
+record which cases apply, which have named evidence, and the expected result
+of each remaining case. The notes describe the audit scope. Checked boxes and
+linked CI runs record verification. The
 [roadmap](../../../ROADMAP.md) is the source of truth for the active task, and the
 [technical coverage](#technical-coverage) below records implementation boundaries.
 

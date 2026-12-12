@@ -40,8 +40,9 @@ For every continuation:
 5. Keep unsupported or ambiguous mechanics absent from the action mask and
    fail closed.
 6. Add focused deterministic regressions for each exact behavior.
-   Before an enhancement audit, record applicable checks and existing coverage
-   using the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#enhancements).
+   Before a mechanics audit, record applicable checks, existing coverage, and
+   each remaining test's starting state, action, and expected result in the
+   relevant entry of the [mechanics checklists](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md#detailed-checklists).
 7. Push coherent commits directly to this branch.
 8. Use GitHub Actions as the test gate and report the exact passed/deselected
    counts from the actual job log.

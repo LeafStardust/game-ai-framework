@@ -4,49 +4,47 @@
 
 This tracks Red Deck / White Stake. Checked boxes mark specific Stone
 interactions verified in CI. Each Boss stays open for a full lifecycle audit,
-including applicable entry, Play, Discard, cleanup, and card or Joker effects.
+including entry from a legal pool, score requirement and active state,
+Play and Discard legality, defeat or loss, disable and cleanup, and
+cash-out or next-blind restore. For every Boss, resolve its specific
+checks below with a triggering case and a non-triggering or disabled
+case. Where a Boss hides information or uses RNG, verify public
+observation and the exact seeded result.
 
 ## Regular Bosses
 
-- [ ] **The Arm**
+- [ ] **The Arm**. Level loss timing, level-one floor, rejected hands, and resulting Chips and Mult.
   - [x] Reduces High Card level before adding the Stone bonus.
-  - [ ] Audit the remaining lifecycle and modifier combinations.
-- [ ] **The Club**
+- [ ] **The Club**. Club debuff eligibility, Wild and Stone, cards added or changed while active, and restoration.
   - [x] Suit debuffs skip Stone, which retains its scoring bonus.
-- [ ] **The Eye**
+- [ ] **The Eye**. Each accepted hand type recorded once, repeats rejected, and history cleared on disable or exit.
   - [x] Stone-only High Card scores once and repeats score zero.
-  - [ ] Audit the remaining lifecycle and modifier combinations.
-- [ ] **The Fish**
+- [ ] **The Fish**. Face-down draws after Play versus Discard, hidden observation, reveal timing, and disabled draws.
   - [x] Redrawn Stone stays hidden until played, then reveals and scores.
-  - [ ] Audit remaining modifier combinations.
-- [ ] **The Flint**
+- [ ] **The Flint**. Base Chips and Mult halving and rounding before all card and Joker effects.
   - [x] Halve the base score before the Stone bonus.
-  - [ ] Audit the remaining lifecycle and modifier combinations.
-- [ ] **The Goad**
+- [ ] **The Goad**. Spade debuff eligibility, Wild and Stone, cards added or changed while active, and restoration.
   - [x] Suit debuffs skip Stone, which retains its scoring bonus.
-- [ ] **The Head**
+- [ ] **The Head**. Heart debuff eligibility, Wild and Stone, cards added or changed while active, and restoration.
   - [x] Suit debuffs skip Stone, which retains its scoring bonus.
-- [ ] **The Hook**
+- [ ] **The Hook**. Seeded forced-card selection, short hand, discard callbacks and refill without charging a voluntary discard.
   - [ ] Audit Stone interaction. Forced discard and refill.
-- [ ] **The House**
+- [ ] **The House**. Initial hand concealed, later draws distinguished, and reveal on play or disable.
   - [x] Opening Stone stays hidden until played, then reveals and scores.
-  - [ ] Audit remaining modifier combinations.
-- [ ] **The Manacle**
+- [ ] **The Manacle**. Capacity reduction, modifiers and bounds, refill and early disable, then restoration once.
   - [ ] Audit Stone interaction. Reduced capacity and restoration.
-- [ ] **The Mark**
+- [ ] **The Mark**. Effective face checks including Pareidolia and Stone, redraws, and hidden observation.
   - [x] A Stone with a face rank is dealt face up and scores normally.
   - [ ] Audit Stone redraw and remaining combinations.
-- [ ] **The Mouth**
+- [ ] **The Mouth**. First accepted hand sets the lock, other types score zero, then clear on disable or exit.
   - [x] Stone-only High Card sets the lock when accepted and scores zero under a Pair lock.
-  - [ ] Audit the remaining lifecycle and modifier combinations.
-- [ ] **The Needle**
+- [ ] **The Needle**. One available hand, win or loss threshold, modifiers and restored allowance.
   - [x] Clear or lose on the one available hand.
-  - [ ] Audit the remaining lifecycle and modifier combinations.
-- [ ] **The Ox**
+- [ ] **The Ox**. Most-played hand target and tie resolution, cash reset timing relative to payouts, and debt.
   - [ ] Audit Stone interaction. Cash reset for the tracked hand.
-- [ ] **The Pillar**
+- [ ] **The Pillar**. This-Ante play history, skipped blinds, physical copies, debuff cleanup and next-Ante reset.
   - [ ] Audit Stone interaction. Previously played card debuff.
-- [ ] **The Plant**
+- [ ] **The Plant**. Effective face debuff including Pareidolia and Stone, state changes, and cleanup.
   - [x] Entry and cleanup use Stone's effective face status, including Pareidolia.
   - [x] Single-Stone Play scores with no Jokers and rejects a corrupted debuff pattern.
   - [x] The base Joker adds flat Mult to Stone scoring.
@@ -55,35 +53,30 @@ including applicable entry, Play, Discard, cleanup, and card or Joker effects.
   - [x] Raised Fist ignores a held Stone and uses the lowest eligible card.
   - [x] Abstract, Banner, Blue, and Half Joker score a Stone with their existing count-based effects.
   - [ ] Verify remaining Joker combinations.
-- [ ] **The Psychic**
+- [ ] **The Psychic**. Exactly five played cards, including nonscorers, rejection, and disable path.
   - [x] Stone counts toward five played cards.
-  - [ ] Audit the remaining lifecycle and modifier combinations.
-- [ ] **The Serpent**
+- [ ] **The Serpent**. Three-card refill after Play and Discard, hand/deck bounds, and disable.
   - [ ] Audit Stone interaction. Three-card replacement draw.
-- [ ] **The Tooth**
+- [ ] **The Tooth**. $1 charge per played card, including rejected hands, debt, payout order, and disable.
   - [x] Charges $1 for playing one Stone.
-  - [ ] Audit the remaining lifecycle and modifier combinations.
-- [ ] **The Wall**
+- [ ] **The Wall**. Adjusted score requirement, threshold clear, normalization after disable, and next blind.
   - [x] Single-Stone scoring with inflated target.
-  - [ ] Audit the remaining lifecycle and modifier combinations.
-- [ ] **The Water**
+- [ ] **The Water**. Zero discard allowance, modifier ordering, legal action mask, and restoration.
   - [x] Score and refill with zero discards.
-  - [ ] Audit the remaining lifecycle and modifier combinations.
-- [ ] **The Wheel**
+- [ ] **The Wheel**. Seeded face-down roll and order for each applicable draw, hidden observation and reveal.
   - [ ] Audit Stone interaction. Seeded facing on draws.
-- [ ] **The Window**
+- [ ] **The Window**. Diamond debuff eligibility, Wild and Stone, cards added or changed while active, and restoration.
   - [x] Suit debuffs skip Stone, which retains its scoring bonus.
 
 ## Showdown Bosses
 
-- [ ] **Amber Acorn**
+- [ ] **Amber Acorn**. Seeded Joker shuffle and concealed positions, scoring order, policy view, and reveal or disable.
   - [ ] Audit Stone interaction. Joker shuffle and order.
-- [ ] **Cerulean Bell**
+- [ ] **Cerulean Bell**. Seeded forced selection, Play and Discard legality, reselection, and cleanup.
   - [ ] Audit Stone interaction. Forced card selection.
-- [ ] **Crimson Heart**
+- [ ] **Crimson Heart**. Seeded Joker disable and re-enable per hand, one or no Joker, and lifecycle-aware effects.
   - [ ] Audit Stone interaction. Disabled Joker selection and scoring.
-- [ ] **Verdant Leaf**
+- [ ] **Verdant Leaf**. Debuff all cards until a qualifying Joker sale, with price, timing, and continued play.
   - [ ] Audit Stone interaction. Card debuffs and the Joker sale that removes them.
-- [ ] **Violet Vessel**
+- [ ] **Violet Vessel**. Showdown score multiplier, threshold clear, normalization after disable, and next blind.
   - [x] Single-Stone scoring with inflated target.
-  - [ ] Audit the remaining lifecycle and modifier combinations.

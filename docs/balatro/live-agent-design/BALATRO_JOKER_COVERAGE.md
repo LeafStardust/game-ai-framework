@@ -2,6 +2,8 @@
 
 Canonical Joker coverage contract for the Bond/strategy system.
 
+The [existing headless Joker catalogue](../mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md) lists the acquisition evidence and effect checks for each of the 150 Jokers.
+
 ## Coverage objective
 
 Balatro's Joker catalogue is finite and its abilities are stable game rules. Production competence should therefore converge toward **complete explicit mechanical knowledge of every Joker**, even when a Joker does not receive Bond quota.

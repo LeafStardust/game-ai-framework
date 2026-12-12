@@ -6,6 +6,8 @@ White Stake work is listed first. The future deck and stake section remains on h
 
 ## Booster packs
 
+For each Arcana, Celestial, Spectral, Standard, and Buffoon variant, check source eligibility, known center and size, paid price or Tag entry, seeded offers and duplicate rules, option/pick counts, unsupported offers, snapshot mid-pack, skip before or after a pick, and return to the correct phase. Check Hallucination on opening and Red Card on skipping, with capacities and event order.
+
 - [ ] Finish Mega Arcana picks and their observation, legality, and hand return.
 - [ ] Obtain authoritative pack-variant results for Charm and Meteor and verify their guarded entry paths.
 - [ ] Audit remaining paid pack variants and close their offer, pick, skip, and cleanup gaps.
@@ -13,10 +15,17 @@ White Stake work is listed first. The future deck and stake section remains on h
 
 ## Tags
 
+For every Tag, check first-eligible Ante, seeded generation, visible choice, skip timing, duplicate stacking, exact trigger, consumption order, persistence, and the next shop or blind boundary where relevant.
+
 - [ ] Implement Orbital target generation and audit remaining Tag outcomes.
+  - Check authoritative visible-hand order, seeded target caching, hidden-hand exclusion and the three-level award on the retained hand.
 - [ ] Verify Handy and Garbage wherever retained counters are required.
 - [ ] Extend exact Juggle and Voucher stacks beyond their current supported bounds.
+  - Check the next-round hand-size increase and expiry for Juggle. Check additional Voucher offers, unlocks, duplicate suppression and fallback for Voucher Tag.
 - [ ] Cover unsupported Top-up acquisitions and purchase paths for edition and forced-rarity offers.
+  - Top-up needs zero, one, and two available slots, Common-pool RNG and exact acquisition callbacks.
+  - Uncommon and Rare need seeded forced rarity, duplicate rules, fallback and carryover. Foil, Holographic, Polychrome and Negative need editionless eligibility, next eligible shop offer, free acquisition and slot or sale effects.
+- [ ] Check other Tag families in their existing lifecycle. Investment, Economic, Speed, Handy and Garbage need payout basis, cap or counters, timing and no double payment. Coupon needs eligible free offers and normal pricing after expiry. D6 needs the first reroll price and later progression. Boss needs the replacement pool and existing progression. Double needs exclusions, repeated effects and queue order. Charm, Meteor, Buffoon, Ethereal and Standard use the pack checks above.
 
 
 ## Vouchers
@@ -28,6 +37,7 @@ White Stake work is listed first. The future deck and stake section remains on h
 
 - [ ] Implement Chaos the Clown's free rerolls.
 - [ ] Verify remaining payout interactions through round end and Boss cash-out.
+  - Check ordinary and Boss rewards, last-hand wins, hands-left payout, Gold and Blue Seal order, interest caps and debt, Joker and Tag awards, and payout exactly once. For shop actions check buy and sell rounding, edition adjustments, discount plus inflation, free offers, insufficient funds, reroll escalation and next-shop reset.
 - [ ] Money Tree live parity check remains on hold.
 
 
@@ -37,11 +47,13 @@ See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
 
 - [ ] Audit remaining Boss modifier combinations, disable paths, and resource changes through play and cash-out.
 - [ ] Verify progression and return phases for unsupported Tag and pack paths.
+  - Check Small, Big and Boss select or skip legality, loss versus clear, cash-out to shop, end-shop to blind selection, Ante changes and resource reset, Ante 8 win, and restore at each exposed boundary.
 
 ## Agent observations and actions
 
 - [ ] Expose reroll price, pending Juggle, and Orbital's retained target to the policy where needed.
 - [ ] Verify observation, legal actions, and execution together for newly admitted mechanics.
+  - Check visible IDs, target order and counts, no hidden draw order or RNG, rejection without mutation, legal-mask encoding and round-trip, action/observation schema compatibility, and identical continuation after snapshot restore.
 
 ## Future deck and stake coverage (on hold)
 
@@ -49,6 +61,10 @@ See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
 ### Other decks
 
 - [ ] Audit each deck's starting cards, resources, passive rules, and pool changes. Verify interactions with generation, legality, observations, scoring, and progression.
+  - Red, Blue and Yellow need extra discard, extra hand and starting cash, respectively. Green needs the alternate unused-hand/discard payouts and no interest. Black needs an extra Joker slot and one fewer hand per round.
+  - Magic needs Crystal Ball and two Fools. Nebula needs Telescope and reduced consumable capacity. Ghost needs a starting Hex and weighted Spectral shop access. Zodiac needs its starting shop-size and Tarot/Planet rate Vouchers and their stacked effects.
+  - Abandoned and Checkered need exact starting ranks and suits, order, face-card and Flush interactions. Erratic needs seeded composition and restore.
+  - Painted needs hand size and Joker slots. Anaglyph needs Double Tag after each Boss. Plasma needs Chips/Mult balancing order and blind scaling.
 
 
 ### Higher stakes
@@ -60,3 +76,4 @@ See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
 - [ ] Orange Stake. Perishable Joker generation, countdown, and debuff.
 - [ ] Gold Stake. Rental Joker generation, purchase price, and recurring charges.
 - [ ] Test cumulative stake rules and their interactions with deck rules, editions, and acquisition paths.
+  - Check each sticker's eligible sources, RNG, incompatible or coexisting stickers, visible metadata, and retained state after restore. Check expiry and charge timing, disabled effects, and remaining restrictions after copying or acquisition by a different source.

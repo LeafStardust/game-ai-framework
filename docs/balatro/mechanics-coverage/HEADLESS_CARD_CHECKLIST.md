@@ -8,159 +8,167 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
 
 ## Tarot
 
-- **The Fool**
+For each Tarot, check shop, generation and pack acquisition where applicable, legal phase and targets, capacity, use and failure paths, usage history and discovery, and restoration of the affected cards and inventory.
+
+- **The Fool**. Last eligible Tarot or Planet, self-exclusion, consumption order, and space after use.
   - [x] Copy the last Tarot or Planet into a free held slot. Held and immediate Arcana use verified within capacity guards.
-- **The Magician**
+- **The Magician**. One and two targets, replacement and retention, Lucky rolls after application, and held use.
   - [x] Apply Lucky to one visible card in an open Arcana pack.
   - [ ] Two-card Arcana selection and held use.
-- **The High Priestess**
+- **The High Priestess**. Zero, one or two generated Planets, hidden-hand eligibility, and duplicate suppression.
   - [x] Generate up to two Planets. Held and immediate Arcana use verified within capacity guards.
-- **The Empress**
+- **The Empress**. One and two targets, Mult replacement and scoring, and held use.
   - [x] Apply Mult to one visible card in an open Arcana pack.
   - [ ] Two-card Arcana selection and held use.
-- **The Emperor**
+- **The Emperor**. Available slots, use and offer suppression, generated Tarot order, and inventory restore.
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
-- **The Hierophant**
+- **The Hierophant**. One and two targets, Bonus replacement and scoring, and held use.
   - [x] Apply Bonus to one visible card in an open Arcana pack.
   - [ ] Two-card Arcana selection and held use.
-- **The Lovers**
+- **The Lovers**. Wild replacement and debuffed suit behavior, pack restore, and held use.
   - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.
   - [ ] Held use.
-- **The Chariot**
+- **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.
   - [ ] Held use remains open.
-- **Justice**
+- **Justice**. Glass scoring, seeded shatter or survival, identical copy identity, and held use.
   - [x] Apply Glass to one selected card. Immediate Arcana use verified on supported added cards.
   - [ ] Original-card shatter passed CI. Held use remains open.
-- **The Hermit**
+- **The Hermit**. Balance at activation, cap at $20 gain, debt or zero balance, and held versus pack timing.
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
-- **The Wheel of Fortune**
+- **The Wheel of Fortune**. No eligible Joker, chance and target streams, edited Jokers, odds modifiers, and sale price.
   - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
-- **Strength**
+- **Strength**. One and two targets, face transitions, Ace wrap, retained identity and held use.
   - [ ] Raise up to two cards by one rank. Audit target order, Ace wrap, and the resulting deck.
-- **The Hanged Man**
+- **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
   - [ ] Destroy up to two selected cards. Audit permanent removal and dependent callbacks.
-- **Death**
+- **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
   - [ ] Convert the left card into the right card. Audit selection order and copied attributes.
-- **Temperance**
+- **Temperance**. Current sell values, editions and accrued values, $50 cap, and no Jokers.
   - [x] Pay Joker sell value up to $50. Held and immediate Arcana use verified with exact sell values.
-- **The Devil**
+- **The Devil**. Gold replacement, held end-round payout and interest order, and held use.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [ ] Held use remains open.
-- **The Tower**
+- **The Tower**. Stone replacement, hidden face, modifier retention, pack entry and held use.
   - [ ] Apply Stone to one selected card. **Active.** Conversion from an open Mega Arcana Pack and snapshot coverage passed CI. Charm entry still needs exact pack variant authority. Held use remains guarded. Conversion on supported edited or sealed targets passed CI.
-- **The Star**
+- **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
   - [ ] Convert up to three cards to Diamonds. Audit target counts, retained identity, and suit-dependent effects.
-- **The Moon**
+- **The Moon**. One to three targets, Clubs including same-suit picks, retained base order and held use.
   - [ ] Convert up to three cards to Clubs. Audit target counts, retained identity, and suit-dependent effects.
-- **The Sun**
+- **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
   - [ ] Convert up to three cards to Hearts. Audit target counts, retained identity, and suit-dependent effects.
-- **Judgement**
+- **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.
-- **The World**
+- **The World**. One to three targets, Spades including same-suit picks, retained base order and held use.
   - [ ] Convert up to three cards to Spades. Audit target counts, retained identity, and suit-dependent effects.
 
 ## Spectrals
 
-- **Familiar**
+For each Spectral, check every eligible source, held and immediate boundaries, availability and slot limits, correct RNG and no-RNG rejection, edition or seal retention, callbacks, and restore.
+
+- **Familiar**. Seeded destruction, three enhanced faces, identity, Glass and removal/acquisition callbacks.
   - [x] Guarded immediate use: Destroy one card and create three enhanced face cards.
   - [ ] Glass shatter and card callbacks.
-- **Grim**
+- **Grim**. Seeded destruction, two enhanced Aces, identity, Glass and removal/acquisition callbacks.
   - [x] Guarded immediate use: Destroy one card and create two enhanced Aces.
   - [ ] Glass shatter and card callbacks.
-- **Incantation**
+- **Incantation**. Seeded destruction, four enhanced numbered cards, identity, Glass and callbacks.
   - [x] Guarded immediate use: Destroy one card and create four enhanced numbered cards.
   - [ ] Glass shatter and card callbacks.
-- **Talisman**
+- **Talisman**. Gold Seal replacement, Gold payout timing, target legality and held use.
   - [x] Guarded immediate use: Apply or replace Gold Seal.
   - [ ] Held targeting and downstream payouts.
-- **Aura**
+- **Aura**. Editionless targets, seeded edition weights, Joker-only edition exclusions and held use.
   - [x] Guarded immediate use: Apply a seeded edition to one editionless card.
   - [ ] Held targeting and edition interactions.
-- **Wraith**
+- **Wraith**. Rare pool, zero cash, slot and unsupported roll guards, held and pack use.
   - [x] Guarded immediate use: Generate a supported Rare Joker and set cash to zero.
   - [ ] Unsupported Joker outcomes and editions.
-- **Sigil**
+- **Sigil**. Shared suit with exact seed, retained original suit and identity, hidden Stone bases and held use.
   - [x] Guarded immediate use: Convert hand suits to one seeded suit.
   - [ ] Unsupported targets and suit interactions.
-- **Ouija**
+- **Ouija**. Shared rank, cumulative capacity loss and bounds, retained identity and held use.
   - [x] Guarded immediate use: Convert hand ranks and reduce hand size.
   - [ ] Unsupported targets and capacity interactions.
-- **Ectoplasm**
+- **Ectoplasm**. Editionless Joker pool, Negative capacity, cumulative hand penalty, sale and held use.
   - [x] Guarded immediate use: Apply Negative and increase the hand-size penalty.
   - [ ] Capacity limits, pricing, and Joker variants.
-- **Immolate**
+- **Immolate**. Seeded order and count, Glass and destruction callbacks, money and held use.
   - [x] Guarded immediate use: Destroy up to five seeded hand cards and pay $20.
   - [ ] Glass shatter and destruction callbacks.
-- **Ankh**
+- **Ankh**. Seeded copy target, copied state, edition rules, capacity and destruction order.
   - [x] Guarded immediate use: Copy a supported unedited Joker and destroy other non-Eternal Jokers.
   - [ ] Edition and removal variants and full-area cases.
-- **Deja Vu**
+- **Deja Vu**. Red Seal replacement, order with other repeats and held use.
   - [x] Guarded immediate use: Apply or replace Red Seal.
   - [ ] Held targeting and retrigger combinations.
-- **Hex**
+- **Hex**. Seeded Polychrome target, selection eligibility, destruction order, and held use.
   - [x] Guarded immediate use: Apply Polychrome and destroy other non-Eternal Jokers.
   - [ ] Edited removals and unsupported lifecycles.
-- **Trance**
+- **Trance**. Blue Seal replacement, final hand Planet, capacity and held use.
   - [x] Guarded immediate use: Apply or replace Blue Seal.
   - [ ] Held targeting and round-end Planet generation.
-- **Medium**
+- **Medium**. Purple Seal replacement, discard ordering, Tarot capacity and held use.
   - [x] Guarded immediate use: Apply or replace Purple Seal.
   - [ ] Held targeting and discard Tarot generation.
-- **Cryptid**
+- **Cryptid**. Two distinct physical copies, propagated modifiers, capacity, callbacks and held use.
   - [x] Guarded immediate use: Add two permanent copies of a supported card.
   - [ ] Unsupported sources and acquisition callbacks.
-- **The Soul**
+- **The Soul**. Legendary pool, uniqueness, pricing and capacity, unsupported outcomes, and acquisition sources.
   - [x] Guarded immediate use: Seeded Legendary acquisition, admitting unedited Triboulet.
   - [ ] Remaining Legendary outcomes and editions.
-- **Black Hole**
+- **Black Hole**. All twelve hands, hidden-hand state, order versus other levels, and all use paths.
   - [x] Guarded immediate use: Level all twelve hands.
   - [ ] Audit remaining acquisition paths and interactions.
 - [ ] Audit held-use parity across the Spectral pool. Wraith already has guarded held use.
 
 ## Planets and poker hands
 
-- **Pluto**
+For each Planet, verify the hand-to-center mapping, base values and per-level Chips and Mult, immediate and held use, repeated levels, acquisition, affordability, Observatory held/retrigger order, and restore. For each hand use a qualifying pattern and the nearest rejection. Check Stone scoring and applicable hand-detection Jokers or Boss restrictions, and test the first qualifying play for hidden hands and their later pool eligibility.
+
+- **Pluto**. No higher hand qualifies. Include Stone-only play and scoring membership.
   - [x] Level High Card through supported Mega Celestial picks and held Planet use.
-- **Mercury**
+- **Mercury**. Exactly one pair for classification, with the pair distinct from non-scoring cards.
   - [x] Level Pair through supported Mega Celestial picks and held Planet use.
-- **Uranus**
+- **Uranus**. Two distinct pairs, including which cards score and rejecting a Full House.
   - [x] Level Two Pair through supported Mega Celestial picks and held Planet use.
-- **Venus**
+- **Venus**. Three matching ranks, including extra non-scoring cards and higher hands.
   - [x] Level Three of a Kind through supported Mega Celestial picks and held Planet use.
-- **Saturn**
+- **Saturn**. Consecutive ranks, duplicates, Ace high and low, and Shortcut or Four Fingers.
   - [x] Level Straight through supported Mega Celestial picks and held Planet use.
-- **Jupiter**
+- **Jupiter**. Suit membership, Wild and debuff, Smeared, and Four Fingers.
   - [x] Level Flush through supported Mega Celestial picks and held Planet use.
-- **Earth**
+- **Earth**. Three plus two matching ranks, precedence, and scoring membership.
   - [x] Level Full House through supported Mega Celestial picks and held Planet use.
-- **Mars**
+- **Mars**. Four matching ranks, excluding concealed Stone rank.
   - [x] Level Four of a Kind through supported Mega Celestial picks and held Planet use.
-- **Neptune**
+- **Neptune**. Straight and Flush composition, Royal Flush labeling, and Four Fingers.
   - [x] Level Straight Flush through supported Mega Celestial picks and held Planet use.
-- **Planet X**
+- **Planet X**. Five equal ranks, first hidden-hand unlock and exclusion when Flush Five qualifies.
   - [x] Level Five of a Kind through supported Mega Celestial picks and held Planet use.
-- **Ceres**
+- **Ceres**. Full House with shared suit, Wild and debuff, first unlock and pool publication.
   - [x] Level Flush House through supported Mega Celestial picks and held Planet use.
-- **Eris**
+- **Eris**. Five equal ranks and shared suit, Wild and debuff, precedence and first unlock.
   - [x] Level Flush Five through supported Mega Celestial picks and held Planet use.
 - [ ] Verify secret-hand unlocks, Observatory, and pack entry.
 
 ## Seals
 
+For each seal, check generated and applied sources, eligible targets, replacement, ownership through copying or destruction, and snapshot and observation behavior.
+
 See the [technical coverage](HEADLESS_MECHANICS_CHECKLIST.md#technical-coverage) for the admitted transitions.
 
-- **Gold**
+- **Gold**. Check scoring versus non-scoring placement, debuff, repeated payouts, and the effect on Bull and interest.
   - [x] Pay once per active scoring trigger and include that payout in Bull and round-end interest.
   - [x] Preserve the seal on a Glass original and its DNA copy so both pay independently.
-- **Red**
+- **Red**. Check order and stacking with other played and held retriggers, including no extra trigger for a debuffed card.
   - [x] Repeat played card effects and editions, including seeded Lucky rolls.
   - [x] Repeat held Steel and held Joker effects in activation order, including when Mime also retriggers the card.
-- **Blue**
+- **Blue**. Check the final accepted hand, full slots, retriggers, generated Planet use, and no generation when the condition fails.
   - [x] Generate the last hand's Planet at round end, respecting capacity and Mime repeats.
   - [x] Select Mercury for the final Pair even when an original Glass card shatters.
   - [x] Restore duplicate generated Planets and use each in order.
-- **Purple**
+- **Purple**. Check voluntary and forced discards, debuff, full inventory, exact generation order and suppression.
   - [x] Generate Tarot on ordinary and Hook-forced discards, subject to capacity and debuff.
   - [x] Resample a duplicate Tarot when two Purple Glass cards are discarded without a shatter roll.
   - [x] Restore the generated Tarot inventory and its pool suppression, then use the Hermit.
@@ -227,19 +235,21 @@ Before auditing each entry, note which checks apply and which regressions alread
 
 ## Editions
 
+For each edition, check every eligible source and pool exclusion, RNG and weights where applicable, pricing, activation order, copying, sale and destruction, and public observation and restore.
+
 These boxes track the remaining lifecycle audits. See the [technical coverage](HEADLESS_MECHANICS_CHECKLIST.md#technical-coverage) for effects already verified in isolation.
 
-- **Foil**
+- **Foil**. Check +50 Chips and its order for scored cards and Jokers, including Red Seal and the edition price.
   - [x] Apply Foil Chips on playing-card triggers, including Red Seal retriggers.
   - [x] Verify seeded base Joker shop pricing, Foil scoring, and sale.
   - [x] Preserve Foil on an Ankh copy of the base Joker.
-- **Holographic**
+- **Holographic**. Check +10 Mult and its order for scored cards and Jokers, including Red Seal and the edition price.
   - [x] Apply Holographic Mult on playing-card triggers, including Red Seal retriggers.
   - [x] Verify base Joker shop and Buffoon acquisition, scoring, and sale.
-- **Polychrome**
+- **Polychrome**. Check ?1.5 Mult after additive effects, retriggers, edition pricing and destruction.
   - [x] Apply Polychrome after a playing card adds its own Mult.
   - [x] Verify base Joker pricing, scoring after its additive effect, sale, and Madness destruction.
-- **Negative**
+- **Negative**. Check capacity changes for Joker and consumable areas, eligibility and independent copies, removing a slot grant, persistent Ectoplasm cost, and observation after restore.
   - [x] Fill a sixth slot with a Negative base Joker and release it on sale.
   - [x] Release capacity on destruction and clear Negative on an Ankh copy.
   - [x] Restore the edition, slot grant, and Joker order.
