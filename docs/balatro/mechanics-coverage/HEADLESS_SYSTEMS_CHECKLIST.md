@@ -14,6 +14,11 @@ For each Arcana, Celestial, Spectral, Standard, and Buffoon variant, check sourc
 - [ ] Audit remaining paid pack variants and close their offer, pick, skip, and cleanup gaps.
 - [ ] Audit remaining Mega Standard modifiers and Buffoon edition or resource-changing picks.
 
+## Vouchers
+
+- [ ] Audit outstanding redemption effects and their downstream consumers in the [32-Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md).
+- [ ] Retain metadata for Blank fallback after Voucher Tag suppression.
+
 ## Tags
 
 For every Tag, check first-eligible Ante, seeded generation, visible choice, skip timing, duplicate stacking, exact trigger, consumption order, persistence, and the next shop or blind boundary where relevant.
@@ -28,19 +33,12 @@ For every Tag, check first-eligible Ante, seeded generation, visible choice, ski
   - Uncommon and Rare need seeded forced rarity, duplicate rules, fallback and carryover. Foil, Holographic, Polychrome and Negative need editionless eligibility, next eligible shop offer, free acquisition and slot or sale effects.
 - [ ] Check other Tag families in their existing lifecycle. Investment, Economic, Speed, Handy and Garbage need payout basis, cap or counters, timing and no double payment. Coupon needs eligible free offers and normal pricing after expiry. D6 needs the first reroll price and later progression. Boss needs the replacement pool and existing progression. Double needs exclusions, repeated effects and queue order. Charm, Meteor, Buffoon, Ethereal and Standard use the pack checks above.
 
-
-## Vouchers
-
-- [ ] Audit outstanding redemption effects and their downstream consumers in the [32-Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md).
-- [ ] Retain metadata for Blank fallback after Voucher Tag suppression.
-
 ## Economy
 
 - [ ] Implement Chaos the Clown's free rerolls.
 - [ ] Verify remaining payout interactions through round end and Boss cash-out.
   - Check ordinary and Boss rewards, last-hand wins, hands-left payout, Gold and Blue Seal order, interest caps and debt, Joker and Tag awards, and payout exactly once. For shop actions check buy and sell rounding, edition adjustments, discount plus inflation, free offers, insufficient funds, reroll escalation and next-shop reset.
 - [ ] Money Tree live parity check remains on hold.
-
 
 ## Blinds, Bosses, and progression
 

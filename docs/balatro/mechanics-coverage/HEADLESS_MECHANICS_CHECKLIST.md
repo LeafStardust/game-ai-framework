@@ -13,16 +13,23 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 
 ## Detailed checklists
 
-| Area | Progress at a glance | Open the list |
+| Roadmap section | Progress at a glance | Checklist |
 | --- | --- | --- |
-| Jokers | 58 of 150 have verified generated shop acquisition for supported variants. Effects, callbacks, and interactions have their own coverage. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
-| Tarot | Paid entry from ordinary shops and several immediate uses are verified. Multi-card and held audits remain open. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
-| Spectrals | All 18 have guarded immediate effects. Held use and additional variants remain open. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
-| Planets and poker hands | Immediate Mega Celestial picks are verified. Secret-hand and other interactions still need audits. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
-| Card modifiers | Individual effects have evidence. Interactions across scoring, targeting, copying, and removal still need coverage. | [Seals](HEADLESS_CARD_CHECKLIST.md#seals), [Enhancements](HEADLESS_CARD_CHECKLIST.md#enhancements), [Editions](HEADLESS_CARD_CHECKLIST.md#editions) |
-| Boss Blinds | Per-Boss checks for entry, play, discard, disable, and cleanup. | [Headless Boss checklist](HEADLESS_BOSS_CHECKLIST.md) |
-| Run systems | Packs, Tags, Vouchers, economy, progression, and the agent interface. | [Run systems checklist](HEADLESS_SYSTEMS_CHECKLIST.md) |
-| Future decks and stakes | Includes deck-specific rules and Eternal, Perishable, and Rental Jokers. | [On-hold checklist](HEADLESS_SYSTEMS_CHECKLIST.md#future-deck-and-stake-coverage-on-hold) |
+| 1. Enhancements | Verified within the admitted Red/White lifecycle. | [Enhancements](HEADLESS_CARD_CHECKLIST.md#enhancements) |
+| 2. Seals | Verified scoring, retriggers, discard, round-end effects, and reward snapshots within scope. | [Seals](HEADLESS_CARD_CHECKLIST.md#seals) |
+| 3. Editions | Base Joker editions and Negative slot capacity verified within scope. | [Editions](HEADLESS_CARD_CHECKLIST.md#editions) |
+| 4. Tarot | **Active.** Paid Arcana entry and immediate effects verified within scope. Two-card action exposure and held use remain open. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
+| 5. Spectral | All 18 have guarded immediate effects. Held use and additional variants remain open. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
+| 6. Planets and poker hands | Immediate Mega Celestial picks verified. Secret-hand and other interactions remain open. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
+| 7. Jokers | 58 of 150 have verified generated shop acquisition for supported variants. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
+| 8. Booster packs | Supported entry, choices, and skip paths are tracked by pack family. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
+| 9. Vouchers | Redemption and persistent consequences are tracked per Voucher. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
+| 10. Tags | Supported outcomes have evidence. Remaining generation, queue, and stacking cases are open. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
+| 11. Shop and economy | Supported prices, rerolls, and payouts have evidence. | [Economy](HEADLESS_SYSTEMS_CHECKLIST.md#economy) |
+| 12. Blinds and Bosses | Per-Boss checks cover entry, play, discard, disable, and cleanup. | [Headless Boss checklist](HEADLESS_BOSS_CHECKLIST.md) |
+| 13. Run progression | Supported transitions reach Ante 8. Remaining round and run-end cases are open. | [Progression](HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression) |
+
+[Agent observations and actions](HEADLESS_SYSTEMS_CHECKLIST.md#agent-observations-and-actions) apply across sections. [Future decks and stakes](HEADLESS_SYSTEMS_CHECKLIST.md#future-deck-and-stake-coverage-on-hold) are on hold.
 
 ## How to read progress
 
@@ -44,12 +51,6 @@ by average actual Antes cleared per strategy.
 Parity reference for the supported transitions and their code owners.
 See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/tree/895ab3a25bc6f513fa80885eb59951bf8e76bc55).
 
-### Jokers
-
-**Implemented.** The [Joker checklist](HEADLESS_JOKER_CHECKLIST.md) verifies 58 of 150 generated shop acquisitions for their supported variants.
-
-**Boundaries and evidence.** 92 are outside verified acquisition support. Generation, effects, callbacks, and downstream combinations must be tracked independently.
-
 ### Cards and modifiers
 
 **Implemented.** [Play](../../../games/balatro/env/play_transition.py), [discard and tactical dispatch](../../../games/balatro/env/tactical_transition.py), and [card removal](../../../games/balatro/env/card_removal.py) own admitted state changes.
@@ -61,6 +62,12 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 **Implemented.** [Generation](../../../games/balatro/env/consumable_generation.py) and shop acquisition own admitted pools. [Strategic use](../../../games/balatro/env/consumable_use.py) supports guarded held Planets, The Hermit, Temperance, The Fool, The Emperor, The High Priestess, Judgement, Wheel of Fortune, and Wraith.
 
 **Boundaries and evidence.** Other Tarot and Spectral use and targeting remain outside that action boundary. Generation or purchase does not verify use.
+
+### Jokers
+
+**Implemented.** The [Joker checklist](HEADLESS_JOKER_CHECKLIST.md) verifies 58 of 150 generated shop acquisitions for their supported variants.
+
+**Boundaries and evidence.** 92 are outside verified acquisition support. Generation, effects, callbacks, and downstream combinations must be tracked independently.
 
 ### Packs
 
@@ -84,17 +91,17 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 **Boundaries and evidence.** Handy and Garbage require retained run counters. Orbital target generation is open. Oversized Juggle and Voucher stacks and unsupported Top-up results stay outside the mask. Forced offers still use the existing Joker purchase gates. Pending Juggle and retained Orbital target are available in backend info, with PPO encoding open.
 
-### Bosses
-
-**Implemented.** [Blind selection](../../../games/balatro/env/select_blind.py) dispatches every vanilla Boss name through guarded owners.
-
-**Boundaries and evidence.** Name coverage alone does not prove every modifier interaction, disable path, or resource mutation through play and cash-out.
-
 ### Economy
 
 **Implemented.** [Reroll](../../../games/balatro/env/shop_reroll.py), ordinary [round end](../../../games/balatro/env/round_end.py), and [Boss cash-out](../../../games/balatro/env/boss_cash_out.py) own admitted pricing and payouts. D6 changes reroll prices and Coupon makes the original main offers and Boosters free once per shop.
 
 **Boundaries and evidence.** Chaos free rerolls and unowned payout interactions need explicit ownership. Money Tree live parity remains held. PPO reroll-price encoding remains open.
+
+### Bosses
+
+**Implemented.** [Blind selection](../../../games/balatro/env/select_blind.py) dispatches every vanilla Boss name through guarded owners.
+
+**Boundaries and evidence.** Name coverage alone does not prove every modifier interaction, disable path, or resource mutation through play and cash-out.
 
 ### Round progression
 
