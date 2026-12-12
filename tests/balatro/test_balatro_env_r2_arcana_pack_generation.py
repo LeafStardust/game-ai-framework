@@ -628,10 +628,12 @@ def test_arcana_suit_tarot_preserves_card_identity_and_modifiers(center, suit, s
 ])
 @pytest.mark.parametrize("count", [2, 3])
 def test_arcana_suit_tarot_can_select_multiple_cards_including_one_already_matching(center, suit, count):
+    from games.balatro.env.action_encoding import action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.pack import PackTransitionEngine, can_choose_pack_option_exact, choose_pack_option_exact
     from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
-    from games.balatro.env.serialization import serialize_headless_run_state
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.state import EnvStateFrame
 
     run = pristine_red_white_reset(15)
     order = run.require_playing_card_order()
@@ -675,6 +677,28 @@ def test_arcana_suit_tarot_can_select_multiple_cards_including_one_already_match
         assert not can_choose_pack_option_exact(run, 0, first, second_target_index=second, third_target_index=second)
         assert not can_choose_pack_option_exact(run, 1, first, **extra)
         result = choose_pack_option_exact(run, 0, first, **extra)
+        begin = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "begin_three_targets": 1})
+        staged = engine.step(run, begin)
+        for i, target in enumerate(indices):
+            snapshot = serialize_headless_run_state(staged)
+            staged = restore_headless_run_state(snapshot)
+            assert staged.arcana_target_selection == (0, *indices[:i])
+            assert staged.pack_choices_remaining == 1 and not staged.consumable_usage_counts
+            assert staged.rng_snapshot() == run.rng_snapshot()
+            frame = EnvStateFrame(
+                staged.public, pack_choices=tuple(staged.pack_choices), pack_choices_remaining=1,
+                arcana_target_selection=staged.arcana_target_selection,
+            )
+            assert frame.encoded_observation().values[-3:] == (
+                (1.0,) + tuple(float(index + 1) for index in indices[:i]) + (0.0,) * (2 - i)
+            )
+            actions = engine.legal_actions(staged)
+            assert all("select_three_target" in action.payload() for action in actions)
+            highlight = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"select_three_target": target})
+            assert legal_action_mask(actions).values[action_index(highlight)]
+            staged = engine.step(staged, highlight)
+        assert staged.arcana_target_selection is None
+        assert serialize_headless_run_state(staged) == serialize_headless_run_state(result)
     after = result.require_playing_card_order()
     assert [(card.rank, card.suit) for card in after] == [
         (card.rank, suit if i in selected else card.suit) for i, card in enumerate(order)

@@ -20,7 +20,7 @@ from games.balatro.state import BalatroState
 
 def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert PUBLIC_ACTION_SCHEMA.version == PUBLIC_ACTION_VERSION
-    assert PUBLIC_ACTION_SCHEMA.shape == (1295,)
+    assert PUBLIC_ACTION_SCHEMA.shape == (1322,)
     assert [(slot.index, slot.alias, slot.params) for slot in PUBLIC_ACTION_SCHEMA.slots[:4]] == [
         (0, "END_SHOP", ()),
         (1, "BUY_JOKER", (("slot", 0),)),
@@ -41,7 +41,7 @@ def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert action_from_index(1294).payload() == {
         "option_index": 4, "target_index": 20, "second_target_index": 21,
     }
-    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 1265
+    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 1292
 
 
 def test_env_o_action_indices_round_trip_parameterized_slots():

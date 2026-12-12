@@ -268,6 +268,7 @@ class PPOHeadlessBackend:
             offered_tag_payout=offered_tag_payout(run),
             pack_choices=tuple(run.pack_choices),
             pack_choices_remaining=run.pack_choices_remaining,
+            arcana_target_selection=run.arcana_target_selection,
         )
 
     def reset(self, seed: str | int) -> EnvStateFrame:

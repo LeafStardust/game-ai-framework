@@ -233,6 +233,7 @@ class HeadlessRunState:
     pack_choices: list[Any] = field(default_factory=list)
     pack_return_phase: str | None = None
     pack_choices_remaining: int = 0
+    arcana_target_selection: tuple[int, ...] | None = None
     consumable_usage_observed: bool = False
     consumable_usage_counts: dict[str, int] = field(default_factory=dict)
     consumable_usage_totals: dict[str, int] = field(default_factory=dict)

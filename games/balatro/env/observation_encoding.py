@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v15"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v16"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
 _NORMAL_SPECTRAL_CHOICES = 2
@@ -200,6 +200,7 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(_slot_names("pack.spectrals", _NORMAL_SPECTRAL_CHOICES, ("center",)))
     names.extend(_slot_names("pack.planets", _MEGA_CONSUMABLE_CHOICES, ("center",)))
     names.extend(_slot_names("pack.arcana", _MEGA_CONSUMABLE_CHOICES, ("center",)))
+    names.extend(("pack.arcana_selection.option", "pack.arcana_selection.first", "pack.arcana_selection.second"))
     return tuple(names)
 
 
@@ -589,6 +590,20 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     values.extend(spectral_centers)
     values.extend(_mega_consumable_offer_values(frame, "PLANET_PACK", "Celestial", "pack.planets", _CELESTIAL_CENTERS))
     values.extend(_mega_consumable_offer_values(frame, "TAROT_PACK", "Arcana", "pack.arcana", _ARCANA_CENTERS))
+    selection = frame.arcana_target_selection
+    if selection is None:
+        values.extend((0.0, 0.0, 0.0))
+    else:
+        if (
+            state.phase != "TAROT_PACK" or type(selection) is not tuple or not 1 <= len(selection) <= 3
+            or any(type(index) is not int or index < 0 for index in selection)
+            or selection[0] >= len(frame.pack_choices)
+            or any(index >= len(state.hand) for index in selection[1:])
+            or tuple(sorted(set(selection[1:]))) != selection[1:]
+        ):
+            raise PublicObservationEncodingError("Arcana target selection is not a visible ordered subset")
+        values.extend(float(index + 1) for index in selection)
+        values.extend((0.0,) * (3 - len(selection)))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

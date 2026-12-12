@@ -596,6 +596,7 @@ def _finish_pick(next_run: HeadlessRunState, option_index: int) -> HeadlessRunSt
         )
     ):
         raise HeadlessTransitionError("paid Arcana pick exceeds supported next-blind deck composition")
+    next_run.arcana_target_selection = None
     next_run.pack_choices.pop(option_index)
     next_run.pack_choices_remaining -= 1
     if next_run.pack_choices_remaining:
@@ -634,6 +635,7 @@ def _close_pack(next_run: HeadlessRunState) -> HeadlessRunState:
         next_run = return_retained_spectral_pack_hand(next_run)
     next_run.public.phase = next_run.pack_return_phase
     next_run.public.shop_active = next_run.pack_return_phase == "SHOP"
+    next_run.arcana_target_selection = None
     next_run.pack_choices.clear()
     next_run.pack_choices_remaining = 0
     next_run.pack_return_phase = None
@@ -642,8 +644,50 @@ def _close_pack(next_run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
+def _can_complete_three_targets(run: HeadlessRunState, option: int, selected: tuple[int, ...]) -> bool:
+    from games.balatro.env.consumable_use import ARCANA_THREE_TARGET_TAROTS
+    from games.balatro.env.observation_encoding import MAX_HAND_CARDS
+
+    if (
+        run.public.phase != "TAROT_PACK" or not 0 <= option < len(run.pack_choices)
+        or run.pack_choices[option] not in ARCANA_THREE_TARGET_TAROTS
+    ):
+        return False
+    hand_size = min(len(run.public.hand), MAX_HAND_CARDS)
+    if selected and selected[-1] >= hand_size:
+        return False
+    lower_bound = selected[-1] + 1 if selected else 0
+    for remaining in combinations(range(lower_bound, hand_size), 3 - len(selected)):
+        first, second, third = selected + remaining
+        if can_choose_pack_option_exact(run, option, first, second_target_index=second, third_target_index=third):
+            return True
+    return False
+
+
+def validate_arcana_target_selection(run: HeadlessRunState) -> None:
+    selection = run.arcana_target_selection
+    if selection is None:
+        return
+    if (
+        type(selection) is not tuple or not 1 <= len(selection) <= 3
+        or any(type(index) is not int or index < 0 for index in selection)
+        or tuple(sorted(set(selection[1:]))) != selection[1:]
+        or not _can_complete_three_targets(run, selection[0], selection[1:])
+    ):
+        raise HeadlessTransitionError("Arcana target selection has no exact three-card completion")
+
+
 class PackTransitionEngine:
     def legal_actions(self, run: HeadlessRunState) -> tuple[EnvAction, ...]:
+        if run.arcana_target_selection is not None:
+            validate_arcana_target_selection(run)
+            option, *selected = run.arcana_target_selection
+            first_candidate = selected[-1] + 1 if selected else 0
+            return tuple(
+                EnvAction.from_alias("CHOOSE_PACK_OPTION", {"select_three_target": target})
+                for target in range(first_candidate, len(run.public.hand))
+                if _can_complete_three_targets(run, option, (*selected, target))
+            )
         actions = [
             EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": index})
             for index in range(len(run.pack_choices))
@@ -667,6 +711,10 @@ class PackTransitionEngine:
                             actions.append(EnvAction.from_alias("CHOOSE_PACK_OPTION", {
                                 "option_index": option, "target_index": first, "second_target_index": second,
                             }))
+                    if _can_complete_three_targets(run, option, ()):
+                        actions.append(EnvAction.from_alias("CHOOSE_PACK_OPTION", {
+                            "option_index": option, "begin_three_targets": 1,
+                        }))
         if can_skip_pack_exact(run):
             actions.append(EnvAction.from_alias("SKIP_PACK"))
         return tuple(actions)
@@ -676,6 +724,20 @@ class PackTransitionEngine:
             raise HeadlessTransitionError(f"illegal pack transition: {action.alias}")
         if action.alias == "CHOOSE_PACK_OPTION":
             payload = action.payload()
+            if "begin_three_targets" in payload:
+                next_run = run.copy()
+                next_run.arcana_target_selection = (payload["option_index"],)
+                return next_run
+            if "select_three_target" in payload:
+                selection = (*run.arcana_target_selection, payload["select_three_target"])
+                if len(selection) == 4:
+                    option, first, second, third = selection
+                    return choose_pack_option_exact(
+                        run, option, first, second_target_index=second, third_target_index=third,
+                    )
+                next_run = run.copy()
+                next_run.arcana_target_selection = selection
+                return next_run
             return choose_pack_option_exact(
                 run, payload["option_index"], payload.get("target_index"),
                 second_target_index=payload.get("second_target_index"),

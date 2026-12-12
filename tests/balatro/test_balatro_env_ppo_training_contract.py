@@ -93,13 +93,21 @@ def _fixed_action_policy(actions):
     return replay
 
 
-def test_env_ppo_rollout_collects_paid_arcana_open_and_targeted_pick():
+@pytest.mark.parametrize("three_targets", [False, True])
+def test_env_ppo_rollout_collects_paid_arcana_open_and_targeted_pick(three_targets):
     run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
     opening = EnvAction.from_alias("OPEN_PACK", {"slot": 1})
-    pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0})
+    if three_targets:
+        picks = (
+            EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1, "begin_three_targets": 1}),
+            *(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"select_three_target": index}) for index in (1, 3, 6)),
+        )
+    else:
+        picks = (EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0}),)
     select = EnvAction.from_alias("SELECT_BLIND")
     end_shop = EnvAction.from_alias("END_SHOP")
-    initial = iter((select, opening, pick, end_shop))
+    scripted = (select, opening, *picks, end_shop)
+    initial = iter(scripted)
 
     def policy(observation, mask):
         action = next(initial, None)
@@ -111,9 +119,9 @@ def test_env_ppo_rollout_collects_paid_arcana_open_and_targeted_pick():
         make_ppo_training_environment(0), run, episode_index=0, policy=policy,
     )
     assert episode.game_seed == "7258FFDA"
-    assert [decision.action for decision in episode.decisions[:4]] == [select, opening, pick, end_shop]
-    assert [boundary.phase for boundary in episode.boundaries[:5]] == [
-        "BLIND_SELECT", "SHOP", "TAROT_PACK", "SHOP", "BLIND_SELECT",
+    assert tuple(decision.action for decision in episode.decisions[:len(scripted)]) == scripted
+    assert [boundary.phase for boundary in episode.boundaries[:len(scripted) + 1]] == [
+        "BLIND_SELECT", "SHOP", *["TAROT_PACK"] * len(picks), "SHOP", "BLIND_SELECT",
     ]
     assert episode.boundaries[2].blind_requirement is None
     assert episode.boundaries[2].money == episode.boundaries[1].money - 4
@@ -167,7 +175,7 @@ def test_env_ppo_training_design_is_frozen_and_binds_every_input_contract():
 
     assert contract.version == PPO_TRAINING_CONTRACT_VERSION
     assert contract.algorithm == "clipped_ppo"
-    assert (contract.observation_size, contract.action_size) == (3455, 1295)
+    assert (contract.observation_size, contract.action_size) == (3458, 1322)
     assert contract.reward_contract == "balatro-red-white-sparse-terminal-reward-v1"
     assert contract.training_seed_policy == "derived_non_holdout_game_seeds"
     assert contract.rollout_episode_schema == PPO_ROLLOUT_EPISODE_SCHEMA

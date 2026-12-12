@@ -14,7 +14,7 @@ from games.balatro.card import BalatroCard
 from games.balatro.env.blind_progression import BlindProgressionState
 from games.balatro.env.boss_selection import BossSelectionState
 from games.balatro.env.joker_order import JokerOrderState
-from games.balatro.env.pack import generated_pack_shape_is_exact, validate_skip_pack_exact
+from games.balatro.env.pack import generated_pack_shape_is_exact, validate_arcana_target_selection, validate_skip_pack_exact
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_items import (
@@ -393,6 +393,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         raise HeadlessTransitionError("headless snapshot does not yet support pack-choice objects")
     if tarot_pack:
         validate_skip_pack_exact(run)
+    validate_arcana_target_selection(run)
     _validate_snapshot_consumable_capacity(run.public)
 
     cards = run.require_playing_card_order()
@@ -438,6 +439,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         })
     )
     private = {name: _plain_value(getattr(run, name)) for name in _PRIVATE_SCALARS}
+    if run.arcana_target_selection is not None:
+        private["arcana_target_selection"] = _plain_value(run.arcana_target_selection)
     if run.public.jokers:
         joker_indices = {id(joker): index for index, joker in enumerate(run.public.jokers)}
         private["joker_order"] = {
@@ -582,7 +585,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     optional_fields = {
         "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
-        "pack_choices", "joker_order",
+        "pack_choices", "joker_order", "arcana_target_selection",
         "hands_played", "unused_discards", "d6_reroll_count",
     }
     if not isinstance(private, Mapping) or set(private) - optional_fields != set(_PRIVATE_SCALARS):
@@ -656,4 +659,5 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     _validate_snapshot_consumable_discovery(restored)
     if state.phase == "TAROT_PACK":
         validate_skip_pack_exact(restored)
+    validate_arcana_target_selection(restored)
     return restored

@@ -178,7 +178,7 @@ class PPOActorCritic:
         the zero-initialized new rows remain trainable. Older checkpoints still
         fail closed because their first-layer shape is smaller.
         """
-        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v15":
+        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v16":
             raise PPOContractError("PPO model observation initializer is not versioned")
         feature_names = PUBLIC_OBSERVATION_SCHEMA.feature_names
         added_suffixes = (
@@ -195,7 +195,7 @@ class PPOActorCritic:
         if len(added_indices) != 24:
             raise PPOContractError("PPO v4 Joker observation expansion drifted")
         if (
-            len(feature_names) != 3455
+            len(feature_names) != 3458
             or feature_names[2480] != "owned_deck.52.present"
             or feature_names[3320] != "pack.jokers.0.present"
             or feature_names[3337] != "tags.pending_double_count"
@@ -205,9 +205,12 @@ class PPOActorCritic:
             or feature_names[3373] != "pack.cards.0.present"
             or feature_names[3443:3445] != ("pack.spectrals.0.center", "pack.spectrals.1.center")
             or feature_names[3445:3450] != tuple(f"pack.planets.{i}.center" for i in range(5))
-            or feature_names[3450:] != tuple(f"pack.arcana.{i}.center" for i in range(5))
+            or feature_names[3450:3455] != tuple(f"pack.arcana.{i}.center" for i in range(5))
+            or feature_names[3455:] != (
+                "pack.arcana_selection.option", "pack.arcana_selection.first", "pack.arcana_selection.second",
+            )
         ):
-            raise PPOContractError("PPO v15 observation expansion drifted")
+            raise PPOContractError("PPO v16 observation expansion drifted")
         legacy_indices = tuple(
             index for index in range(2480) if index not in added_indices
         )
