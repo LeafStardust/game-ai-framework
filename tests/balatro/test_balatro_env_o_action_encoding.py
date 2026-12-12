@@ -41,6 +41,8 @@ def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert action_from_index(1294).payload() == {
         "option_index": 4, "target_index": 20, "second_target_index": 21,
     }
+    assert action_from_index(1295).payload() == {"begin_three_targets": 1, "option_index": 0}
+    assert action_from_index(1321).payload() == {"select_three_target": 21}
     assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 1292
 
 

@@ -679,6 +679,10 @@ def test_arcana_suit_tarot_can_select_multiple_cards_including_one_already_match
         result = choose_pack_option_exact(run, 0, first, **extra)
         begin = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "begin_three_targets": 1})
         staged = engine.step(run, begin)
+        invalid = serialize_headless_run_state(staged)
+        invalid["private"]["arcana_target_selection"] = {"$tuple": [0, len(staged.public.hand) - 1]}
+        with pytest.raises(HeadlessTransitionError, match="no exact three-card completion"):
+            restore_headless_run_state(invalid)
         for i, target in enumerate(indices):
             snapshot = serialize_headless_run_state(staged)
             staged = restore_headless_run_state(snapshot)
