@@ -10,7 +10,7 @@ from games.balatro.env.card_order import (
     has_bounded_base_copy_order,
 )
 from games.balatro.env.deal import retain_original_suit_nominals
-from games.balatro.env.round_zones import require_retained_spectral_pack_zones
+from games.balatro.env.round_zones import require_exact_selecting_hand_zones, require_retained_spectral_pack_zones
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
@@ -91,13 +91,19 @@ def _remove_played_card(run: HeadlessRunState, source: BalatroCard, position: in
     run.played_pile[:] = [card for card in run.played_pile if card is not source]
 
 
-def remove_pack_hand_cards(run: HeadlessRunState, cards: list[BalatroCard]) -> None:
-    """Remove selected temporary hand identities from an isolated run."""
-    require_retained_spectral_pack_zones(run)
+def remove_retained_hand_cards(run: HeadlessRunState, cards: list[BalatroCard]) -> None:
+    """Remove selected hand identities from an isolated pack or tactical run."""
     state = run.public
+    if state.phase == "SELECTING_HAND":
+        require_exact_selecting_hand_zones(run)
+    else:
+        require_retained_spectral_pack_zones(run)
     removed = {id(card) for card in cards}
-    if not removed or len(removed) != len(cards) or not removed <= {id(card) for card in state.hand}:
-        raise HeadlessTransitionError("pack destruction requires distinct authoritative hand cards")
+    if (
+        state.owned_deck is None or not removed or len(removed) != len(cards)
+        or not removed <= {id(card) for card in state.hand}
+    ):
+        raise HeadlessTransitionError("destruction requires distinct authoritative hand cards and an owned deck")
     order = run.require_playing_card_order()
     retain_original_suit_nominals(order, run.removed_original_cards)
     survivors = [card for card in order if id(card) not in removed]

@@ -189,6 +189,43 @@ def test_env_r4_held_death_changes_left_copy_and_preserves_donor():
     assert result.rng_snapshot() == run.rng_snapshot()
 
 
+def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_originals():
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    run = pristine_red_white_reset(0)
+    run.public.phase = "DRAW_TO_HAND"
+    run = deal_supported_round_start(run)
+    item = GeneratedShopConsumableItem("Tarot", "c_hanged_man", 3, 3)
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
+    run.public.consumables.append(item)
+    source = run.public.hand[0]
+    first = len(run.public.hand)
+    append_playing_card_copy(run, source)
+    glass = append_playing_card_copy(run, source)
+    survivor = append_playing_card_copy(run, source)
+    survivor.seal = "Purple"
+    with pytest.raises(HeadlessTransitionError, match="supported next-play deck composition"):
+        use_held_targeted_tarot_exact(run, 0, (0, first))
+    glass.enhancement = "Glass"
+    with pytest.raises(HeadlessTransitionError, match="destruction callbacks are not owned"):
+        use_held_targeted_tarot_exact(run, 0, (first, first + 1))
+    assert len(run.require_playing_card_order()) == 55 and run.public.consumables == [item]
+    glass.enhancement = None
+
+    result = use_held_targeted_tarot_exact(run, 0, (first, first + 1))
+    order = result.require_playing_card_order()
+    assert len(order) == 53 and len(result.public.hand) == first + 1
+    assert (result.public.hand[0].rank, result.public.hand[0].suit) == (source.rank, source.suit)
+    assert result.public.hand[-1] is order[-1]
+    assert (order[-1].rank, order[-1].suit, order[-1].seal) == (survivor.rank, survivor.suit, "Purple")
+    assert result.consumable_usage_counts == {"c_hanged_man": 1} and not result.public.consumables
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine

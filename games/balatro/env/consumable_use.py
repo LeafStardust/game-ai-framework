@@ -8,7 +8,7 @@ from games.balatro.blinds.blind import BlindType
 from games.balatro.card import BalatroCard
 from games.balatro.consumable import ConsumableContext, PlanetCard
 from games.balatro.env.actions import EnvAction
-from games.balatro.env.card_removal import remove_pack_hand_cards
+from games.balatro.env.card_removal import remove_retained_hand_cards
 from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
@@ -312,7 +312,7 @@ def use_pack_immolate_exact(run: HeadlessRunState, option_index: int) -> Headles
     destroyed = candidates[:5]
     if any(card.enhancement == "Glass" for card in destroyed):
         raise HeadlessTransitionError("Immolate Glass shatter is not owned")
-    remove_pack_hand_cards(next_run, destroyed)
+    remove_retained_hand_cards(next_run, destroyed)
     next_state.money += 20
     _record_consumable_use(next_run, "c_immolate", "spectral")
     return next_run
@@ -358,7 +358,7 @@ def use_pack_creation_spectral_exact(run: HeadlessRunState, option_index: int) -
     destroyed = hand[rng.pseudorandom_element_index(len(hand), "random_destroy")]
     if destroyed.enhancement == "Glass":
         raise HeadlessTransitionError("Creation Spectral Glass shatter is not owned")
-    remove_pack_hand_cards(next_run, [destroyed])
+    remove_retained_hand_cards(next_run, [destroyed])
     for _ in range(count):
         rank = ranks[rng.pseudorandom_element_index(len(ranks), stream)] if len(ranks) > 1 else ranks[0]
         suit = _SPECTRAL_CREATION_SUITS[rng.pseudorandom_element_index(len(_SPECTRAL_CREATION_SUITS), stream)]
@@ -722,6 +722,14 @@ def _retain_tarot_base_order(run: HeadlessRunState) -> None:
     run.removed_original_cards = ()
 
 
+def _require_hanged_man_targets(run: HeadlessRunState, cards: list[BalatroCard]) -> None:
+    if (
+        any(card.enhancement == "Glass" for card in cards) or run.pillar_debuff_snapshot is not None
+        or any(isinstance(joker, (CanioJoker, GlassJoker)) for joker in run.public.jokers)
+    ):
+        raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")
+
+
 def use_arcana_targeted_exact(
     run: HeadlessRunState, key: str, target_index: int, *,
     second_target_index: int | None = None, third_target_index: int | None = None,
@@ -759,11 +767,8 @@ def use_arcana_targeted_exact(
     if key in _ARCANA_BASE_CONVERSION_TAROTS:
         _require_tarot_base_conversion(run, key, targets)
 
-    if key == "c_hanged_man" and (
-        any(card.enhancement == "Glass" for card in targets) or run.pillar_debuff_snapshot is not None
-        or any(isinstance(joker, (CanioJoker, GlassJoker)) for joker in run.public.jokers)
-    ):
-        raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")
+    if key == "c_hanged_man":
+        _require_hanged_man_targets(run, targets)
 
     next_run = run.copy()
     state = next_run.public
@@ -771,7 +776,7 @@ def use_arcana_targeted_exact(
         _retain_tarot_base_order(next_run)
     copied_targets = [state.hand[index] for index in indices]
     if key == "c_hanged_man":
-        remove_pack_hand_cards(next_run, copied_targets)
+        remove_retained_hand_cards(next_run, copied_targets)
     else:
         effect.use(ConsumableContext(state=state, cards=copied_targets))
     _record_tarot_use(next_run, key)
@@ -800,7 +805,7 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
     return next_run
 
 
-_HELD_TWO_TARGET_TAROTS = frozenset({"c_death", "c_empress", "c_heirophant", "c_magician", "c_strength"})
+_HELD_TWO_TARGET_TAROTS = frozenset({"c_death", "c_empress", "c_hanged_man", "c_heirophant", "c_magician", "c_strength"})
 _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
     "c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower",
 }
@@ -842,21 +847,30 @@ def use_held_targeted_tarot_exact(
     ):
         raise HeadlessTransitionError("Held Tarot target is not exact")
     converts_base = item.center_key in _ARCANA_BASE_CONVERSION_TAROTS
+    destroys_cards = item.center_key == "c_hanged_man"
     if converts_base:
         _require_tarot_base_conversion(run, item.center_key, cards)
-        if not has_bounded_base_copy_order(run.require_playing_card_order(), run.removed_original_cards):
-            raise HeadlessTransitionError("Held Tarot conversion requires exact base and copy order")
+    if destroys_cards:
+        _require_hanged_man_targets(run, cards)
+    if (converts_base or destroys_cards) and not has_bounded_base_copy_order(
+        run.require_playing_card_order(), run.removed_original_cards,
+    ):
+        raise HeadlessTransitionError("Held Tarot deck change requires exact base and copy order")
 
     next_run = run.copy()
     next_state = next_run.public
     consumed = next_state.consumables.pop(index)
     if converts_base:
         _retain_tarot_base_order(next_run)
-    effect.use(ConsumableContext(state=next_state, cards=[next_state.hand[target] for target in target_indices]))
-    if converts_base and not has_bounded_base_copy_order(
+    copied_targets = [next_state.hand[target] for target in target_indices]
+    if destroys_cards:
+        remove_retained_hand_cards(next_run, copied_targets)
+    else:
+        effect.use(ConsumableContext(state=next_state, cards=copied_targets))
+    if (converts_base or destroys_cards) and not has_bounded_base_copy_order(
         next_run.require_playing_card_order(), next_run.removed_original_cards,
     ):
-        raise HeadlessTransitionError("Held Tarot conversion exceeds supported next-play deck composition")
+        raise HeadlessTransitionError("Held Tarot deck change exceeds supported next-play deck composition")
     _record_tarot_use(next_run, item.center_key)
     return _restore_consumed_center(next_run, consumed)
 
