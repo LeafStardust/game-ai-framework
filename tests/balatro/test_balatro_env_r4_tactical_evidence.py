@@ -244,7 +244,7 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
     ("The Flint", 2, 1600, "hands_remaining"), ("The Tooth", 2, 1600, "hands_remaining"),
     ("The Psychic", 2, 1600, "hands_remaining"),
     ("The Eye", 2, 1600, "hands_remaining"), ("The Mouth", 2, 1600, "hands_remaining"),
-    ("The Arm", 2, 1600, "hands_remaining"),
+    ("The Arm", 2, 1600, "hands_remaining"), ("The Hook", 2, 1600, "hands_remaining"),
 ])
 def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, resource):
     from games.balatro.env.blind_start import start_supported_resource_boss
@@ -302,6 +302,59 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
         assert played.public.money == converted.public.money - 1
     if boss == "The Arm":
         assert played.public.hand_levels["HIGH_CARD"] == 1
+    if boss == "The Hook":
+        control = apply_supported_ordinary_play(run, (0,))
+        assert len(played.public.discard_pile) == 3
+        assert [(card.rank, card.suit) for card in played.public.discard_pile] == [
+            (card.rank, card.suit) for card in control.public.discard_pile
+        ]
+        assert played.rng_snapshot() == control.rng_snapshot() != run.rng_snapshot()
+
+
+def test_env_r4_held_lovers_targets_only_visible_cards_at_the_mark():
+    from games.balatro.env.boss_facing import start_supported_deterministic_facing_boss
+    from games.balatro.env.consumable_use import (
+        expose_held_tarot_to_tactical_policy,
+        use_held_targeted_tarot_exact,
+    )
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.serialization import serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.ante = 2
+    run.public.boss_name = "The Mark"
+    run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+    run.public.blind_score = 1600
+    run.public.shop_inflation = 0
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent = 0
+    run.public.shop_discount_percent_observed = True
+    run = start_supported_deterministic_facing_boss(run)
+    run = generate_forced_held_consumables(run, "c_lovers")
+    facing = [card.face_down for card in run.public.hand]
+    visible = [index for index, face_down in enumerate(facing) if not face_down]
+    hidden = facing.index(True)
+    before = serialize_headless_run_state(run)
+
+    with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+        use_held_targeted_tarot_exact(run, 0, (hidden,))
+    observation = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, observation)
+    assert observation.consumables[0].target_groups == tuple((index,) for index in visible)
+    assert serialize_headless_run_state(run) == before
+
+    target = visible[0]
+    converted = use_held_targeted_tarot_exact(run, 0, (target,))
+    assert converted.public.hand[target].enhancement == "Wild"
+    assert [card.face_down for card in converted.public.hand] == facing
+    assert converted.rng_snapshot() == run.rng_snapshot()
+    assert converted.public.consumables == []
+    played = apply_supported_ordinary_play(converted, (target,))
+    assert played.public.score > 0
+    assert all(card.face_down == (card.rank in {"J", "Q", "K"}) for card in played.public.hand)
 
 
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():

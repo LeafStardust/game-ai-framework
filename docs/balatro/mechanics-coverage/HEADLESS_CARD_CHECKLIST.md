@@ -143,7 +143,11 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.
   - [x] Apply held Lovers through an exact ordinary-hand tactical decision.
   - [x] Use held Lovers through the production tactical planner when it enables an exact clear.
-  - [ ] Remaining held variants and Boss contexts.
+  - [ ] Finish the held Boss audit within the shared Tarot target guard.
+    - [ ] Play after converting a visible card during The Hook. Compare the forced discard order and RNG snapshot with a Play of the same card without conversion.
+    - [ ] Convert a face-up card while The Mark has hidden face cards. Preserve the facing map and RNG. Reject a face-down target without consuming the Tarot or publishing it to the planner.
+    - [ ] Audit The Fish and The Wheel after a mixed-facing redraw. Compare the next redraw and RNG with the existing Boss owners.
+    - [ ] Audit suit, face and history debuffs before allowing conversions that could change eligibility. Start with a matched and an unmatched card, and verify both their active and next-Play debuff states.
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.
