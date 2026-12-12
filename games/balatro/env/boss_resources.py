@@ -50,6 +50,25 @@ def require_active_water_state(run: HeadlessRunState) -> None:
         )
 
 
+def require_active_needle_state(run: HeadlessRunState) -> None:
+    """Require Needle's exact retained Red/White hand adjustment."""
+    state = run.public
+    if (
+        state.boss_name != "The Needle" or getattr(state.blind, "type", None) is not BlindType.BOSS
+        or getattr(state.blind, "disabled", False)
+    ):
+        raise HeadlessTransitionError("Needle action requires its active Boss blind")
+    reset_hands = state.round_reset_hands
+    if state.round_reset_hands_observed is not True:
+        raise HeadlessTransitionError("Needle action requires authoritative round-reset hands")
+    if (
+        type(reset_hands) is not int or reset_hands < 0
+        or type(run.boss_hands_sub) is not int or run.boss_hands_sub != reset_hands - 1
+        or run.boss_discards_sub is not None or run.boss_hand_size_sub is not None
+    ):
+        raise HeadlessTransitionError("Needle action requires its exact stored hands adjustment")
+
+
 def require_active_manacle_state(run: HeadlessRunState) -> None:
     """Require the exact active Red/White Manacle one-slot reduction."""
     state = run.public

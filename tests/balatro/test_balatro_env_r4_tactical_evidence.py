@@ -240,6 +240,7 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
 @pytest.mark.parametrize(("boss", "ante", "requirement", "resource"), [
     ("The Wall", 2, 3200, None), ("Violet Vessel", 8, 300000, None),
     ("The Water", 2, 1600, "discards_remaining"), ("The Manacle", 2, 1600, "hand_size"),
+    ("The Needle", 2, 1600, "boss_hands_sub"),
 ])
 def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, resource):
     from games.balatro.env.blind_start import start_supported_resource_boss
@@ -264,17 +265,19 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
 
     engine = SimpleNamespace(decide=plan)
     field = resource or "blind_score"
-    retained = getattr(run.public, field)
-    setattr(run.public, field, retained + 1)
+    owner = run if field == "boss_hands_sub" else run.public
+    retained = getattr(owner, field)
+    setattr(owner, field, retained + 1)
     with pytest.raises(HeadlessTransitionError, match="requires.*exact"):
         apply_planned_tactical_step_with_evidence(run, engine)
     assert run.public.consumables == [item] and not run.consumable_usage_counts
-    setattr(run.public, field, retained)
+    setattr(owner, field, retained)
 
     converted, _ = apply_planned_tactical_step_with_evidence(run, engine)
     assert converted.public.hand[0].enhancement == "Wild"
     assert converted.public.blind.requirement == converted.public.blind_score == requirement
-    assert getattr(converted.public, field) == retained
+    assert getattr(converted if field == "boss_hands_sub" else converted.public, field) == retained
+    assert converted.public.hands_remaining == run.public.hands_remaining
     assert converted.rng_snapshot() == run.rng_snapshot()
     played = apply_supported_ordinary_play(converted, (0,))
     assert played.public.blind.requirement == requirement and played.public.score > 0

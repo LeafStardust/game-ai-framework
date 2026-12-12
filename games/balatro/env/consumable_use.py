@@ -9,7 +9,7 @@ from games.balatro.blinds.blind import BlindType
 from games.balatro.card import BalatroCard
 from games.balatro.consumable import Consumable, ConsumableContext, PlanetCard, TarotCard
 from games.balatro.env.actions import EnvAction
-from games.balatro.env.boss_resources import require_active_manacle_state, require_active_water_state
+from games.balatro.env.boss_resources import require_active_manacle_state, require_active_needle_state, require_active_water_state
 from games.balatro.env.boss_selection import REQUIREMENT_ONLY_BOSS_NAMES, require_active_requirement_only_boss_state
 from games.balatro.env.card_removal import remove_retained_hand_cards
 from games.balatro.env.card_order import (
@@ -815,6 +815,7 @@ _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
 _HELD_TAROT_BOSS_VALIDATORS = {
     **dict.fromkeys(REQUIREMENT_ONLY_BOSS_NAMES, require_active_requirement_only_boss_state),
     "The Manacle": require_active_manacle_state,
+    "The Needle": require_active_needle_state,
     "The Water": require_active_water_state,
 }
 

@@ -38,6 +38,7 @@ from games.balatro.env.boss_play import (
 )
 from games.balatro.env.boss_resources import (
     require_active_manacle_state,
+    require_active_needle_state,
     require_active_water_state,
 )
 from games.balatro.env.boss_selection import (
@@ -423,22 +424,7 @@ def _require_supported_context(run: HeadlessRunState) -> None:
                 "Mouth Play requires a canonical locked hand"
             )
     if boss_name == "The Needle":
-        if state.round_reset_hands_observed is not True:
-            raise HeadlessTransitionError(
-                "Needle Play requires authoritative round-reset hands"
-            )
-        reset_hands = state.round_reset_hands
-        if (
-            isinstance(reset_hands, bool)
-            or not isinstance(reset_hands, int)
-            or reset_hands < 0
-            or run.boss_hands_sub != reset_hands - 1
-            or run.boss_discards_sub is not None
-            or run.boss_hand_size_sub is not None
-        ):
-            raise HeadlessTransitionError(
-                "Needle Play requires its exact stored hands adjustment"
-            )
+        require_active_needle_state(run)
 
     _require_exact_int("score", state.score)
     _require_exact_int("hands_remaining", state.hands_remaining, minimum=1)
