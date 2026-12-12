@@ -623,6 +623,54 @@ def test_arcana_suit_tarot_preserves_card_identity_and_modifiers(center, suit, s
     assert closed.rng_snapshot() == run.rng_snapshot()
 
 
+@pytest.mark.parametrize(("center", "suit"), [
+    ("c_moon", "Clubs"), ("c_star", "Diamonds"), ("c_sun", "Hearts"), ("c_world", "Spades"),
+])
+def test_arcana_suit_tarot_can_select_two_cards_including_one_already_matching(center, suit):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import serialize_headless_run_state
+
+    run = pristine_red_white_reset(15)
+    order = run.require_playing_card_order()
+    selected = [next(i for i, card in enumerate(order) if (card.suit == suit) == match)
+                for match in (False, True)]
+    run.draw_pile = [card for i, card in enumerate(order) if i not in selected]
+    run.draw_pile.extend(order[i] for i in selected)
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = [center, "c_tower", "c_lovers", "c_devil"]
+    run.pack_choices_remaining = 1
+    order = run.require_playing_card_order()
+    hand_index = {id(card): i for i, card in enumerate(run.public.hand)}
+    first, second = sorted(hand_index[id(order[i])] for i in selected)
+    action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {
+        "option_index": 0, "target_index": first, "second_target_index": second,
+    })
+    engine = PackTransitionEngine()
+    run.public.hand[second].face_down = True
+    before = serialize_headless_run_state(run)
+    assert action not in engine.legal_actions(run)
+    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
+        engine.step(run, action)
+    assert serialize_headless_run_state(run) == before
+    run.public.hand[second].face_down = False
+
+    order[selected[0]].enhancement = "Stone"
+    order[selected[1]].seal = "Blue"
+    result = engine.step(run, action)
+    after = result.require_playing_card_order()
+    assert [(card.rank, card.suit) for card in after] == [
+        (card.rank, suit if i in selected else card.suit) for i, card in enumerate(order)
+    ]
+    assert after[selected[0]].enhancement == "Stone" and after[selected[1]].seal == "Blue"
+    assert result.consumable_usage_counts == {center: 1}
+    assert not result.pack_choices and result.public.phase == "BLIND_SELECT"
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
 @pytest.mark.parametrize(("rank", "expected"), [("9", "10"), ("K", "A"), ("A", "2")])
 def test_arcana_strength_raises_one_rank_and_preserves_the_physical_card(rank, expected):
     from games.balatro.env.actions import EnvAction

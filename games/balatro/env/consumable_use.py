@@ -665,7 +665,7 @@ _ARCANA_BASE_CONVERSION_TAROTS = {
 
 
 ARCANA_TWO_TARGET_TAROTS = frozenset({
-    "c_death", "c_empress", "c_hanged_man", "c_heirophant", "c_magician", "c_strength",
+    *_ARCANA_BASE_CONVERSION_TAROTS, "c_empress", "c_hanged_man", "c_heirophant", "c_magician",
 })
 
 
