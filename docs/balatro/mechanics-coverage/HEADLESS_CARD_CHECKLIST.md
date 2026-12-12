@@ -145,9 +145,10 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Use held Lovers through the production tactical planner when it enables an exact clear.
   - [ ] Finish the held Boss audit within the shared Tarot target guard.
     - [x] Preserve The Wall and Violet Vessel requirements on held use and subsequent Play. CI 48993721330 passed.
+    - [x] Preserve The Water's zero discards and The Manacle's smaller hand through use and subsequent Play. CI 48993928414 passed.
     - [ ] Play after converting a visible card during The Hook. Compare the forced discard order and RNG snapshot with a Play of the same card without conversion.
     - [ ] Convert a face-up card while The Mark has hidden face cards. Preserve the facing map and RNG. Reject a face-down target without consuming the Tarot or publishing it to the planner.
-    - [ ] Audit The Fish and The Wheel after a mixed-facing redraw. Compare the next redraw and RNG with the existing Boss owners.
+    - [ ] Use a visible target after The Fish, The Wheel, and The House reveal a mix of face-up and face-down cards. Compare the next redraw and RNG with a Play without conversion.
     - [ ] Audit suit, face and history debuffs before allowing conversions that could change eligibility. Start with a matched and an unmatched card, and verify both their active and next-Play debuff states.
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.

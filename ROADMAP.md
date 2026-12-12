@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`5caaa990`.
+`94728308`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 5caaa990. GitHub Actions run 48993721330
-  logged 4,498 passed and 1,622 deselected.
+- Last verified implementation: 94728308. GitHub Actions run 48993928414
+  logged 4,500 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -356,10 +356,11 @@ episode path until Play, Discard, dealing, and Boss lifecycles own them.
 
 The active Tarot audit covers remaining held contexts. Held Lovers in The
 Wall and Violet Vessel passed CI (48993721330), preserving the exact blind
-requirement and consuming one Tarot before Play. Water, Manacle, Needle,
-Flint, Tooth, Psychic, Eye, Mouth, Arm, Hook, and Mark are pushed with focused
-tests and awaiting CI. Next, verify eligible visible targets after The Fish
-and The Wheel redraw. Suit, face and history debuff changes need their own
+requirement and consuming one Tarot before Play. The Water and The Manacle
+passed CI (48993928414), preserving zero discards or reduced hand size.
+Needle, Flint, Tooth, Psychic, Eye, Mouth, Arm, Hook, and Mark are pushed
+with focused tests and awaiting CI. Next, verify eligible visible targets
+after redraws in The Fish, The Wheel, and The House. Suit, face and history debuff changes need their own
 authority audit before admission.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
