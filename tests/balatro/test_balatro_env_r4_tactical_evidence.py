@@ -151,6 +151,44 @@ def test_env_r4_held_base_conversion_preserves_original_deck_authority(center, c
     assert result.rng_snapshot() == run.rng_snapshot()
 
 
+def test_env_r4_held_death_changes_left_copy_and_preserves_donor():
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    run = pristine_red_white_reset(0)
+    run.public.phase = "DRAW_TO_HAND"
+    run = deal_supported_round_start(run)
+    item = GeneratedShopConsumableItem("Tarot", "c_death", 3, 3)
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
+    run.public.consumables.append(item)
+    left = run.public.hand[0]
+    donor_index, right = next((i, card) for i, card in enumerate(run.public.hand) if card.suit != left.suit)
+    right.enhancement, right.edition, right.seal = "Steel", "Foil", "Red"
+    first_copy = len(run.public.hand)
+    append_playing_card_copy(run, left)
+    donor = append_playing_card_copy(run, right)
+    pair = (first_copy, first_copy + 1)
+    with pytest.raises(HeadlessTransitionError, match="next-play deck composition"):
+        use_held_targeted_tarot_exact(run, 0, (0, donor_index))
+    donor.played_this_ante = True
+    with pytest.raises(HeadlessTransitionError, match="authoritative unplayed target history"):
+        use_held_targeted_tarot_exact(run, 0, pair)
+    donor.played_this_ante = False
+    assert run.public.consumables == [item] and not run.consumable_usage_counts
+
+    result = use_held_targeted_tarot_exact(run, 0, pair)
+    converted, retained = result.public.hand[-2:]
+    order = result.require_playing_card_order()
+    assert converted is order[-2] and retained is order[-1]
+    assert _card_signature(converted) == _card_signature(retained) == _card_signature(donor)
+    assert converted.original_suit_nominal != retained.original_suit_nominal
+    assert result.consumable_usage_counts == {"c_death": 1} and not result.public.consumables
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine

@@ -706,11 +706,15 @@ def _require_tarot_enhancement_deck(run: HeadlessRunState, key: str) -> None:
         raise HeadlessTransitionError(f"{ARCANA_TARGETED_TAROTS[key]().name} requires a supported physical deck")
 
 
-def _require_tarot_base_conversion(run: HeadlessRunState, cards: list[BalatroCard]) -> None:
+def _require_tarot_base_conversion(run: HeadlessRunState, key: str, cards: list[BalatroCard]) -> None:
     if run.pillar_debuff_snapshot is not None or any(
         card.rank not in _OUIJA_RANKS or card.suit not in _SPECTRAL_CREATION_SUITS for card in cards
     ):
         raise HeadlessTransitionError("Tarot base conversion target is not exact")
+    if key == "c_death" and any(
+        card.played_this_ante_observed is not True or card.played_this_ante is not False for card in cards
+    ):
+        raise HeadlessTransitionError("Death requires authoritative unplayed target history")
 
 
 def _retain_tarot_base_order(run: HeadlessRunState) -> None:
@@ -753,12 +757,7 @@ def use_arcana_targeted_exact(
     _require_tarot_enhancement_deck(run, key)
 
     if key in _ARCANA_BASE_CONVERSION_TAROTS:
-        _require_tarot_base_conversion(run, targets)
-
-    if key == "c_death" and any(
-        card.played_this_ante_observed is not True or card.played_this_ante is not False for card in targets
-    ):
-        raise HeadlessTransitionError("Death requires authoritative unplayed target history")
+        _require_tarot_base_conversion(run, key, targets)
 
     if key == "c_hanged_man" and (
         any(card.enhancement == "Glass" for card in targets) or run.pillar_debuff_snapshot is not None
@@ -801,7 +800,7 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
     return next_run
 
 
-_HELD_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_heirophant", "c_magician", "c_strength"})
+_HELD_TWO_TARGET_TAROTS = frozenset({"c_death", "c_empress", "c_heirophant", "c_magician", "c_strength"})
 _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
     "c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower",
 }
@@ -844,7 +843,7 @@ def use_held_targeted_tarot_exact(
         raise HeadlessTransitionError("Held Tarot target is not exact")
     converts_base = item.center_key in _ARCANA_BASE_CONVERSION_TAROTS
     if converts_base:
-        _require_tarot_base_conversion(run, cards)
+        _require_tarot_base_conversion(run, item.center_key, cards)
         if not has_bounded_base_copy_order(run.require_playing_card_order(), run.removed_original_cards):
             raise HeadlessTransitionError("Held Tarot conversion requires exact base and copy order")
 
@@ -872,12 +871,17 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         ):
             continue
         effect = ARCANA_TARGETED_TAROTS[item.center_key]()
-        candidates = sorted({positions[id(card)] for group in effect.get_target_cards(observation) for card in group})
+        groups = effect.get_target_cards(observation)
+        candidates = sorted({positions[id(card)] for group in groups for card in group})
         if not candidates or any(observation.hand[i].is_stone for i in candidates):
             continue
         try:
-            for target in candidates:
-                use_held_targeted_tarot_exact(run, index, (target,))
+            if item.center_key == "c_death":
+                for group in groups:
+                    use_held_targeted_tarot_exact(run, index, tuple(positions[id(card)] for card in group))
+            else:
+                for target in candidates:
+                    use_held_targeted_tarot_exact(run, index, (target,))
         except HeadlessTransitionError:
             continue
         effect.price = item.price
