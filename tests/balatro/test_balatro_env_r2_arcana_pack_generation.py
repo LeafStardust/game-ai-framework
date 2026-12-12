@@ -474,6 +474,42 @@ def test_arcana_strength_raises_one_rank_and_preserves_the_physical_card(rank, e
     assert result.rng_snapshot() == run.rng_snapshot()
 
 
+def test_arcana_hanged_man_removes_only_the_selected_physical_card():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+
+    run = pristine_red_white_reset(15)
+    run.draw_pile = run.require_playing_card_order()
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_hanged_man", "c_tower", "c_lovers", "c_devil"]
+    run.pack_choices_remaining = 1
+    source = run.public.hand[0]
+    append_playing_card_copy(run, source)
+    copy = run.public.hand[-1]
+    assert copy is not source and (copy.rank, copy.suit) == (source.rank, source.suit)
+    engine = PackTransitionEngine()
+    pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0})
+
+    source.enhancement = "Glass"
+    assert pick not in engine.legal_actions(run)
+    source.enhancement = "Stone"
+    result = engine.step(run, pick)
+
+    assert result.public.phase == "BLIND_SELECT"
+    assert len(run.require_playing_card_order()) == 53
+    assert len(result.require_playing_card_order()) == len(result.draw_pile) == 52
+    retained = result.require_playing_card_order()[-1]
+    assert (retained.rank, retained.suit, retained.enhancement) == (copy.rank, copy.suit, copy.enhancement)
+    assert any(card is retained for card in result.draw_pile)
+    assert not any(card.is_stone for card in result.public.owned_deck)
+    assert result.consumable_usage_counts == {"c_hanged_man": 1}
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
 @pytest.mark.parametrize(
     ("prior_enhancement", "edition", "seal", "score", "payout"),
     [

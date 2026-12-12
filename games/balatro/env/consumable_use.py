@@ -62,7 +62,7 @@ from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
 from games.balatro.tarots import (
-    Chariot, Devil, Emperor, Empress, Fool, Hermit, Hierophant, HighPriestess,
+    Chariot, Devil, Emperor, Empress, Fool, HangedMan, Hermit, Hierophant, HighPriestess,
     Judgement, Justice, Lovers, Magician, Moon, Star, Strength, Sun, Temperance, Tower,
     WheelOfFortune, World,
 )
@@ -668,6 +668,7 @@ ARCANA_SINGLE_TARGET_TAROTS = {
     "c_chariot": Chariot,
     "c_devil": Devil,
     "c_empress": Empress,
+    "c_hanged_man": HangedMan,
     "c_heirophant": Hierophant,
     "c_justice": Justice,
     "c_lovers": Lovers,
@@ -712,12 +713,21 @@ def use_arcana_single_target_exact(
     ):
         raise HeadlessTransitionError("Arcana base conversion target is not exact")
 
+    if key == "c_hanged_man" and (
+        target.enhancement == "Glass" or run.pillar_debuff_snapshot is not None
+        or any(isinstance(joker, (CanioJoker, GlassJoker)) for joker in run.public.jokers)
+    ):
+        raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")
+
     next_run = run.copy()
     state = next_run.public
     if key in _ARCANA_BASE_CONVERSION_TAROTS:
         retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
         next_run.removed_original_cards = ()
-    effect.use(ConsumableContext(state=state, cards=[state.hand[target_index]]))
+    if key == "c_hanged_man":
+        remove_pack_hand_cards(next_run, [state.hand[target_index]])
+    else:
+        effect.use(ConsumableContext(state=state, cards=[state.hand[target_index]]))
     _record_tarot_use(next_run, key)
     return next_run
 
