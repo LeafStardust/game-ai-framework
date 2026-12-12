@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: c9d6425b. GitHub Actions run 48992400346
-  logged 4,493 passed and 1,622 deselected.
+- Last verified implementation: 852df5e0. GitHub Actions run 48992886957
+  logged 4,496 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -354,15 +354,18 @@ playing-card copies. The planner receives only executable visible targets.
 Arbitrary changes to original-card composition remain unavailable in the
 episode path until Play, Discard, dealing, and Boss lifecycles own them.
 
-The active Tarot audit covers remaining held contexts. The Wall and Violet
-Vessel exercise requirement-only Boss execution and are pending CI
-(5caaa990). Check target legality, preservation of the active score
-requirement, one inventory use, and subsequent Play. Other Boss-specific
-effects remain guarded. Charm entry with a known variant is pending CI;
-automatic entry requires the unkeyed result.
+The active Tarot audit covers remaining held contexts. Held Tarot execution
+for The Wall, Violet Vessel, The Water, The Manacle, and The Needle is pushed
+and awaiting CI (5caaa990, 94728308, 74f1c012). Local regressions check the
+retained score or resource state, one inventory use, and subsequent Play.
+Other Boss-specific effects remain guarded.
+
+Charm skip and free Mega Arcana entry with an explicitly known variant passed
+CI (48992886957). This verifies discovery, blind progression, pack restore,
+and cleanup. The strategic skip mask still requires a source for the unkeyed
+variant before automatic Charm entry can be admitted.
 The verified Arcana effect tests begin with an open pack. The agent can acquire a Stone in
-Standard Pack today. Entering Arcana through Charm still needs the Tag
-variant authority described in the pack entry audit below.
+Standard Pack today. Automatic Charm entry still needs the Tag variant authority described in the pack entry audit below.
 Sigil and Ouija now have verified Stone regressions covering physical base
 changes without exposing the base face to the agent. Vampire projections
 with a hidden Stone face fail closed. Vampire reveals the retained face in
