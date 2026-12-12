@@ -98,6 +98,7 @@ def _validate_paid_offer(run: HeadlessRunState, slot: int, family: str) -> Gener
         ), None)
         if (
             type(item) is not GeneratedShopBoosterItem or center is None
+            or any(type(value) is not int for value in (item.base_cost, item.pack_size, item.choices))
             or (item.family, item.base_cost, item.pack_size, item.choices, item.label)
             != (center.family, center.base_cost, center.pack_size, center.choices, center.label)
             or getattr(state.blind, "type", None) not in {BlindType.SMALL, BlindType.BIG}

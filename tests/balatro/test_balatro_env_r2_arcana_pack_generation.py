@@ -95,6 +95,8 @@ def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, pi
     opening = EnvAction.from_alias("OPEN_PACK", {"slot": 0})
     shop.public.shop_boosters[0] = replace(offer, pack_size=4)
     assert opening not in environment.legal_actions()
+    shop.public.shop_boosters[0] = replace(offer, choices=float(picks))
+    assert opening not in environment.legal_actions()
     if coupon:
         shop.public.shop_boosters[0] = replace(offer, coupon_original_price=cost + 1)
         assert opening not in environment.legal_actions()
