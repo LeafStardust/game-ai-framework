@@ -39,9 +39,11 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Wheel of Fortune**. No eligible Joker, chance and target streams, edited Jokers, odds modifiers, and sale price.
   - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
 - **Strength**. One and two targets, face transitions, Ace wrap, retained identity and held use.
-  - [ ] Raise up to two cards by one rank. Audit target order, Ace wrap, and the resulting deck.
+  - [x] Raise one eligible card by one rank in an open Arcana pack, including Ace to 2.
+  - [ ] Two-card selection and held use.
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
-  - [ ] Destroy up to two selected cards. Audit permanent removal and dependent callbacks.
+  - [x] Remove one eligible non-Glass card while preserving an identical physical copy.
+  - [ ] Two-card selection, Glass and dependent callbacks, and held use.
 - **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
   - [ ] Convert the left card into the right card. Audit selection order and copied attributes.
 - **Temperance**. Current sell values, editions and accrued values, $50 cap, and no Jokers.
@@ -52,15 +54,19 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Tower**. Stone replacement, hidden face, modifier retention, pack entry and held use.
   - [ ] Apply Stone to one selected card. **Active.** Conversion from an open Mega Arcana Pack and snapshot coverage passed CI. Charm entry still needs exact pack variant authority. Held use remains guarded. Conversion on supported edited or sealed targets passed CI.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
-  - [ ] Convert up to three cards to Diamonds. Audit target counts, retained identity, and suit-dependent effects.
+  - [x] Convert one eligible card to Diamonds in an open Arcana pack.
+  - [ ] Two- or three-card Arcana selection and held use.
 - **The Moon**. One to three targets, Clubs including same-suit picks, retained base order and held use.
-  - [ ] Convert up to three cards to Clubs. Audit target counts, retained identity, and suit-dependent effects.
+  - [x] Convert one eligible card to Clubs in an open Arcana pack.
+  - [ ] Two- or three-card Arcana selection and held use.
 - **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
-  - [ ] Convert up to three cards to Hearts. Audit target counts, retained identity, and suit-dependent effects.
+  - [x] Convert one eligible card to Hearts in an open Arcana pack.
+  - [ ] Two- or three-card Arcana selection and held use.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.
 - **The World**. One to three targets, Spades including same-suit picks, retained base order and held use.
-  - [ ] Convert up to three cards to Spades. Audit target counts, retained identity, and suit-dependent effects.
+  - [x] Convert one eligible card to Spades in an open Arcana pack.
+  - [ ] Two- or three-card Arcana selection and held use.
 
 ## Spectrals
 

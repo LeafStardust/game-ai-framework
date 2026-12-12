@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 00cca54e. GitHub Actions run 48937998184
-  logged 4,439 passed and 1,622 deselected.
+- Last verified implementation: e90cef25. GitHub Actions run 48940858737
+  logged 4,451 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -310,12 +310,17 @@ and The Magician passed deterministic CI. The Lovers regression covers
 a restored Mega pack after The Tower. Two-card selections, held use,
 and normal episode entry into Arcana remain open.
 
-The next Tarot audit covers single-card suit conversion in an open Arcana
-pack. Before enabling it, check visible targeting, one-to-one physical
-identity, preservation of modifiers and original suit order, same-suit
-selection, retained deck and observation, and zero RNG consumption. Keep
-multi-card selections and held use guarded until their owners are ready.
-The Arcana tests begin with an open pack. The agent can acquire a Stone in
+Single-card suit conversion, Strength rank advancement, and guarded
+Hanged Man removal in open Arcana packs passed deterministic CI. The
+suite covers same-suit picks, Ace wrap, retained card identity, and
+removal while an identical copy survives.
+
+The next Tarot audit is paid Arcana entry after ordinary cash-out.
+Verify exact priced offer metadata, three-offer Normal and five-offer
+Jumbo and Mega configurations, retained temporary hand, pick and skip
+counts, policy observation, snapshot restore, and return to the same shop.
+Charm remains gated on variant authority. Multi-card and held use remain open.
+The verified Arcana effect tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
 Sigil and Ouija now have verified Stone regressions covering physical base
