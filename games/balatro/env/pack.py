@@ -12,7 +12,9 @@ from __future__ import annotations
 from dataclasses import replace
 
 from games.balatro.card import BalatroCard
+from games.balatro.blinds.blind import BlindType
 from games.balatro.env.actions import EnvAction
+from games.balatro.env.arcana_pack_generation import generate_arcana_pack
 from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
@@ -29,7 +31,7 @@ from games.balatro.env.round_zones import (
 from games.balatro.env.spectral_inventory import generate_normal_spectral_pack
 from games.balatro.env.joker_tactical_capabilities import joker_edition_slot_bonus
 from games.balatro.env.joker_order import JokerOrderError
-from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
+from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem, VANILLA_BOOSTER_CENTERS
 from games.balatro.env.shop_consumable_generation_state import (
     generate_held_tarot,
     require_held_tarot_authority,
@@ -69,7 +71,7 @@ PACK_TAG_CENTERS = {
 PACK_TAG_KEYS = frozenset(PACK_TAG_CENTERS)
 
 
-def _validate_paid_buffoon_offer(run: HeadlessRunState, slot: int) -> GeneratedShopBoosterItem:
+def _validate_paid_offer(run: HeadlessRunState, slot: int, family: str) -> GeneratedShopBoosterItem:
     state = run.public
     if (
         state.phase != "SHOP" or not state.shop_active or state.hand
@@ -78,22 +80,38 @@ def _validate_paid_buffoon_offer(run: HeadlessRunState, slot: int) -> GeneratedS
         or not shop_pricing_vouchers_are_exact(state)
         or state.shop_inflation_observed is not True or state.shop_inflation != 0
     ):
-        raise HeadlessTransitionError("paid Buffoon opening requires exact shop state")
+        raise HeadlessTransitionError(f"paid {family} opening requires exact shop state")
     if type(slot) is not int or not 0 <= slot < len(state.shop_boosters):
-        raise HeadlessTransitionError("paid Buffoon slot is out of range")
+        raise HeadlessTransitionError(f"paid {family} slot is out of range")
     item = state.shop_boosters[slot]
-    if (
-        type(item) is not GeneratedShopBoosterItem
-        or item.center_key not in ("p_buffoon_normal_1", "p_buffoon_normal_2")
-        or (item.family, item.base_cost, item.pack_size, item.choices) != ("Buffoon", 4, 2, 1)
-    ):
-        raise HeadlessTransitionError("only ordinary generated Buffoon packs are owned")
+    if family == "Buffoon":
+        if (
+            type(item) is not GeneratedShopBoosterItem
+            or item.center_key not in ("p_buffoon_normal_1", "p_buffoon_normal_2")
+            or (item.family, item.base_cost, item.pack_size, item.choices) != ("Buffoon", 4, 2, 1)
+        ):
+            raise HeadlessTransitionError("only ordinary generated Buffoon packs are owned")
+    else:
+        center = next((
+            center for center in VANILLA_BOOSTER_CENTERS
+            if center.family == "Arcana" and center.center_key == getattr(item, "center_key", None)
+        ), None)
+        if (
+            type(item) is not GeneratedShopBoosterItem or center is None
+            or (item.family, item.base_cost, item.pack_size, item.choices, item.label)
+            != (center.family, center.base_cost, center.pack_size, center.choices, center.label)
+            or getattr(state.blind, "type", None) not in {BlindType.SMALL, BlindType.BIG}
+            or any(isinstance(joker, HallucinationJoker) for joker in state.jokers)
+        ):
+            raise HeadlessTransitionError("paid Arcana requires exact offer and ordinary cash-out state")
     price = vanilla_card_cost(
-        4, edition=None, inflation=0, discount_percent=state.shop_discount_percent,
+        item.base_cost, edition=None, inflation=0, discount_percent=state.shop_discount_percent,
     )
     if item.coupon_original_price is not None:
         if type(item.coupon_original_price) is not int or item.coupon_original_price < 1:
-            raise HeadlessTransitionError("Buffoon Coupon price is not exact")
+            raise HeadlessTransitionError(f"{family} Coupon price is not exact")
+        if family == "Arcana" and item.coupon_original_price != price:
+            raise HeadlessTransitionError("Arcana Coupon must preserve the exact paid price")
         price = 0
     discovery = run.generated_center_discovered(item.center_key)
     if (
@@ -102,15 +120,16 @@ def _validate_paid_buffoon_offer(run: HeadlessRunState, slot: int) -> GeneratedS
         or type(discovery) is not bool or item.discovered is not discovery
         or run.tag_profile_state is None
     ):
-        raise HeadlessTransitionError("paid Buffoon opening requires exact price and discovery")
+        raise HeadlessTransitionError(f"paid {family} opening requires exact price and discovery")
 
-    eligible_joker_keys_from_state(run, 1)
+    if family == "Buffoon":
+        eligible_joker_keys_from_state(run, 1)
     return item
 
 
 def can_open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> bool:
     try:
-        _validate_paid_buffoon_offer(run, slot)
+        _validate_paid_offer(run, slot, "Buffoon")
     except (TypeError, HeadlessTransitionError):
         return False
     return True
@@ -118,11 +137,41 @@ def can_open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> bool:
 
 def open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
     """Open an ordinary paid Buffoon pack with authoritative profile state."""
-    item = _validate_paid_buffoon_offer(run, slot)
+    item = _validate_paid_offer(run, slot, "Buffoon")
     next_run = run.copy()
     next_run.public.money -= item.price
     next_run.public.shop_boosters.pop(slot)
     return _open_buffoon(next_run, item.center_key, item.pack_size, item.choices)
+
+
+def _is_paid_arcana_offer(run: HeadlessRunState, slot: int) -> bool:
+    return (
+        type(slot) is int and 0 <= slot < len(run.public.shop_boosters)
+        and getattr(run.public.shop_boosters[slot], "family", None) == "Arcana"
+    )
+
+
+def can_open_paid_pack_exact(run: HeadlessRunState, slot: int) -> bool:
+    if not _is_paid_arcana_offer(run, slot):
+        return can_open_paid_buffoon_pack_exact(run, slot)
+    try:
+        open_paid_pack_exact(run, slot)
+    except (TypeError, HeadlessTransitionError):
+        return False
+    return True
+
+
+def open_paid_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
+    if not _is_paid_arcana_offer(run, slot):
+        return open_paid_buffoon_pack_exact(run, slot)
+    item = _validate_paid_offer(run, slot, "Arcana")
+    generated = generate_arcana_pack(run, pack_size=item.pack_size)
+    next_run = draw_retained_spectral_pack_hand(generated.run)
+    next_run.public.money -= item.price
+    next_run.public.shop_boosters.pop(slot)
+    _enter_pack(next_run, "TAROT_PACK", item.center_key, item.choices)
+    next_run.pack_choices.extend(generated.centers)
+    return next_run
 
 
 def open_pending_tag_pack_exact(run: HeadlessRunState) -> HeadlessRunState:
@@ -256,9 +305,13 @@ def validate_skip_pack_exact(run: HeadlessRunState) -> None:
         centers = (*VANILLA_PLANET_CENTER_ORDER, "c_black_hole") if celestial else (
             *VANILLA_TAROT_CENTER_ORDER, *VANILLA_SPECTRAL_CENTER_ORDER,
         )
+        shape = (run.pack_choices_remaining, len(run.pack_choices))
+        if celestial:
+            valid_shape = run.pack_return_phase == "BLIND_SELECT" and shape in {(2, 5), (1, 4)}
+        else:
+            valid_shape = generated_pack_shape_is_exact(state.phase, run.pack_return_phase, *shape)
         if (
-            run.pack_return_phase != "BLIND_SELECT" or run.played_pile
-            or (len(run.pack_choices), run.pack_choices_remaining) not in {(5, 2), (4, 1)}
+            not valid_shape or run.played_pile
             or any(key not in centers for key in run.pack_choices)
         ):
             raise HeadlessTransitionError("Mega consumable pack requires an exact blind-choice offer state")

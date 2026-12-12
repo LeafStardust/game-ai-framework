@@ -69,6 +69,68 @@ def test_normal_arcana_stops_after_three_offers():
     assert run.rng_snapshot() == before
 
 
+@pytest.mark.parametrize(("variant", "cost", "count", "picks"), [
+    ("normal", 4, 3, 1), ("jumbo", 6, 5, 1), ("mega", 8, 5, 2),
+])
+def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, picks):
+    from dataclasses import replace
+
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.ppo_campaign import make_ppo_training_environment
+    from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
+
+    environment = make_ppo_training_environment(0)
+    environment.reset(seed="B2189F31")
+    environment.step(EnvAction.from_alias("SELECT_BLIND"))
+    shop = environment._backend.run
+    center = f"p_arcana_{variant}_1"
+    label = "Arcana Pack" if variant == "normal" else f"{variant.title()} Arcana Pack"
+    offer = GeneratedShopBoosterItem(
+        center, "Arcana", label, cost, cost, count, picks, 1, shop.generated_center_discovered(center),
+    )
+    opening = EnvAction.from_alias("OPEN_PACK", {"slot": 0})
+    shop.public.shop_boosters[0] = replace(offer, pack_size=4)
+    assert opening not in environment.legal_actions()
+    shop.public.shop_boosters[0] = offer
+    untouched_offers = shop.public.shop_boosters[1:]
+    expected_hand = {(card.rank, card.suit) for card in shop.draw_pile[-shop.public.hand_size:]}
+    assert opening in environment.legal_actions()
+
+    environment.step(opening)
+    opened = environment._backend.run
+    assert opened.public.phase == "TAROT_PACK" and not opened.public.shop_active
+    assert opened.pack_return_phase == "SHOP"
+    assert opened.public.money == shop.public.money - cost
+    assert opened.public.shop_boosters == untouched_offers
+    assert (len(opened.pack_choices), opened.pack_choices_remaining) == (count, picks)
+    assert {(card.rank, card.suit) for card in opened.public.hand} == expected_hand
+    snapshot = environment.serialize()
+    restored = make_ppo_training_environment(0)
+    restored.restore(snapshot)
+    assert restored.serialize() == snapshot
+    assert restored.frame.encoded_observation() == environment.frame.encoded_observation()
+
+    if variant != "jumbo":
+        pick = next(action for action in environment.legal_actions() if action.alias == "CHOOSE_PACK_OPTION")
+        assert pick in restored.legal_actions()
+        for current in (environment, restored):
+            current.step(pick)
+            if picks == 2:
+                assert current.frame.state.phase == "TAROT_PACK"
+                assert current.frame.pack_choices_remaining == 1
+
+    for current in (environment, restored):
+        before_skip = current._backend.run.rng_snapshot()
+        if current.frame.state.phase == "TAROT_PACK":
+            current.step(EnvAction.from_alias("SKIP_PACK"))
+        run = current._backend.run
+        assert run.public.phase == "SHOP" and run.public.shop_active and not run.public.hand
+        assert len(run.draw_pile) == 52
+        assert run.public.shop_boosters == untouched_offers
+        assert run.rng_snapshot() == before_skip
+    assert environment.serialize() == restored.serialize()
+
+
 def test_arcana_picks_apply_hermit_and_temperance_without_held_inventory_changes():
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.pack import PackTransitionEngine

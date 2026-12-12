@@ -228,10 +228,10 @@ def draw_one_retained_preblind_card(run: HeadlessRunState) -> HeadlessRunState:
 
 
 def draw_retained_spectral_pack_hand(run: HeadlessRunState) -> HeadlessRunState:
-    """Draw and sort the temporary hand before an Ethereal pack is entered."""
+    """Draw and sort a temporary hand before entering a card-targeting pack."""
     state = run.public
-    if state.phase != "BLIND_SELECT":
-        raise HeadlessTransitionError("Ethereal hand draw requires BLIND_SELECT phase")
+    if state.phase not in {"BLIND_SELECT", "SHOP"}:
+        raise HeadlessTransitionError("Temporary pack hand draw requires BLIND_SELECT or SHOP phase")
     if state.deck_name != "RED" or state.stake_name != "WHITE":
         raise HeadlessTransitionError("Ethereal hand draw requires Red Deck / White Stake")
     if type(state.hand_size) is not int or state.hand_size < 0:
@@ -263,7 +263,10 @@ def draw_retained_spectral_pack_hand(run: HeadlessRunState) -> HeadlessRunState:
 def require_retained_spectral_pack_zones(run: HeadlessRunState) -> None:
     """Verify that the temporary hand and draw pile own every permanent card."""
     state = run.public
-    if state.phase not in {"SPECTRAL_PACK", "TAROT_PACK"} or run.pack_return_phase != "BLIND_SELECT":
+    if not (
+        (state.phase in {"SPECTRAL_PACK", "TAROT_PACK"} and run.pack_return_phase == "BLIND_SELECT")
+        or (state.phase == "TAROT_PACK" and run.pack_return_phase == "SHOP")
+    ):
         raise HeadlessTransitionError("Temporary hand zones require a pre-blind Spectral or Tarot Pack")
     if state.discard_pile or run.discard_pile or run.played_pile:
         raise HeadlessTransitionError("Ethereal hand zones require empty discard/play zones")
