@@ -138,7 +138,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [ ] Held use.
 - **The Lovers**. Wild replacement and debuffed suit behavior, pack restore, and held use.
   - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.
-  - [ ] Held use.
+  - [x] Apply held Lovers through an exact ordinary-hand tactical decision.
+  - [ ] Production planner CI and remaining held variants.
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.
   - [ ] Held use remains open.
@@ -168,21 +169,25 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Diamonds through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
-  - [ ] Public three-card selection and held use.
+  - [x] Select three cards through the public action mask and restore between highlights.
+  - [ ] Held use.
 - **The Moon**. One to three targets, Clubs including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Clubs through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
-  - [ ] Public three-card selection and held use.
+  - [x] Select three cards through the public action mask and restore between highlights.
+  - [ ] Held use.
 - **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Hearts through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
-  - [ ] Public three-card selection and held use.
+  - [x] Select three cards through the public action mask and restore between highlights.
+  - [ ] Held use.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.
 - **The World**. One to three targets, Spades including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Spades through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
-  - [ ] Public three-card selection and held use.
+  - [x] Select three cards through the public action mask and restore between highlights.
+  - [ ] Held use.
 
 ## Spectrals
 
