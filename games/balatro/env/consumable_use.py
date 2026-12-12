@@ -663,7 +663,10 @@ _ARCANA_BASE_CONVERSION_TAROTS = {
 }
 
 
-ARCANA_SINGLE_TARGET_TAROTS = {
+ARCANA_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_heirophant", "c_magician"})
+
+
+ARCANA_TARGETED_TAROTS = {
     **_ARCANA_BASE_CONVERSION_TAROTS,
     "c_chariot": Chariot,
     "c_devil": Devil,
@@ -677,29 +680,34 @@ ARCANA_SINGLE_TARGET_TAROTS = {
 }
 
 
-def use_arcana_single_target_exact(
-    run: HeadlessRunState, key: str, target_index: int,
+def use_arcana_targeted_exact(
+    run: HeadlessRunState, key: str, target_index: int, *, second_target_index: int | None = None,
 ) -> HeadlessRunState:
-    """Apply a verified one-card Tarot within the retained deck lifecycle."""
-    if run.public.phase != "TAROT_PACK" or key not in ARCANA_SINGLE_TARGET_TAROTS:
+    """Apply a verified targeted Tarot within the retained deck lifecycle."""
+    if run.public.phase != "TAROT_PACK" or key not in ARCANA_TARGETED_TAROTS:
         raise HeadlessTransitionError("Targeted Arcana use is outside the exact boundary")
     if run.consumable_usage_observed is not True or type(run.generated_center_discovered(key)) is not bool:
         raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
     _require_pack_hand_target(run, target_index, "Arcana Tarot")
-    target = run.public.hand[target_index]
-    effect = ARCANA_SINGLE_TARGET_TAROTS[key]()
-    if key in {"c_empress", "c_heirophant", "c_lovers", "c_magician"} and not effect.can_use(
-        ConsumableContext(state=run.public, cards=[target])
+    indices = (target_index,)
+    if second_target_index is not None:
+        _require_pack_hand_target(run, second_target_index, "Arcana Tarot")
+        if key not in ARCANA_TWO_TARGET_TAROTS or second_target_index <= target_index:
+            raise HeadlessTransitionError("Arcana Tarot requires distinct targets in hand order")
+        indices = (target_index, second_target_index)
+    targets = [run.public.hand[index] for index in indices]
+    target = targets[0]
+    effect = ARCANA_TARGETED_TAROTS[key]()
+    if (key in ARCANA_TWO_TARGET_TAROTS or key == "c_lovers") and not effect.can_use(
+        ConsumableContext(state=run.public, cards=targets)
     ):
-        raise HeadlessTransitionError("Arcana Tarot cannot enhance the selected card")
+        raise HeadlessTransitionError("Arcana Tarot cannot enhance the selected cards")
     order = run.require_playing_card_order()
-    if (
-        (
-            not target.is_stone
-            and target.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS
-        )
-        or target.edition not in EXACT_PLAYING_CARD_EDITIONS or target.seal not in EXACT_PLAYING_CARD_SEALS
-        or target.permanent_bonus != 0 or target.debuffed or target.forced_selection
+    if any(
+        (not card.is_stone and card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS)
+        or card.edition not in EXACT_PLAYING_CARD_EDITIONS or card.seal not in EXACT_PLAYING_CARD_SEALS
+        or card.permanent_bonus != 0 or card.debuffed or card.forced_selection
+        for card in targets
     ):
         raise HeadlessTransitionError("Arcana Tarot target variant is not exact")
     if key == "c_tower" and not has_bounded_base_copy_order(order, run.removed_original_cards):
@@ -727,7 +735,7 @@ def use_arcana_single_target_exact(
     if key == "c_hanged_man":
         remove_pack_hand_cards(next_run, [state.hand[target_index]])
     else:
-        effect.use(ConsumableContext(state=state, cards=[state.hand[target_index]]))
+        effect.use(ConsumableContext(state=state, cards=[state.hand[index] for index in indices]))
     _record_tarot_use(next_run, key)
     return next_run
 
