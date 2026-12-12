@@ -9,6 +9,7 @@ from games.balatro.blinds.blind import BlindType
 from games.balatro.card import BalatroCard
 from games.balatro.consumable import Consumable, ConsumableContext, PlanetCard, TarotCard
 from games.balatro.env.actions import EnvAction
+from games.balatro.env.boss_resources import require_active_manacle_state, require_active_water_state
 from games.balatro.env.boss_selection import REQUIREMENT_ONLY_BOSS_NAMES, require_active_requirement_only_boss_state
 from games.balatro.env.card_removal import remove_retained_hand_cards
 from games.balatro.env.card_order import (
@@ -811,6 +812,11 @@ _HELD_TWO_TARGET_TAROTS = frozenset({"c_death", "c_empress", "c_hanged_man", "c_
 _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
     "c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower",
 }
+_HELD_TAROT_BOSS_VALIDATORS = {
+    **dict.fromkeys(REQUIREMENT_ONLY_BOSS_NAMES, require_active_requirement_only_boss_state),
+    "The Manacle": require_active_manacle_state,
+    "The Water": require_active_water_state,
+}
 
 
 def use_held_targeted_tarot_exact(
@@ -820,18 +826,18 @@ def use_held_targeted_tarot_exact(
     item = _require_held_consumable(run, index)
     state = run.public
     blind_type = getattr(state.blind, "type", None)
-    requirement_only_boss = blind_type is BlindType.BOSS and state.boss_name in REQUIREMENT_ONLY_BOSS_NAMES
+    boss_validator = _HELD_TAROT_BOSS_VALIDATORS.get(state.boss_name) if blind_type is BlindType.BOSS else None
     if (
         state.phase != "SELECTING_HAND" or state.deck_name != "RED" or state.stake_name != "WHITE"
-        or (blind_type not in {BlindType.SMALL, BlindType.BIG} and not requirement_only_boss)
+        or (blind_type not in {BlindType.SMALL, BlindType.BIG} and boss_validator is None)
         or getattr(state.blind, "disabled", False) or getattr(state.blind, "tag_key", None) is not None
         or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
         or item.card_type != "Tarot" or item.center_key not in _HELD_TARGETED_TAROTS
         or type(run.generated_center_discovered(item.center_key)) is not bool
     ):
         raise HeadlessTransitionError("held targeted Tarot requires an exact consumable and supported active blind")
-    if requirement_only_boss:
-        require_active_requirement_only_boss_state(run)
+    if boss_validator is not None:
+        boss_validator(run)
     require_exact_selecting_hand_zones(run)
     _require_tarot_enhancement_deck(run, item.center_key)
     maximum = 1

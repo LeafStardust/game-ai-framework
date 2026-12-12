@@ -237,20 +237,24 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
     assert result.rng_snapshot() == run.rng_snapshot()
 
 
-@pytest.mark.parametrize(("boss", "ante", "requirement"), [("The Wall", 2, 3200), ("Violet Vessel", 8, 300000)])
-def test_env_r4_held_lovers_preserves_requirement_only_boss_target(boss, ante, requirement):
+@pytest.mark.parametrize(("boss", "ante", "requirement", "resource"), [
+    ("The Wall", 2, 3200, None), ("Violet Vessel", 8, 300000, None),
+    ("The Water", 2, 1600, "discards_remaining"), ("The Manacle", 2, 1600, "hand_size"),
+])
+def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, resource):
+    from games.balatro.env.blind_start import start_supported_resource_boss
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
     from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 
     run = pristine_red_white_reset(0)
-    run.public.phase = "DRAW_TO_HAND"
+    run.public.phase = "BLIND_SELECT" if resource else "DRAW_TO_HAND"
     run.public.ante = ante
     run.public.boss_name = boss
     run.public.blind = Blind(BlindType.BOSS, requirement, reward=5)
     run.public.blind_score = requirement
-    run = deal_supported_round_start(run)
+    run = start_supported_resource_boss(run) if resource else deal_supported_round_start(run)
     item = GeneratedShopConsumableItem("Tarot", "c_lovers", 3, 3)
     run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
     run.public.consumables.append(item)
@@ -259,15 +263,18 @@ def test_env_r4_held_lovers_preserves_requirement_only_boss_target(boss, ante, r
         return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, cards=[state.hand[0]], target=state.consumables[0]))
 
     engine = SimpleNamespace(decide=plan)
-    run.public.blind_score -= 1
-    with pytest.raises(HeadlessTransitionError, match="exact active target state"):
+    field = resource or "blind_score"
+    retained = getattr(run.public, field)
+    setattr(run.public, field, retained + 1)
+    with pytest.raises(HeadlessTransitionError, match="requires.*exact"):
         apply_planned_tactical_step_with_evidence(run, engine)
     assert run.public.consumables == [item] and not run.consumable_usage_counts
-    run.public.blind_score = requirement
+    setattr(run.public, field, retained)
 
     converted, _ = apply_planned_tactical_step_with_evidence(run, engine)
     assert converted.public.hand[0].enhancement == "Wild"
     assert converted.public.blind.requirement == converted.public.blind_score == requirement
+    assert getattr(converted.public, field) == retained
     assert converted.rng_snapshot() == run.rng_snapshot()
     played = apply_supported_ordinary_play(converted, (0,))
     assert played.public.blind.requirement == requirement and played.public.score > 0
