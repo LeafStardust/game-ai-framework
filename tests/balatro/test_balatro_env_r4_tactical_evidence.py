@@ -241,6 +241,8 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
     ("The Wall", 2, 3200, None), ("Violet Vessel", 8, 300000, None),
     ("The Water", 2, 1600, "discards_remaining"), ("The Manacle", 2, 1600, "hand_size"),
     ("The Needle", 2, 1600, "boss_hands_sub"),
+    ("The Flint", 2, 1600, "hands_remaining"), ("The Tooth", 2, 1600, "hands_remaining"),
+    ("The Psychic", 2, 1600, "hands_remaining"),
 ])
 def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, resource):
     from games.balatro.env.blind_start import start_supported_resource_boss
@@ -250,12 +252,13 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
     from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 
     run = pristine_red_white_reset(0)
-    run.public.phase = "BLIND_SELECT" if resource else "DRAW_TO_HAND"
+    resource_boss = resource is not None and resource != "hands_remaining"
+    run.public.phase = "BLIND_SELECT" if resource_boss else "DRAW_TO_HAND"
     run.public.ante = ante
     run.public.boss_name = boss
     run.public.blind = Blind(BlindType.BOSS, requirement, reward=5)
     run.public.blind_score = requirement
-    run = start_supported_resource_boss(run) if resource else deal_supported_round_start(run)
+    run = start_supported_resource_boss(run) if resource_boss else deal_supported_round_start(run)
     item = GeneratedShopConsumableItem("Tarot", "c_lovers", 3, 3)
     run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
     run.public.consumables.append(item)
@@ -267,8 +270,8 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
     field = resource or "blind_score"
     owner = run if field == "boss_hands_sub" else run.public
     retained = getattr(owner, field)
-    setattr(owner, field, retained + 1)
-    with pytest.raises(HeadlessTransitionError, match="requires.*exact"):
+    setattr(owner, field, 0 if field == "hands_remaining" else retained + 1)
+    with pytest.raises(HeadlessTransitionError, match="requires.*exact|hands_remaining must be"):
         apply_planned_tactical_step_with_evidence(run, engine)
     assert run.public.consumables == [item] and not run.consumable_usage_counts
     setattr(owner, field, retained)
@@ -280,7 +283,10 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
     assert converted.public.hands_remaining == run.public.hands_remaining
     assert converted.rng_snapshot() == run.rng_snapshot()
     played = apply_supported_ordinary_play(converted, (0,))
-    assert played.public.blind.requirement == requirement and played.public.score > 0
+    assert played.public.blind.requirement == requirement
+    assert (played.public.score > 0) == (boss != "The Psychic")
+    if boss == "The Tooth":
+        assert played.public.money == converted.public.money - 1
 
 
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():

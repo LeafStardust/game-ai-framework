@@ -310,7 +310,7 @@ def _is_mark_context(state) -> bool:
     )
 
 
-def _require_supported_context(run: HeadlessRunState) -> None:
+def require_supported_play_context(run: HeadlessRunState) -> None:
     state = run.public
     if state.phase != "SELECTING_HAND":
         raise HeadlessTransitionError("R4 baseline Play requires SELECTING_HAND phase")
@@ -479,7 +479,7 @@ def apply_supported_ordinary_play(
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
 
-    _require_supported_context(run)
+    require_supported_play_context(run)
     state = run.public
     indices = normalize_visible_card_indices(card_indices, hand_size=len(state.hand))
 
