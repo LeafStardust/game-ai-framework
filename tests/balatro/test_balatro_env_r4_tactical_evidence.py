@@ -237,6 +237,42 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
     assert result.rng_snapshot() == run.rng_snapshot()
 
 
+@pytest.mark.parametrize(("boss", "ante", "requirement"), [("The Wall", 2, 3200), ("Violet Vessel", 8, 300000)])
+def test_env_r4_held_lovers_preserves_requirement_only_boss_target(boss, ante, requirement):
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    run = pristine_red_white_reset(0)
+    run.public.phase = "DRAW_TO_HAND"
+    run.public.ante = ante
+    run.public.boss_name = boss
+    run.public.blind = Blind(BlindType.BOSS, requirement, reward=5)
+    run.public.blind_score = requirement
+    run = deal_supported_round_start(run)
+    item = GeneratedShopConsumableItem("Tarot", "c_lovers", 3, 3)
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
+    run.public.consumables.append(item)
+
+    def plan(state):
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, cards=[state.hand[0]], target=state.consumables[0]))
+
+    engine = SimpleNamespace(decide=plan)
+    run.public.blind_score -= 1
+    with pytest.raises(HeadlessTransitionError, match="exact active target state"):
+        apply_planned_tactical_step_with_evidence(run, engine)
+    assert run.public.consumables == [item] and not run.consumable_usage_counts
+    run.public.blind_score = requirement
+
+    converted, _ = apply_planned_tactical_step_with_evidence(run, engine)
+    assert converted.public.hand[0].enhancement == "Wild"
+    assert converted.public.blind.requirement == converted.public.blind_score == requirement
+    assert converted.rng_snapshot() == run.rng_snapshot()
+    played = apply_supported_ordinary_play(converted, (0,))
+    assert played.public.blind.requirement == requirement and played.public.score > 0
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
