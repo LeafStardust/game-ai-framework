@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: eae1f573. GitHub Actions run 48991540721
-  logged 4,486 passed and 1,622 deselected.
+- Last verified implementation: c9d6425b. GitHub Actions run 48992400346
+  logged 4,493 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -347,18 +347,19 @@ and commits one pick after the third card. Action v7 and observation v16
 append 27 actions and three features while preserving existing indices.
 Earlier PPO checkpoints need migration or retraining before use.
 
-The active Tarot task is held targeted use. CI verified ordinary-hand
-Lovers, Chariot, Devil, Justice, Tower, and up to two targets for Magician,
-Empress, and Hierophant. It also verified production Lovers selection,
-held Steel scoring, and Gold paying before interest. The rank/suit
-conversion, Death, Hanged Man, and exact planner-target checkpoints
-are pushed and awaiting CI. They remain guarded by deck composition,
-card-history and callback authority.
+Every targeted Tarot has a verified ordinary-hand execution path within
+its current guards. CI verified rank and suit changes, Death, and Hanged
+Man when the result preserves exact base-deck authority, including eligible
+playing-card copies. The planner receives only executable visible targets.
+Arbitrary changes to original-card composition remain unavailable in the
+episode path until Play, Discard, dealing, and Boss lifecycles own them.
 
-Charm entry with a known variant is pushed through both the pack and skip
-owners and awaits CI. Automatic Charm entry remains unavailable without
-the unkeyed result. Boss contexts and arbitrary original-card base changes
-require separate ownership and coverage.
+The active Tarot audit covers remaining held contexts. The Wall and Violet
+Vessel exercise requirement-only Boss execution and are pending CI
+(5caaa990). Check target legality, preservation of the active score
+requirement, one inventory use, and subsequent Play. Other Boss-specific
+effects remain guarded. Charm entry with a known variant is pending CI;
+automatic entry requires the unkeyed result.
 The verified Arcana effect tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

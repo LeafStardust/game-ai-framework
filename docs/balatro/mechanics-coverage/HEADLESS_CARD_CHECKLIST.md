@@ -160,13 +160,16 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
 - **Strength**. One and two targets, face transitions, Ace wrap, retained identity and held use.
   - [x] Raise one or two eligible cards by one rank in an open Arcana pack, including Ace to 2.
-  - [ ] Held use.
+  - [x] Advance the rank of eligible held targets while preserving exact deck composition.
+  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
   - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.
-  - [ ] Glass and dependent callbacks, and held use.
+  - [x] Remove eligible held non-Glass copies and keep unselected physical cards.
+  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
   - [x] Copy the right card onto the left in an open Arcana pack within the verified card-history and deck guards.
-  - [ ] Held use and remaining card-history variants.
+  - [x] Copy the right card onto an eligible left copy in ordinary held use.
+  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Temperance**. Current sell values, editions and accrued values, $50 cap, and no Jokers.
   - [x] Pay Joker sell value up to $50. Held and immediate Arcana use verified with exact sell values.
 - **The Devil**. Gold replacement, held end-round payout and interest order, and held use.
@@ -182,24 +185,28 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Convert one or two eligible cards to Diamonds through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
-  - [ ] Held use.
+  - [x] Convert up to three eligible held cards to Diamonds within the deck guard.
+  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **The Moon**. One to three targets, Clubs including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Clubs through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
-  - [ ] Held use.
+  - [x] Convert up to three eligible held cards to Clubs within the deck guard.
+  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Hearts through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
-  - [ ] Held use.
+  - [x] Convert up to three eligible held cards to Hearts within the deck guard.
+  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.
 - **The World**. One to three targets, Spades including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Spades through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
-  - [ ] Held use.
+  - [x] Convert up to three eligible held cards to Spades within the deck guard.
+  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 
 ## Spectrals
 
