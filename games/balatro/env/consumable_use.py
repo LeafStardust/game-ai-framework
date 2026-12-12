@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import dataclass
 
 from games.balatro.blinds.blind import BlindType
 from games.balatro.card import BalatroCard
-from games.balatro.consumable import ConsumableContext, PlanetCard
+from games.balatro.consumable import Consumable, ConsumableContext, PlanetCard, TarotCard
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.card_removal import remove_retained_hand_cards
 from games.balatro.env.card_order import (
@@ -875,8 +876,40 @@ def use_held_targeted_tarot_exact(
     return _restore_consumed_center(next_run, consumed)
 
 
+@dataclass
+class _ObservedHeldTarot(Consumable):
+    """A planner-facing Tarot with an exact set of visible target positions."""
+
+    effect: TarotCard
+    target_groups: tuple[tuple[int, ...], ...]
+    price: int = 3
+    discovered: bool | None = None
+
+    @property
+    def name(self) -> str:
+        return self.effect.name
+
+    @property
+    def category(self) -> str:
+        return self.effect.category
+
+    def can_use(self, context: ConsumableContext) -> bool:
+        positions = {id(card): index for index, card in enumerate(context.state.hand)}
+        indices = tuple(positions.get(id(card), -1) for card in context.cards)
+        return indices in self.target_groups and self.effect.can_use(context)
+
+    def use(self, context: ConsumableContext) -> ConsumableContext:
+        return self.effect.use(context)
+
+    def get_target_cards(self, state) -> list[list[BalatroCard]]:
+        return [
+            [state.hand[index] for index in group]
+            for group in self.target_groups if group[-1] < len(state.hand)
+        ]
+
+
 def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> None:
-    """Materialize a held Tarot for the existing planner only when its candidates are exact."""
+    """Publish only held Tarot targets the exact transition can execute."""
     positions = {id(card): index for index, card in enumerate(observation.hand)}
     for index, item in enumerate(run.public.consumables):
         if (
@@ -885,22 +918,24 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         ):
             continue
         effect = ARCANA_TARGETED_TAROTS[item.center_key]()
-        groups = effect.get_target_cards(observation)
-        candidates = sorted({positions[id(card)] for group in groups for card in group})
-        if not candidates or any(observation.hand[i].is_stone for i in candidates):
-            continue
-        try:
-            if item.center_key == "c_death":
-                for group in groups:
-                    use_held_targeted_tarot_exact(run, index, tuple(positions[id(card)] for card in group))
-            else:
-                for target in candidates:
-                    use_held_targeted_tarot_exact(run, index, (target,))
-        except HeadlessTransitionError:
-            continue
-        effect.price = item.price
-        effect.discovered = item.discovered
-        observation.consumables[index] = effect
+        candidates = [
+            tuple(positions[id(card)] for card in group) for group in effect.get_target_cards(observation)
+            if not any(card.is_stone for card in group)
+        ]
+        groups: list[tuple[int, ...]] = []
+        rejected_targets: set[int] = set()
+        for indices in candidates:
+            if any(target in rejected_targets for target in indices):
+                continue
+            try:
+                use_held_targeted_tarot_exact(run, index, indices)
+            except HeadlessTransitionError:
+                if len(indices) == 1:
+                    rejected_targets.add(indices[0])
+                continue
+            groups.append(indices)
+        if groups:
+            observation.consumables[index] = _ObservedHeldTarot(effect, tuple(groups), item.price, item.discovered)
 
 
 def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:

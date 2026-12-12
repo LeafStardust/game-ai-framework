@@ -179,7 +179,18 @@ def test_env_r4_held_death_changes_left_copy_and_preserves_donor():
     donor.played_this_ante = False
     assert run.public.consumables == [item] and not run.consumable_usage_counts
 
-    result = use_held_targeted_tarot_exact(run, 0, pair)
+    def plan(state):
+        held = state.consumables[0]
+        groups = held.get_target_cards(state)
+        public_positions = {id(card): index for index, card in enumerate(state.hand)}
+        assert (0, donor_index) not in {tuple(public_positions[id(card)] for card in group) for group in groups}
+        assert pair in {tuple(public_positions[id(card)] for card in group) for group in groups}
+        return SimpleNamespace(action=BalatroAction(
+            USE_CONSUMABLE, target=held, cards=[state.hand[index] for index in pair],
+        ))
+
+    result, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=plan))
+    assert evidence.selected_hand_indices == pair
     converted, retained = result.public.hand[-2:]
     order = result.require_playing_card_order()
     assert converted is order[-2] and retained is order[-1]
