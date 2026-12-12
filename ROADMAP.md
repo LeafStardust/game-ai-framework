@@ -82,7 +82,7 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 8a832ebc. GitHub Actions run 48946032249
+- Last verified implementation: 79ee4754. GitHub Actions run 48963109965
   logged 4,463 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
@@ -322,13 +322,17 @@ rollout through paid entry. Paid picks that would leave an unsupported
 next-blind deck composition stay unavailable. Boss cash-out shops and paid
 Hallucination callbacks remain outside this checkpoint.
 
-The pack transition now applies two-card immediate effects atomically for
-The Magician, The Empress, and The Hierophant. CI verified distinct visible
-targets, no partial mutation, one pick and usage event, unchanged RNG, and
-snapshot restore. The active task is to expose those pairs in the public action
-mask and verify canonical action ordering, preserved legacy indices, and replay.
-Strength, Hanged Man, Death, three-card selection, and held use follow their
-own targeting and deck-lifecycle checks. Charm remains gated on variant authority.
+The Magician, The Empress, and The Hierophant now expose two-card immediate
+choices in the public mask. CI verified atomic application, one use and pick,
+unchanged RNG, action ordering and snapshot replay. Action schema v6 preserves
+the first 140 indices and adds 1,155 pair choices. Older PPO checkpoints require
+migration or retraining before they can use v6.
+
+The next Tarot audit is two-card Strength. Check distinct visible targets,
+rank advancement and Ace wrap on both cards, physical identity and modifiers,
+one use and pick, and no mutation on rejection. Paid picks that exceed the
+supported next-blind deck composition stay unavailable. Hanged Man, Death,
+three-card selection, and held use remain open. Charm still requires variant authority.
 The verified Arcana effect tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

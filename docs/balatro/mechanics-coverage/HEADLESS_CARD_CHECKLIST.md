@@ -120,19 +120,22 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Magician**. One and two targets, replacement and retention, Lucky rolls after application, and held use.
   - [x] Apply Lucky to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
-  - [ ] Expose two-card choices in the agent action mask and verify held use.
+  - [x] Expose two-card pack choices in the agent action mask and verify snapshot replay.
+  - [ ] Held use.
 - **The High Priestess**. Zero, one or two generated Planets, hidden-hand eligibility, and duplicate suppression.
   - [x] Generate up to two Planets. Held and immediate Arcana use verified within capacity guards.
 - **The Empress**. One and two targets, Mult replacement and scoring, and held use.
   - [x] Apply Mult to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
-  - [ ] Expose two-card choices in the agent action mask and verify held use.
+  - [x] Expose two-card pack choices in the agent action mask and verify snapshot replay.
+  - [ ] Held use.
 - **The Emperor**. Available slots, use and offer suppression, generated Tarot order, and inventory restore.
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
 - **The Hierophant**. One and two targets, Bonus replacement and scoring, and held use.
   - [x] Apply Bonus to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
-  - [ ] Expose two-card choices in the agent action mask and verify held use.
+  - [x] Expose two-card pack choices in the agent action mask and verify snapshot replay.
+  - [ ] Held use.
 - **The Lovers**. Wild replacement and debuffed suit behavior, pack restore, and held use.
   - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.
   - [ ] Held use.
