@@ -243,6 +243,8 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
     ("The Needle", 2, 1600, "boss_hands_sub"),
     ("The Flint", 2, 1600, "hands_remaining"), ("The Tooth", 2, 1600, "hands_remaining"),
     ("The Psychic", 2, 1600, "hands_remaining"),
+    ("The Eye", 2, 1600, "hands_remaining"), ("The Mouth", 2, 1600, "hands_remaining"),
+    ("The Arm", 2, 1600, "hands_remaining"),
 ])
 def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, resource):
     from games.balatro.env.blind_start import start_supported_resource_boss
@@ -259,6 +261,14 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
     run.public.blind = Blind(BlindType.BOSS, requirement, reward=5)
     run.public.blind_score = requirement
     run = start_supported_resource_boss(run) if resource_boss else deal_supported_round_start(run)
+    if boss == "The Eye":
+        run.public.boss_blind_state_observed = True
+        run.public.boss_blind_hands = {"HIGH_CARD"}
+    if boss == "The Mouth":
+        run.public.boss_blind_state_observed = True
+        run.public.boss_blind_only_hand = "PAIR"
+    if boss == "The Arm":
+        run.public.hand_levels["HIGH_CARD"] = 2
     item = GeneratedShopConsumableItem("Tarot", "c_lovers", 3, 3)
     run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
     run.public.consumables.append(item)
@@ -281,12 +291,17 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
     assert converted.public.blind.requirement == converted.public.blind_score == requirement
     assert getattr(converted if field == "boss_hands_sub" else converted.public, field) == retained
     assert converted.public.hands_remaining == run.public.hands_remaining
+    assert converted.public.boss_blind_hands == run.public.boss_blind_hands
+    assert converted.public.boss_blind_only_hand == run.public.boss_blind_only_hand
+    assert converted.public.hand_levels == run.public.hand_levels
     assert converted.rng_snapshot() == run.rng_snapshot()
     played = apply_supported_ordinary_play(converted, (0,))
     assert played.public.blind.requirement == requirement
-    assert (played.public.score > 0) == (boss != "The Psychic")
+    assert (played.public.score > 0) == (boss not in {"The Psychic", "The Eye", "The Mouth"})
     if boss == "The Tooth":
         assert played.public.money == converted.public.money - 1
+    if boss == "The Arm":
+        assert played.public.hand_levels["HIGH_CARD"] == 1
 
 
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
