@@ -141,6 +141,35 @@ def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, pi
     assert environment.serialize() == restored.serialize()
 
 
+@pytest.mark.parametrize("variant", [1, 2])
+def test_charm_pack_requires_explicit_variant_and_opens_free_mega_arcana(variant):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = pristine_red_white_reset(25)
+    run.public.ante = 2
+    run.tags = ["tag_charm"]
+    run.draw_pile = run.require_playing_card_order()
+    before = run.rng_snapshot()
+    for invalid in (None, True, 0, 3):
+        with pytest.raises(HeadlessTransitionError, match="unkeyed RNG authority"):
+            open_pending_tag_pack_exact(run, charm_variant=invalid)
+    assert run.tags == ["tag_charm"] and run.rng_snapshot() == before
+
+    opened = open_pending_tag_pack_exact(run, charm_variant=variant)
+    assert opened.public.phase == "TAROT_PACK" and opened.pack_return_phase == "BLIND_SELECT"
+    assert opened.public.money == run.public.money and not opened.tags
+    assert opened.generated_center_discovered(f"p_arcana_mega_{variant}") is True
+    assert opened.generated_center_discovered(f"p_arcana_mega_{3 - variant}") is False
+    assert opened.pack_choices == ["c_lovers", "c_moon", "c_magician", "c_soul", "c_heirophant"]
+    assert opened.pack_choices_remaining == 2 and len(opened.public.hand) == 8
+    restored = restore_headless_run_state(serialize_headless_run_state(opened))
+    closed = PackTransitionEngine().step(restored, EnvAction.from_alias("SKIP_PACK"))
+    assert closed.public.phase == "BLIND_SELECT" and len(closed.draw_pile) == 52
+    assert closed.rng_snapshot() == opened.rng_snapshot()
+
+
 def test_seeded_shop_arcana_offer_can_be_bought_and_used_before_the_next_blind():
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.ppo_campaign import make_ppo_training_environment

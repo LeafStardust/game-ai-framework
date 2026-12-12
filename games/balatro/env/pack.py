@@ -32,7 +32,7 @@ from games.balatro.env.round_zones import (
 from games.balatro.env.spectral_inventory import generate_normal_spectral_pack
 from games.balatro.env.joker_tactical_capabilities import joker_edition_slot_bonus
 from games.balatro.env.joker_order import JokerOrderError
-from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem, VANILLA_BOOSTER_CENTERS
+from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem, VANILLA_BOOSTER_CENTERS, resolve_charm_pack_center
 from games.balatro.env.shop_consumable_generation_state import (
     generate_held_tarot,
     require_held_tarot_authority,
@@ -176,8 +176,29 @@ def open_paid_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
     return next_run
 
 
-def open_pending_tag_pack_exact(run: HeadlessRunState) -> HeadlessRunState:
+def open_pending_tag_pack_exact(run: HeadlessRunState, *, charm_variant: int | None = None) -> HeadlessRunState:
     state = run.public
+    if "tag_charm" in run.tags:
+        center = resolve_charm_pack_center(charm_variant)
+        if (
+            state.phase != "BLIND_SELECT" or state.shop_active or state.hand
+            or run.pack_choices or run.pack_return_phase is not None or run.pack_choices_remaining
+            or run.tags.count("tag_charm") != 1 or PACK_TAG_KEYS.intersection(run.tags)
+            or "tag_juggle" in run.tags
+            or type(run.generated_center_discovered(center.center_key)) is not bool
+            or run.tag_profile_state is None
+            or any(isinstance(joker, HallucinationJoker) for joker in state.jokers)
+        ):
+            raise HeadlessTransitionError("Charm opening requires an exact single pending pack and callbacks")
+        staged = run.copy()
+        staged.tags.remove("tag_charm")
+        generated = generate_arcana_pack(staged, pack_size=center.pack_size)
+        next_run = draw_retained_spectral_pack_hand(generated.run)
+        _enter_pack(next_run, "TAROT_PACK", center.center_key, center.choices)
+        next_run.pack_choices.extend(generated.centers)
+        return next_run
+    if charm_variant is not None:
+        raise HeadlessTransitionError("Charm pack variant requires a pending Charm Tag")
     tag = next((tag for tag in run.tags if tag in PACK_TAG_KEYS), None)
     center = PACK_TAG_CENTERS.get(tag)
     if (
