@@ -229,6 +229,8 @@ def _open_buffoon(
 def generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
     if phase == "SPECTRAL_PACK":
         return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
+    if phase == "TAROT_PACK" and origin == "SHOP":
+        return (picks, size) in {(1, 3), (1, 5), (2, 5), (1, 4)}
     if phase in {"STANDARD_PACK", "TAROT_PACK"}:
         return origin == "BLIND_SELECT" and (picks, size) in {(2, 5), (1, 4)}
     return phase == "BUFFOON_PACK" and (

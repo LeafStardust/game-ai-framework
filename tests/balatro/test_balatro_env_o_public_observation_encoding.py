@@ -587,5 +587,20 @@ def test_env_o_v15_rejects_invalid_mega_arcana_observation(offers, picks):
     frame = _frame()
     frame.state.phase = "TAROT_PACK"
     frame = replace(frame, pack_choices=offers, pack_choices_remaining=picks)
-    with pytest.raises(PublicObservationEncodingError, match=r"Mega Arcana Pack|pack.arcana"):
+    with pytest.raises(PublicObservationEncodingError, match=r"Arcana Pack|pack.arcana"):
         frame.encoded_observation()
+
+
+@pytest.mark.parametrize("count", [3, 5])
+def test_env_o_v15_exposes_normal_and_jumbo_arcana_with_one_pick(count):
+    frame = _frame()
+    frame.state.phase = "TAROT_PACK"
+    offers = ("c_lovers", "c_ankh", "c_moon", "c_soul", "c_black_hole")[:count]
+    frame = replace(frame, pack_choices=offers, pack_choices_remaining=1)
+    centers = (*VANILLA_TAROT_CENTER_ORDER, *VANILLA_SPECTRAL_CENTER_ORDER)
+
+    observation = frame.encoded_observation()
+    assert observation.values[-5:] == (
+        tuple(float(centers.index(key) + 1) for key in offers) + (0.0,) * (5 - count)
+    )
+    assert _at(observation, "pack.choices_remaining") == 1.0
