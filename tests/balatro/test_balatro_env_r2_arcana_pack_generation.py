@@ -170,6 +170,33 @@ def test_charm_pack_requires_explicit_variant_and_opens_free_mega_arcana(variant
     assert closed.rng_snapshot() == opened.rng_snapshot()
 
 
+def test_charm_skip_requires_variant_authority_before_advancing_the_blind():
+    from games.balatro.blinds.blind import BlindType
+    from games.balatro.env.pack import skip_pack_exact
+    from games.balatro.env.skip_blind import can_skip_blind_exact, skip_blind_exact
+
+    run = pristine_red_white_reset(25)
+    run.public.blind.tag_key = "tag_charm"
+    run.blind_progression_state.small_tag = "tag_charm"
+    run.blind_progression_state.big_tag = "tag_voucher"
+    run.draw_pile = run.require_playing_card_order()
+    before = run.rng_snapshot()
+    assert not can_skip_blind_exact(run)
+    with pytest.raises(HeadlessTransitionError, match="unkeyed RNG authority"):
+        skip_blind_exact(run, charm_variant=True)
+    assert (run.skips, run.blind_progression_state.small_status, run.rng_snapshot()) == (0, "Select", before)
+
+    opened = skip_blind_exact(run, charm_variant=2)
+    assert opened.public.phase == "TAROT_PACK" and opened.skips == 1
+    assert opened.blind_progression_state.small_status == "Skipped"
+    assert opened.blind_progression_state.big_status == "Select"
+    assert opened.generated_center_discovered("p_arcana_mega_2") is True
+    closed = skip_pack_exact(opened)
+    assert closed.public.phase == "BLIND_SELECT" and closed.public.blind.type is BlindType.BIG
+    assert closed.public.blind.tag_key == "tag_voucher"
+    assert closed.public.money == run.public.money and not closed.tags
+
+
 def test_seeded_shop_arcana_offer_can_be_bought_and_used_before_the_next_blind():
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.ppo_campaign import make_ppo_training_environment

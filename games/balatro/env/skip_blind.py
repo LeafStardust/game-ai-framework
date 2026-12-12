@@ -66,7 +66,7 @@ def offered_orbital_hand(run: HeadlessRunState) -> str | None:
     return None
 
 
-def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
+def skip_blind_exact(run: HeadlessRunState, *, charm_variant: int | None = None) -> HeadlessRunState:
     """Skip a Small or Big Blind carrying an owned Tag.
 
     Every pending Double Tag queues one copy before the immediate
@@ -92,10 +92,14 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError("SKIP_BLIND requires exact integer money")
 
     tag_key = getattr(state.blind, "tag_key", None)
+    if charm_variant is not None and tag_key != "tag_charm":
+        raise HeadlessTransitionError("Charm variant authority requires a Charm Tag skip")
     deferred = {
         "tag_investment", "tag_juggle", "tag_d_six", "tag_coupon", "tag_voucher",
         "tag_uncommon", "tag_rare", *PACK_TAG_KEYS, *SHOP_EDITION_TAGS,
     }
+    if charm_variant is not None:
+        deferred.add("tag_charm")
     if tag_key not in deferred | {"tag_double", "tag_orbital", "tag_boss", "tag_top_up"} | SUPPORTED_IMMEDIATE_SKIP_TAGS:
         raise HeadlessTransitionError(
             f"SKIP_BLIND Tag outcome is not exact: {tag_key!r}"
@@ -216,8 +220,8 @@ def skip_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
             reward=4,
             tag_key=next_progression.big_tag,
         )
-    if tag_key in PACK_TAG_KEYS:
-        return open_pending_tag_pack_exact(next_run)
+    if tag_key in PACK_TAG_KEYS or tag_key == "tag_charm":
+        return open_pending_tag_pack_exact(next_run, charm_variant=charm_variant)
     return next_run
 
 
