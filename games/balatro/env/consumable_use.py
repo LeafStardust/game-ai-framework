@@ -669,7 +669,8 @@ def use_arcana_enhancement_exact(
         raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
     _require_pack_hand_target(run, target_index, "Arcana enhancement")
     target = run.public.hand[target_index]
-    if key == "c_lovers" and target.enhancement == "Wild":
+    effect = ARCANA_ENHANCEMENT_TAROTS[key]()
+    if key == "c_lovers" and not effect.can_use(ConsumableContext(state=run.public, cards=[target])):
         raise HeadlessTransitionError("The Lovers requires a non-Wild target")
     order = run.require_playing_card_order()
     if (
@@ -688,9 +689,7 @@ def use_arcana_enhancement_exact(
 
     next_run = run.copy()
     state = next_run.public
-    ARCANA_ENHANCEMENT_TAROTS[key]().use(
-        ConsumableContext(state=state, cards=[state.hand[target_index]])
-    )
+    effect.use(ConsumableContext(state=state, cards=[state.hand[target_index]]))
     _record_tarot_use(next_run, key)
     return next_run
 

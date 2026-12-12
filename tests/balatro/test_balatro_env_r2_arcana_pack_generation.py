@@ -352,6 +352,11 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
         target = len(run.public.hand) - 1
     source = run.public.hand[target]
     if center == "c_lovers":
+        untargeted = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 3})
+        assert untargeted not in engine.legal_actions(run)
+        source.face_down = True
+        assert pick(3, target) not in engine.legal_actions(run)
+        source.face_down = False
         source.enhancement = "Wild"
         assert pick(3, target) not in engine.legal_actions(run)
         with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):

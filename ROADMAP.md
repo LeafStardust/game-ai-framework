@@ -302,8 +302,13 @@ and sale semantics and rejects any inexact candidate pool before RNG.
 Negative playing-card offers remain excluded. Negative consumables and
 Perkeo are deferred to their owning lifecycle, alongside other Joker
 types whose edited outcomes are still unavailable.
-The next Tarot task is immediate Arcana use of The Lovers through the
-existing single-target enhancement owner. Held targeting remains open.
+The active Tarot checkpoint is The Lovers in an open Arcana pack.
+The implementation and restored Mega pack regression are on the branch
+(26569d04 and ee6ccc53), pending deterministic CI verification. Held
+use requires a target in the public action schema and a hand-selection
+entry point. The deterministic episode backend currently settles hands
+internally. Keep that path guarded while establishing exact acquisition
+and targeting.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
