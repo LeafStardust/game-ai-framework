@@ -69,10 +69,11 @@ def test_normal_arcana_stops_after_three_offers():
     assert run.rng_snapshot() == before
 
 
-@pytest.mark.parametrize(("variant", "cost", "count", "picks"), [
-    ("normal", 4, 3, 1), ("jumbo", 6, 5, 1), ("mega", 8, 5, 2),
+@pytest.mark.parametrize(("variant", "cost", "count", "picks", "coupon"), [
+    ("normal", 4, 3, 1, False), ("jumbo", 6, 5, 1, False),
+    ("mega", 8, 5, 2, False), ("normal", 4, 3, 1, True),
 ])
-def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, picks):
+def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, picks, coupon):
     from dataclasses import replace
 
     from games.balatro.env.actions import EnvAction
@@ -85,12 +86,17 @@ def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, pi
     shop = environment._backend.run
     center = f"p_arcana_{variant}_1"
     label = "Arcana Pack" if variant == "normal" else f"{variant.title()} Arcana Pack"
+    price = 0 if coupon else cost
     offer = GeneratedShopBoosterItem(
-        center, "Arcana", label, cost, cost, count, picks, 1, shop.generated_center_discovered(center),
+        center, "Arcana", label, cost, price, count, picks, 1, shop.generated_center_discovered(center),
+        coupon_original_price=cost if coupon else None,
     )
     opening = EnvAction.from_alias("OPEN_PACK", {"slot": 0})
     shop.public.shop_boosters[0] = replace(offer, pack_size=4)
     assert opening not in environment.legal_actions()
+    if coupon:
+        shop.public.shop_boosters[0] = replace(offer, coupon_original_price=cost + 1)
+        assert opening not in environment.legal_actions()
     shop.public.shop_boosters[0] = offer
     untouched_offers = shop.public.shop_boosters[1:]
     expected_hand = {(card.rank, card.suit) for card in shop.draw_pile[-shop.public.hand_size:]}
@@ -100,7 +106,7 @@ def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, pi
     opened = environment._backend.run
     assert opened.public.phase == "TAROT_PACK" and not opened.public.shop_active
     assert opened.pack_return_phase == "SHOP"
-    assert opened.public.money == shop.public.money - cost
+    assert opened.public.money == shop.public.money - price
     assert opened.public.shop_boosters == untouched_offers
     assert (len(opened.pack_choices), opened.pack_choices_remaining) == (count, picks)
     assert {(card.rank, card.suit) for card in opened.public.hand} == expected_hand
@@ -129,6 +135,40 @@ def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, pi
         assert run.public.shop_boosters == untouched_offers
         assert run.rng_snapshot() == before_skip
     assert environment.serialize() == restored.serialize()
+
+
+def test_seeded_shop_arcana_offer_can_be_bought_and_used_before_the_next_blind():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.ppo_campaign import make_ppo_training_environment
+
+    environment = make_ppo_training_environment(0)
+    environment.reset(seed=4)
+    environment.step(EnvAction.from_alias("SELECT_BLIND"))
+    shop = environment._backend.run
+    assert [(offer.center_key, offer.price) for offer in shop.public.shop_boosters] == [
+        ("p_buffoon_normal_1", 4), ("p_arcana_normal_3", 4),
+    ]
+
+    environment.step(EnvAction.from_alias("OPEN_PACK", {"slot": 1}))
+    opened = environment._backend.run
+    assert environment.frame.pack_choices == ("c_devil", "c_tower", "c_star")
+    assert opened.generated_center_discovered("p_arcana_normal_3") is True
+    target = opened.public.hand[0]
+    position = next(i for i, card in enumerate(opened.require_playing_card_order()) if card is target)
+    environment.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0}))
+
+    closed = environment._backend.run
+    assert closed.public.phase == "SHOP" and closed.public.shop_active
+    assert closed.public.money == shop.public.money - 4
+    assert closed.public.shop_boosters == shop.public.shop_boosters[:1]
+    assert closed.consumable_usage_counts == {"c_devil": 1}
+    assert any(card is closed.require_playing_card_order()[position] for card in closed.draw_pile)
+    environment.step(EnvAction.from_alias("END_SHOP"))
+    next_blind = environment._backend.run
+    assert next_blind.public.phase == "BLIND_SELECT"
+    retained = next_blind.require_playing_card_order()[position]
+    assert (retained.rank, retained.suit, retained.enhancement) == (target.rank, target.suit, "Gold")
+    assert any(card is retained for card in next_blind.public.owned_deck)
 
 
 def test_arcana_picks_apply_hermit_and_temperance_without_held_inventory_changes():
