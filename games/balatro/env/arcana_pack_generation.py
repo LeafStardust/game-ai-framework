@@ -27,7 +27,7 @@ def generate_mega_arcana_pack(run: HeadlessRunState) -> GeneratedMegaArcanaPack:
 
 def generate_arcana_pack(run: HeadlessRunState, *, pack_size: int) -> GeneratedMegaArcanaPack:
     """Generate ordered offers for an authoritative Arcana size."""
-    if type(pack_size) is not int or pack_size not in {3, 4, 5}:
+    if type(pack_size) is not int or pack_size not in {3, 5}:
         raise HeadlessTransitionError("Arcana Pack requires an exact offer count")
     state = run.public
     ante = require_exact_normal_shop_ante(state)
