@@ -56,6 +56,7 @@ def _card_signature(card):
 
 @pytest.mark.parametrize(("center", "enhancement", "count"), [
     ("c_lovers", "Wild", 1), ("c_chariot", "Steel", 1), ("c_devil", "Gold", 1),
+    ("c_justice", "Glass", 1), ("c_tower", "Stone", 1),
     ("c_empress", "Mult", 2), ("c_heirophant", "Bonus", 2), ("c_magician", "Lucky", 2),
 ])
 def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(center, enhancement, count):
@@ -70,7 +71,8 @@ def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(cent
     run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
     run.public.consumables.append(item)
     source = run.public.hand[0]
-    source.enhancement, source.edition, source.seal = "Stone", "Foil", "Gold"
+    prior_enhancement = "Steel" if enhancement == "Stone" else "Stone"
+    source.enhancement, source.edition, source.seal = prior_enhancement, "Foil", "Gold"
     targets = run.public.hand[:count]
     positions = {id(card): i for i, card in enumerate(run.require_playing_card_order())}
 
@@ -85,6 +87,11 @@ def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(cent
         apply_planned_tactical_step_with_evidence(run, engine)
     assert run.public.consumables == [item] and not run.consumable_usage_counts
     targets[-1].face_down = False
+    source.enhancement = enhancement
+    with pytest.raises(HeadlessTransitionError, match="target is not exact"):
+        apply_planned_tactical_step_with_evidence(run, engine)
+    assert run.public.consumables == [item] and not run.consumable_usage_counts
+    source.enhancement = prior_enhancement
 
     result, evidence = apply_planned_tactical_step_with_evidence(run, engine)
     converted = result.public.hand[0]

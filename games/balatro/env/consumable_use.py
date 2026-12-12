@@ -699,6 +699,13 @@ def _is_exact_tarot_target(card: BalatroCard) -> bool:
     )
 
 
+def _require_tarot_enhancement_deck(run: HeadlessRunState, key: str) -> None:
+    if key in {"c_justice", "c_tower"} and not has_bounded_base_copy_order(
+        run.require_playing_card_order(), run.removed_original_cards,
+    ):
+        raise HeadlessTransitionError(f"{ARCANA_TARGETED_TAROTS[key]().name} requires a supported physical deck")
+
+
 def use_arcana_targeted_exact(
     run: HeadlessRunState, key: str, target_index: int, *,
     second_target_index: int | None = None, third_target_index: int | None = None,
@@ -729,13 +736,9 @@ def use_arcana_targeted_exact(
         ConsumableContext(state=run.public, cards=targets)
     ):
         raise HeadlessTransitionError("Arcana Tarot cannot affect the selected cards")
-    order = run.require_playing_card_order()
     if not all(_is_exact_tarot_target(card) for card in targets):
         raise HeadlessTransitionError("Arcana Tarot target variant is not exact")
-    if key == "c_tower" and not has_bounded_base_copy_order(order, run.removed_original_cards):
-        raise HeadlessTransitionError("Tower requires a supported physical deck")
-    if key == "c_justice" and not has_bounded_base_copy_order(order, run.removed_original_cards):
-        raise HeadlessTransitionError("Justice requires a supported physical deck")
+    _require_tarot_enhancement_deck(run, key)
 
     if key in _ARCANA_BASE_CONVERSION_TAROTS and (
         run.pillar_debuff_snapshot is not None
@@ -791,7 +794,7 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
 
 
 _HELD_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_heirophant", "c_magician"})
-_HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | {"c_chariot", "c_devil", "c_lovers"}
+_HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | {"c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower"}
 
 
 def use_held_targeted_tarot_exact(
@@ -809,6 +812,7 @@ def use_held_targeted_tarot_exact(
     ):
         raise HeadlessTransitionError("held targeted Tarot requires an exact supported consumable in an ordinary hand")
     require_exact_selecting_hand_zones(run)
+    _require_tarot_enhancement_deck(run, item.center_key)
     maximum = 2 if item.center_key in _HELD_TWO_TARGET_TAROTS else 1
     if (
         type(target_indices) is not tuple or not 1 <= len(target_indices) <= maximum
