@@ -153,6 +153,13 @@ def test_seeded_shop_arcana_offer_can_be_bought_and_used_before_the_next_blind()
     opened = environment._backend.run
     assert environment.frame.pack_choices == ("c_devil", "c_tower", "c_star")
     assert opened.generated_center_discovered("p_arcana_normal_3") is True
+    other_suit = next(i for i, card in enumerate(opened.public.hand) if card.suit != "Diamonds")
+    unsupported = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 2, "target_index": other_suit})
+    before = environment.serialize()
+    assert unsupported not in environment.legal_actions()
+    with pytest.raises(ValueError, match="illegal action"):
+        environment.step(unsupported)
+    assert environment.serialize() == before
     target = opened.public.hand[0]
     position = next(i for i, card in enumerate(opened.require_playing_card_order()) if card is target)
     environment.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0}))

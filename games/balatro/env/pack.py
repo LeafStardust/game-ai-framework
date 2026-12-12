@@ -556,6 +556,13 @@ def choose_pack_option_exact(
 
 
 def _finish_pick(next_run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    if (
+        next_run.public.phase == "TAROT_PACK" and next_run.pack_return_phase == "SHOP"
+        and not has_bounded_base_copy_order(
+            next_run.require_playing_card_order(), next_run.removed_original_cards,
+        )
+    ):
+        raise HeadlessTransitionError("paid Arcana pick exceeds supported next-blind deck composition")
     next_run.pack_choices.pop(option_index)
     next_run.pack_choices_remaining -= 1
     if next_run.pack_choices_remaining:
