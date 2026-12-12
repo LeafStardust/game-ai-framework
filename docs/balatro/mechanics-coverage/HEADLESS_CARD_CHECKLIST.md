@@ -31,7 +31,7 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
 - **The Hermit**
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
 - **The Wheel of Fortune**
-  - [ ] Verify seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
+  - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
 - **Strength**
   - [ ] Raise up to two cards by one rank. Audit target order, Ace wrap, and the resulting deck.
 - **The Hanged Man**

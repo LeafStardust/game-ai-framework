@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 3f3881bd. GitHub Actions run 48857704742
-  logged 4,426 passed and 1,622 deselected.
+- Last verified implementation: cc698285. GitHub Actions run 48931025357
+  logged 4,430 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -105,8 +105,8 @@ from CI evidence, and record any genuinely blocked cases under Held work.
    Stone conversion, original Glass shatter, and snapshot restore.
 2. **Seals.** Verified scoring, retriggers, discard, round-end effects, and
    snapshots of generated rewards within the admitted Red/White mechanics.
-3. **Editions (active).** Verify card and Joker editions, including Negative capacity.
-4. **Tarot.** Finish acquisition, targeting, immediate use, and held use.
+3. **Editions (verified within scope).** Base Joker editions and Negative slot capacity.
+4. **Tarot (active).** Finish acquisition, targeting, immediate use, and held use.
 5. **Spectral.** Finish targeted effects, copying, destruction, and held use.
 6. **Planets and poker hands.** Verify leveling, hand unlocks, and interactions.
 7. **Jokers.** Complete acquisition, effects, and lifecycle callbacks.
@@ -294,7 +294,7 @@ blind start and cash-out. Round-start shuffle accepts a retained deck
 only after it is proven complete. Selling the resulting Negative base
 Joker releases the Joker slot and keeps the permanent hand penalty.
 CI 48857704742 logged 4,426 passed and 1,622 deselected.
-The final Editions candidate gives held and immediate Wheel of Fortune
+The final verified Editions checkpoint gives held and immediate Wheel of Fortune
 one canonical owner. It rolls the 1-in-4 chance, selects an editionless
 base Joker on success in physical order, then rolls the guaranteed
 non-Negative edition using the same keyed stream. It preserves price
@@ -302,6 +302,8 @@ and sale semantics and rejects any inexact candidate pool before RNG.
 Negative playing-card offers remain excluded. Negative consumables and
 Perkeo are deferred to their owning lifecycle, alongside other Joker
 types whose edited outcomes are still unavailable.
+The next Tarot task is immediate Arcana use of The Lovers through the
+existing single-target enhancement owner. Held targeting remains open.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
