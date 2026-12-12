@@ -661,6 +661,54 @@ def test_arcana_strength_raises_one_rank_and_preserves_the_physical_card(rank, e
     assert result.rng_snapshot() == run.rng_snapshot()
 
 
+def test_arcana_strength_advances_both_targets_in_one_pick():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import serialize_headless_run_state
+
+    run = pristine_red_white_reset(15)
+    order = run.require_playing_card_order()
+    originals = [card for card in order if card.suit == "Hearts" and card.rank in {"K", "A"}]
+    run.draw_pile = [card for card in order if all(card is not target for target in originals)] + originals
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_strength", "c_tower", "c_hermit", "c_lovers"]
+    run.pack_choices_remaining = 1
+    targets = [(index, card) for index, card in enumerate(run.public.hand)
+               if card.suit == "Hearts" and card.rank in {"K", "A"}]
+    assert len(targets) == 2
+    for _, card in targets:
+        card.enhancement, card.edition, card.seal = "Steel", "Foil", "Red"
+    positions = {id(card): index for index, card in enumerate(run.require_playing_card_order())}
+    action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {
+        "option_index": 0, "target_index": targets[0][0], "second_target_index": targets[1][0],
+    })
+    engine = PackTransitionEngine()
+    targets[1][1].face_down = True
+    before = serialize_headless_run_state(run)
+    assert action not in engine.legal_actions(run)
+    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
+        engine.step(run, action)
+    assert serialize_headless_run_state(run) == before
+    targets[1][1].face_down = False
+
+    result = engine.step(run, action)
+    for _, source in targets:
+        card = result.require_playing_card_order()[positions[id(source)]]
+        assert (card.rank, card.suit) == ({"K": "A", "A": "2"}[source.rank], "Hearts")
+        assert (card.enhancement, card.edition, card.seal) == ("Steel", "Foil", "Red")
+        assert any(retained is card for retained in result.draw_pile)
+    assert result.public.phase == "BLIND_SELECT"
+    assert result.consumable_usage_counts == {"c_strength": 1}
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+    run.pack_return_phase = "SHOP"
+    run.pack_choices.append("c_devil")
+    assert action not in engine.legal_actions(run)
+
+
 def test_arcana_hanged_man_removes_only_the_selected_physical_card():
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.dna_copy import append_playing_card_copy

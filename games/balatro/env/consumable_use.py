@@ -663,7 +663,7 @@ _ARCANA_BASE_CONVERSION_TAROTS = {
 }
 
 
-ARCANA_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_heirophant", "c_magician"})
+ARCANA_TWO_TARGET_TAROTS = frozenset({"c_empress", "c_heirophant", "c_magician", "c_strength"})
 
 
 ARCANA_TARGETED_TAROTS = {
@@ -701,7 +701,7 @@ def use_arcana_targeted_exact(
     if (key in ARCANA_TWO_TARGET_TAROTS or key == "c_lovers") and not effect.can_use(
         ConsumableContext(state=run.public, cards=targets)
     ):
-        raise HeadlessTransitionError("Arcana Tarot cannot enhance the selected cards")
+        raise HeadlessTransitionError("Arcana Tarot cannot affect the selected cards")
     order = run.require_playing_card_order()
     if any(
         (not card.is_stone and card.enhancement not in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS)
@@ -716,8 +716,8 @@ def use_arcana_targeted_exact(
         raise HeadlessTransitionError("Justice requires a supported physical deck")
 
     if key in _ARCANA_BASE_CONVERSION_TAROTS and (
-        target.rank not in _OUIJA_RANKS or target.suit not in _SPECTRAL_CREATION_SUITS
-        or run.pillar_debuff_snapshot is not None
+        run.pillar_debuff_snapshot is not None
+        or any(card.rank not in _OUIJA_RANKS or card.suit not in _SPECTRAL_CREATION_SUITS for card in targets)
     ):
         raise HeadlessTransitionError("Arcana base conversion target is not exact")
 
