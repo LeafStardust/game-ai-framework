@@ -1,6 +1,6 @@
 import pytest
 
-from games.balatro.env.arcana_pack_generation import generate_mega_arcana_pack
+from games.balatro.env.arcana_pack_generation import generate_arcana_pack, generate_mega_arcana_pack
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.transition import HeadlessTransitionError
@@ -48,6 +48,28 @@ def test_omen_globe_requires_spectral_authority_before_drawing():
     before = run.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="Spectral authority"):
         generate_mega_arcana_pack(run)
+    assert run.rng_snapshot() == before
+
+
+@pytest.mark.parametrize(("pack_size", "centers"), [
+    (3, ("c_lovers", "c_ankh", "c_moon")),
+    (4, ("c_lovers", "c_ankh", "c_moon", "c_magician")),
+])
+def test_smaller_arcana_packs_stop_at_the_authoritative_offer_count(pack_size, centers):
+    run = pristine_red_white_reset(25)
+    run.public.ante = 2
+    run.public.vouchers = ["v_omen_globe"]
+    before = run.rng_snapshot()
+
+    for invalid_size in (True, 2, 6):
+        with pytest.raises(HeadlessTransitionError, match="exact offer count"):
+            generate_arcana_pack(run, pack_size=invalid_size)
+
+    result = generate_arcana_pack(run, pack_size=pack_size)
+    mega = generate_mega_arcana_pack(run)
+    assert result.centers == centers
+    assert result.run.rng.nodes["omen_globe"] != mega.run.rng.nodes["omen_globe"]
+    assert not result.run.pack_choices
     assert run.rng_snapshot() == before
 
 

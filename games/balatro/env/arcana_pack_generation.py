@@ -1,4 +1,4 @@
-"""Exact seeded five-offer generation for Mega Arcana Packs."""
+"""Exact seeded offer generation for Arcana Packs."""
 
 from dataclasses import dataclass
 
@@ -21,7 +21,14 @@ class GeneratedMegaArcanaPack:
 
 
 def generate_mega_arcana_pack(run: HeadlessRunState) -> GeneratedMegaArcanaPack:
-    """Generate ordered Arcana offers without publishing them or picking a variant."""
+    """Generate the five ordered offers for a known Mega Arcana Pack."""
+    return generate_arcana_pack(run, pack_size=5)
+
+
+def generate_arcana_pack(run: HeadlessRunState, *, pack_size: int) -> GeneratedMegaArcanaPack:
+    """Generate ordered offers for an authoritative Arcana size."""
+    if type(pack_size) is not int or pack_size not in {3, 4, 5}:
+        raise HeadlessTransitionError("Arcana Pack requires an exact offer count")
     state = run.public
     ante = require_exact_normal_shop_ante(state)
     if (
@@ -52,7 +59,7 @@ def generate_mega_arcana_pack(run: HeadlessRunState) -> GeneratedMegaArcanaPack:
 
     generated = run.copy()
     offers = []
-    for _ in range(5):
+    for _ in range(pack_size):
         if omen_globe and generated.rng.random("omen_globe") > 0.8:
             center = poll_spectral_pack_center(generated.rng, ante, occupied, key_append="ar2")
         else:
