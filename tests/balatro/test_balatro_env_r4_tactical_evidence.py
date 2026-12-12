@@ -54,7 +54,10 @@ def _card_signature(card):
     )
 
 
-def test_env_r4_tactical_held_lovers_consumes_once_and_records_public_target():
+@pytest.mark.parametrize(("center", "enhancement"), [
+    ("c_lovers", "Wild"), ("c_chariot", "Steel"), ("c_devil", "Gold"),
+])
+def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(center, enhancement):
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
     from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
@@ -62,9 +65,9 @@ def test_env_r4_tactical_held_lovers_consumes_once_and_records_public_target():
     run = pristine_red_white_reset("HELD-LOVERS")
     run.public.phase = "DRAW_TO_HAND"
     run = deal_supported_round_start(run)
-    lovers = GeneratedShopConsumableItem("Tarot", "c_lovers", 3, 3)
-    run = suppress_visible_shop_consumables_from_generation_pool(run, (lovers,))
-    run.public.consumables.append(lovers)
+    item = GeneratedShopConsumableItem("Tarot", center, 3, 3)
+    run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
+    run.public.consumables.append(item)
     source = run.public.hand[0]
     source.enhancement, source.edition, source.seal = "Stone", "Foil", "Gold"
     position = next(i for i, card in enumerate(run.require_playing_card_order()) if card is source)
@@ -78,22 +81,22 @@ def test_env_r4_tactical_held_lovers_consumes_once_and_records_public_target():
     source.face_down = True
     with pytest.raises(HeadlessTransitionError, match="visible hand target"):
         apply_planned_tactical_step_with_evidence(run, engine)
-    assert run.public.consumables == [lovers] and not run.consumable_usage_counts
+    assert run.public.consumables == [item] and not run.consumable_usage_counts
     source.face_down = False
 
     result, evidence = apply_planned_tactical_step_with_evidence(run, engine)
     converted = result.public.hand[0]
     assert converted is result.require_playing_card_order()[position]
     assert (converted.rank, converted.suit) == (source.rank, source.suit)
-    assert (converted.enhancement, converted.edition, converted.seal) == ("Wild", "Foil", "Gold")
+    assert (converted.enhancement, converted.edition, converted.seal) == (enhancement, "Foil", "Gold")
     assert result.public.phase == "SELECTING_HAND" and not result.public.consumables
-    assert result.consumable_usage_counts == {"c_lovers": 1}
-    assert result.public.last_tarot_planet == "c_lovers"
-    assert any(record["key"] == "c_lovers" for record in result.public.consumable_generation_pools["Tarot"])
+    assert result.consumable_usage_counts == {center: 1}
+    assert result.public.last_tarot_planet == center
+    assert any(record["key"] == center for record in result.public.consumable_generation_pools["Tarot"])
     assert result.rng_snapshot() == run.rng_snapshot()
     assert evidence.action.target is evidence.before.consumables[0]
     assert evidence.action.cards[0] is evidence.before.hand[0]
-    assert evidence.after.hand[0].enhancement == "Wild"
+    assert evidence.after.hand[0].enhancement == enhancement
 
 
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():

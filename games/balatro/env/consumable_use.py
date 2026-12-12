@@ -790,40 +790,47 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
     return next_run
 
 
+_HELD_SINGLE_TARGET_TAROTS = frozenset({"c_chariot", "c_devil", "c_lovers"})
+
+
 def use_held_targeted_tarot_exact(run: HeadlessRunState, index: int, target_index: int) -> HeadlessRunState:
-    """Apply held Lovers in an ordinary hand with authoritative card zones."""
+    """Apply an admitted held enhancement in an authoritative ordinary hand."""
     item = _require_held_consumable(run, index)
     state = run.public
     if (
         state.phase != "SELECTING_HAND" or state.deck_name != "RED" or state.stake_name != "WHITE"
         or getattr(state.blind, "type", None) not in {BlindType.SMALL, BlindType.BIG}
         or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
-        or (item.card_type, item.center_key) != ("Tarot", "c_lovers")
-        or type(run.generated_center_discovered("c_lovers")) is not bool
+        or item.card_type != "Tarot" or item.center_key not in _HELD_SINGLE_TARGET_TAROTS
+        or type(run.generated_center_discovered(item.center_key)) is not bool
     ):
-        raise HeadlessTransitionError("held targeted Tarot requires exact Lovers in an ordinary hand")
+        raise HeadlessTransitionError("held targeted Tarot requires an exact supported consumable in an ordinary hand")
     require_exact_selecting_hand_zones(run)
-    _require_visible_hand_target(run, target_index, "Held Lovers")
+    _require_visible_hand_target(run, target_index, "Held Tarot")
     card = state.hand[target_index]
-    effect = Lovers()
+    effect = ARCANA_TARGETED_TAROTS[item.center_key]()
     if not _is_exact_tarot_target(card) or not effect.can_use(ConsumableContext(state=state, cards=[card])):
-        raise HeadlessTransitionError("Held Lovers target is not exact")
+        raise HeadlessTransitionError("Held Tarot target is not exact")
 
     next_run = run.copy()
     next_state = next_run.public
     consumed = next_state.consumables.pop(index)
     effect.use(ConsumableContext(state=next_state, cards=[next_state.hand[target_index]]))
-    _record_tarot_use(next_run, "c_lovers")
+    _record_tarot_use(next_run, item.center_key)
     return _restore_consumed_center(next_run, consumed)
 
 
 def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> None:
-    """Materialize held Lovers for the existing planner only when its candidates are exact."""
+    """Materialize a held Tarot for the existing planner only when its candidates are exact."""
+    positions = {id(card): index for index, card in enumerate(observation.hand)}
     for index, item in enumerate(run.public.consumables):
-        if type(item) is not GeneratedShopConsumableItem or (item.card_type, item.center_key) != ("Tarot", "c_lovers"):
+        if (
+            type(item) is not GeneratedShopConsumableItem or item.card_type != "Tarot"
+            or item.center_key not in _HELD_SINGLE_TARGET_TAROTS
+        ):
             continue
-        effect = Lovers()
-        candidates = [i for i, card in enumerate(observation.hand) if card.enhancement != "Wild"]
+        effect = ARCANA_TARGETED_TAROTS[item.center_key]()
+        candidates = [positions[id(card)] for (card,) in effect.get_target_cards(observation)]
         if not candidates or any(observation.hand[i].is_stone for i in candidates):
             continue
         try:
