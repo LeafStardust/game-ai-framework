@@ -8,7 +8,8 @@ White Stake work is listed first. The future deck and stake section remains on h
 
 For each Arcana, Celestial, Spectral, Standard, and Buffoon variant, check source eligibility, known center and size, paid price or Tag entry, seeded offers and duplicate rules, option/pick counts, unsupported offers, snapshot mid-pack, skip before or after a pick, and return to the correct phase. Check Hallucination on opening and Red Card on skipping, with capacities and event order.
 
-- [ ] Finish Mega Arcana picks and their observation, legality, and hand return.
+- [x] Open Normal, Jumbo, and Mega Arcana from ordinary shops. Verify pricing, Coupon, retained hand, observation, restore, pick or skip, and return to the same shop (CI 48944206786).
+- [ ] Finish Arcana targeting and pick coverage. Multi-card choices and paid deck changes outside next-blind support remain open.
 - [ ] Obtain authoritative pack-variant results for Charm and Meteor and verify their guarded entry paths.
 - [ ] Audit remaining paid pack variants and close their offer, pick, skip, and cleanup gaps.
 - [ ] Audit remaining Mega Standard modifiers and Buffoon edition or resource-changing picks.

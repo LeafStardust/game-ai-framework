@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: e90cef25. GitHub Actions run 48940858737
-  logged 4,451 passed and 1,622 deselected.
+- Last verified implementation: b56fe070. GitHub Actions run 48944206786
+  logged 4,460 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -315,11 +315,20 @@ Hanged Man removal in open Arcana packs passed deterministic CI. The
 suite covers same-suit picks, Ace wrap, retained card identity, and
 removal while an identical copy survives.
 
-The next Tarot audit is paid Arcana entry after ordinary cash-out.
-Verify exact priced offer metadata, three-offer Normal and five-offer
-Jumbo and Mega configurations, retained temporary hand, pick and skip
-counts, policy observation, snapshot restore, and return to the same shop.
-Charm remains gated on variant authority. Multi-card and held use remain open.
+Paid Normal, Jumbo, and Mega Arcana entry after ordinary cash-out passed
+CI. The suite verifies priced and Coupon offers, temporary hand draw and
+return, legal picks and skips, observations, snapshots, and a complete PPO
+rollout through paid entry. Paid picks that would leave an unsupported
+next-blind deck composition stay unavailable. Boss cash-out shops and paid
+Hallucination callbacks remain outside this checkpoint.
+
+The next Tarot audit is two-card immediate targeting for The Magician,
+The Empress, and The Hierophant. Verify a pair of distinct visible targets,
+canonical action ordering, exact legality for both cards before mutation,
+one consumed pick and one usage event, no RNG advance, observation and
+snapshot replay, and preserved legacy action indices. Strength, Hanged Man,
+Death, three-card selection, and held use follow their own targeting and
+deck-lifecycle checks. Charm remains gated on variant authority.
 The verified Arcana effect tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
