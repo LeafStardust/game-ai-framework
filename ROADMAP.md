@@ -81,8 +81,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: cc698285. GitHub Actions run 48931025357
-  logged 4,430 passed and 1,622 deselected.
+- Last verified implementation: 00cca54e. GitHub Actions run 48937998184
+  logged 4,439 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -304,13 +304,16 @@ and sale semantics and rejects any inexact candidate pool before RNG.
 Negative playing-card offers remain excluded. Negative consumables and
 Perkeo are deferred to their owning lifecycle, alongside other Joker
 types whose edited outcomes are still unavailable.
-The active Tarot checkpoint is The Lovers in an open Arcana pack.
-The implementation and restored Mega pack regression are on the branch
-(26569d04 and ee6ccc53), pending deterministic CI verification. Held
-use requires a target in the public action schema and a hand-selection
-entry point. The deterministic episode backend currently settles hands
-internally. Keep that path guarded while establishing exact acquisition
-and targeting.
+Immediate single-card uses of The Lovers, The Empress, The Hierophant,
+and The Magician passed deterministic CI. The Lovers regression covers
+a restored Mega pack after The Tower. Two-card selections, held use,
+and normal episode entry into Arcana remain open.
+
+The next Tarot audit covers single-card suit conversion in an open Arcana
+pack. Before enabling it, check visible targeting, one-to-one physical
+identity, preservation of modifiers and original suit order, same-suit
+selection, retained deck and observation, and zero RNG consumption. Keep
+multi-card selections and held use guarded until their owners are ready.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.

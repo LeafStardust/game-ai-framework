@@ -11,17 +11,21 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
 - **The Fool**
   - [x] Copy the last Tarot or Planet into a free held slot. Held and immediate Arcana use verified within capacity guards.
 - **The Magician**
-  - [ ] Apply Lucky to up to two selected cards. Immediate and held targeting audit open.
+  - [x] Apply Lucky to one visible card in an open Arcana pack.
+  - [ ] Two-card Arcana selection and held use.
 - **The High Priestess**
   - [x] Generate up to two Planets. Held and immediate Arcana use verified within capacity guards.
 - **The Empress**
-  - [ ] Apply Mult to up to two selected cards. Immediate and held targeting audit open.
+  - [x] Apply Mult to one visible card in an open Arcana pack.
+  - [ ] Two-card Arcana selection and held use.
 - **The Emperor**
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
 - **The Hierophant**
-  - [ ] Apply Bonus to up to two selected cards. Immediate and held targeting audit open.
+  - [x] Apply Bonus to one visible card in an open Arcana pack.
+  - [ ] Two-card Arcana selection and held use.
 - **The Lovers**
-  - [ ] Apply Wild to one selected card. Immediate and held targeting audit open.
+  - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.
+  - [ ] Held use.
 - **The Chariot**
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.
   - [ ] Held use remains open.
