@@ -144,6 +144,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply held Lovers through an exact ordinary-hand tactical decision.
   - [x] Use held Lovers through the production tactical planner when it enables an exact clear.
   - [ ] Finish the held Boss audit within the shared Tarot target guard.
+    - [x] Preserve The Wall and Violet Vessel requirements on held use and subsequent Play. CI 48993721330 passed.
     - [ ] Play after converting a visible card during The Hook. Compare the forced discard order and RNG snapshot with a Play of the same card without conversion.
     - [ ] Convert a face-up card while The Mark has hidden face cards. Preserve the facing map and RNG. Reject a face-down target without consuming the Tarot or publishing it to the planner.
     - [ ] Audit The Fish and The Wheel after a mixed-facing redraw. Compare the next redraw and RNG with the existing Boss owners.
