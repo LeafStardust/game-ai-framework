@@ -150,8 +150,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Wheel of Fortune**. No eligible Joker, chance and target streams, edited Jokers, odds modifiers, and sale price.
   - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
 - **Strength**. One and two targets, face transitions, Ace wrap, retained identity and held use.
-  - [x] Raise one eligible card by one rank in an open Arcana pack, including Ace to 2.
-  - [ ] Two-card selection and held use.
+  - [x] Raise one or two eligible cards by one rank in an open Arcana pack, including Ace to 2.
+  - [ ] Held use.
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
   - [x] Remove one eligible non-Glass card while preserving an identical physical copy.
   - [ ] Two-card selection, Glass and dependent callbacks, and held use.
