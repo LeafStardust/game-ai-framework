@@ -436,7 +436,8 @@ def test_arcana_tower_converts_card_and_preserves_modifiers_through_play(
     assert any(owned is stone for owned in result.public.owned_deck)
 
 
-def test_arcana_tower_snapshot_preserves_stone_during_second_pick():
+@pytest.mark.parametrize("use_lovers", [False, True])
+def test_arcana_tower_snapshot_preserves_stone_during_second_pick(use_lovers):
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.pack import PackTransitionEngine
     from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
@@ -464,9 +465,21 @@ def test_arcana_tower_snapshot_preserves_stone_during_second_pick():
     assert stone.is_stone and (stone.rank, stone.suit) == (original.rank, original.suit)
     assert any(card is stone for card in restored.require_playing_card_order())
 
-    closed = engine.step(restored, EnvAction.from_alias("SKIP_PACK", {}))
+    if use_lovers:
+        finish = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0})
+        expected_enhancement = "Wild"
+        expected_usage = {"c_tower": 1, "c_lovers": 1}
+    else:
+        finish = EnvAction.from_alias("SKIP_PACK", {})
+        expected_enhancement = "Stone"
+        expected_usage = {"c_tower": 1}
+    closed = engine.step(restored, finish)
     assert closed.public.phase == "BLIND_SELECT"
-    (retained,) = [card for card in closed.draw_pile if card.is_stone]
+    assert closed.consumable_usage_counts == expected_usage
+    assert closed.rng_snapshot() == restored.rng_snapshot()
+    (retained,) = [card for card in closed.draw_pile if card.enhancement == expected_enhancement]
+    assert (retained.rank, retained.suit) == (original.rank, original.suit)
+    assert stone.is_stone
     assert any(card is retained for card in closed.public.owned_deck)
 
     snapshot["private"]["pack_choices"][0] = "c_pluto"
