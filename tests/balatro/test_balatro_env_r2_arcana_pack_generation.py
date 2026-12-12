@@ -436,6 +436,44 @@ def test_arcana_suit_tarot_preserves_card_identity_and_modifiers(center, suit, s
     assert closed.rng_snapshot() == run.rng_snapshot()
 
 
+@pytest.mark.parametrize(("rank", "expected"), [("9", "10"), ("K", "A"), ("A", "2")])
+def test_arcana_strength_raises_one_rank_and_preserves_the_physical_card(rank, expected):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+
+    run = pristine_red_white_reset(15)
+    order = run.require_playing_card_order()
+    position, original = next(
+        (index, card) for index, card in enumerate(order)
+        if (card.rank, card.suit) == (rank, "Hearts")
+    )
+    run.draw_pile = [card for card in order if card is not original] + [original]
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_strength", "c_tower", "c_hermit", "c_lovers"]
+    run.pack_choices_remaining = 1
+    source = run.require_playing_card_order()[position]
+    target = next(index for index, card in enumerate(run.public.hand) if card is source)
+    source.enhancement, source.edition, source.seal = "Steel", "Holographic", "Red"
+    engine = PackTransitionEngine()
+    pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": target})
+    assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0}) not in engine.legal_actions(run)
+    source.face_down = True
+    assert pick not in engine.legal_actions(run)
+    source.face_down = False
+
+    result = engine.step(run, pick)
+    retained = result.require_playing_card_order()[position]
+    assert (retained.rank, retained.suit, retained.original_suit_nominal) == (expected, "Hearts", 0.03)
+    assert (retained.enhancement, retained.edition, retained.seal) == ("Steel", "Holographic", "Red")
+    assert any(card is retained for card in result.draw_pile)
+    assert source.rank == rank and result.public.phase == "BLIND_SELECT"
+    assert result.consumable_usage_counts == {"c_strength": 1}
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
 @pytest.mark.parametrize(
     ("prior_enhancement", "edition", "seal", "score", "payout"),
     [

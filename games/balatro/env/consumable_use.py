@@ -63,7 +63,7 @@ from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
 from games.balatro.tarots import (
     Chariot, Devil, Emperor, Empress, Fool, Hermit, Hierophant, HighPriestess,
-    Judgement, Justice, Lovers, Magician, Moon, Star, Sun, Temperance, Tower,
+    Judgement, Justice, Lovers, Magician, Moon, Star, Strength, Sun, Temperance, Tower,
     WheelOfFortune, World,
 )
 
@@ -654,16 +654,17 @@ def _require_judgement_slot(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("Judgement requires a vacant Joker slot")
 
 
-_ARCANA_SUIT_TAROTS = {
+_ARCANA_BASE_CONVERSION_TAROTS = {
     "c_moon": Moon,
     "c_star": Star,
+    "c_strength": Strength,
     "c_sun": Sun,
     "c_world": World,
 }
 
 
 ARCANA_SINGLE_TARGET_TAROTS = {
-    **_ARCANA_SUIT_TAROTS,
+    **_ARCANA_BASE_CONVERSION_TAROTS,
     "c_chariot": Chariot,
     "c_devil": Devil,
     "c_empress": Empress,
@@ -680,7 +681,7 @@ def use_arcana_single_target_exact(
 ) -> HeadlessRunState:
     """Apply a verified one-card Tarot within the retained deck lifecycle."""
     if run.public.phase != "TAROT_PACK" or key not in ARCANA_SINGLE_TARGET_TAROTS:
-        raise HeadlessTransitionError("Arcana enhancement is outside the exact boundary")
+        raise HeadlessTransitionError("Targeted Arcana use is outside the exact boundary")
     if run.consumable_usage_observed is not True or type(run.generated_center_discovered(key)) is not bool:
         raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
     _require_pack_hand_target(run, target_index, "Arcana Tarot")
@@ -699,21 +700,21 @@ def use_arcana_single_target_exact(
         or target.edition not in EXACT_PLAYING_CARD_EDITIONS or target.seal not in EXACT_PLAYING_CARD_SEALS
         or target.permanent_bonus != 0 or target.debuffed or target.forced_selection
     ):
-        raise HeadlessTransitionError("Arcana enhancement target variant is not exact")
+        raise HeadlessTransitionError("Arcana Tarot target variant is not exact")
     if key == "c_tower" and not has_bounded_base_copy_order(order, run.removed_original_cards):
         raise HeadlessTransitionError("Tower requires a supported physical deck")
     if key == "c_justice" and not has_bounded_base_copy_order(order, run.removed_original_cards):
         raise HeadlessTransitionError("Justice requires a supported physical deck")
 
-    if key in _ARCANA_SUIT_TAROTS and (
+    if key in _ARCANA_BASE_CONVERSION_TAROTS and (
         target.rank not in _OUIJA_RANKS or target.suit not in _SPECTRAL_CREATION_SUITS
         or run.pillar_debuff_snapshot is not None
     ):
-        raise HeadlessTransitionError("Arcana suit conversion target is not exact")
+        raise HeadlessTransitionError("Arcana base conversion target is not exact")
 
     next_run = run.copy()
     state = next_run.public
-    if key in _ARCANA_SUIT_TAROTS:
+    if key in _ARCANA_BASE_CONVERSION_TAROTS:
         retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
         next_run.removed_original_cards = ()
     effect.use(ConsumableContext(state=state, cards=[state.hand[target_index]]))
