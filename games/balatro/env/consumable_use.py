@@ -56,10 +56,12 @@ from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
+from games.balatro.jokers.flat_mult import FlatMultJoker
+from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import BlackHole, DejaVu, Medium, Talisman, Trance
-from games.balatro.tarots import Chariot, Devil, Emperor, Fool, Hermit, HighPriestess, Judgement, Justice, Temperance, Tower
+from games.balatro.tarots import Chariot, Devil, Emperor, Fool, Hermit, HighPriestess, Judgement, Justice, Temperance, Tower, WheelOfFortune
 
 
 _PLANET_KEY_BY_NAME = {
@@ -71,7 +73,7 @@ _ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
 _GENERATION_TAROTS = {"c_emperor": "Tarot", "c_high_priestess": "Planet"}
 _SUPPORTED_TAROTS = {
     **_ECONOMY_TAROTS, "c_fool": Fool, "c_emperor": Emperor, "c_high_priestess": HighPriestess,
-    "c_judgement": Judgement,
+    "c_judgement": Judgement, "c_wheel_of_fortune": WheelOfFortune,
 }
 
 
@@ -416,6 +418,29 @@ def _editionless_pack_joker_indices(state, name: str) -> list[int]:
     return eligible
 
 
+def _wheel_joker_pool(run: HeadlessRunState) -> list:
+    state = run.public
+    if (
+        state.deck_name != "RED" or state.stake_name != "WHITE"
+        or any(type(joker) is OopsAll6sJoker for joker in state.jokers)
+    ):
+        raise HeadlessTransitionError("Wheel requires exact normal probabilities")
+    indices = _editionless_pack_joker_indices(state, "Wheel")
+    identities = {id(state.jokers[index]) for index in indices}
+    pool = [joker for joker in run.require_joker_order_state().physical_order if id(joker) in identities]
+    if any(
+        type(joker) is not FlatMultJoker or getattr(joker, "center", None) != "j_joker"
+        or getattr(joker, "base_cost", None) != 2 or joker.mult != 4
+        or getattr(joker, "debuffed", False) is not False
+        or type(getattr(joker, "cost", None)) is not int
+        or type(getattr(joker, "sell_cost", None)) is not int
+        or joker.sell_cost != vanilla_card_sell_cost(joker.cost)
+        for joker in pool
+    ):
+        raise HeadlessTransitionError("Wheel requires an exact editionless base Joker pool")
+    return pool
+
+
 def _set_pack_joker_edition(state, joker, edition: str | None, name: str) -> None:
     if (
         isinstance(joker, EggJoker) or getattr(joker, "debuffed", False)
@@ -582,6 +607,9 @@ def _supported_tarot_key(run: HeadlessRunState, index: int) -> str:
         key = next((key for key, kind in _SUPPORTED_TAROTS.items() if type(item) is kind), None)
     if key not in _SUPPORTED_TAROTS:
         raise HeadlessTransitionError("held Tarot effect is not exact")
+    if key == "c_wheel_of_fortune":
+        _wheel_joker_pool(run)
+        return key
     if key == "c_judgement":
         _require_judgement_slot(run)
         return key
@@ -674,6 +702,8 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
         _validate_economy_tarot(run, key)
     elif key == "c_judgement":
         _require_judgement_slot(run)
+    elif key == "c_wheel_of_fortune":
+        _wheel_joker_pool(run)
     else:
         state = run.public
         if type(state.consumable_slots) is not int or len(state.consumables) >= state.consumable_slots:
@@ -707,6 +737,14 @@ def _apply_tarot_effect(
         next_run = acquire_generated_owned_joker(
             generate_ordinary_shop_joker_descriptor(next_run, key_append="jud"),
         )
+    elif key == "c_wheel_of_fortune":
+        pool = _wheel_joker_pool(next_run)
+        stream = "wheel_of_fortune"
+        if next_run.rng.random(stream) < 0.25:
+            target = pool[next_run.rng.pseudorandom_element_index(len(pool), stream)]
+            edition = edition_from_roll(next_run.rng.random(stream), 25, allow_negative=False)
+            if edition is not None:
+                _set_pack_joker_edition(next_run.public, target, edition, "Wheel")
     elif key in _GENERATION_TAROTS:
         # The used card leaves its slot before creation and remains in use
         # until the queued draws finish, so its center stays suppressed.

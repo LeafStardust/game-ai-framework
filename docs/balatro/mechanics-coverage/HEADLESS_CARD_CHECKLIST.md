@@ -31,7 +31,7 @@ Unchecked boxes show the remaining work for Red Deck / White Stake.
 - **The Hermit**
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
 - **The Wheel of Fortune**
-  - [ ] Roll a Joker edition. Audit eligible Jokers, RNG, odds, edition pricing, and capacity effects.
+  - [ ] Verify seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
 - **Strength**
   - [ ] Raise up to two cards by one rank. Audit target order, Ace wrap, and the resulting deck.
 - **The Hanged Man**
@@ -228,7 +228,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
 - **Foil**
   - [x] Apply Foil Chips on playing-card triggers, including Red Seal retriggers.
   - [x] Verify seeded base Joker shop pricing, Foil scoring, and sale.
-  - [ ] Verify Ankh preserves Foil on a copied base Joker.
+  - [x] Preserve Foil on an Ankh copy of the base Joker.
 - **Holographic**
   - [x] Apply Holographic Mult on playing-card triggers, including Red Seal retriggers.
   - [x] Verify base Joker shop and Buffoon acquisition, scoring, and sale.
@@ -236,8 +236,9 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Apply Polychrome after a playing card adds its own Mult.
   - [x] Verify base Joker pricing, scoring after its additive effect, sale, and Madness destruction.
 - **Negative**
-  - [ ] Verify a Negative base Joker can fill a sixth slot and releases it on sale.
-  - [ ] Verify capacity when destroyed or copied. Ankh clears Negative on the copy.
-  - [ ] Verify snapshot restore preserves the edition, slot grant, and Joker order.
-  - [ ] Verify Ectoplasm hand penalties survive pack exit, deal, cash-out, and sale.
-  - [ ] Audit eligibility of other item types.
+  - [x] Fill a sixth slot with a Negative base Joker and release it on sale.
+  - [x] Release capacity on destruction and clear Negative on an Ankh copy.
+  - [x] Restore the edition, slot grant, and Joker order.
+  - [x] Keep Ectoplasm hand penalties through pack exit, deal, cash-out, and sale.
+  - [x] Exclude Negative from Standard Pack playing-card offers.
+  - [ ] Negative consumables and Perkeo remain with their owning lifecycle.

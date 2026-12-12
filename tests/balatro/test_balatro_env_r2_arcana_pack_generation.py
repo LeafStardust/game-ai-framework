@@ -569,3 +569,52 @@ def test_arcana_justice_shatters_original_rank_without_removing_its_copy():
     snapshot["private"]["removed_base_six_suits"] = {"$tuple": ["Spades"]}
     with pytest.raises(HeadlessTransitionError, match="invalid original-card removal history"):
         restore_headless_run_state(snapshot)
+
+@pytest.mark.parametrize(("seed", "held", "edition", "price", "node"), [
+    (0, True, None, 2, "0x1.1580c74ba27f9p-3"),
+    (2, True, "Holographic", 5, "0x1.ea6d7dfb5730bp-1"),
+    (3, False, "Foil", 4, "0x1.ddf6fab0fb63dp-1"),
+    (70, False, "Polychrome", 7, "0x1.764e647493378p-1"),
+])
+def test_wheel_uses_exact_roll_order_and_reprices_base_joker(seed, held, edition, price, node):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.consumable_use import ConsumableTransitionEngine
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    key = "c_wheel_of_fortune"
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    joker = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True)
+    )
+    run.require_joker_order_state().acquire(joker, run.public.jokers)
+    run.public.jokers.append(joker)
+    if held:
+        run.public.phase = "SHOP"
+        run.public.shop_active = True
+        run.public.consumables = [GeneratedShopConsumableItem("Tarot", key, 3, 3, True)]
+        engine = ConsumableTransitionEngine()
+        action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+        unsupported = run.copy()
+        unsupported.public.jokers[0].center = "j_jolly"
+        assert action not in engine.legal_actions(unsupported)
+        assert unsupported.rng_snapshot() == run.rng_snapshot()
+        result = engine.step(run, action)
+    else:
+        run.draw_pile = list(run.require_playing_card_order())
+        run = draw_retained_spectral_pack_hand(run)
+        run.public.phase = "TAROT_PACK"
+        run.pack_return_phase = "BLIND_SELECT"
+        run.pack_choices = [key, "c_lovers", "c_moon", "c_devil"]
+        run.pack_choices_remaining = 1
+        result = PackTransitionEngine().step(run, EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0}))
+
+    (owned,) = result.public.jokers
+    assert (owned.edition, owned.cost, owned.sell_cost) == (edition, price, price // 2)
+    assert result.public.joker_slots == 5
+    assert result.public.consumables == []
+    assert result.consumable_usage_counts == {key: 1}
+    assert result.rng_snapshot()["nodes"]["wheel_of_fortune"] == node
+    assert "wheel_of_fortune" not in run.rng.nodes

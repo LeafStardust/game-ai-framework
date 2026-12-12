@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`cb494fae`.
+`3f3881bd`.
 
 ## Objective
 
@@ -79,8 +79,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: cb494fae. GitHub Actions run 48850488492
-  logged 4,416 passed and 1,622 deselected.
+- Last verified implementation: 3f3881bd. GitHub Actions run 48857704742
+  logged 4,426 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -280,18 +280,28 @@ base Joker and updates its sell value without changing its slot grant.
 Latest Negative CI 48851773982 logged 2 failed, 4,419 passed, and 1,622
 deselected. The repair keeps edition ownership specific to the base Joker
 center and retains rejection coverage for unsupported Joker destruction.
-Verify the repair and capacity tests in CI.
+The repair and capacity tests passed CI 48856318609 (4,421 passed and
+1,622 deselected).
 Ankh now copies non-capacity editions from an admitted base Joker and
 clears Negative on the copy while retaining the original's slot grant.
 The edited base Joker snapshot candidate preserves pricing, edition,
 capacity, debuff status, and both Joker orders. Its lifecycle test
 restores after shop acquisition and then scores and sells the Joker.
-Verify the copy and snapshot candidates in CI.
+The copy and snapshot suite passed CI 48856976184 (4,424 passed and
+1,622 deselected).
 The Ectoplasm candidate carries the cumulative hand-size penalty into
 blind start and cash-out. Round-start shuffle accepts a retained deck
 only after it is proven complete. Selling the resulting Negative base
 Joker releases the Joker slot and keeps the permanent hand penalty.
-CI verification is pending.
+CI 48857704742 logged 4,426 passed and 1,622 deselected.
+The final Editions candidate gives held and immediate Wheel of Fortune
+one canonical owner. It rolls the 1-in-4 chance, selects an editionless
+base Joker on success in physical order, then rolls the guaranteed
+non-Negative edition using the same keyed stream. It preserves price
+and sale semantics and rejects any inexact candidate pool before RNG.
+Negative playing-card offers remain excluded. Negative consumables and
+Perkeo are deferred to their owning lifecycle, alongside other Joker
+types whose edited outcomes are still unavailable.
 The Arcana tests begin with an open pack. The agent can acquire a Stone in
 Standard Pack today. Entering Arcana through Charm still needs the Tag
 variant authority described in the pack entry audit below.
