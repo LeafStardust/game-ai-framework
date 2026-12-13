@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`5bbab41a`.
+`9e21cba9`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 5bbab41a. GitHub Actions run 49065035991
-  logged 4,509 passed and 1,622 deselected.
+- Last verified implementation: 9e21cba9. GitHub Actions run 49065064056
+  logged 4,512 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -361,10 +361,12 @@ The Mouth, The Arm, The Hook and The Mark passed after restoring the
 existing Needle Play diagnostics (49065035991). The new tests cover exact
 resources, hand restrictions, forced discards and visibility.
 
-Mixed-face redraws (9e21cba9), suit Boss debuffs (17ed16b9, 87b26e06),
-enhancement history and The Pillar (fe0c9f28), and The Plant (4ae0ff80) are
-pushed with focused tests and await CI. Next, verify retained-copy rank and
-suit changes in The Pillar without changing played-this-Ante state.
+The Fish, The Wheel, and The House mixed-facing redraws passed CI
+(49065064056). The visible targets and resulting redraw agree with the
+existing Boss transitions. Suit Boss debuffs (17ed16b9, 87b26e06), enhancement
+history and The Pillar (fe0c9f28, a86fa7b1), and The Plant (4ae0ff80) are
+pushed with focused tests and await CI. Next, audit held Hanged Man removal
+against The Pillar's retained per-card debuff snapshot.
 Keep The Plant's Stone face-check RNG and unclassified callback paths guarded.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
