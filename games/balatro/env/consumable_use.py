@@ -12,6 +12,7 @@ from games.balatro.env.actions import EnvAction
 from games.balatro.env.boss_debuffs import (
     STATIC_SUIT_DEBUFF_BOSS_NAMES,
     refresh_pillar_card_debuffs,
+    refresh_plant_face_debuffs,
     refresh_static_suit_boss_card_debuffs,
 )
 from games.balatro.env.boss_selection import REQUIREMENT_ONLY_BOSS_NAMES
@@ -820,7 +821,7 @@ _HELD_ENHANCEMENT_TAROTS = _HELD_TARGETED_TAROTS - _ARCANA_BASE_CONVERSION_TAROT
 _HELD_TAROT_BOSSES = REQUIREMENT_ONLY_BOSS_NAMES | {
     "The Manacle", "The Needle", "The Water", "The Flint", "The Tooth", "The Psychic",
     "The Eye", "The Mouth", "The Arm", "The Hook", "The Mark",
-    "The Fish", "The Wheel", "The House",
+    "The Fish", "The Wheel", "The House", "The Plant",
 }
 
 
@@ -828,12 +829,14 @@ def _apply_held_tarot_card_effect(
     effect: TarotCard, context: ConsumableContext, *, run: HeadlessRunState | None = None,
 ) -> ConsumableContext:
     result = effect.use(context)
-    if getattr(context.state.blind, "type", None) is not BlindType.BOSS:
+    if getattr(context.state.blind, "type", None) is not BlindType.BOSS or isinstance(effect, HangedMan):
         return result
-    if context.state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES and not isinstance(effect, HangedMan):
+    if context.state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES:
         refresh_static_suit_boss_card_debuffs(context.state, context.cards)
     elif context.state.boss_name == "The Pillar":
         refresh_pillar_card_debuffs(context.cards, run=run)
+    elif context.state.boss_name == "The Plant":
+        refresh_plant_face_debuffs(context.state, context.cards)
     return result
 
 
@@ -846,6 +849,7 @@ def use_held_targeted_tarot_exact(
     blind_type = getattr(state.blind, "type", None)
     suit_boss = blind_type is BlindType.BOSS and state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES
     pillar = blind_type is BlindType.BOSS and state.boss_name == "The Pillar"
+    plant = blind_type is BlindType.BOSS and state.boss_name == "The Plant"
     supported_boss = suit_boss or pillar or (blind_type is BlindType.BOSS and state.boss_name in _HELD_TAROT_BOSSES)
     if (
         state.phase != "SELECTING_HAND" or state.deck_name != "RED" or state.stake_name != "WHITE"
@@ -854,6 +858,7 @@ def use_held_targeted_tarot_exact(
         or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
         or item.card_type != "Tarot" or item.center_key not in _HELD_TARGETED_TAROTS
         or (pillar and (item.center_key not in _HELD_ENHANCEMENT_TAROTS or run.pillar_debuff_snapshot is None))
+        or (plant and item.center_key == "c_tower")
         or type(run.generated_center_discovered(item.center_key)) is not bool
     ):
         raise HeadlessTransitionError("held targeted Tarot requires an exact consumable and supported active blind")
@@ -878,8 +883,10 @@ def use_held_targeted_tarot_exact(
         _require_visible_hand_target(run, target, "Held Tarot")
     cards = [state.hand[target] for target in target_indices]
     effect = ARCANA_TARGETED_TAROTS[item.center_key]()
+    if plant and any(card.is_stone for card in cards):
+        raise HeadlessTransitionError("Plant held Tarot does not own Stone's face-check RNG")
     if not all(
-        _is_exact_tarot_target(card, allow_debuffed=suit_boss or pillar) for card in cards
+        _is_exact_tarot_target(card, allow_debuffed=suit_boss or pillar or plant) for card in cards
     ) or not effect.can_use(
         ConsumableContext(state=state, cards=cards)
     ):

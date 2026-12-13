@@ -85,14 +85,14 @@ def _require_exact_base_permanent_cards(
     return cards
 
 
-def _pareidolia_active(run: HeadlessRunState) -> bool:
+def _pareidolia_active(state: BalatroState) -> bool:
     """Mirror ``next(find_joker('Pareidolia'))`` for the owned Joker inventory.
 
     Vanilla's call does not request the ``non_debuff`` filter, so identity alone
     is enough here; a debuffed Pareidolia would still make ``Card:is_face(true)``
     return true.
     """
-    return any(type(joker) is PareidoliaJoker for joker in run.public.jokers)
+    return any(type(joker) is PareidoliaJoker for joker in state.jokers)
 
 
 def refresh_static_suit_boss_card_debuffs(
@@ -143,16 +143,21 @@ def clear_static_suit_boss_debuff(run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
+def refresh_plant_face_debuffs(state: BalatroState, cards: list[BalatroCard]) -> None:
+    """Refresh The Plant's face-card debuff on the given owned cards."""
+    rules = {"all_cards_are_face": _pareidolia_active(state)}
+    for card in cards:
+        card.debuffed = card_is_face(card, rules)
+
+
 def apply_plant_face_debuff(run: HeadlessRunState) -> HeadlessRunState:
     """Apply The Plant's exact ``card:is_face(true)`` debuff on the base deck."""
     if run.public.boss_name != "The Plant":
         raise HeadlessTransitionError("Plant debuff requires The Plant boss")
     _require_exact_base_permanent_cards(run, label="Plant face-card debuff", allow_stone=True)
 
-    rules = {"all_cards_are_face": _pareidolia_active(run)}
     next_run = run.copy()
-    for card in next_run.require_playing_card_order():
-        card.debuffed = card_is_face(card, rules)
+    refresh_plant_face_debuffs(next_run.public, next_run.require_playing_card_order())
     return next_run
 
 
@@ -166,7 +171,7 @@ def require_plant_face_debuff_state(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError(
             "Plant cleanup requires exact base permanent-card set"
         )
-    rules = {"all_cards_are_face": _pareidolia_active(run)}
+    rules = {"all_cards_are_face": _pareidolia_active(run.public)}
     expected = [card for card in cards if card_is_face(card, rules)]
     if any(not card.debuffed for card in expected):
         raise HeadlessTransitionError(

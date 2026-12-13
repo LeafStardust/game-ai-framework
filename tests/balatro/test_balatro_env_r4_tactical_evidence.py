@@ -599,6 +599,60 @@ def test_env_r4_held_hierophant_clears_only_the_target_history_for_pillar(active
     assert sum(converted.pillar_debuff_snapshot[0]) == 1
 
 
+@pytest.mark.parametrize("center,rank,new_rank,debuffed,score", [
+    ("c_strength", "10", "J", True, 5),
+    ("c_death", "Q", "7", False, 12),
+])
+def test_env_r4_held_tarot_refreshes_face_debuffs_in_the_plant(center, rank, new_rank, debuffed, score):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.blind_start import start_supported_plant
+    from games.balatro.env.consumable_use import (
+        expose_held_tarot_to_tactical_policy,
+        use_held_targeted_tarot_exact,
+    )
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.ante = 2
+    run.public.boss_name = "The Plant"
+    run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+    run.public.blind_score = 1600
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run = start_supported_plant(run)
+    run = generate_forced_held_consumables(run, center)
+    run = generate_forced_held_consumables(run, "c_tower")
+    origin = next(card for card in run.public.hand if card.rank == rank)
+    position = len(run.public.hand)
+    append_playing_card_copy(run, origin)
+    indices = (position,)
+    if center == "c_death":
+        donor = next(card for card in run.public.hand if card.rank == "7")
+        append_playing_card_copy(run, donor)
+        indices = (position, position + 1)
+
+    with pytest.raises(HeadlessTransitionError, match="supported active blind"):
+        use_held_targeted_tarot_exact(run, 1, (position,))
+    projected = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, projected)
+    context = ConsumableContext(state=projected, cards=[projected.hand[index] for index in indices])
+    assert projected.consumables[0].can_use(context)
+    projected.consumables[0].use(context)
+    assert (projected.hand[position].rank, projected.hand[position].debuffed) == (new_rank, debuffed)
+
+    result = use_held_targeted_tarot_exact(run, 0, indices)
+    assert (result.public.hand[position].rank, result.public.hand[position].debuffed) == (new_rank, debuffed)
+    assert [card.debuffed for card in result.public.hand[:position]] == [
+        card.debuffed for card in run.public.hand[:position]
+    ]
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert apply_supported_ordinary_play(result, (position,)).public.score == score
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
