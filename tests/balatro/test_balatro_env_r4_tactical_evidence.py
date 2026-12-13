@@ -568,7 +568,8 @@ def test_env_r4_held_strength_and_death_keep_exact_copy_debuffs_under_suit_boss(
     assert apply_supported_ordinary_play(copied, (left,)).public.score == 5
 
 
-def test_env_r4_held_hanged_man_keeps_physical_survivor_under_suit_boss():
+@pytest.mark.parametrize("destroy_original", [False, True])
+def test_env_r4_held_hanged_man_keeps_physical_survivor_under_suit_boss(destroy_original):
     from games.balatro.consumable import ConsumableContext
     from games.balatro.env.consumable_use import (
         expose_held_tarot_to_tactical_policy,
@@ -582,6 +583,9 @@ def test_env_r4_held_hanged_man_keeps_physical_survivor_under_suit_boss():
     survivor_index = next(index for index, card in enumerate(run.public.hand) if card.debuffed)
     destroyed_index = len(run.public.hand)
     append_playing_card_copy(run, run.public.hand[survivor_index])
+    if destroy_original:
+        survivor_index, destroyed_index = destroyed_index, survivor_index
+    resulting_index = survivor_index - int(destroyed_index < survivor_index)
     observation = public_observation_state(run.public)
     expose_held_tarot_to_tactical_policy(run, observation)
     survivor = observation.hand[survivor_index]
@@ -590,14 +594,15 @@ def test_env_r4_held_hanged_man_keeps_physical_survivor_under_suit_boss():
     context = ConsumableContext(state=observation, cards=[destroyed])
     assert observation.consumables[0].can_use(context)
     observation.consumables[0].use(context)
-    assert observation.hand[survivor_index] is survivor
+    assert observation.hand[resulting_index] is survivor
     assert all(card is not destroyed for card in observation.hand)
 
     result = use_held_targeted_tarot_exact(run, 0, (destroyed_index,))
     assert len(result.require_playing_card_order()) == 52
-    assert result.public.hand[survivor_index].debuffed
+    assert result.removed_original_cards == (((destroyed.rank, destroyed.suit),) if destroy_original else ())
+    assert result.public.hand[resulting_index].debuffed
     assert result.rng_snapshot() == run.rng_snapshot()
-    assert apply_supported_ordinary_play(result, (survivor_index,)).public.score == 5
+    assert apply_supported_ordinary_play(result, (resulting_index,)).public.score == 5
 
 
 @pytest.mark.parametrize("active_pillar", [False, True])
@@ -801,8 +806,14 @@ def test_env_r4_held_hanged_man_removes_pillar_snapshot_entries_for_selected_cop
     predeal, _ = run.pillar_debuff_snapshot
     run.pillar_debuff_snapshot = ((*predeal, True), (False, True))
 
-    with pytest.raises(HeadlessTransitionError, match="destruction requires copies"):
-        use_held_targeted_tarot_exact(run, 0, (original_index,))
+    original_position = next(i for i, card in enumerate(run.require_playing_card_order()) if card is original)
+    without_original = use_held_targeted_tarot_exact(run, 0, (original_index,))
+    assert without_original.removed_original_cards == ((original.rank, original.suit),)
+    assert without_original.pillar_debuff_snapshot == (
+        (*predeal[:original_position], *predeal[original_position + 1:], True), (False, True),
+    )
+    assert without_original.public.hand[-1].debuffed
+    assert apply_supported_ordinary_play(without_original, (len(without_original.public.hand) - 1,)).public.score == 5
     assert run.pillar_debuff_snapshot == ((*predeal, True), (False, True))
     assert len(run.public.consumables) == 1
 
