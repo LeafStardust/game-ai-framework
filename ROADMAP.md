@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`7ca30838`.
+`137834af`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 7ca30838. GitHub Actions run 49066976328
-  logged 4,545 passed and 1,622 deselected.
+- Last verified implementation: 137834af. GitHub Actions run 49067290935
+  logged 4,546 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -374,13 +374,14 @@ Strength, suit changes, and Death passed in The Pillar (49066215610).
 The Pillar's retained copy removal and subsequent Play passed CI
 (49066378295). Held economy Tarot in Arcana passed (49066731363), followed
 by Fool, Emperor, High Priestess, Judgement, and Wheel (49066976328).
-The held Arcana targeting commits (137834af, 86f88607) and ordinary original
-Hanged Man removal (98847e5f) are pushed with focused tests and await CI.
-Action v9 has 1,416 slots and observation v17 has 3,462 features. Older
-PPO checkpoints require migration or retraining. Next, audit original
-Hanged Man removal in paid Arcana and return to the same shop. Keep the
-original-card rank and suit conversions guarded.
-Keep The Plant's Stone face-check RNG and unclassified callback paths guarded.
+Single-card held Arcana passed CI (49067290935). The staged targeting
+and original-card Hanged Man work exposed outdated observation and legality
+assertions in CI. The updated regressions and suit-Boss deal follow-up
+are pushed at ff65c4ed and await CI. Action v9 has 1,416 slots and
+observation v17 has 3,462 features. Older PPO checkpoints require
+migration or retraining. Next, verify original-card Hanged Man removal
+during active suit Bosses and The Pillar. Original-card rank and suit
+conversions remain guarded.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
 CI (48992886957). This verifies discovery, blind progression, pack restore,
