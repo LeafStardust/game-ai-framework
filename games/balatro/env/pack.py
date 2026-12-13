@@ -738,11 +738,19 @@ class PackTransitionEngine:
                         }))
         if can_skip_pack_exact(run):
             actions.append(EnvAction.from_alias("SKIP_PACK"))
+        if run.public.phase == "TAROT_PACK":
+            from games.balatro.env.consumable_use import ConsumableTransitionEngine
+
+            actions.extend(ConsumableTransitionEngine().legal_actions(run))
         return tuple(actions)
 
     def step(self, run: HeadlessRunState, action: EnvAction) -> HeadlessRunState:
         if any(type(value) is not int for _, value in action.params) or action not in self.legal_actions(run):
             raise HeadlessTransitionError(f"illegal pack transition: {action.alias}")
+        if action.alias == "USE_CONSUMABLE":
+            from games.balatro.env.consumable_use import use_supported_consumable_exact
+
+            return use_supported_consumable_exact(run, action.payload()["consumable_index"])
         if action.alias == "CHOOSE_PACK_OPTION":
             payload = action.payload()
             if "begin_three_targets" in payload:

@@ -141,6 +141,64 @@ def test_paid_arcana_opens_and_returns_to_the_same_shop(variant, cost, count, pi
     assert environment.serialize() == restored.serialize()
 
 
+@pytest.mark.parametrize("center", ["c_hermit", "c_temperance"])
+def test_paid_arcana_allows_held_economy_tarot_without_spending_a_pick(center):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.ppo_campaign import make_ppo_training_environment
+    from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.shop_items import GeneratedShopJokerItem
+
+    environment = make_ppo_training_environment(0)
+    environment.reset(seed="B2189F31")
+    environment.step(EnvAction.from_alias("SELECT_BLIND"))
+    environment._backend.run.public.money = 40
+    if center == "c_temperance":
+        shop = environment._backend.run
+        shop.public.shop_jokers[0] = GeneratedShopJokerItem(
+            "j_joker", 1, 2, None, 2, shop.generated_center_discovered("j_joker"),
+        )
+        environment.step(EnvAction.from_alias("BUY_JOKER", {"slot": 0}))
+    shop = generate_forced_held_consumables(environment._backend.run, center)
+    environment._backend._run = shop
+    pack = "p_arcana_mega_1"
+    shop.public.shop_boosters[0] = GeneratedShopBoosterItem(
+        pack, "Arcana", "Mega Arcana Pack", 8, 8, 5, 2, 1, shop.generated_center_discovered(pack),
+    )
+    environment.step(EnvAction.from_alias("OPEN_PACK", {"slot": 0}))
+    opened = environment._backend.run
+    gain = 20 if center == "c_hermit" else sum(joker.sell_cost for joker in opened.public.jokers)
+    assert gain > 0
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    assert action in environment.legal_actions()
+    engine = PackTransitionEngine()
+    begin = next(action for action in environment.legal_actions() if "begin_three_targets" in action.payload())
+    staged = engine.step(opened, begin)
+    assert action not in engine.legal_actions(staged)
+    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
+        engine.step(staged, action)
+    assert len(staged.public.consumables) == 1
+
+    snapshot = environment.serialize()
+    replay = make_ppo_training_environment(0)
+    replay.restore(snapshot)
+    for current in (environment, replay):
+        current.step(action)
+        result = current._backend.run
+        assert result.public.phase == "TAROT_PACK"
+        assert result.public.money == opened.public.money + gain
+        assert result.pack_choices == opened.pack_choices
+        assert result.pack_choices_remaining == opened.pack_choices_remaining == 2
+        assert result.public.hand == opened.public.hand
+        assert result.rng_snapshot() == opened.rng_snapshot()
+        assert result.consumable_usage_counts == {center: 1}
+        assert not result.public.consumables and action not in current.legal_actions()
+        current.step(EnvAction.from_alias("SKIP_PACK"))
+        assert current._backend.run.public.phase == "SHOP"
+    assert environment.serialize() == replay.serialize()
+
+
 @pytest.mark.parametrize("variant", [1, 2])
 def test_charm_pack_requires_explicit_variant_and_opens_free_mega_arcana(variant):
     from games.balatro.env.actions import EnvAction

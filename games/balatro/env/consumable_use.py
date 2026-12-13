@@ -110,7 +110,8 @@ def _require_held_consumable(run: HeadlessRunState, consumable_index: int):
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
     state = run.public
-    if state.phase not in _USE_PHASES:
+    open_arcana = state.phase == "TAROT_PACK"
+    if state.phase not in _USE_PHASES and not open_arcana:
         raise HeadlessTransitionError(
             "exact consumable use requires active SHOP or SELECTING_HAND"
         )
@@ -128,6 +129,17 @@ def _require_held_consumable(run: HeadlessRunState, consumable_index: int):
     item = state.consumables[consumable_index]
     if getattr(item, "debuffed", False):
         raise HeadlessTransitionError("debuffed consumable cannot be used")
+    if open_arcana:
+        from games.balatro.env.pack import validate_skip_pack_exact
+
+        if (
+            run.arcana_target_selection is not None
+            or type(item) is not GeneratedShopConsumableItem
+            or item.card_type != "Tarot"
+            or item.center_key not in _ECONOMY_TAROTS
+        ):
+            raise HeadlessTransitionError("held consumable effect is outside the exact open Arcana boundary")
+        validate_skip_pack_exact(run)
     return item
 
 
@@ -1101,7 +1113,7 @@ def _can_use_supported_consumable(run: HeadlessRunState, index: int) -> bool:
             validate_use_planet_exact(run, index)
         elif type(item) is GeneratedHeldSpectral:
             _use_wraith_exact(run, index, item)
-        elif _supported_tarot_key(run, index) == "c_judgement":
+        elif run.public.phase == "TAROT_PACK" or _supported_tarot_key(run, index) == "c_judgement":
             use_supported_consumable_exact(run, index)
     except (TypeError, HeadlessTransitionError):
         return False
