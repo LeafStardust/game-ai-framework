@@ -11,6 +11,7 @@ from games.balatro.consumable import Consumable, ConsumableContext, PlanetCard, 
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.boss_debuffs import (
     STATIC_SUIT_DEBUFF_BOSS_NAMES,
+    refresh_pillar_card_debuffs,
     refresh_static_suit_boss_card_debuffs,
 )
 from games.balatro.env.boss_selection import REQUIREMENT_ONLY_BOSS_NAMES
@@ -815,6 +816,7 @@ _HELD_TWO_TARGET_TAROTS = frozenset({"c_death", "c_empress", "c_hanged_man", "c_
 _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
     "c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower",
 }
+_HELD_ENHANCEMENT_TAROTS = _HELD_TARGETED_TAROTS - _ARCANA_BASE_CONVERSION_TAROTS.keys() - {"c_hanged_man"}
 _HELD_TAROT_BOSSES = REQUIREMENT_ONLY_BOSS_NAMES | {
     "The Manacle", "The Needle", "The Water", "The Flint", "The Tooth", "The Psychic",
     "The Eye", "The Mouth", "The Arm", "The Hook", "The Mark",
@@ -822,10 +824,16 @@ _HELD_TAROT_BOSSES = REQUIREMENT_ONLY_BOSS_NAMES | {
 }
 
 
-def _apply_held_tarot_card_effect(effect: TarotCard, context: ConsumableContext) -> ConsumableContext:
+def _apply_held_tarot_card_effect(
+    effect: TarotCard, context: ConsumableContext, *, run: HeadlessRunState | None = None,
+) -> ConsumableContext:
     result = effect.use(context)
+    if getattr(context.state.blind, "type", None) is not BlindType.BOSS:
+        return result
     if context.state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES and not isinstance(effect, HangedMan):
         refresh_static_suit_boss_card_debuffs(context.state, context.cards)
+    elif context.state.boss_name == "The Pillar":
+        refresh_pillar_card_debuffs(context.cards, run=run)
     return result
 
 
@@ -837,13 +845,15 @@ def use_held_targeted_tarot_exact(
     state = run.public
     blind_type = getattr(state.blind, "type", None)
     suit_boss = blind_type is BlindType.BOSS and state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES
-    supported_boss = suit_boss or (blind_type is BlindType.BOSS and state.boss_name in _HELD_TAROT_BOSSES)
+    pillar = blind_type is BlindType.BOSS and state.boss_name == "The Pillar"
+    supported_boss = suit_boss or pillar or (blind_type is BlindType.BOSS and state.boss_name in _HELD_TAROT_BOSSES)
     if (
         state.phase != "SELECTING_HAND" or state.deck_name != "RED" or state.stake_name != "WHITE"
         or (blind_type not in {BlindType.SMALL, BlindType.BIG} and not supported_boss)
         or getattr(state.blind, "disabled", False) or getattr(state.blind, "tag_key", None) is not None
         or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
         or item.card_type != "Tarot" or item.center_key not in _HELD_TARGETED_TAROTS
+        or (pillar and (item.center_key not in _HELD_ENHANCEMENT_TAROTS or run.pillar_debuff_snapshot is None))
         or type(run.generated_center_discovered(item.center_key)) is not bool
     ):
         raise HeadlessTransitionError("held targeted Tarot requires an exact consumable and supported active blind")
@@ -868,7 +878,9 @@ def use_held_targeted_tarot_exact(
         _require_visible_hand_target(run, target, "Held Tarot")
     cards = [state.hand[target] for target in target_indices]
     effect = ARCANA_TARGETED_TAROTS[item.center_key]()
-    if not all(_is_exact_tarot_target(card, allow_debuffed=suit_boss) for card in cards) or not effect.can_use(
+    if not all(
+        _is_exact_tarot_target(card, allow_debuffed=suit_boss or pillar) for card in cards
+    ) or not effect.can_use(
         ConsumableContext(state=state, cards=cards)
     ):
         raise HeadlessTransitionError("Held Tarot target is not exact")
@@ -892,7 +904,9 @@ def use_held_targeted_tarot_exact(
     if destroys_cards:
         remove_retained_hand_cards(next_run, copied_targets)
     else:
-        _apply_held_tarot_card_effect(effect, ConsumableContext(state=next_state, cards=copied_targets))
+        _apply_held_tarot_card_effect(
+            effect, ConsumableContext(state=next_state, cards=copied_targets), run=next_run,
+        )
     if (converts_base or destroys_cards) and not has_bounded_base_copy_order(
         next_run.require_playing_card_order(), next_run.removed_original_cards,
     ):

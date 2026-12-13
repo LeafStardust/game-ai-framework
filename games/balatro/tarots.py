@@ -6,6 +6,13 @@ from games.balatro.consumable import ConsumableContext, TarotCard
 from games.balatro.planets import create_planet, random_planet
 
 
+def _replace_card_enhancement(card: BalatroCard, enhancement: str) -> None:
+    # The ability replacement clears the prior ability's played-this-Ante field.
+    card.enhancement = enhancement
+    card.played_this_ante = False
+    card.played_this_ante_observed = True
+
+
 def _enhancement_targets(state, enhancement: str, *, maximum: int) -> list[list[BalatroCard]]:
     eligible = [
         card
@@ -74,7 +81,7 @@ class Magician(TarotCard):
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         for card in context.cards:
-            card.enhancement = "Lucky"
+            _replace_card_enhancement(card, "Lucky")
 
         return context
 
@@ -113,7 +120,7 @@ class Empress(TarotCard):
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         for card in context.cards:
-            card.enhancement = "Mult"
+            _replace_card_enhancement(card, "Mult")
 
         return context
 
@@ -152,7 +159,7 @@ class Hierophant(TarotCard):
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         for card in context.cards:
-            card.enhancement = "Bonus"
+            _replace_card_enhancement(card, "Bonus")
 
         return context
 
@@ -173,7 +180,7 @@ class Lovers(TarotCard):
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
-        context.cards[0].enhancement = "Wild"
+        _replace_card_enhancement(context.cards[0], "Wild")
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
@@ -193,7 +200,7 @@ class Chariot(TarotCard):
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
-        context.cards[0].enhancement = "Steel"
+        _replace_card_enhancement(context.cards[0], "Steel")
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
@@ -213,7 +220,7 @@ class Justice(TarotCard):
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
-        context.cards[0].enhancement = "Glass"
+        _replace_card_enhancement(context.cards[0], "Glass")
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
@@ -389,7 +396,7 @@ class Devil(TarotCard):
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
-        context.cards[0].enhancement = "Gold"
+        _replace_card_enhancement(context.cards[0], "Gold")
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
@@ -409,7 +416,7 @@ class Tower(TarotCard):
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
-        context.cards[0].enhancement = "Stone"
+        _replace_card_enhancement(context.cards[0], "Stone")
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:

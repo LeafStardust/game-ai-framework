@@ -187,6 +187,22 @@ def clear_plant_face_debuff(run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
+def refresh_pillar_card_debuffs(
+    cards: list[BalatroCard], *, run: HeadlessRunState | None = None,
+) -> None:
+    """Apply The Pillar's current history predicate to the affected cards."""
+    for card in cards:
+        card.debuffed = card.played_this_ante
+    if run is not None:
+        predeal, created = run.pillar_debuff_snapshot
+        affected = {id(card) for card in cards}
+        updated = tuple(
+            card.debuffed if id(card) in affected else prior
+            for card, prior in zip(run.require_playing_card_order(), predeal + created, strict=True)
+        )
+        run.pillar_debuff_snapshot = (updated[:len(predeal)], updated[len(predeal):])
+
+
 def apply_pillar_history_debuff(run: HeadlessRunState) -> HeadlessRunState:
     """Apply The Pillar's exact ``played_this_ante`` pre-deal card debuff.
 
@@ -208,8 +224,7 @@ def apply_pillar_history_debuff(run: HeadlessRunState) -> HeadlessRunState:
 
     next_run = run.copy()
     ordered = next_run.require_playing_card_order()
-    for card in ordered:
-        card.debuffed = card.played_this_ante
+    refresh_pillar_card_debuffs(ordered)
     next_run.pillar_debuff_snapshot = (tuple(card.debuffed for card in ordered), ())
     return next_run
 

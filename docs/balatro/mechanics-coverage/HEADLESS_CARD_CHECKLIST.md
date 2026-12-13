@@ -156,7 +156,9 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [ ] Advance one affected copy with Strength. Verify the new rank retains the same suit and debuff.
     - [ ] Use Death with copies from different suits. Verify the left card takes the right card's suit and debuff, and the right card stays unchanged.
     - [ ] Destroy a debuffed copy with Hanged Man. Verify the physical survivor remains in the hand and deck in both projection and execution.
-    - [ ] Audit face and history debuffs separately. Start with affected and unaffected cards, then verify active and next-Play debuff state after applying a Tarot.
+    - [ ] Replace an enhancement on a previously played card. Verify that the replacement clears only that card's Ante history, then deal The Pillar and check which cards are debuffed.
+    - [ ] Replace an enhancement on a debuffed card during The Pillar. Verify that the card's history and owned debuff clear, the retained snapshot agrees, and the next Play uses the new enhancement.
+    - [ ] Apply Strength to a 10 during The Plant. Verify the new Jack is debuffed, unchanged cards retain their debuffs, and Play omits the Jack's card Chips. Audit Tower separately for The Plant's Stone face check.
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.

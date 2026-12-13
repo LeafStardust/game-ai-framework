@@ -534,6 +534,71 @@ def test_env_r4_held_hanged_man_keeps_physical_survivor_under_suit_boss():
     assert apply_supported_ordinary_play(result, (survivor_index,)).public.score == 5
 
 
+@pytest.mark.parametrize("active_pillar", [False, True])
+def test_env_r4_held_hierophant_clears_only_the_target_history_for_pillar(active_pillar):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.blind_start import start_supported_pillar
+    from games.balatro.env.consumable_use import (
+        expose_held_tarot_to_tactical_policy,
+        use_held_targeted_tarot_exact,
+    )
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.round_zones import repopulate_round_end_deck
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    target_identity = ("7", "Spades")
+    retained_identity = ("2", "Hearts")
+    for card in run.require_playing_card_order():
+        card.played_this_ante = (card.rank, card.suit) in {target_identity, retained_identity}
+
+    def start_pillar(run):
+        run.public.phase = "BLIND_SELECT"
+        run.public.boss_name = "The Pillar"
+        run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+        run.public.blind_score = 1600
+        return start_supported_pillar(run)
+
+    if active_pillar:
+        run = start_pillar(run)
+    else:
+        run.public.phase = "DRAW_TO_HAND"
+        run = deal_supported_round_start(run)
+    run = generate_forced_held_consumables(run, "c_heirophant")
+    target = next(
+        index for index, card in enumerate(run.public.hand)
+        if (card.rank, card.suit) == target_identity
+    )
+    assert run.public.hand[target].played_this_ante
+    assert run.public.hand[target].debuffed is active_pillar
+    projected = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, projected)
+    context = ConsumableContext(state=projected, cards=[projected.hand[target]])
+    assert projected.consumables[0].can_use(context)
+    projected.consumables[0].use(context)
+    assert not projected.hand[target].played_this_ante and not projected.hand[target].debuffed
+
+    converted = use_held_targeted_tarot_exact(run, 0, (target,))
+    assert converted.public.hand[target].enhancement == "Bonus"
+    assert converted.public.hand[target].played_this_ante_observed
+    assert not converted.public.hand[target].played_this_ante
+    assert converted.rng_snapshot() == run.rng_snapshot()
+    if active_pillar:
+        assert apply_supported_ordinary_play(converted, (target,)).public.score == 42
+    else:
+        converted = start_pillar(repopulate_round_end_deck(converted))
+
+    assert {
+        (card.rank, card.suit) for card in converted.require_playing_card_order() if card.debuffed
+    } == {retained_identity}
+    assert sum(converted.pillar_debuff_snapshot[0]) == 1
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
