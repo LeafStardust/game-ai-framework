@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`94728308`.
+`5bbab41a`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 94728308. GitHub Actions run 48993928414
-  logged 4,500 passed and 1,622 deselected.
+- Last verified implementation: 5bbab41a. GitHub Actions run 49065035991
+  logged 4,509 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -354,14 +354,18 @@ playing-card copies. The planner receives only executable visible targets.
 Arbitrary changes to original-card composition remain unavailable in the
 episode path until Play, Discard, dealing, and Boss lifecycles own them.
 
-The active Tarot audit covers remaining held contexts. Held Lovers in The
-Wall and Violet Vessel passed CI (48993721330), preserving the exact blind
-requirement and consuming one Tarot before Play. The Water and The Manacle
-passed CI (48993928414), preserving zero discards or reduced hand size.
-Needle, Flint, Tooth, Psychic, Eye, Mouth, Arm, Hook, and Mark are pushed
-with focused tests and awaiting CI. Next, verify eligible visible targets
-after redraws in The Fish, The Wheel, and The House. Suit, face and history debuff changes need their own
-authority audit before admission.
+The active Tarot audit covers remaining held contexts. Held Lovers passed CI
+in The Wall and Violet Vessel (48993721330), and in The Water and The Manacle
+(48993928414). The Needle, The Flint, The Tooth, The Psychic, The Eye,
+The Mouth, The Arm, The Hook and The Mark passed after restoring the
+existing Needle Play diagnostics (49065035991). The new tests cover exact
+resources, hand restrictions, forced discards and visibility.
+
+Mixed-face redraws (9e21cba9), suit Boss debuffs (17ed16b9, 87b26e06),
+enhancement history and The Pillar (fe0c9f28), and The Plant (4ae0ff80) are
+pushed with focused tests and await CI. Next, verify retained-copy rank and
+suit changes in The Pillar without changing played-this-Ante state.
+Keep The Plant's Stone face-check RNG and unclassified callback paths guarded.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
 CI (48992886957). This verifies discovery, blind progression, pack restore,
