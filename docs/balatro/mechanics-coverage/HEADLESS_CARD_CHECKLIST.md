@@ -159,6 +159,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [ ] Destroy a debuffed copy with Hanged Man. Verify the physical survivor remains in the hand and deck in both projection and execution.
     - [ ] Replace an enhancement on a previously played card. Verify that the replacement clears only that card's Ante history, then deal The Pillar and check which cards are debuffed.
     - [ ] Replace an enhancement on a debuffed card during The Pillar. Verify that the card's history and owned debuff clear, the retained snapshot agrees, and the next Play uses the new enhancement.
+    - [ ] Apply Strength or a suit conversion to an affected added copy during The Pillar. Preserve its Ante history, the original card, the owned debuff, and the next Play's scoring.
+    - [ ] Use Death on two unplayed copies during The Pillar. Copy the right card onto the left and keep both undebuffed. Reject a donor whose Ante history is already set.
     - [ ] Apply Strength to a 10 during The Plant. Verify the new Jack is debuffed, unchanged cards retain their debuffs, and Play omits the Jack's card Chips. Audit Tower separately for The Plant's Stone face check.
     - [ ] Use Death to replace a debuffed face copy with a non-face donor during The Plant. Verify the converted card scores normally, the original face remains debuffed, and Tower stays unavailable.
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.

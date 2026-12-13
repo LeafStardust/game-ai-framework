@@ -653,6 +653,59 @@ def test_env_r4_held_tarot_refreshes_face_debuffs_in_the_plant(center, rank, new
     assert apply_supported_ordinary_play(result, (position,)).public.score == score
 
 
+@pytest.mark.parametrize("center,expected,score", [
+    ("c_strength", ("8", "Spades", True, True), 5),
+    ("c_sun", ("7", "Hearts", True, True), 5),
+    ("c_death", ("2", "Hearts", False, False), 7),
+])
+def test_env_r4_held_tarot_base_change_preserves_exact_pillar_authority(center, expected, score):
+    from games.balatro.env.blind_start import start_supported_pillar
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.ante = 2
+    run.public.boss_name = "The Pillar"
+    run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+    run.public.blind_score = 1600
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    for card in run.require_playing_card_order():
+        card.played_this_ante = card.suit == "Spades"
+    run = start_supported_pillar(run)
+    run = generate_forced_held_consumables(run, center)
+    sources = {card.rank: card for card in run.public.hand if card.rank in {"10", "2"}}
+    sources["7"] = next(card for card in run.public.hand if card.debuffed)
+    position = len(run.public.hand)
+    if center == "c_death":
+        source_ranks = ("10", "2", "7")
+    else:
+        source_ranks = ("7",)
+    predeal, created = run.pillar_debuff_snapshot
+    for rank in source_ranks:
+        copy = append_playing_card_copy(run, sources[rank])
+        created += (copy.debuffed,)
+    run.pillar_debuff_snapshot = (predeal, created)
+
+    indices = (position,)
+    if center == "c_death":
+        with pytest.raises(HeadlessTransitionError, match="authoritative unplayed target history"):
+            use_held_targeted_tarot_exact(run, 0, (position, position + 2))
+        indices = (position, position + 1)
+    result = use_held_targeted_tarot_exact(run, 0, indices)
+    card = result.public.hand[position]
+    assert (card.rank, card.suit, card.played_this_ante, card.debuffed) == expected
+    assert result.pillar_debuff_snapshot == run.pillar_debuff_snapshot
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert [_card_signature(card) for card in result.public.hand[:position]] == [
+        _card_signature(card) for card in run.public.hand[:position]
+    ]
+    assert apply_supported_ordinary_play(result, (position,)).public.score == score
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine

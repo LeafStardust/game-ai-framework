@@ -714,8 +714,10 @@ def _require_tarot_enhancement_deck(run: HeadlessRunState, key: str) -> None:
         raise HeadlessTransitionError(f"{ARCANA_TARGETED_TAROTS[key]().name} requires a supported physical deck")
 
 
-def _require_tarot_base_conversion(run: HeadlessRunState, key: str, cards: list[BalatroCard]) -> None:
-    if run.pillar_debuff_snapshot is not None or any(
+def _require_tarot_base_conversion(
+    run: HeadlessRunState, key: str, cards: list[BalatroCard], *, allow_active_pillar: bool = False,
+) -> None:
+    if (run.pillar_debuff_snapshot is not None and not allow_active_pillar) or any(
         card.rank not in _OUIJA_RANKS or card.suit not in _SPECTRAL_CREATION_SUITS for card in cards
     ):
         raise HeadlessTransitionError("Tarot base conversion target is not exact")
@@ -817,7 +819,6 @@ _HELD_TWO_TARGET_TAROTS = frozenset({"c_death", "c_empress", "c_hanged_man", "c_
 _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
     "c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower",
 }
-_HELD_ENHANCEMENT_TAROTS = _HELD_TARGETED_TAROTS - _ARCANA_BASE_CONVERSION_TAROTS.keys() - {"c_hanged_man"}
 _HELD_TAROT_BOSSES = REQUIREMENT_ONLY_BOSS_NAMES | {
     "The Manacle", "The Needle", "The Water", "The Flint", "The Tooth", "The Psychic",
     "The Eye", "The Mouth", "The Arm", "The Hook", "The Mark",
@@ -857,7 +858,7 @@ def use_held_targeted_tarot_exact(
         or getattr(state.blind, "disabled", False) or getattr(state.blind, "tag_key", None) is not None
         or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
         or item.card_type != "Tarot" or item.center_key not in _HELD_TARGETED_TAROTS
-        or (pillar and (item.center_key not in _HELD_ENHANCEMENT_TAROTS or run.pillar_debuff_snapshot is None))
+        or (pillar and (item.center_key == "c_hanged_man" or run.pillar_debuff_snapshot is None))
         or (plant and item.center_key == "c_tower")
         or type(run.generated_center_discovered(item.center_key)) is not bool
     ):
@@ -894,7 +895,7 @@ def use_held_targeted_tarot_exact(
     converts_base = item.center_key in _ARCANA_BASE_CONVERSION_TAROTS
     destroys_cards = item.center_key == "c_hanged_man"
     if converts_base:
-        _require_tarot_base_conversion(run, item.center_key, cards)
+        _require_tarot_base_conversion(run, item.center_key, cards, allow_active_pillar=pillar)
     if destroys_cards:
         _require_hanged_man_targets(run, cards)
     if (converts_base or destroys_cards) and not has_bounded_base_copy_order(
