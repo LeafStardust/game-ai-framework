@@ -136,7 +136,7 @@ def _require_held_consumable(run: HeadlessRunState, consumable_index: int):
             run.arcana_target_selection is not None
             or type(item) is not GeneratedShopConsumableItem
             or item.card_type != "Tarot"
-            or item.center_key not in _ECONOMY_TAROTS
+            or item.center_key not in _SUPPORTED_TAROTS
         ):
             raise HeadlessTransitionError("held consumable effect is outside the exact open Arcana boundary")
         validate_skip_pack_exact(run)
@@ -1015,7 +1015,8 @@ def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> Headles
     key = _supported_tarot_key(run, index)
     next_run = run.copy()
     item = next_run.public.consumables.pop(index)
-    next_run = _apply_tarot_effect(next_run, key)
+    occupied = frozenset(run.pack_choices) if run.public.phase == "TAROT_PACK" else frozenset()
+    next_run = _apply_tarot_effect(next_run, key, occupied=occupied)
     _record_tarot_use(next_run, key)
     return _restore_consumed_center(next_run, item)
 

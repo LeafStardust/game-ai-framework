@@ -199,6 +199,79 @@ def test_paid_arcana_allows_held_economy_tarot_without_spending_a_pick(center):
     assert environment.serialize() == replay.serialize()
 
 
+@pytest.mark.parametrize("center,seed", [
+    ("c_fool", 6), ("c_emperor", 6), ("c_high_priestess", 6),
+    ("c_judgement", 6), ("c_wheel_of_fortune", 3),
+])
+def test_open_arcana_keeps_offers_when_held_tarot_generates_or_edits_cards(center, seed):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.shop_consumable_generation_state import (
+        generate_forced_held_consumables,
+        generate_held_tarot,
+    )
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run = generate_forced_held_consumables(run, center)
+    if center == "c_fool":
+        run.public.last_tarot_planet = "c_hermit"
+    if center == "c_wheel_of_fortune":
+        joker = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True)
+        )
+        run.require_joker_order_state().acquire(joker, run.public.jokers)
+        run.public.jokers.append(joker)
+    run.draw_pile = list(run.require_playing_card_order())
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices_remaining = 2
+    run.pack_choices = ["c_lovers", "c_moon", "c_magician", "c_tower", "c_devil"]
+    if center == "c_emperor":
+        unblocked = generate_held_tarot(run, key_append="emp").public.consumables[-1].center_key
+        if unblocked not in run.pack_choices:
+            run.pack_choices[0] = unblocked
+    if center in {"c_fool", "c_emperor", "c_high_priestess"}:
+        run = generate_forced_held_consumables(run, "c_world")
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    engine = PackTransitionEngine()
+    before = run.rng_snapshot()
+    assert action in engine.legal_actions(run)
+    assert run.rng_snapshot() == before
+
+    result = engine.step(run, action)
+    assert result.pack_choices == run.pack_choices
+    assert result.pack_choices_remaining == 2
+    assert result.public.hand == run.public.hand
+    assert result.public.money == run.public.money
+    assert result.consumable_usage_counts == {center: 1}
+    if center == "c_fool":
+        assert [item.center_key for item in result.public.consumables] == ["c_world", "c_hermit"]
+        assert result.rng_snapshot() == before
+    elif center == "c_emperor":
+        retained, generated = result.public.consumables
+        assert retained.center_key == "c_world"
+        assert generated.card_type == "Tarot" and generated.center_key not in run.pack_choices
+        assert unblocked in run.pack_choices
+        assert any(key.startswith("Tarotemp") and "_resample" in key for key in result.rng.nodes)
+    elif center == "c_high_priestess":
+        retained, generated = result.public.consumables
+        assert retained.center_key == "c_world"
+        assert generated.category == "PLANET"
+        assert result.rng_snapshot() != before
+    elif center == "c_judgement":
+        assert [joker.center for joker in result.public.jokers] == ["j_drunkard"]
+        assert result.rng_snapshot() != before
+    else:
+        (joker,) = result.public.jokers
+        assert (joker.edition, joker.cost, joker.sell_cost) == ("Foil", 4, 2)
+        assert result.rng_snapshot() != before
+
+
 @pytest.mark.parametrize("variant", [1, 2])
 def test_charm_pack_requires_explicit_variant_and_opens_free_mega_arcana(variant):
     from games.balatro.env.actions import EnvAction
