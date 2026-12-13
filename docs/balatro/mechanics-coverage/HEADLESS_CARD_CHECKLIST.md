@@ -152,7 +152,10 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [ ] Use Lovers on an unaffected card during each suit Boss. The new Wild card becomes debuffed, contributes no card Chips in Play, and leaves other debuffs unchanged.
     - [ ] Use Tower on an affected card during each suit Boss. The new Stone loses the suit debuff, scores as Stone, and leaves other debuffs unchanged.
     - [ ] Use Hierophant on an affected card during each suit Boss. Its Bonus enhancement leaves the suit debuff in place, so it adds no card Chips. Compare the planner projection with execution for each enhancement case.
-    - [ ] Audit rank and suit conversion, Death, and Hanged Man under suit Bosses. Check the retained deck and debuff state before Play.
+    - [ ] Convert three added copies to each Boss's matching suit. Verify all three become debuffed and their original cards survive unchanged.
+    - [ ] Advance one affected copy with Strength. Verify the new rank retains the same suit and debuff.
+    - [ ] Use Death with copies from different suits. Verify the left card takes the right card's suit and debuff, and the right card stays unchanged.
+    - [ ] Destroy a debuffed copy with Hanged Man. Verify the physical survivor remains in the hand and deck in both projection and execution.
     - [ ] Audit face and history debuffs separately. Start with affected and unaffected cards, then verify active and next-Play debuff state after applying a Tarot.
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.

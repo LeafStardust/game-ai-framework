@@ -376,6 +376,21 @@ def test_env_r4_held_lovers_targets_only_visible_cards_in_facing_bosses(boss):
         assert all(card.face_down == (card.rank in {"J", "Q", "K"}) for card in played.public.hand)
 
 
+def _held_tarot_suit_boss_run(boss, center):
+    from games.balatro.env.blind_start import start_supported_static_suit_debuff_boss
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.ante = 2
+    run.public.boss_name = boss
+    run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+    run.public.blind_score = 1600
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    return generate_forced_held_consumables(start_supported_static_suit_debuff_boss(run), center)
+
+
 @pytest.mark.parametrize("boss,suit", [
     ("The Goad", "Spades"), ("The Window", "Diamonds"),
     ("The Head", "Hearts"), ("The Club", "Clubs"),
@@ -389,25 +404,14 @@ def test_env_r4_held_tarot_refreshes_only_its_targets_under_suit_bosses(
     boss, suit, center, enhancement, starts_debuffed, ends_debuffed, score,
 ):
     from games.balatro.consumable import ConsumableContext
-    from games.balatro.env.blind_start import start_supported_static_suit_debuff_boss
     from games.balatro.env.consumable_use import (
         expose_held_tarot_to_tactical_policy,
         use_held_targeted_tarot_exact,
     )
-    from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.public_observation import public_observation_state
-    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 
-    run = pristine_red_white_reset(0)
-    run.public.ante = 2
-    run.public.boss_name = boss
-    run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
-    run.public.blind_score = 1600
-    run.public.shop_inflation_observed = True
-    run.public.shop_discount_percent_observed = True
-    run = start_supported_static_suit_debuff_boss(run)
-    run = generate_forced_held_consumables(run, center)
+    run = _held_tarot_suit_boss_run(boss, center)
     target = next(
         index for index, card in enumerate(run.public.hand)
         if (card.suit == suit) is starts_debuffed
@@ -441,6 +445,93 @@ def test_env_r4_held_tarot_refreshes_only_its_targets_under_suit_bosses(
     assert converted.rng_snapshot() == run.rng_snapshot()
     played = apply_supported_ordinary_play(converted, (target,))
     assert played.public.score == score
+
+
+@pytest.mark.parametrize("boss,suit,center", [
+    ("The Goad", "Spades", "c_world"), ("The Window", "Diamonds", "c_star"),
+    ("The Head", "Hearts", "c_sun"), ("The Club", "Clubs", "c_moon"),
+])
+def test_env_r4_held_suit_conversion_refreshes_three_copies_under_suit_bosses(boss, suit, center):
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+
+    run = _held_tarot_suit_boss_run(boss, center)
+    origin = next(card for card in run.public.hand if card.suit != suit)
+    origin_index = next(index for index, card in enumerate(run.public.hand) if card is origin)
+    first_copy = len(run.public.hand)
+    for _ in range(3):
+        append_playing_card_copy(run, origin)
+    with pytest.raises(HeadlessTransitionError, match="supported next-play deck composition"):
+        use_held_targeted_tarot_exact(run, 0, (origin_index,))
+
+    converted = use_held_targeted_tarot_exact(run, 0, tuple(range(first_copy, first_copy + 3)))
+    assert _card_signature(converted.public.hand[origin_index]) == _card_signature(origin)
+    assert not converted.public.hand[origin_index].debuffed
+    assert [(card.rank, card.suit, card.debuffed) for card in converted.public.hand[-3:]] == [
+        (origin.rank, suit, True)
+    ] * 3
+    assert converted.rng_snapshot() == run.rng_snapshot()
+    assert apply_supported_ordinary_play(converted, (first_copy,)).public.score == 5
+
+
+def test_env_r4_held_strength_and_death_keep_exact_copy_debuffs_under_suit_boss():
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = _held_tarot_suit_boss_run("The Goad", "c_strength")
+    affected = next(card for card in run.public.hand if card.debuffed)
+    unaffected = next(card for card in run.public.hand if not card.debuffed)
+    left, right = len(run.public.hand), len(run.public.hand) + 1
+    append_playing_card_copy(run, unaffected)
+    append_playing_card_copy(run, affected)
+
+    raised = use_held_targeted_tarot_exact(run, 0, (right,))
+    assert affected.rank == "7"
+    assert (raised.public.hand[right].rank, raised.public.hand[right].suit) == ("8", "Spades")
+    assert raised.public.hand[right].debuffed
+    raised = generate_forced_held_consumables(raised, "c_death")
+    copied = use_held_targeted_tarot_exact(raised, 0, (left, right))
+    assert _card_signature(copied.public.hand[right]) == _card_signature(raised.public.hand[right])
+    assert _card_signature(copied.public.hand[left]) == _card_signature(copied.public.hand[right])
+    assert copied.public.hand[left].debuffed and copied.public.hand[right].debuffed
+    assert copied.public.hand[left].original_suit_nominal != copied.public.hand[right].original_suit_nominal
+    assert copied.rng_snapshot() == run.rng_snapshot()
+    assert apply_supported_ordinary_play(copied, (left,)).public.score == 5
+
+
+def test_env_r4_held_hanged_man_keeps_physical_survivor_under_suit_boss():
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.consumable_use import (
+        expose_held_tarot_to_tactical_policy,
+        use_held_targeted_tarot_exact,
+    )
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+
+    run = _held_tarot_suit_boss_run("The Goad", "c_hanged_man")
+    survivor_index = next(index for index, card in enumerate(run.public.hand) if card.debuffed)
+    destroyed_index = len(run.public.hand)
+    append_playing_card_copy(run, run.public.hand[survivor_index])
+    observation = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, observation)
+    survivor = observation.hand[survivor_index]
+    destroyed = observation.hand[destroyed_index]
+    assert survivor == destroyed and survivor is not destroyed
+    context = ConsumableContext(state=observation, cards=[destroyed])
+    assert observation.consumables[0].can_use(context)
+    observation.consumables[0].use(context)
+    assert observation.hand[survivor_index] is survivor
+    assert all(card is not destroyed for card in observation.hand)
+
+    result = use_held_targeted_tarot_exact(run, 0, (destroyed_index,))
+    assert len(result.require_playing_card_order()) == 52
+    assert result.public.hand[survivor_index].debuffed
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert apply_supported_ordinary_play(result, (survivor_index,)).public.score == 5
 
 
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():

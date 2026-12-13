@@ -815,7 +815,6 @@ _HELD_TWO_TARGET_TAROTS = frozenset({"c_death", "c_empress", "c_hanged_man", "c_
 _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
     "c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower",
 }
-_HELD_ENHANCEMENT_TAROTS = _HELD_TARGETED_TAROTS - _ARCANA_BASE_CONVERSION_TAROTS.keys() - {"c_hanged_man"}
 _HELD_TAROT_BOSSES = REQUIREMENT_ONLY_BOSS_NAMES | {
     "The Manacle", "The Needle", "The Water", "The Flint", "The Tooth", "The Psychic",
     "The Eye", "The Mouth", "The Arm", "The Hook", "The Mark",
@@ -825,7 +824,7 @@ _HELD_TAROT_BOSSES = REQUIREMENT_ONLY_BOSS_NAMES | {
 
 def _apply_held_tarot_card_effect(effect: TarotCard, context: ConsumableContext) -> ConsumableContext:
     result = effect.use(context)
-    if context.state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES:
+    if context.state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES and not isinstance(effect, HangedMan):
         refresh_static_suit_boss_card_debuffs(context.state, context.cards)
     return result
 
@@ -845,7 +844,6 @@ def use_held_targeted_tarot_exact(
         or getattr(state.blind, "disabled", False) or getattr(state.blind, "tag_key", None) is not None
         or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
         or item.card_type != "Tarot" or item.center_key not in _HELD_TARGETED_TAROTS
-        or (suit_boss and item.center_key not in _HELD_ENHANCEMENT_TAROTS)
         or type(run.generated_center_discovered(item.center_key)) is not bool
     ):
         raise HeadlessTransitionError("held targeted Tarot requires an exact consumable and supported active blind")

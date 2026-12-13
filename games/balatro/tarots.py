@@ -300,18 +300,18 @@ class HangedMan(TarotCard):
         super().__init__("The Hanged Man")
 
     def can_use(self, context: ConsumableContext) -> bool:
+        selected_ids = {id(card) for card in context.cards}
+        hand_ids = {id(card) for card in context.state.hand}
         return (
-            0 < len(context.cards) <= 2
-            and context.has_valid_cards()
+            0 < len(context.cards) == len(selected_ids) <= 2
+            and selected_ids <= hand_ids
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
-        destroyed = []
-        for card in context.cards:
-            if card in context.state.hand:
-                context.state.hand.remove(card)
-                destroyed.append(card)
-
+        hand_ids = {id(card) for card in context.state.hand}
+        destroyed = [card for card in context.cards if id(card) in hand_ids]
+        destroyed_ids = {id(card) for card in destroyed}
+        context.state.hand[:] = [card for card in context.state.hand if id(card) not in destroyed_ids]
         project_destroyed_playing_cards(context.state, destroyed)
         context.data["destroyed"] = destroyed
 
