@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from games.balatro.card import BalatroCard
 from games.balatro.env.card_order import (
+    BASE_DECK_CARD_COUNT,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
@@ -128,6 +129,19 @@ def retain_original_suit_nominals(
     nominals = [_card_original_suit_nominal(card, pristine=infer) for card in order]
     for card, nominal in zip(order, nominals, strict=True):
         card.original_suit_nominal = nominal
+
+
+def require_original_suit_nominals_for_bounded_base(
+    order: list[BalatroCard], removed_original_cards: tuple[tuple[str, str], ...],
+) -> None:
+    """Check inferred or fully retained original suits for a proven base order."""
+    if _can_infer_base_original_suit_nominals(order, removed_original_cards=removed_original_cards):
+        return
+    base_count = BASE_DECK_CARD_COUNT - len(removed_original_cards)
+    for index, card in enumerate(order):
+        original = _card_original_suit_nominal(card, pristine=False)
+        if index < base_count and original != _card_original_suit_nominal(card, pristine=True):
+            raise HeadlessTransitionError("retained original suit disagrees with the unchanged base card")
 
 
 def _vanilla_hand_primary_nominal(card: BalatroCard, *, pristine: bool) -> float:

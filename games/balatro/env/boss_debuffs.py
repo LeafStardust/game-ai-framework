@@ -27,6 +27,7 @@ from games.balatro.env.card_order import (
 from games.balatro.hand_rules import card_matches_suit, hand_rules_for_state
 
 from games.balatro.card import BalatroCard
+from games.balatro.env.deal import require_original_suit_nominals_for_bounded_base
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.jokers.pareidolia import PareidoliaJoker
 from games.balatro.state import BalatroState
@@ -64,12 +65,12 @@ def _require_exact_base_permanent_cards(
         or card.seal not in EXACT_PLAYING_CARD_SEALS
         or card.permanent_bonus != 0
         or card.forced_selection
-        or card.original_suit_nominal is not None
         for card in cards
     ):
         raise HeadlessTransitionError(
             f"{label} does not yet own modified playing cards"
         )
+    require_original_suit_nominals_for_bounded_base(cards, run.removed_original_cards)
     if any(card.debuffed for card in cards):
         raise HeadlessTransitionError(
             f"{label} requires clean pre-blind card debuff state"

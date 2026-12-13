@@ -594,6 +594,65 @@ def test_env_r4_held_suit_conversion_refreshes_three_copies_under_suit_bosses(bo
     assert apply_supported_ordinary_play(converted, (first_copy,)).public.score == 5
 
 
+@pytest.mark.parametrize("boss", ["The Head", "The Plant", "The Pillar"])
+def test_env_r4_held_suit_conversion_preserves_original_suits_into_next_boss(boss):
+    from games.balatro.env.blind_start import (
+        start_supported_nonboss_blind,
+        start_supported_pillar,
+        start_supported_plant,
+        start_supported_static_suit_debuff_boss,
+    )
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.ante = 2
+    run.public.blind = Blind(BlindType.BIG, 1, reward=4)
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run = generate_forced_held_consumables(start_supported_nonboss_blind(run), "c_sun")
+    source = next(card for card in run.public.hand if card.rank == "Q" and card.suit == "Clubs")
+    position = len(run.public.hand)
+    append_playing_card_copy(run, source)
+    converted = use_held_targeted_tarot_exact(run, 0, (position,))
+    retained_copy = converted.require_playing_card_order()[-1]
+    assert (retained_copy.rank, retained_copy.suit, retained_copy.original_suit_nominal) == ("Q", "Hearts", 0.002)
+    cleared = apply_supported_ordinary_play(converted, (position,))
+    shop = cash_out_baseline_ordinary_blind(cleared)
+    shop.public.phase = "BLIND_SELECT"
+    shop.public.shop_active = False
+    shop.public.boss_name = boss
+    shop.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+    start = {
+        "The Head": start_supported_static_suit_debuff_boss,
+        "The Plant": start_supported_plant,
+        "The Pillar": start_supported_pillar,
+    }[boss]
+
+    drifted = shop.copy()
+    drifted.require_playing_card_order()[-1].original_suit_nominal = None
+    with pytest.raises(HeadlessTransitionError, match="exact original-suit nominal"):
+        start(drifted)
+    drifted = shop.copy()
+    drifted_original = next(
+        card for card in drifted.require_playing_card_order() if (card.rank, card.suit) == ("Q", "Clubs")
+    )
+    drifted_original.original_suit_nominal = 0.003
+    with pytest.raises(HeadlessTransitionError, match="unchanged base card"):
+        start(drifted)
+    started = start(shop)
+    order = started.require_playing_card_order()
+    original = next(card for card in order if card.rank == "Q" and card.suit == "Clubs")
+    assert order[-1].original_suit_nominal == original.original_suit_nominal == 0.002
+    assert order[-1].debuffed
+    assert original.debuffed is (boss == "The Plant")
+    assert len(started.public.hand) == 8
+
+
 def test_env_r4_held_strength_and_death_keep_exact_copy_debuffs_under_suit_boss():
     from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
     from games.balatro.env.dna_copy import append_playing_card_copy
