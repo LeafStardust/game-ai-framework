@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`17ed16b9`.
+`87b26e06`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 17ed16b9. GitHub Actions run 49065372737
-  logged 4,524 passed and 1,622 deselected.
+- Last verified implementation: 87b26e06. GitHub Actions run 49065600735
+  logged 4,530 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -365,11 +365,13 @@ The Fish, The Wheel, and The House mixed-facing redraws passed CI
 (49065064056). The visible targets and resulting redraw agree with the
 existing Boss transitions. Held Lovers, Tower, and Hierophant now have
 CI evidence across all four suit Bosses (49065372737), including planner
-projection, retained debuffs and next-Play scoring. Suit Boss deck changes
-(87b26e06), enhancement history and The Pillar (fe0c9f28, a86fa7b1,
-41ce2571), and The Plant (4ae0ff80) are pushed with focused tests and await
-CI. Next, audit using held Tarot during an already open Arcana pack,
-including inventory consumption and preservation of pack choices.
+projection, retained debuffs and next-Play scoring. Bounded suit Boss deck
+changes and Hanged Man copy destruction passed CI (49065600735).
+Enhancement history and The Pillar (fe0c9f28, a86fa7b1, 41ce2571), The
+Plant (4ae0ff80), and holding Hermit or Temperance through paid Arcana entry
+and use (4be1b914) are pushed with focused tests and await CI. Next, audit
+non-targeted held generation and Joker effects during open Arcana,
+including offer suppression and preservation of the remaining picks.
 Keep The Plant's Stone face-check RNG and unclassified callback paths guarded.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed

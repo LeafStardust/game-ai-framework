@@ -153,10 +153,10 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [x] Use Lovers on an unaffected card during each suit Boss. The new Wild card becomes debuffed, contributes no card Chips in Play, and leaves other debuffs unchanged. CI 49065372737 passed.
     - [x] Use Tower on an affected card during each suit Boss. The new Stone loses the suit debuff, scores as Stone, and leaves other debuffs unchanged. CI 49065372737 passed.
     - [x] Use Hierophant on an affected card during each suit Boss. Its Bonus enhancement leaves the suit debuff in place, so it adds no card Chips. Compare the planner projection with execution for each enhancement case. CI 49065372737 passed.
-    - [ ] Convert three added copies to each Boss's matching suit. Verify all three become debuffed and their original cards survive unchanged.
-    - [ ] Advance one affected copy with Strength. Verify the new rank retains the same suit and debuff.
-    - [ ] Use Death with copies from different suits. Verify the left card takes the right card's suit and debuff, and the right card stays unchanged.
-    - [ ] Destroy a debuffed copy with Hanged Man. Verify the physical survivor remains in the hand and deck in both projection and execution.
+    - [x] Convert three added copies to each Boss's matching suit. Verify all three become debuffed and their original cards survive unchanged. CI 49065600735 passed.
+    - [x] Advance one affected copy with Strength. Verify the new rank retains the same suit and debuff. CI 49065600735 passed.
+    - [x] Use Death with copies from different suits. Verify the left card takes the right card's suit and debuff, and the right card stays unchanged. CI 49065600735 passed.
+    - [x] Destroy a debuffed copy with Hanged Man. Verify the physical survivor remains in the hand and deck in both projection and execution. CI 49065600735 passed.
     - [ ] Replace an enhancement on a previously played card. Verify that the replacement clears only that card's Ante history, then deal The Pillar and check which cards are debuffed.
     - [ ] Replace an enhancement on a debuffed card during The Pillar. Verify that the card's history and owned debuff clear, the retained snapshot agrees, and the next Play uses the new enhancement.
     - [ ] Apply Strength or a suit conversion to an affected added copy during The Pillar. Preserve its Ante history, the original card, the owned debuff, and the next Play's scoring.
