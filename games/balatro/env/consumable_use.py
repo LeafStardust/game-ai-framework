@@ -987,8 +987,22 @@ class _ObservedHeldTarot(Consumable):
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
         return [
             [state.hand[index] for index in group]
-            for group in self.target_groups if group[-1] < len(state.hand)
+            for group in self.target_groups if not group or group[-1] < len(state.hand)
         ]
+
+
+def use_tactical_economy_tarot_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
+    """Consume a verified no-target economy Tarot during an active hand."""
+    item = _require_held_consumable(run, index)
+    if (
+        run.public.phase != "SELECTING_HAND" or type(item) is not GeneratedShopConsumableItem
+        or item.card_type != "Tarot" or item.center_key not in _ECONOMY_TAROTS
+    ):
+        raise HeadlessTransitionError("tactical no-target use requires an exact held economy Tarot")
+    from games.balatro.env.play_transition import require_supported_play_context
+
+    require_supported_play_context(run)
+    return use_supported_consumable_exact(run, index)
 
 
 def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> None:
@@ -997,8 +1011,17 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
     for index, item in enumerate(run.public.consumables):
         if (
             type(item) is not GeneratedShopConsumableItem or item.card_type != "Tarot"
-            or item.center_key not in _HELD_TARGETED_TAROTS
         ):
+            continue
+        if item.center_key in _ECONOMY_TAROTS:
+            try:
+                use_tactical_economy_tarot_exact(run, index)
+            except HeadlessTransitionError:
+                continue
+            effect = _ECONOMY_TAROTS[item.center_key]()
+            observation.consumables[index] = _ObservedHeldTarot(effect, ((),), item.price, item.discovered)
+            continue
+        if item.center_key not in _HELD_TARGETED_TAROTS:
             continue
         effect = ARCANA_TARGETED_TAROTS[item.center_key]()
         candidates = [

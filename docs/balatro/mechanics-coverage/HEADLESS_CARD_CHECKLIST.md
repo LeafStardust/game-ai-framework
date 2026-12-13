@@ -182,6 +182,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Hermit**. Balance at activation, cap at $20 gain, debt or zero balance, and held versus pack timing.
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
   - [x] Use a held Hermit in a paid Arcana pack. Remove it from inventory, cap the payout, and leave the pack offers, picks, hand and RNG intact through snapshot restore. CI 49066731363 passed.
+  - [ ] Use held Hermit through a tactical decision without selecting playing cards. Preserve score, hands, discards and RNG, and record the empty target list in public evidence.
 - **The Wheel of Fortune**. No eligible Joker, chance and target streams, edited Jokers, odds modifiers, and sale price.
   - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
   - [x] Use held Wheel during Arcana with a seeded Foil outcome. Verify price and preserved pack picks. CI 49066976328 passed.
@@ -206,6 +207,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **Temperance**. Current sell values, editions and accrued values, $50 cap, and no Jokers.
   - [x] Pay Joker sell value up to $50. Held and immediate Arcana use verified with exact sell values.
   - [x] Use held Temperance during Arcana. Pay exact current sell values and preserve the remaining pack picks. Reject use during a staged three-card choice. CI 49066731363 passed.
+  - [ ] Use held Temperance during a tactical hand. Pay the current Joker sell value and reject a decision that attaches a playing-card target.
 - **The Devil**. Gold replacement, held end-round payout and interest order, and held use.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.

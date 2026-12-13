@@ -55,6 +55,8 @@ def _selected_public_indices(
 
     selected = list(action.cards or ())
     if not selected:
+        if action.name == USE_CONSUMABLE:
+            return ()
         raise HeadlessTransitionError("tactical evidence requires selected cards")
 
     positions = {id(card): index for index, card in enumerate(observation.hand)}

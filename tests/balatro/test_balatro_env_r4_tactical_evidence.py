@@ -951,6 +951,53 @@ def test_env_r4_held_hanged_man_removes_pillar_snapshot_entries_for_selected_cop
     assert apply_supported_ordinary_play(result, (first_copy,)).public.score == 5
 
 
+@pytest.mark.parametrize("center,gain", [("c_hermit", 20), ("c_temperance", 1)])
+def test_env_r4_held_economy_tarot_tactical_use_records_no_playing_card_targets(center, gain):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = pristine_red_white_reset(0)
+    run.public.money = 30
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    if center == "c_temperance":
+        joker = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True),
+        )
+        run.require_joker_order_state().acquire(joker, run.public.jokers)
+        run.public.jokers.append(joker)
+    run = generate_forced_held_consumables(start_supported_nonboss_blind(run), center)
+
+    def decide(state):
+        held = state.consumables[0]
+        assert held.get_target_cards(state) == [[]]
+        assert held.can_use(ConsumableContext(state=state))
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=held))
+
+    def invalid_decision(state):
+        return SimpleNamespace(
+            action=BalatroAction(USE_CONSUMABLE, target=state.consumables[0], cards=[state.hand[0]]),
+        )
+
+    with pytest.raises(HeadlessTransitionError, match="held targeted Tarot requires"):
+        apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=invalid_decision))
+    assert run.public.money == 30 and len(run.public.consumables) == 1
+    result, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert result.public.money == 30 + gain
+    assert result.public.hand == run.public.hand
+    assert result.public.score == run.public.score
+    assert result.public.hands_remaining == run.public.hands_remaining
+    assert result.public.discards_remaining == run.public.discards_remaining
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert result.consumable_usage_counts == {center: 1}
+    assert evidence.selected_hand_indices == ()
+    assert evidence.action.target is evidence.before.consumables[0]
+    assert evidence.after.money == 30 + gain and not evidence.after.consumables
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
