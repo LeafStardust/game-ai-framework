@@ -311,8 +311,13 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
         assert played.rng_snapshot() == control.rng_snapshot() != run.rng_snapshot()
 
 
-def test_env_r4_held_lovers_targets_only_visible_cards_at_the_mark():
-    from games.balatro.env.boss_facing import start_supported_deterministic_facing_boss
+@pytest.mark.parametrize("boss", ["The Mark", "The Fish", "The Wheel", "The House"])
+def test_env_r4_held_lovers_targets_only_visible_cards_in_facing_bosses(boss):
+    from games.balatro.env.boss_facing import (
+        start_supported_deterministic_facing_boss,
+        start_supported_fish,
+        start_supported_wheel,
+    )
     from games.balatro.env.consumable_use import (
         expose_held_tarot_to_tactical_policy,
         use_held_targeted_tarot_exact,
@@ -325,14 +330,22 @@ def test_env_r4_held_lovers_targets_only_visible_cards_at_the_mark():
 
     run = pristine_red_white_reset(0)
     run.public.ante = 2
-    run.public.boss_name = "The Mark"
+    run.public.boss_name = boss
     run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
     run.public.blind_score = 1600
     run.public.shop_inflation = 0
     run.public.shop_inflation_observed = True
     run.public.shop_discount_percent = 0
     run.public.shop_discount_percent_observed = True
-    run = start_supported_deterministic_facing_boss(run)
+    start = {
+        "The Mark": start_supported_deterministic_facing_boss,
+        "The House": start_supported_deterministic_facing_boss,
+        "The Fish": start_supported_fish,
+        "The Wheel": start_supported_wheel,
+    }[boss]
+    run = start(run)
+    if boss != "The Mark":
+        run = apply_supported_ordinary_play(run, (0,))
     run = generate_forced_held_consumables(run, "c_lovers")
     facing = [card.face_down for card in run.public.hand]
     visible = [index for index, face_down in enumerate(facing) if not face_down]
@@ -353,8 +366,14 @@ def test_env_r4_held_lovers_targets_only_visible_cards_at_the_mark():
     assert converted.rng_snapshot() == run.rng_snapshot()
     assert converted.public.consumables == []
     played = apply_supported_ordinary_play(converted, (target,))
-    assert played.public.score > 0
-    assert all(card.face_down == (card.rank in {"J", "Q", "K"}) for card in played.public.hand)
+    assert played.public.score > converted.public.score
+    control = apply_supported_ordinary_play(run, (target,))
+    assert [(card.rank, card.suit, card.face_down) for card in played.public.hand] == [
+        (card.rank, card.suit, card.face_down) for card in control.public.hand
+    ]
+    assert played.rng_snapshot() == control.rng_snapshot()
+    if boss == "The Mark":
+        assert all(card.face_down == (card.rank in {"J", "Q", "K"}) for card in played.public.hand)
 
 
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
