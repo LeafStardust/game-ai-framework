@@ -1293,7 +1293,11 @@ def test_arcana_hanged_man_removes_only_the_selected_physical_cards(count):
 
     run.pack_return_phase = "SHOP"
     run.pack_choices.append("c_hermit")
-    assert pick not in engine.legal_actions(run)
+    paid = engine.step(run, pick)
+    assert paid.public.phase == "SHOP" and paid.public.shop_active
+    assert paid.removed_original_cards == tuple(sorted(removed_faces))
+    assert [(card.rank, card.suit) for card in paid.require_playing_card_order()] == expected_faces
+    assert paid.rng_snapshot() == run.rng_snapshot()
 
 
 @pytest.mark.parametrize(

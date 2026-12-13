@@ -560,7 +560,7 @@ def test_env_o_v14_rejects_invalid_mega_celestial_observation(offers, picks):
 def test_env_o_v15_exposes_arcana_tarot_soul_and_omen_globe_in_pick_order():
     frame = _frame()
     baseline = frame.encoded_observation()
-    assert baseline.values[-8:-3] == (0.0,) * 5
+    assert tuple(_at(baseline, f"pack.arcana.{i}.center") for i in range(5)) == (0.0,) * 5
     frame.state.phase = "TAROT_PACK"
     offers = ("c_lovers", "c_ankh", "c_moon", "c_soul", "c_black_hole")
     full = replace(frame, pack_choices=offers, pack_choices_remaining=2)
@@ -571,8 +571,8 @@ def test_env_o_v15_exposes_arcana_tarot_soul_and_omen_globe_in_pick_order():
     first = full.encoded_observation()
     second = partial.encoded_observation()
 
-    assert first.values[-8:-3] == expected
-    assert second.values[-8:-3] == expected[:1] + expected[2:] + (0.0,)
+    assert tuple(_at(first, f"pack.arcana.{i}.center") for i in range(5)) == expected
+    assert tuple(_at(second, f"pack.arcana.{i}.center") for i in range(5)) == expected[:1] + expected[2:] + (0.0,)
     assert _at(first, "pack.choices_remaining") == 2.0
     assert _at(second, "pack.choices_remaining") == 1.0
     assert _at(first, "pack.planets.0.center") == 0.0
@@ -600,7 +600,7 @@ def test_env_o_v15_exposes_normal_and_jumbo_arcana_with_one_pick(count):
     centers = (*VANILLA_TAROT_CENTER_ORDER, *VANILLA_SPECTRAL_CENTER_ORDER)
 
     observation = frame.encoded_observation()
-    assert observation.values[-8:-3] == (
+    assert tuple(_at(observation, f"pack.arcana.{i}.center") for i in range(5)) == (
         tuple(float(centers.index(key) + 1) for key in offers) + (0.0,) * (5 - count)
     )
     assert _at(observation, "pack.choices_remaining") == 1.0
