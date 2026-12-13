@@ -18,7 +18,6 @@ from games.balatro.env.boss_debuffs import (
 from games.balatro.env.boss_selection import REQUIREMENT_ONLY_BOSS_NAMES
 from games.balatro.env.card_removal import remove_retained_hand_cards
 from games.balatro.env.card_order import (
-    BASE_DECK_CARD_COUNT,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
@@ -937,17 +936,12 @@ def use_held_targeted_tarot_exact(
         _require_tarot_base_conversion(run, item.center_key, cards, allow_active_pillar=pillar)
     if destroys_cards:
         _require_hanged_man_targets(run, cards, allow_active_pillar=pillar)
+        if len(cards) == len(state.hand):
+            raise HeadlessTransitionError("Held Hanged Man requires a card remaining for the tactical phase")
     if (converts_base or destroys_cards) and not has_bounded_base_copy_order(
         run.require_playing_card_order(), run.removed_original_cards,
     ):
         raise HeadlessTransitionError("Held Tarot deck change requires exact base and copy order")
-    track_original_removals = destroys_cards and (not supported_boss or suit_boss or pillar or plant)
-    if destroys_cards and not track_original_removals:
-        base_count = BASE_DECK_CARD_COUNT - len(run.removed_original_cards)
-        copy_ids = {id(card) for card in run.require_playing_card_order()[base_count:]}
-        if any(id(card) not in copy_ids for card in cards):
-            raise HeadlessTransitionError("Held Tarot destruction requires copies for supported next-play deck composition")
-
     next_run = run.copy()
     next_state = next_run.public
     consumed = next_state.consumables.pop(index)
@@ -955,7 +949,7 @@ def use_held_targeted_tarot_exact(
         _retain_tarot_base_order(next_run)
     copied_targets = [next_state.hand[target] for target in target_indices]
     if destroys_cards:
-        remove_retained_hand_cards(next_run, copied_targets, track_original_removals=track_original_removals)
+        remove_retained_hand_cards(next_run, copied_targets, track_original_removals=True)
     else:
         _apply_held_tarot_card_effect(
             effect, ConsumableContext(state=next_state, cards=copied_targets), run=next_run,

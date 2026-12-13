@@ -442,6 +442,58 @@ def test_env_r4_held_lovers_targets_only_visible_cards_in_facing_bosses(boss):
         assert all(card.face_down == (card.rank in {"J", "Q", "K"}) for card in played.public.hand)
 
 
+@pytest.mark.parametrize("boss", ["The Hook", "The Mark"])
+def test_env_r4_held_hanged_man_preserves_boss_continuation_after_original_removal(boss):
+    from games.balatro.env.blind_start import start_supported_start_inert_boss
+    from games.balatro.env.boss_facing import start_supported_deterministic_facing_boss
+    from games.balatro.env.boss_play import apply_hook_press_play_discards
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.ante = 2
+    run.public.boss_name = boss
+    run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    start = start_supported_start_inert_boss if boss == "The Hook" else start_supported_deterministic_facing_boss
+    run = generate_forced_held_consumables(start(run), "c_hanged_man")
+    target = next(i for i, card in enumerate(run.public.hand) if not card.face_down)
+    identity = (run.public.hand[target].rank, run.public.hand[target].suit)
+    if boss == "The Mark":
+        hidden = next(i for i, card in enumerate(run.public.hand) if card.face_down)
+        with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+            use_held_targeted_tarot_exact(run, 0, (hidden,))
+    else:
+        short = run.copy()
+        short.discard_pile.extend(short.public.hand[1:])
+        short.public.discard_pile.extend(short.public.hand[1:])
+        del short.public.hand[1:]
+        with pytest.raises(HeadlessTransitionError, match="card remaining for the tactical phase"):
+            use_held_targeted_tarot_exact(short, 0, (0,))
+        assert len(short.public.consumables) == 1
+
+    result = use_held_targeted_tarot_exact(run, 0, (target,))
+    assert result.removed_original_cards == (identity,)
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert result.public.hands_remaining == run.public.hands_remaining
+    next_index = next(i for i, card in enumerate(result.public.hand) if not card.face_down)
+    played = apply_supported_ordinary_play(result, (next_index,))
+    assert len(played.public.hand) == played.public.hand_size
+    if boss == "The Hook":
+        action = BalatroAction(PLAY_CARDS, cards=[result.public.hand[next_index]])
+        forced = apply_hook_press_play_discards(result, action)
+        assert [_card_signature(card) for card in played.public.discard_pile[:-1]] == [
+            _card_signature(card) for card in forced.public.discard_pile
+        ]
+        assert len(forced.public.discard_pile) == 2
+        assert played.rng_snapshot() == forced.rng_snapshot()
+    else:
+        assert all(card.face_down == (card.rank in {"J", "Q", "K"}) for card in played.public.hand)
+
+
 def _held_tarot_debuff_boss_run(boss, center):
     from games.balatro.env.blind_start import start_supported_plant, start_supported_static_suit_debuff_boss
     from games.balatro.env.episode_backend import pristine_red_white_reset

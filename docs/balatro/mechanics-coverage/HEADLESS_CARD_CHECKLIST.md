@@ -197,6 +197,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [ ] Start a suit Boss after a tracked ordinary Hanged Man removal. Deal only surviving physical cards and recompute the Boss debuffs from their suits.
   - [ ] Destroy a debuffed original while a suit Boss or The Pillar is active. Keep its identical copy and debuff, update the removal ledger and any retained Pillar entries, and play the copy.
   - [ ] Destroy a debuffed face card during The Plant. Preserve the identical copy and its debuff, then verify it contributes no card Chips on Play.
+  - [ ] Destroy a visible original during The Hook and The Mark. Preserve the former's forced discard sequence and the latter's hidden-card restrictions on the next Play. Reject destruction of the last available hand cards while the tactical owner has no empty-hand continuation.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
   - [x] Copy the right card onto the left in an open Arcana pack within the verified card-history and deck guards.
