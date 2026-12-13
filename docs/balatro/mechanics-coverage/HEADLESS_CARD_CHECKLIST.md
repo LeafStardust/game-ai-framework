@@ -117,7 +117,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 
 - **The Fool**. Last eligible Tarot or Planet, self-exclusion, consumption order, and space after use.
   - [x] Copy the last Tarot or Planet into a free held slot. Held and immediate Arcana use verified within capacity guards.
-  - [ ] Copy the last Tarot from full held inventory during Arcana, using the slot released by The Fool and keeping both pack picks.
+  - [x] Copy the last Tarot from full held inventory during Arcana, using the slot released by The Fool and keeping both pack picks. CI 49066976328 passed.
 - **The Magician**. One and two targets, replacement and retention, Lucky rolls after application, and held use.
   - [x] Apply Lucky to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
@@ -126,7 +126,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [ ] Remaining held variants and Boss contexts.
 - **The High Priestess**. Zero, one or two generated Planets, hidden-hand eligibility, and duplicate suppression.
   - [x] Generate up to two Planets. Held and immediate Arcana use verified within capacity guards.
-  - [ ] Use held High Priestess with one slot available after consumption during Arcana. Create one Planet and preserve all pack offers.
+  - [x] Use held High Priestess with one slot available after consumption during Arcana. Create one Planet and preserve all pack offers. CI 49066976328 passed.
 - **The Empress**. One and two targets, Mult replacement and scoring, and held use.
   - [x] Apply Mult to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
@@ -136,7 +136,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [ ] Remaining held variants and Boss contexts.
 - **The Emperor**. Available slots, use and offer suppression, generated Tarot order, and inventory restore.
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
-  - [ ] Use held Emperor while the seeded first draw is a visible Arcana offer. Resample that draw and leave the open pack unchanged.
+  - [x] Use held Emperor while the seeded first draw is a visible Arcana offer. Resample that draw and leave the open pack unchanged. CI 49066976328 passed.
 - **The Hierophant**. One and two targets, Bonus replacement and scoring, and held use.
   - [x] Apply Bonus to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
@@ -181,10 +181,10 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [ ] Remaining held contexts.
 - **The Hermit**. Balance at activation, cap at $20 gain, debt or zero balance, and held versus pack timing.
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
-  - [ ] Use a held Hermit in a paid Arcana pack. Remove it from inventory, cap the payout, and leave the pack offers, picks, hand and RNG intact through snapshot restore.
+  - [x] Use a held Hermit in a paid Arcana pack. Remove it from inventory, cap the payout, and leave the pack offers, picks, hand and RNG intact through snapshot restore. CI 49066731363 passed.
 - **The Wheel of Fortune**. No eligible Joker, chance and target streams, edited Jokers, odds modifiers, and sale price.
   - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
-  - [ ] Use held Wheel during Arcana with a seeded Foil outcome. Verify price and preserved pack picks.
+  - [x] Use held Wheel during Arcana with a seeded Foil outcome. Verify price and preserved pack picks. CI 49066976328 passed.
 - **Strength**. One and two targets, face transitions, Ace wrap, retained identity and held use.
   - [x] Raise one or two eligible cards by one rank in an open Arcana pack, including Ace to 2.
   - [x] Advance the rank of eligible held targets while preserving exact deck composition.
@@ -200,7 +200,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Temperance**. Current sell values, editions and accrued values, $50 cap, and no Jokers.
   - [x] Pay Joker sell value up to $50. Held and immediate Arcana use verified with exact sell values.
-  - [ ] Use held Temperance during Arcana. Pay exact current sell values and preserve the remaining pack picks. Reject use during a staged three-card choice.
+  - [x] Use held Temperance during Arcana. Pay exact current sell values and preserve the remaining pack picks. Reject use during a staged three-card choice. CI 49066731363 passed.
 - **The Devil**. Gold replacement, held end-round payout and interest order, and held use.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.
@@ -231,7 +231,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.
-  - [ ] Use held Judgement during Arcana. Acquire the seeded supported Joker without spending a pack pick.
+  - [x] Use held Judgement during Arcana. Acquire the seeded supported Joker without spending a pack pick. CI 49066976328 passed.
 - **The World**. One to three targets, Spades including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Spades through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
