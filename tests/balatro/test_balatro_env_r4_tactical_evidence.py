@@ -376,6 +376,73 @@ def test_env_r4_held_lovers_targets_only_visible_cards_in_facing_bosses(boss):
         assert all(card.face_down == (card.rank in {"J", "Q", "K"}) for card in played.public.hand)
 
 
+@pytest.mark.parametrize("boss,suit", [
+    ("The Goad", "Spades"), ("The Window", "Diamonds"),
+    ("The Head", "Hearts"), ("The Club", "Clubs"),
+])
+@pytest.mark.parametrize("center,enhancement,starts_debuffed,ends_debuffed,score", [
+    ("c_lovers", "Wild", False, True, 5),
+    ("c_tower", "Stone", True, False, 55),
+    ("c_heirophant", "Bonus", True, True, 5),
+])
+def test_env_r4_held_tarot_refreshes_only_its_targets_under_suit_bosses(
+    boss, suit, center, enhancement, starts_debuffed, ends_debuffed, score,
+):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.blind_start import start_supported_static_suit_debuff_boss
+    from games.balatro.env.consumable_use import (
+        expose_held_tarot_to_tactical_policy,
+        use_held_targeted_tarot_exact,
+    )
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.ante = 2
+    run.public.boss_name = boss
+    run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+    run.public.blind_score = 1600
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run = start_supported_static_suit_debuff_boss(run)
+    run = generate_forced_held_consumables(run, center)
+    target = next(
+        index for index, card in enumerate(run.public.hand)
+        if (card.suit == suit) is starts_debuffed
+    )
+    cards = run.require_playing_card_order()
+    physical_index = next(index for index, card in enumerate(cards) if card is run.public.hand[target])
+    debuffs = [card.debuffed for card in cards]
+    assert debuffs[physical_index] is starts_debuffed
+
+    drifted = run.copy()
+    drifted.public.hand[target].debuffed = not starts_debuffed
+    with pytest.raises(HeadlessTransitionError, match="incomplete or unowned card debuffs"):
+        use_held_targeted_tarot_exact(drifted, 0, (target,))
+    assert len(drifted.public.consumables) == 1
+    assert not drifted.consumable_usage_counts
+
+    projected = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, projected)
+    context = ConsumableContext(state=projected, cards=[projected.hand[target]])
+    assert projected.consumables[0].can_use(context)
+    projected.consumables[0].use(context)
+    assert projected.hand[target].debuffed is ends_debuffed
+    assert projected.hand[target].enhancement == enhancement
+
+    converted = use_held_targeted_tarot_exact(run, 0, (target,))
+    debuffs[physical_index] = ends_debuffed
+    assert [card.debuffed for card in converted.require_playing_card_order()] == debuffs
+    assert converted.public.hand[target].enhancement == enhancement
+    assert converted.consumable_usage_counts == {center: 1}
+    assert not converted.public.consumables
+    assert converted.rng_snapshot() == run.rng_snapshot()
+    played = apply_supported_ordinary_play(converted, (target,))
+    assert played.public.score == score
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine

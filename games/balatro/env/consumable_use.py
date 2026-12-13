@@ -9,6 +9,10 @@ from games.balatro.blinds.blind import BlindType
 from games.balatro.card import BalatroCard
 from games.balatro.consumable import Consumable, ConsumableContext, PlanetCard, TarotCard
 from games.balatro.env.actions import EnvAction
+from games.balatro.env.boss_debuffs import (
+    STATIC_SUIT_DEBUFF_BOSS_NAMES,
+    refresh_static_suit_boss_card_debuffs,
+)
 from games.balatro.env.boss_selection import REQUIREMENT_ONLY_BOSS_NAMES
 from games.balatro.env.card_removal import remove_retained_hand_cards
 from games.balatro.env.card_order import (
@@ -693,11 +697,11 @@ ARCANA_TARGETED_TAROTS = {
 }
 
 
-def _is_exact_tarot_target(card: BalatroCard) -> bool:
+def _is_exact_tarot_target(card: BalatroCard, *, allow_debuffed: bool = False) -> bool:
     return (
         (card.is_stone or card.enhancement in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS)
         and card.edition in EXACT_PLAYING_CARD_EDITIONS and card.seal in EXACT_PLAYING_CARD_SEALS
-        and card.permanent_bonus == 0 and not card.debuffed and not card.forced_selection
+        and card.permanent_bonus == 0 and (allow_debuffed or not card.debuffed) and not card.forced_selection
     )
 
 
@@ -811,11 +815,19 @@ _HELD_TWO_TARGET_TAROTS = frozenset({"c_death", "c_empress", "c_hanged_man", "c_
 _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
     "c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower",
 }
+_HELD_ENHANCEMENT_TAROTS = _HELD_TARGETED_TAROTS - _ARCANA_BASE_CONVERSION_TAROTS.keys() - {"c_hanged_man"}
 _HELD_TAROT_BOSSES = REQUIREMENT_ONLY_BOSS_NAMES | {
     "The Manacle", "The Needle", "The Water", "The Flint", "The Tooth", "The Psychic",
     "The Eye", "The Mouth", "The Arm", "The Hook", "The Mark",
     "The Fish", "The Wheel", "The House",
 }
+
+
+def _apply_held_tarot_card_effect(effect: TarotCard, context: ConsumableContext) -> ConsumableContext:
+    result = effect.use(context)
+    if context.state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES:
+        refresh_static_suit_boss_card_debuffs(context.state, context.cards)
+    return result
 
 
 def use_held_targeted_tarot_exact(
@@ -825,13 +837,15 @@ def use_held_targeted_tarot_exact(
     item = _require_held_consumable(run, index)
     state = run.public
     blind_type = getattr(state.blind, "type", None)
-    supported_boss = blind_type is BlindType.BOSS and state.boss_name in _HELD_TAROT_BOSSES
+    suit_boss = blind_type is BlindType.BOSS and state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES
+    supported_boss = suit_boss or (blind_type is BlindType.BOSS and state.boss_name in _HELD_TAROT_BOSSES)
     if (
         state.phase != "SELECTING_HAND" or state.deck_name != "RED" or state.stake_name != "WHITE"
         or (blind_type not in {BlindType.SMALL, BlindType.BIG} and not supported_boss)
         or getattr(state.blind, "disabled", False) or getattr(state.blind, "tag_key", None) is not None
         or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
         or item.card_type != "Tarot" or item.center_key not in _HELD_TARGETED_TAROTS
+        or (suit_boss and item.center_key not in _HELD_ENHANCEMENT_TAROTS)
         or type(run.generated_center_discovered(item.center_key)) is not bool
     ):
         raise HeadlessTransitionError("held targeted Tarot requires an exact consumable and supported active blind")
@@ -856,7 +870,7 @@ def use_held_targeted_tarot_exact(
         _require_visible_hand_target(run, target, "Held Tarot")
     cards = [state.hand[target] for target in target_indices]
     effect = ARCANA_TARGETED_TAROTS[item.center_key]()
-    if not all(_is_exact_tarot_target(card) for card in cards) or not effect.can_use(
+    if not all(_is_exact_tarot_target(card, allow_debuffed=suit_boss) for card in cards) or not effect.can_use(
         ConsumableContext(state=state, cards=cards)
     ):
         raise HeadlessTransitionError("Held Tarot target is not exact")
@@ -880,7 +894,7 @@ def use_held_targeted_tarot_exact(
     if destroys_cards:
         remove_retained_hand_cards(next_run, copied_targets)
     else:
-        effect.use(ConsumableContext(state=next_state, cards=copied_targets))
+        _apply_held_tarot_card_effect(effect, ConsumableContext(state=next_state, cards=copied_targets))
     if (converts_base or destroys_cards) and not has_bounded_base_copy_order(
         next_run.require_playing_card_order(), next_run.removed_original_cards,
     ):
@@ -912,7 +926,7 @@ class _ObservedHeldTarot(Consumable):
         return indices in self.target_groups and self.effect.can_use(context)
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
-        return self.effect.use(context)
+        return _apply_held_tarot_card_effect(self.effect, context)
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
         return [

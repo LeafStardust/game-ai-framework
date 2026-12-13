@@ -149,7 +149,11 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [ ] Play after converting a visible card during The Hook. Compare the forced discard order and RNG snapshot with a Play of the same card without conversion.
     - [ ] Convert a face-up card while The Mark has hidden face cards. Preserve the facing map and RNG. Reject a face-down target without consuming the Tarot or publishing it to the planner.
     - [ ] Use a visible target after The Fish, The Wheel, and The House reveal a mix of face-up and face-down cards. Compare the next redraw and RNG with a Play without conversion.
-    - [ ] Audit suit, face and history debuffs before allowing conversions that could change eligibility. Start with a matched and an unmatched card, and verify both their active and next-Play debuff states.
+    - [ ] Use Lovers on an unaffected card during each suit Boss. The new Wild card becomes debuffed, contributes no card Chips in Play, and leaves other debuffs unchanged.
+    - [ ] Use Tower on an affected card during each suit Boss. The new Stone loses the suit debuff, scores as Stone, and leaves other debuffs unchanged.
+    - [ ] Use Hierophant on an affected card during each suit Boss. Its Bonus enhancement leaves the suit debuff in place, so it adds no card Chips. Compare the planner projection with execution for each enhancement case.
+    - [ ] Audit rank and suit conversion, Death, and Hanged Man under suit Bosses. Check the retained deck and debuff state before Play.
+    - [ ] Audit face and history debuffs separately. Start with affected and unaffected cards, then verify active and next-Play debuff state after applying a Tarot.
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.

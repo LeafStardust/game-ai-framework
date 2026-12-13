@@ -29,6 +29,7 @@ from games.balatro.hand_rules import card_matches_suit, hand_rules_for_state
 from games.balatro.card import BalatroCard
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.jokers.pareidolia import PareidoliaJoker
+from games.balatro.state import BalatroState
 
 
 _STATIC_SUIT_BOSS_TO_SUIT = {
@@ -37,6 +38,7 @@ _STATIC_SUIT_BOSS_TO_SUIT = {
     "The Head": "Hearts",
     "The Club": "Clubs",
 }
+STATIC_SUIT_DEBUFF_BOSS_NAMES = frozenset(_STATIC_SUIT_BOSS_TO_SUIT)
 
 
 
@@ -93,17 +95,23 @@ def _pareidolia_active(run: HeadlessRunState) -> bool:
     return any(type(joker) is PareidoliaJoker for joker in run.public.jokers)
 
 
+def refresh_static_suit_boss_card_debuffs(
+    state: BalatroState, cards: list[BalatroCard],
+) -> None:
+    """Refresh the suit Boss debuff on the given owned cards in place."""
+    suit = _STATIC_SUIT_BOSS_TO_SUIT[state.boss_name]
+    rules = hand_rules_for_state(state)
+    for card in cards:
+        card.debuffed = card_matches_suit(card, suit, rules, bypass_debuff=True)
+
+
 def apply_static_suit_boss_debuff(run: HeadlessRunState) -> HeadlessRunState:
     """Apply exact pre-deal suit debuffs for Goad/Window/Head/Club."""
-    suit = _STATIC_SUIT_BOSS_TO_SUIT.get(run.public.boss_name)
-    if suit is None:
+    if run.public.boss_name not in STATIC_SUIT_DEBUFF_BOSS_NAMES:
         raise HeadlessTransitionError("boss has no audited static suit debuff")
     _require_exact_base_permanent_cards(run, label="static suit Boss debuff", allow_stone=True)
-
     next_run = run.copy()
-    rules = hand_rules_for_state(next_run.public)
-    for card in next_run.require_playing_card_order():
-        card.debuffed = card_matches_suit(card, suit, rules, bypass_debuff=True)
+    refresh_static_suit_boss_card_debuffs(next_run.public, next_run.require_playing_card_order())
     return next_run
 
 

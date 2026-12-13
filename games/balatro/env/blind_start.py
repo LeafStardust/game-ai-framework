@@ -10,6 +10,7 @@ from __future__ import annotations
 from games.balatro.blinds.blind import BlindType
 from games.balatro.env.amber_acorn import apply_amber_acorn_order_effect
 from games.balatro.env.boss_debuffs import (
+    STATIC_SUIT_DEBUFF_BOSS_NAMES,
     apply_pillar_history_debuff,
     apply_plant_face_debuff,
     apply_static_suit_boss_debuff,
@@ -44,7 +45,6 @@ _START_INERT_BOSS_NAMES = frozenset({
 })
 _MUTABLE_HAND_RULE_BOSS_NAMES = frozenset({"The Eye", "The Mouth"})
 _RESOURCE_MUTATING_BOSS_NAMES = frozenset({"The Water", "The Needle", "The Manacle"})
-_STATIC_SUIT_DEBUFF_BOSS_NAMES = frozenset({"The Goad", "The Window", "The Head", "The Club"})
 
 
 def _require_common_blind_start_boundary(run: HeadlessRunState, *, label: str) -> None:
@@ -231,7 +231,7 @@ def start_supported_resource_boss(run: HeadlessRunState) -> HeadlessRunState:
 def prepare_supported_static_suit_debuff_boss_start(run: HeadlessRunState) -> HeadlessRunState:
     """Own exact Goad/Window/Head/Club pre-deal card debuff ordering."""
     _require_boss_blind(run, label="static suit-debuff boss start")
-    if run.public.boss_name not in _STATIC_SUIT_DEBUFF_BOSS_NAMES:
+    if run.public.boss_name not in STATIC_SUIT_DEBUFF_BOSS_NAMES:
         raise HeadlessTransitionError(
             "boss is not in the audited static suit-debuff start set"
         )
