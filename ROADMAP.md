@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`137834af`.
+`ff65c4ed`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 137834af. GitHub Actions run 49067290935
-  logged 4,546 passed and 1,622 deselected.
+- Last verified implementation: ff65c4ed. GitHub Actions run 49112338752
+  logged 4,552 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -374,14 +374,16 @@ Strength, suit changes, and Death passed in The Pillar (49066215610).
 The Pillar's retained copy removal and subsequent Play passed CI
 (49066378295). Held economy Tarot in Arcana passed (49066731363), followed
 by Fool, Emperor, High Priestess, Judgement, and Wheel (49066976328).
-Single-card held Arcana passed CI (49067290935). The staged targeting
-and original-card Hanged Man work exposed outdated observation and legality
-assertions in CI. The updated regressions and suit-Boss deal follow-up
-are pushed at ff65c4ed and await CI. Action v9 has 1,416 slots and
-observation v17 has 3,462 features. Older PPO checkpoints require
-migration or retraining. Next, verify original-card Hanged Man removal
-during active suit Bosses and The Pillar. Original-card rank and suit
-conversions remain guarded.
+Single-card held Arcana passed CI (49067290935). Staged two- and
+three-card targeting, original Hanged Man removals in ordinary blinds and
+paid Arcana, and the following suit-Boss deal passed after correcting
+stale test expectations (49112338752). Action v9 has 1,416 slots and
+observation v17 has 3,462 features. Older PPO checkpoints require migration
+or retraining. Original removals in active Bosses, retained-copy changes,
+and tactical economy Tarot are pushed and await CI. Next, audit how the
+physical originals will be identified after a rank or suit change. Keep
+those original-card actions guarded until removal and dealing can prove
+the same creation identities.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
 CI (48992886957). This verifies discovery, blind progression, pack restore,

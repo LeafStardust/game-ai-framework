@@ -132,7 +132,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
   - [x] Expose two-card pack choices in the agent action mask and verify snapshot replay.
   - [x] Apply the held Tarot to eligible ordinary-hand targets through the tactical owner.
-  - [ ] Select two temporary-hand cards for held Empress in Arcana. Restore after the first highlight, apply both together, and keep the pack's picks.
+  - [x] Select two temporary-hand cards for held Empress in Arcana. Restore after the first highlight, apply both together, and keep the pack's picks. CI 49112338752 passed.
   - [ ] Remaining held variants and Boss contexts.
 - **The Emperor**. Available slots, use and offer suppression, generated Tarot order, and inventory restore.
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
@@ -189,13 +189,13 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **Strength**. One and two targets, face transitions, Ace wrap, retained identity and held use.
   - [x] Raise one or two eligible cards by one rank in an open Arcana pack, including Ace to 2.
   - [x] Advance the rank of eligible held targets while preserving exact deck composition.
-  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
+  - [ ] Change an original 10 to a Jack and an original Ace to a 2. Track both by their original creation positions, replay the snapshot, and verify face and Ante-history debuffs after the next deal.
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
   - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.
   - [x] Remove eligible held non-Glass copies and keep unselected physical cards.
-  - [ ] Audit a selected non-Glass original with an identical added copy in an ordinary blind. Record the original's identity, keep the copy, and verify Play, Discard, and the next exact deal.
-  - [ ] Destroy two originals in paid Arcana with an immediate pick and with a staged held Tarot. Preserve the removal ledger when the pack returns to the shop. Spend a pick only when using the offered Tarot.
-  - [ ] Start a suit Boss after a tracked ordinary Hanged Man removal. Deal only surviving physical cards and recompute the Boss debuffs from their suits.
+  - [x] Audit a selected non-Glass original with an identical added copy in an ordinary blind. Record the original's identity, keep the copy, and verify Play, Discard, and the next exact deal. CI 49112338752 passed.
+  - [x] Destroy two originals in paid Arcana with an immediate pick and with a staged held Tarot. Preserve the removal ledger when the pack returns to the shop. Spend a pick only when using the offered Tarot. CI 49112338752 passed.
+  - [x] Start a suit Boss after a tracked ordinary Hanged Man removal. Deal only surviving physical cards and recompute the Boss debuffs from their suits. CI 49112338752 passed.
   - [ ] Destroy a debuffed original while a suit Boss or The Pillar is active. Keep its identical copy and debuff, update the removal ledger and any retained Pillar entries, and play the copy.
   - [ ] Destroy a debuffed face card during The Plant. Preserve the identical copy and its debuff, then verify it contributes no card Chips on Play.
   - [ ] Destroy a visible original during The Hook and The Mark. Preserve the former's forced discard sequence and the latter's hidden-card restrictions on the next Play. Reject destruction of the last available hand cards while the tactical owner has no empty-hand continuation.
@@ -203,7 +203,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
   - [x] Copy the right card onto the left in an open Arcana pack within the verified card-history and deck guards.
   - [x] Copy the right card onto an eligible left copy in ordinary held use.
-  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
+  - [ ] Replace an original with a card whose current face matches a third original. Preserve both physical identities, and confirm removing the converted card records its own original identity.
 - **Temperance**. Current sell values, editions and accrued values, $50 cap, and no Jokers.
   - [x] Pay Joker sell value up to $50. Held and immediate Arcana use verified with exact sell values.
   - [x] Use held Temperance during Arcana. Pay exact current sell values and preserve the remaining pack picks. Reject use during a staged three-card choice. CI 49066731363 passed.
@@ -236,7 +236,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Convert up to three eligible held cards to Hearts within the deck guard.
   - [ ] Carry a Hearts-converted copy into The Head, The Plant and The Pillar. Preserve its original suit tiebreak, recompute each Boss debuff from the current card or its play history, and reject missing retained suit data.
   - [ ] Convert a surviving copy after Hanged Man removed its identical original. Preserve the original removal, verify the next deal, and reject a rank or suit change to another original.
-  - [ ] Start a three-card held Sun choice in Arcana only when an exact completion exists. Restore between both highlights, reject an unsupported original-card change, and consume the held card only after the third highlight.
+  - [ ] Convert originals with different suits in one action. Retain their creation order and original suit tiebreaks through snapshot restore, Play, Discard and the next deal.
+  - [x] Start a three-card held Sun choice in Arcana only when an exact completion exists. Restore between both highlights, reject an unsupported original-card change, and consume the held card only after the third highlight. CI 49112338752 passed.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.
