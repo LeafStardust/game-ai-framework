@@ -442,8 +442,8 @@ def test_env_r4_held_lovers_targets_only_visible_cards_in_facing_bosses(boss):
         assert all(card.face_down == (card.rank in {"J", "Q", "K"}) for card in played.public.hand)
 
 
-def _held_tarot_suit_boss_run(boss, center):
-    from games.balatro.env.blind_start import start_supported_static_suit_debuff_boss
+def _held_tarot_debuff_boss_run(boss, center):
+    from games.balatro.env.blind_start import start_supported_plant, start_supported_static_suit_debuff_boss
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 
@@ -454,7 +454,8 @@ def _held_tarot_suit_boss_run(boss, center):
     run.public.blind_score = 1600
     run.public.shop_inflation_observed = True
     run.public.shop_discount_percent_observed = True
-    return generate_forced_held_consumables(start_supported_static_suit_debuff_boss(run), center)
+    start = start_supported_plant if boss == "The Plant" else start_supported_static_suit_debuff_boss
+    return generate_forced_held_consumables(start(run), center)
 
 
 @pytest.mark.parametrize("boss,suit", [
@@ -477,7 +478,7 @@ def test_env_r4_held_tarot_refreshes_only_its_targets_under_suit_bosses(
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.public_observation import public_observation_state
 
-    run = _held_tarot_suit_boss_run(boss, center)
+    run = _held_tarot_debuff_boss_run(boss, center)
     target = next(
         index for index, card in enumerate(run.public.hand)
         if (card.suit == suit) is starts_debuffed
@@ -522,7 +523,7 @@ def test_env_r4_held_suit_conversion_refreshes_three_copies_under_suit_bosses(bo
     from games.balatro.env.dna_copy import append_playing_card_copy
     from games.balatro.env.play_transition import apply_supported_ordinary_play
 
-    run = _held_tarot_suit_boss_run(boss, center)
+    run = _held_tarot_debuff_boss_run(boss, center)
     origin = next(card for card in run.public.hand if card.suit != suit)
     origin_index = next(index for index, card in enumerate(run.public.hand) if card is origin)
     first_copy = len(run.public.hand)
@@ -547,7 +548,7 @@ def test_env_r4_held_strength_and_death_keep_exact_copy_debuffs_under_suit_boss(
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 
-    run = _held_tarot_suit_boss_run("The Goad", "c_strength")
+    run = _held_tarot_debuff_boss_run("The Goad", "c_strength")
     affected = next(card for card in run.public.hand if card.debuffed)
     unaffected = next(card for card in run.public.hand if not card.debuffed)
     left, right = len(run.public.hand), len(run.public.hand) + 1
@@ -569,7 +570,8 @@ def test_env_r4_held_strength_and_death_keep_exact_copy_debuffs_under_suit_boss(
 
 
 @pytest.mark.parametrize("destroy_original", [False, True])
-def test_env_r4_held_hanged_man_keeps_physical_survivor_under_suit_boss(destroy_original):
+@pytest.mark.parametrize("boss", ["The Goad", "The Plant"])
+def test_env_r4_held_hanged_man_keeps_debuffed_physical_survivor(boss, destroy_original):
     from games.balatro.consumable import ConsumableContext
     from games.balatro.env.consumable_use import (
         expose_held_tarot_to_tactical_policy,
@@ -579,7 +581,7 @@ def test_env_r4_held_hanged_man_keeps_physical_survivor_under_suit_boss(destroy_
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.public_observation import public_observation_state
 
-    run = _held_tarot_suit_boss_run("The Goad", "c_hanged_man")
+    run = _held_tarot_debuff_boss_run(boss, "c_hanged_man")
     survivor_index = next(index for index, card in enumerate(run.public.hand) if card.debuffed)
     destroyed_index = len(run.public.hand)
     append_playing_card_copy(run, run.public.hand[survivor_index])
