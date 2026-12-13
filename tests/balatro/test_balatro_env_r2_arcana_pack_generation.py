@@ -400,6 +400,62 @@ def test_paid_arcana_restores_staged_held_multi_target_selection(center, count):
         assert all(card.suit == "Clubs" for card in opened.require_playing_card_order()[-3:])
 
 
+@pytest.mark.parametrize("held", [False, True])
+def test_paid_arcana_tracks_original_hanged_man_removals_before_returning_to_shop(held):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.ppo_campaign import make_ppo_training_environment
+    from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    environment = make_ppo_training_environment(0)
+    environment.reset(seed="B2189F31")
+    environment.step(EnvAction.from_alias("SELECT_BLIND"))
+    shop = environment._backend.run
+    shop.public.money = 20
+    if held:
+        shop = generate_forced_held_consumables(shop, "c_hanged_man")
+        environment._backend._run = shop
+    pack = "p_arcana_mega_1"
+    shop.public.shop_boosters[0] = GeneratedShopBoosterItem(
+        pack, "Arcana", "Mega Arcana Pack", 8, 8, 5, 2, 1, shop.generated_center_discovered(pack),
+    )
+    environment.step(EnvAction.from_alias("OPEN_PACK", {"slot": 0}))
+    opened = environment._backend.run
+    expected_removed = tuple(sorted((card.rank, card.suit) for card in opened.public.hand[:2]))
+    if held:
+        environment.step(EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "begin_held_targets": 2}))
+        for target in (0, 1):
+            environment.step(EnvAction.from_alias("USE_CONSUMABLE", {"select_held_target": target}))
+    else:
+        if "c_hanged_man" not in opened.pack_choices:
+            opened.pack_choices[0] = "c_hanged_man"
+        option = opened.pack_choices.index("c_hanged_man")
+        environment.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {
+            "option_index": option, "target_index": 0, "second_target_index": 1,
+        }))
+
+    partial = environment._backend.run
+    assert partial.pack_choices_remaining == (2 if held else 1)
+    assert partial.removed_original_cards == expected_removed
+    assert len(partial.public.hand) == 6
+    assert partial.consumable_usage_counts == {"c_hanged_man": 1}
+    assert not partial.public.consumables
+    assert partial.rng_snapshot() == opened.rng_snapshot()
+    if held:
+        assert partial.pack_choices == opened.pack_choices
+    snapshot = environment.serialize()
+    environment.restore(snapshot)
+    environment.step(EnvAction.from_alias("SKIP_PACK"))
+    assert environment._backend.run.public.phase == "SHOP"
+    assert len(environment._backend.run.draw_pile) == 50
+    environment.step(EnvAction.from_alias("END_SHOP"))
+    dealt = start_supported_nonboss_blind(environment._backend.run)
+    assert dealt.removed_original_cards == expected_removed
+    assert len(dealt.require_playing_card_order()) == 50
+    assert len(dealt.public.hand) == 8
+
+
 @pytest.mark.parametrize("variant", [1, 2])
 def test_charm_pack_requires_explicit_variant_and_opens_free_mega_arcana(variant):
     from games.balatro.env.actions import EnvAction

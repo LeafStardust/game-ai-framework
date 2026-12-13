@@ -806,7 +806,9 @@ def use_arcana_targeted_exact(
         _retain_tarot_base_order(next_run)
     copied_targets = [state.hand[index] for index in indices]
     if key == "c_hanged_man":
-        remove_retained_hand_cards(next_run, copied_targets)
+        remove_retained_hand_cards(
+            next_run, copied_targets, track_original_removals=run.pack_return_phase == "SHOP",
+        )
     else:
         effect.use(ConsumableContext(state=state, cards=copied_targets))
     _record_tarot_use(next_run, key)
