@@ -939,7 +939,8 @@ def use_held_targeted_tarot_exact(
         run.require_playing_card_order(), run.removed_original_cards,
     ):
         raise HeadlessTransitionError("Held Tarot deck change requires exact base and copy order")
-    if destroys_cards:
+    track_original_removals = destroys_cards and not supported_boss
+    if destroys_cards and not track_original_removals:
         base_count = BASE_DECK_CARD_COUNT - len(run.removed_original_cards)
         copy_ids = {id(card) for card in run.require_playing_card_order()[base_count:]}
         if any(id(card) not in copy_ids for card in cards):
@@ -952,7 +953,7 @@ def use_held_targeted_tarot_exact(
         _retain_tarot_base_order(next_run)
     copied_targets = [next_state.hand[target] for target in target_indices]
     if destroys_cards:
-        remove_retained_hand_cards(next_run, copied_targets)
+        remove_retained_hand_cards(next_run, copied_targets, track_original_removals=track_original_removals)
     else:
         _apply_held_tarot_card_effect(
             effect, ConsumableContext(state=next_state, cards=copied_targets), run=next_run,

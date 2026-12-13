@@ -91,7 +91,9 @@ def _remove_played_card(run: HeadlessRunState, source: BalatroCard, position: in
     run.played_pile[:] = [card for card in run.played_pile if card is not source]
 
 
-def remove_retained_hand_cards(run: HeadlessRunState, cards: list[BalatroCard]) -> None:
+def remove_retained_hand_cards(
+    run: HeadlessRunState, cards: list[BalatroCard], *, track_original_removals: bool = False,
+) -> None:
     """Remove selected hand identities from an isolated pack or tactical run."""
     state = run.public
     if state.phase == "SELECTING_HAND":
@@ -105,6 +107,8 @@ def remove_retained_hand_cards(run: HeadlessRunState, cards: list[BalatroCard]) 
     ):
         raise HeadlessTransitionError("destruction requires distinct authoritative hand cards and an owned deck")
     order = run.require_playing_card_order()
+    if track_original_removals and not has_bounded_base_copy_order(order, run.removed_original_cards):
+        raise HeadlessTransitionError("tracked hand destruction requires exact retained deck order")
     snapshot = run.pillar_debuff_snapshot
     if snapshot is not None:
         require_pillar_history_debuff_state(run)
@@ -114,13 +118,17 @@ def remove_retained_hand_cards(run: HeadlessRunState, cards: list[BalatroCard]) 
             tuple(debuffed for debuffed, stays in zip(predeal, keep[:len(predeal)], strict=True) if stays),
             tuple(debuffed for debuffed, stays in zip(created, keep[len(predeal):], strict=True) if stays),
         )
-    removed_original = any(
-        id(card) in removed for card in order[:BASE_DECK_CARD_COUNT - len(run.removed_original_cards)]
+    removed_originals = tuple(
+        (card.rank, card.suit)
+        for card in order[:BASE_DECK_CARD_COUNT - len(run.removed_original_cards)]
+        if id(card) in removed
     )
     retain_original_suit_nominals(order, run.removed_original_cards)
     survivors = [card for card in order if id(card) not in removed]
     run.playing_card_order[:] = survivors
     state.owned_deck[:] = [card for card in state.owned_deck if id(card) not in removed]
     state.hand[:] = [card for card in state.hand if id(card) not in removed]
-    if removed_original:
+    if track_original_removals:
+        run.removed_original_cards = tuple(sorted((*run.removed_original_cards, *removed_originals)))
+    elif removed_originals:
         run.removed_original_cards = ()

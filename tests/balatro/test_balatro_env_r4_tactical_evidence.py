@@ -219,8 +219,8 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
     glass = append_playing_card_copy(run, source)
     survivor = append_playing_card_copy(run, source)
     survivor.seal = "Purple"
-    with pytest.raises(HeadlessTransitionError, match="supported next-play deck composition"):
-        use_held_targeted_tarot_exact(run, 0, (0, first))
+    with pytest.raises(HeadlessTransitionError, match="distinct targets"):
+        use_held_targeted_tarot_exact(run, 0, (first, first))
     glass.enhancement = "Glass"
     with pytest.raises(HeadlessTransitionError, match="destruction callbacks are not owned"):
         use_held_targeted_tarot_exact(run, 0, (first, first + 1))
@@ -235,6 +235,58 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
     assert (order[-1].rank, order[-1].suit, order[-1].seal) == (survivor.rank, survivor.suit, "Purple")
     assert result.consumable_usage_counts == {"c_hanged_man": 1} and not result.public.consumables
     assert result.rng_snapshot() == run.rng_snapshot()
+
+
+def test_env_r4_held_hanged_man_tracks_removed_original_through_the_next_deal():
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = pristine_red_white_reset(0)
+    run.public.blind = Blind(BlindType.SMALL, 1, reward=3)
+    run.public.blind_score = 1
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run = start_supported_nonboss_blind(run)
+    run = generate_forced_held_consumables(run, "c_hanged_man")
+    original = run.public.hand[0]
+    identity = (original.rank, original.suit)
+    append_playing_card_copy(run, original)
+    expected_order = [
+        (card.rank, card.suit) for card in run.require_playing_card_order() if card is not original
+    ]
+
+    result = use_held_targeted_tarot_exact(run, 0, (0,))
+    assert result.removed_original_cards == (identity,)
+    order = result.require_playing_card_order()
+    assert [(card.rank, card.suit) for card in order] == expected_order
+    assert result.public.hand[-1] is order[-1]
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert run.removed_original_cards == ()
+    assert not result.public.consumables
+    result = restore_headless_run_state(serialize_headless_run_state(result))
+
+    after_discard = apply_supported_tactical_discard(result, (0,))
+    copy_index = next(
+        index for index, card in enumerate(after_discard.public.hand) if (card.rank, card.suit) == identity
+    )
+    played = apply_supported_ordinary_play(after_discard, (copy_index,))
+    assert played.public.phase == "ROUND_EVAL"
+    assert played.public.score >= 1
+    shop = cash_out_baseline_ordinary_blind(played)
+    shop.public.phase = "BLIND_SELECT"
+    shop.public.shop_active = False
+    shop.public.blind = Blind(BlindType.BIG, 450, reward=4)
+    next_blind = start_supported_nonboss_blind(shop)
+    assert next_blind.removed_original_cards == (identity,)
+    assert [(card.rank, card.suit) for card in next_blind.require_playing_card_order()] == expected_order
+    assert len(next_blind.public.hand) == 8
 
 
 @pytest.mark.parametrize(("boss", "ante", "requirement", "resource"), [
