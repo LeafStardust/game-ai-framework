@@ -259,14 +259,15 @@ def test_env_r4_held_hanged_man_tracks_removed_original_through_the_next_deal(ne
     run.public.shop_discount_percent_observed = True
     run = start_supported_nonboss_blind(run)
     run = generate_forced_held_consumables(run, "c_hanged_man")
-    original = run.public.hand[0]
+    destroyed = next(i for i, card in enumerate(run.public.hand) if card.suit != "Hearts")
+    original = run.public.hand[destroyed]
     identity = (original.rank, original.suit)
     append_playing_card_copy(run, original)
     expected_order = [
         (card.rank, card.suit) for card in run.require_playing_card_order() if card is not original
     ]
 
-    result = use_held_targeted_tarot_exact(run, 0, (0,))
+    result = use_held_targeted_tarot_exact(run, 0, (destroyed,))
     assert result.removed_original_cards == (identity,)
     order = result.require_playing_card_order()
     assert [(card.rank, card.suit) for card in order] == expected_order
@@ -275,10 +276,20 @@ def test_env_r4_held_hanged_man_tracks_removed_original_through_the_next_deal(ne
     assert run.removed_original_cards == ()
     assert not result.public.consumables
     result = restore_headless_run_state(serialize_headless_run_state(result))
+    result = generate_forced_held_consumables(result, "c_sun")
+    original_target = next(
+        i for i, card in enumerate(result.public.hand[:-1]) if card.suit != "Hearts"
+    )
+    with pytest.raises(HeadlessTransitionError, match="invalid retained removed base"):
+        use_held_targeted_tarot_exact(result, 0, (original_target,))
+    result = use_held_targeted_tarot_exact(result, 0, (len(result.public.hand) - 1,))
+    expected_order[-1] = (identity[0], "Hearts")
+    assert result.removed_original_cards == (identity,)
 
     after_discard = apply_supported_tactical_discard(result, (0,))
+    retained_copy = after_discard.require_playing_card_order()[-1]
     copy_index = next(
-        index for index, card in enumerate(after_discard.public.hand) if (card.rank, card.suit) == identity
+        index for index, card in enumerate(after_discard.public.hand) if card is retained_copy
     )
     played = apply_supported_ordinary_play(after_discard, (copy_index,))
     assert played.public.phase == "ROUND_EVAL"

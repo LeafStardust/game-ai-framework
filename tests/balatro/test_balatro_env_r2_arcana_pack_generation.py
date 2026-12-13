@@ -444,6 +444,18 @@ def test_paid_arcana_tracks_original_hanged_man_removals_before_returning_to_sho
     assert partial.rng_snapshot() == opened.rng_snapshot()
     if held:
         assert partial.pack_choices == opened.pack_choices
+    partial = generate_forced_held_consumables(partial, "c_sun")
+    environment._backend._run = partial
+    same_suit = next(i for i, card in enumerate(partial.public.hand) if card.suit == "Hearts")
+    changed_suit = next(i for i, card in enumerate(partial.public.hand) if card.suit != "Hearts")
+    assert EnvAction.from_alias(
+        "USE_CONSUMABLE", {"consumable_index": 0, "target_index": changed_suit},
+    ) not in environment.legal_actions()
+    environment.step(EnvAction.from_alias(
+        "USE_CONSUMABLE", {"consumable_index": 0, "target_index": same_suit},
+    ))
+    assert environment._backend.run.removed_original_cards == expected_removed
+    assert environment._backend.run.pack_choices_remaining == partial.pack_choices_remaining
     snapshot = environment.serialize()
     environment.restore(snapshot)
     environment.step(EnvAction.from_alias("SKIP_PACK"))

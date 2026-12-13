@@ -233,6 +233,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Select three cards through the public action mask and restore between highlights.
   - [x] Convert up to three eligible held cards to Hearts within the deck guard.
   - [ ] Carry a Hearts-converted copy into The Head, The Plant and The Pillar. Preserve its original suit tiebreak, recompute each Boss debuff from the current card or its play history, and reject missing retained suit data.
+  - [ ] Convert a surviving copy after Hanged Man removed its identical original. Preserve the original removal, verify the next deal, and reject a rank or suit change to another original.
   - [ ] Start a three-card held Sun choice in Arcana only when an exact completion exists. Restore between both highlights, reject an unsupported original-card change, and consume the held card only after the third highlight.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.

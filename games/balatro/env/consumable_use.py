@@ -743,11 +743,6 @@ def _require_tarot_base_conversion(
         raise HeadlessTransitionError("Death requires authoritative unplayed target history")
 
 
-def _retain_tarot_base_order(run: HeadlessRunState) -> None:
-    retain_original_suit_nominals(run.require_playing_card_order(), run.removed_original_cards)
-    run.removed_original_cards = ()
-
-
 def _require_hanged_man_targets(
     run: HeadlessRunState, cards: list[BalatroCard], *, allow_active_pillar: bool = False,
 ) -> None:
@@ -802,7 +797,7 @@ def use_arcana_targeted_exact(
     next_run = run.copy()
     state = next_run.public
     if key in _ARCANA_BASE_CONVERSION_TAROTS:
-        _retain_tarot_base_order(next_run)
+        retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
     copied_targets = [state.hand[index] for index in indices]
     if key == "c_hanged_man":
         remove_retained_hand_cards(
@@ -810,6 +805,8 @@ def use_arcana_targeted_exact(
         )
     else:
         effect.use(ConsumableContext(state=state, cards=copied_targets))
+    if key in _ARCANA_BASE_CONVERSION_TAROTS and next_run.removed_original_cards:
+        next_run.require_playing_card_order()
     _record_tarot_use(next_run, key)
     return next_run
 
@@ -946,7 +943,7 @@ def use_held_targeted_tarot_exact(
     next_state = next_run.public
     consumed = next_state.consumables.pop(index)
     if converts_base:
-        _retain_tarot_base_order(next_run)
+        retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
     copied_targets = [next_state.hand[target] for target in target_indices]
     if destroys_cards:
         remove_retained_hand_cards(next_run, copied_targets, track_original_removals=True)
