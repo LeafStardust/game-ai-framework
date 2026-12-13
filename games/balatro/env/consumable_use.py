@@ -137,6 +137,7 @@ def _require_held_consumable(
         supported_keys = ARCANA_TARGETED_TAROTS if targeted_arcana else _SUPPORTED_TAROTS
         if (
             run.arcana_target_selection is not None
+            or (run.held_arcana_target_selection is not None and not targeted_arcana)
             or type(item) is not GeneratedShopConsumableItem
             or item.card_type != "Tarot"
             or item.center_key not in supported_keys
@@ -835,14 +836,19 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
 
 
 def use_held_arcana_targeted_tarot_exact(
-    run: HeadlessRunState, index: int, target_index: int,
+    run: HeadlessRunState, index: int, target_index: int, *,
+    second_target_index: int | None = None, third_target_index: int | None = None,
 ) -> HeadlessRunState:
     """Apply an exact held Tarot to the temporary Arcana hand."""
     if run.public.phase != "TAROT_PACK":
         raise HeadlessTransitionError("held targeted Arcana use requires an open Arcana pack")
     item = _require_held_consumable(run, index, targeted_arcana=True)
-    next_run = use_arcana_targeted_exact(run, item.center_key, target_index)
+    next_run = use_arcana_targeted_exact(
+        run, item.center_key, target_index,
+        second_target_index=second_target_index, third_target_index=third_target_index,
+    )
     consumed = next_run.public.consumables.pop(index)
+    next_run.held_arcana_target_selection = None
     return _restore_consumed_center(next_run, consumed)
 
 

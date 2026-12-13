@@ -107,8 +107,8 @@ def test_env_ppo_batch_assembles_exact_stream_slices_and_restores_carryover():
     assert assembler.next_episode_indices == tuple(range(8, 16))
     batch = assembler.assemble()
 
-    assert batch.observations.shape == (2048, 3458)
-    assert batch.action_masks.shape == (2048, 1388)
+    assert batch.observations.shape == (2048, 3462)
+    assert batch.action_masks.shape == (2048, 1416)
     assert batch.action_indices.shape == (2048,)
     assert batch.episode_indices.tolist() == [
         stream for stream in range(8) for _ in range(256)

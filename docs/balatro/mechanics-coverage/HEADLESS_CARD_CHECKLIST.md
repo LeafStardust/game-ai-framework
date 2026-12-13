@@ -132,6 +132,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
   - [x] Expose two-card pack choices in the agent action mask and verify snapshot replay.
   - [x] Apply the held Tarot to eligible ordinary-hand targets through the tactical owner.
+  - [ ] Select two temporary-hand cards for held Empress in Arcana. Restore after the first highlight, apply both together, and keep the pack's picks.
   - [ ] Remaining held variants and Boss contexts.
 - **The Emperor**. Available slots, use and offer suppression, generated Tarot order, and inventory restore.
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
@@ -225,6 +226,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
   - [x] Convert up to three eligible held cards to Hearts within the deck guard.
+  - [ ] Start a three-card held Sun choice in Arcana only when an exact completion exists. Restore between both highlights, reject an unsupported original-card change, and consume the held card only after the third highlight.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.

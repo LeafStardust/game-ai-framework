@@ -42,6 +42,7 @@ class EnvStateFrame:
     pending_investment_tags: int = 0
     offered_tag_payout: int | None = None
     arcana_target_selection: tuple[int, ...] | None = None
+    held_arcana_target_selection: tuple[int, ...] | None = None
 
     def __post_init__(self) -> None:
         if type(self.pack_choices_remaining) is not int or not (

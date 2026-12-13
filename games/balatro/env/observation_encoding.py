@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v16"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v17"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
 _NORMAL_SPECTRAL_CHOICES = 2
@@ -201,6 +201,10 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(_slot_names("pack.planets", _MEGA_CONSUMABLE_CHOICES, ("center",)))
     names.extend(_slot_names("pack.arcana", _MEGA_CONSUMABLE_CHOICES, ("center",)))
     names.extend(("pack.arcana_selection.option", "pack.arcana_selection.first", "pack.arcana_selection.second"))
+    names.extend((
+        "pack.held_arcana_selection.slot", "pack.held_arcana_selection.count",
+        "pack.held_arcana_selection.first", "pack.held_arcana_selection.second",
+    ))
     return tuple(names)
 
 
@@ -604,6 +608,24 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
             raise PublicObservationEncodingError("Arcana target selection is not a visible ordered subset")
         values.extend(float(index + 1) for index in selection)
         values.extend((0.0,) * (3 - len(selection)))
+    held = frame.held_arcana_target_selection
+    if held is None:
+        values.extend((0.0, 0.0, 0.0, 0.0))
+    else:
+        if (
+            selection is not None or state.phase != "TAROT_PACK"
+            or type(held) is not tuple or not 2 <= len(held) <= 4
+            or any(type(value) is not int or value < 0 for value in held)
+            or held[0] >= len(state.consumables) or held[1] not in {2, 3}
+            or len(held) - 2 >= held[1]
+            or any(index >= len(state.hand) for index in held[2:])
+            or tuple(sorted(set(held[2:]))) != held[2:]
+        ):
+            raise PublicObservationEncodingError("held Arcana target selection is not a visible ordered subset")
+        index, count, *selected = held
+        values.extend((float(index + 1), float(count)))
+        values.extend(float(target + 1) for target in selected)
+        values.extend((0.0,) * (2 - len(selected)))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

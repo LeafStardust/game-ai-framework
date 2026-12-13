@@ -319,6 +319,87 @@ def test_paid_arcana_exposes_exact_single_targets_for_held_tarot():
     assert environment.serialize() == replay.serialize()
 
 
+@pytest.mark.parametrize("center,count", [("c_empress", 2), ("c_sun", 3)])
+def test_paid_arcana_restores_staged_held_multi_target_selection(center, count):
+    from copy import deepcopy
+    from dataclasses import replace
+
+    from games.balatro.env.action_encoding import action_index, legal_action_mask
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.ppo_campaign import make_ppo_training_environment
+    from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    environment = make_ppo_training_environment(0)
+    environment.reset(seed="B2189F31")
+    environment.step(EnvAction.from_alias("SELECT_BLIND"))
+    shop = generate_forced_held_consumables(environment._backend.run, center)
+    environment._backend._run = shop
+    pack = "p_arcana_normal_1"
+    shop.public.shop_boosters[0] = GeneratedShopBoosterItem(
+        pack, "Arcana", "Arcana Pack", 4, 4, 3, 1, 1, shop.generated_center_discovered(pack),
+    )
+    if center == "c_sun":
+        sources = [card for card in shop.require_playing_card_order() if card.suit == "Clubs"][:3]
+        for source in sources:
+            copied = replace(source)
+            if shop.playing_card_order is not shop.public.owned_deck:
+                shop.playing_card_order.append(copied)
+            shop.public.owned_deck.append(copied)
+            shop.public.deck.append(copied)
+            shop.draw_pile.append(copied)
+    environment.step(EnvAction.from_alias("OPEN_PACK", {"slot": 0}))
+    opened = environment._backend.run
+    if center == "c_sun":
+        copies = {id(card) for card in opened.require_playing_card_order()[-3:]}
+        targets = tuple(index for index, card in enumerate(opened.public.hand) if id(card) in copies)
+        assert len(targets) == 3
+        assert all(opened.public.hand[index].suit == "Clubs" for index in targets)
+    else:
+        targets = (0, 1)
+    begin = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "begin_held_targets": count})
+    assert legal_action_mask(environment.legal_actions()).values[action_index(begin)]
+    environment.step(begin)
+
+    for step, target in enumerate(targets):
+        snapshot = environment.serialize()
+        if step == 0:
+            tampered = deepcopy(snapshot)
+            tampered["run"]["private"]["held_arcana_target_selection"] = {"$tuple": [2, count]}
+            with pytest.raises(HeadlessTransitionError, match="held Arcana target selection has no exact completion"):
+                make_ppo_training_environment(0).restore(tampered)
+        replay = make_ppo_training_environment(0)
+        replay.restore(snapshot)
+        staged = replay._backend.run
+        assert staged.held_arcana_target_selection == (0, count, *targets[:step])
+        assert staged.pack_choices == opened.pack_choices and staged.pack_choices_remaining == 1
+        assert staged.public.consumables == opened.public.consumables
+        assert not staged.consumable_usage_counts
+        assert staged.rng_snapshot() == opened.rng_snapshot()
+        assert replay.frame.encoded_observation().values[-4:] == (
+            (1.0, float(count))
+            + tuple(float(index + 1) for index in targets[:step])
+            + (0.0,) * (2 - step)
+        )
+        assert all("select_held_target" in action.payload() for action in replay.legal_actions())
+        highlight = EnvAction.from_alias("USE_CONSUMABLE", {"select_held_target": target})
+        assert legal_action_mask(replay.legal_actions()).values[action_index(highlight)]
+        environment.step(highlight)
+        replay.step(highlight)
+        assert environment.serialize() == replay.serialize()
+
+    result = environment._backend.run
+    assert result.held_arcana_target_selection is None and not result.public.consumables
+    assert result.pack_choices == opened.pack_choices and result.pack_choices_remaining == 1
+    assert result.consumable_usage_counts == {center: 1}
+    assert result.rng_snapshot() == opened.rng_snapshot()
+    if center == "c_empress":
+        assert [result.public.hand[index].enhancement for index in targets] == ["Mult"] * 2
+    else:
+        assert [result.public.hand[index].suit for index in targets] == ["Hearts"] * 3
+        assert all(card.suit == "Clubs" for card in opened.require_playing_card_order()[-3:])
+
+
 @pytest.mark.parametrize("variant", [1, 2])
 def test_charm_pack_requires_explicit_variant_and_opens_free_mega_arcana(variant):
     from games.balatro.env.actions import EnvAction
@@ -448,6 +529,8 @@ def test_arcana_picks_apply_hermit_and_temperance_without_held_inventory_changes
             EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": index})
             for index in range(len(run.public.hand))
         ),
+        EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "begin_held_targets": 2}),
+        EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "begin_held_targets": 3}),
     )
 
     partial = engine.step(run, pick)
@@ -931,7 +1014,7 @@ def test_arcana_suit_tarot_can_select_multiple_cards_including_one_already_match
                 staged.public, pack_choices=tuple(staged.pack_choices), pack_choices_remaining=1,
                 arcana_target_selection=staged.arcana_target_selection,
             )
-            assert frame.encoded_observation().values[-3:] == (
+            assert frame.encoded_observation().values[3455:3458] == (
                 (1.0,) + tuple(float(index + 1) for index in indices[:i]) + (0.0,) * (2 - i)
             )
             actions = engine.legal_actions(staged)

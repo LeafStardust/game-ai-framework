@@ -441,6 +441,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     private = {name: _plain_value(getattr(run, name)) for name in _PRIVATE_SCALARS}
     if run.arcana_target_selection is not None:
         private["arcana_target_selection"] = _plain_value(run.arcana_target_selection)
+    if run.held_arcana_target_selection is not None:
+        private["held_arcana_target_selection"] = _plain_value(run.held_arcana_target_selection)
     if run.public.jokers:
         joker_indices = {id(joker): index for index, joker in enumerate(run.public.jokers)}
         private["joker_order"] = {
@@ -585,7 +587,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     optional_fields = {
         "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
-        "pack_choices", "joker_order", "arcana_target_selection",
+        "pack_choices", "joker_order", "arcana_target_selection", "held_arcana_target_selection",
         "hands_played", "unused_discards", "d6_reroll_count",
     }
     if not isinstance(private, Mapping) or set(private) - optional_fields != set(_PRIVATE_SCALARS):

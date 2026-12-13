@@ -20,7 +20,7 @@ from games.balatro.env.observation_encoding import (
 from games.balatro.env_contract import training_action_contracts
 
 
-PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v8"
+PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v9"
 MAX_PACK_CHOICES = 5
 MAX_TARGETED_PACK_CHOICES = MAX_PACK_CHOICES
 _LEGACY_PACK_CHOICES = 4
@@ -107,6 +107,12 @@ def _build_slots() -> tuple[ActionSlot, ...]:
         for target in range(MAX_HAND_CARDS):
             parameters = (("consumable_index", index), ("target_index", target))
             slots.append(ActionSlot(len(slots), "USE_CONSUMABLE", consumable_id, parameters))
+    for index in range(MAX_CONSUMABLES):
+        for count in (2, 3):
+            parameters = (("consumable_index", index), ("begin_held_targets", count))
+            slots.append(ActionSlot(len(slots), "USE_CONSUMABLE", consumable_id, parameters))
+    for target in range(MAX_HAND_CARDS):
+        slots.append(ActionSlot(len(slots), "USE_CONSUMABLE", consumable_id, (("select_held_target", target),)))
     return tuple(slots)
 
 

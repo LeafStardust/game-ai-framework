@@ -269,6 +269,7 @@ class PPOHeadlessBackend:
             pack_choices=tuple(run.pack_choices),
             pack_choices_remaining=run.pack_choices_remaining,
             arcana_target_selection=run.arcana_target_selection,
+            held_arcana_target_selection=run.held_arcana_target_selection,
         )
 
     def reset(self, seed: str | int) -> EnvStateFrame:
