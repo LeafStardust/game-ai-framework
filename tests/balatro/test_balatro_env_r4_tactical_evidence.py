@@ -237,8 +237,12 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
     assert result.rng_snapshot() == run.rng_snapshot()
 
 
-def test_env_r4_held_hanged_man_tracks_removed_original_through_the_next_deal():
-    from games.balatro.env.blind_start import start_supported_nonboss_blind
+@pytest.mark.parametrize("next_boss", [None, "The Goad"])
+def test_env_r4_held_hanged_man_tracks_removed_original_through_the_next_deal(next_boss):
+    from games.balatro.env.blind_start import (
+        start_supported_nonboss_blind,
+        start_supported_static_suit_debuff_boss,
+    )
     from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
     from games.balatro.env.dna_copy import append_playing_card_copy
     from games.balatro.env.episode_backend import pristine_red_white_reset
@@ -282,8 +286,18 @@ def test_env_r4_held_hanged_man_tracks_removed_original_through_the_next_deal():
     shop = cash_out_baseline_ordinary_blind(played)
     shop.public.phase = "BLIND_SELECT"
     shop.public.shop_active = False
-    shop.public.blind = Blind(BlindType.BIG, 450, reward=4)
-    next_blind = start_supported_nonboss_blind(shop)
+    if next_boss is None:
+        shop.public.blind = Blind(BlindType.BIG, 450, reward=4)
+        next_blind = start_supported_nonboss_blind(shop)
+    else:
+        shop.public.ante = 2
+        shop.public.boss_name = next_boss
+        shop.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+        next_blind = start_supported_static_suit_debuff_boss(shop)
+        assert all(
+            card.debuffed == (card.suit == "Spades")
+            for card in next_blind.require_playing_card_order()
+        )
     assert next_blind.removed_original_cards == (identity,)
     assert [(card.rank, card.suit) for card in next_blind.require_playing_card_order()] == expected_order
     assert len(next_blind.public.hand) == 8

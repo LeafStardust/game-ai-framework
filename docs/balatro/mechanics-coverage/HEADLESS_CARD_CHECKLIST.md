@@ -194,6 +194,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Remove eligible held non-Glass copies and keep unselected physical cards.
   - [ ] Audit a selected non-Glass original with an identical added copy in an ordinary blind. Record the original's identity, keep the copy, and verify Play, Discard, and the next exact deal.
   - [ ] Destroy two originals in paid Arcana with an immediate pick and with a staged held Tarot. Preserve the removal ledger when the pack returns to the shop. Spend a pick only when using the offered Tarot.
+  - [ ] Start a suit Boss after a tracked ordinary Hanged Man removal. Deal only surviving physical cards and recompute the Boss debuffs from their suits.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
   - [x] Copy the right card onto the left in an open Arcana pack within the verified card-history and deck guards.

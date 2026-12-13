@@ -9,7 +9,7 @@ from games.balatro.env.card_order import (
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
 )
-from games.balatro.env.deal import retain_original_suit_nominals
+from games.balatro.env.deal import _can_infer_base_original_suit_nominals, retain_original_suit_nominals
 from games.balatro.env.round_zones import require_exact_selecting_hand_zones, require_retained_spectral_pack_zones
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
@@ -123,7 +123,10 @@ def remove_retained_hand_cards(
         for card in order[:BASE_DECK_CARD_COUNT - len(run.removed_original_cards)]
         if id(card) in removed
     )
-    retain_original_suit_nominals(order, run.removed_original_cards)
+    if not track_original_removals or not _can_infer_base_original_suit_nominals(
+        order, removed_original_cards=run.removed_original_cards,
+    ):
+        retain_original_suit_nominals(order, run.removed_original_cards)
     survivors = [card for card in order if id(card) not in removed]
     run.playing_card_order[:] = survivors
     state.owned_deck[:] = [card for card in state.owned_deck if id(card) not in removed]
