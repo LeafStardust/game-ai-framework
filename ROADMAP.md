@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`a86fa7b1`.
+`41ce2571`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: a86fa7b1. GitHub Actions run 49066215610
-  logged 4,537 passed and 1,622 deselected.
+- Last verified implementation: 41ce2571. GitHub Actions run 49066378295
+  logged 4,538 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -371,11 +371,14 @@ Tarot enhancement replacement now clears the affected card's prior Ante
 history, including active Pillar debuff authority (CI 49065887686). The
 Plant's face-debuff changes passed (49065996231), and bounded held
 Strength, suit changes, and Death passed in The Pillar (49066215610).
-Hanged Man's snapshot removal (41ce2571) and held Tarot in open Arcana
-(4be1b914, 7ca30838, 137834af) are pushed with focused tests and await CI.
-The one-card held Arcana action appends 66 slots in action v8. Next, add
-staged two- and three-card held Arcana targets with exact completion,
-retained inventory identity, and snapshot replay.
+The Pillar's retained copy removal and subsequent Play passed CI
+(49066378295). Held Tarot in open Arcana (4be1b914, 7ca30838, 137834af,
+86f88607) is pushed with focused tests and awaits CI. Action v9 has 1,416
+slots. Observation v17 has 3,462 features. They append to the prior schemas
+for immediate single-target and staged multi-target held uses. Older PPO
+checkpoints require migration or retraining. Next, audit a held Hanged Man
+removing a base original in an ordinary blind. Prove the removal ledger,
+Play, Discard, and the next exact deal before expanding the target guard.
 Keep The Plant's Stone face-check RNG and unclassified callback paths guarded.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
