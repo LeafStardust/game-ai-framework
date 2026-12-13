@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`87b26e06`.
+`fe0c9f28`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 87b26e06. GitHub Actions run 49065600735
-  logged 4,530 passed and 1,622 deselected.
+- Last verified implementation: fe0c9f28. GitHub Actions run 49065887686
+  logged 4,532 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -367,11 +367,13 @@ existing Boss transitions. Held Lovers, Tower, and Hierophant now have
 CI evidence across all four suit Bosses (49065372737), including planner
 projection, retained debuffs and next-Play scoring. Bounded suit Boss deck
 changes and Hanged Man copy destruction passed CI (49065600735).
-Enhancement history and The Pillar (fe0c9f28, a86fa7b1, 41ce2571), The
-Plant (4ae0ff80), and holding Hermit or Temperance through paid Arcana entry
-and use (4be1b914) are pushed with focused tests and await CI. Next, audit
-non-targeted held generation and Joker effects during open Arcana,
-including offer suppression and preservation of the remaining picks.
+Tarot enhancement replacement now clears the affected card's prior Ante
+history, including active Pillar debuff authority (CI 49065887686). Pillar
+base changes and Hanged Man (a86fa7b1, 41ce2571), The Plant (4ae0ff80),
+and non-targeted held Tarot in open Arcana (4be1b914, 7ca30838) are pushed
+with focused tests and await CI. Next, admit exact targeted held use on
+Arcana's temporary hand, starting with single-card targets. Preserve paid
+pack deck guards and distinguish inventory use from a pack pick.
 Keep The Plant's Stone face-check RNG and unclassified callback paths guarded.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed

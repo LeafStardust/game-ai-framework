@@ -160,8 +160,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [x] Advance one affected copy with Strength. Verify the new rank retains the same suit and debuff. CI 49065600735 passed.
     - [x] Use Death with copies from different suits. Verify the left card takes the right card's suit and debuff, and the right card stays unchanged. CI 49065600735 passed.
     - [x] Destroy a debuffed copy with Hanged Man. Verify the physical survivor remains in the hand and deck in both projection and execution. CI 49065600735 passed.
-    - [ ] Replace an enhancement on a previously played card. Verify that the replacement clears only that card's Ante history, then deal The Pillar and check which cards are debuffed.
-    - [ ] Replace an enhancement on a debuffed card during The Pillar. Verify that the card's history and owned debuff clear, the retained snapshot agrees, and the next Play uses the new enhancement.
+    - [x] Replace an enhancement on a previously played card. Verify that the replacement clears only that card's Ante history, then deal The Pillar and check which cards are debuffed. CI 49065887686 passed.
+    - [x] Replace an enhancement on a debuffed card during The Pillar. Verify that the card's history and owned debuff clear, the retained snapshot agrees, and the next Play uses the new enhancement. CI 49065887686 passed.
     - [ ] Apply Strength or a suit conversion to an affected added copy during The Pillar. Preserve its Ante history, the original card, the owned debuff, and the next Play's scoring.
     - [ ] Use Death on two unplayed copies during The Pillar. Copy the right card onto the left and keep both undebuffed. Reject a donor whose Ante history is already set.
     - [ ] Destroy an affected and an unaffected copy during The Pillar. Remove their snapshot entries, preserve the third copy and its debuff, and play the surviving copy. Reject original-card destruction even when a copy has the same rank and suit.
