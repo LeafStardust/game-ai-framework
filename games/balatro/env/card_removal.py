@@ -105,9 +105,22 @@ def remove_retained_hand_cards(run: HeadlessRunState, cards: list[BalatroCard]) 
     ):
         raise HeadlessTransitionError("destruction requires distinct authoritative hand cards and an owned deck")
     order = run.require_playing_card_order()
+    snapshot = run.pillar_debuff_snapshot
+    if snapshot is not None:
+        require_pillar_history_debuff_state(run)
+        predeal, created = snapshot
+        keep = [id(card) not in removed for card in order]
+        run.pillar_debuff_snapshot = (
+            tuple(debuffed for debuffed, stays in zip(predeal, keep[:len(predeal)], strict=True) if stays),
+            tuple(debuffed for debuffed, stays in zip(created, keep[len(predeal):], strict=True) if stays),
+        )
+    removed_original = any(
+        id(card) in removed for card in order[:BASE_DECK_CARD_COUNT - len(run.removed_original_cards)]
+    )
     retain_original_suit_nominals(order, run.removed_original_cards)
     survivors = [card for card in order if id(card) not in removed]
     run.playing_card_order[:] = survivors
     state.owned_deck[:] = [card for card in state.owned_deck if id(card) not in removed]
     state.hand[:] = [card for card in state.hand if id(card) not in removed]
-    run.removed_original_cards = ()
+    if removed_original:
+        run.removed_original_cards = ()

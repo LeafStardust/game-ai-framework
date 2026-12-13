@@ -706,6 +706,50 @@ def test_env_r4_held_tarot_base_change_preserves_exact_pillar_authority(center, 
     assert apply_supported_ordinary_play(result, (position,)).public.score == score
 
 
+def test_env_r4_held_hanged_man_removes_pillar_snapshot_entries_for_selected_copies():
+    from games.balatro.env.blind_start import start_supported_pillar
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.ante = 2
+    run.public.boss_name = "The Pillar"
+    run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+    run.public.blind_score = 1600
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    for card in run.require_playing_card_order():
+        card.played_this_ante = card.suit == "Spades"
+    run = start_supported_pillar(run)
+    run = generate_forced_held_consumables(run, "c_hanged_man")
+    original_index = next(index for index, card in enumerate(run.public.hand) if card.debuffed)
+    original = run.public.hand[original_index]
+    unplayed = next(card for card in run.public.hand if not card.debuffed)
+    first_copy = len(run.public.hand)
+    append_playing_card_copy(run, original)
+    append_playing_card_copy(run, unplayed)
+    append_playing_card_copy(run, original)
+    predeal, _ = run.pillar_debuff_snapshot
+    run.pillar_debuff_snapshot = ((*predeal, True), (False, True))
+
+    with pytest.raises(HeadlessTransitionError, match="destruction requires copies"):
+        use_held_targeted_tarot_exact(run, 0, (original_index,))
+    assert run.pillar_debuff_snapshot == ((*predeal, True), (False, True))
+    assert len(run.public.consumables) == 1
+
+    result = use_held_targeted_tarot_exact(run, 0, (first_copy, first_copy + 1))
+    assert result.pillar_debuff_snapshot == (predeal, (True,))
+    assert len(result.require_playing_card_order()) == 53
+    assert result.public.hand[first_copy] is result.require_playing_card_order()[-1]
+    assert result.public.hand[original_index] is not result.public.hand[first_copy]
+    assert result.public.hand[original_index].debuffed and result.public.hand[first_copy].debuffed
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert apply_supported_ordinary_play(result, (first_copy,)).public.score == 5
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
