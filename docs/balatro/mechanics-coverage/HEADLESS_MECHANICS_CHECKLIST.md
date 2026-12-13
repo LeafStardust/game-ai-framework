@@ -18,7 +18,7 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 1. Enhancements | Verified within the admitted Red/White lifecycle. | [Enhancements](HEADLESS_CARD_CHECKLIST.md#enhancements) |
 | 2. Seals | Verified scoring, retriggers, discard, round-end effects, and reward snapshots within scope. | [Seals](HEADLESS_CARD_CHECKLIST.md#seals) |
 | 3. Editions | Base Joker editions and Negative slot capacity verified within scope. | [Editions](HEADLESS_CARD_CHECKLIST.md#editions) |
-| 4. Tarot | **Active.** Paid Arcana entry and immediate effects verified within scope. Two-card action exposure and held use remain open. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
+| 4. Tarot | **Active.** Paid Arcana entry and one- to three-card choices verified. Bounded held use is verified in ordinary hands and audited Boss contexts. Remaining held contexts are open. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
 | 5. Spectral | All 18 have guarded immediate effects. Held use and additional variants remain open. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
 | 6. Planets and poker hands | Immediate Mega Celestial picks verified. Secret-hand and other interactions remain open. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
 | 7. Jokers | 58 of 150 have verified generated shop acquisition for supported variants. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
