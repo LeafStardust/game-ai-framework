@@ -609,7 +609,7 @@ def choose_pack_option_exact(
     return _finish_pick(next_run, option_index)
 
 
-def _finish_pick(next_run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+def _require_paid_arcana_deck_composition(next_run: HeadlessRunState) -> None:
     if (
         next_run.public.phase == "TAROT_PACK" and next_run.pack_return_phase == "SHOP"
         and not has_bounded_base_copy_order(
@@ -617,6 +617,18 @@ def _finish_pick(next_run: HeadlessRunState, option_index: int) -> HeadlessRunSt
         )
     ):
         raise HeadlessTransitionError("paid Arcana pick exceeds supported next-blind deck composition")
+
+
+def _use_held_arcana_tarot(run: HeadlessRunState, index: int, target_index: int) -> HeadlessRunState:
+    from games.balatro.env.consumable_use import use_held_arcana_targeted_tarot_exact
+
+    next_run = use_held_arcana_targeted_tarot_exact(run, index, target_index)
+    _require_paid_arcana_deck_composition(next_run)
+    return next_run
+
+
+def _finish_pick(next_run: HeadlessRunState, option_index: int) -> HeadlessRunState:
+    _require_paid_arcana_deck_composition(next_run)
     next_run.arcana_target_selection = None
     next_run.pack_choices.pop(option_index)
     next_run.pack_choices_remaining -= 1
@@ -742,6 +754,17 @@ class PackTransitionEngine:
             from games.balatro.env.consumable_use import ConsumableTransitionEngine
 
             actions.extend(ConsumableTransitionEngine().legal_actions(run))
+            for index, item in enumerate(run.public.consumables):
+                if getattr(item, "center_key", None) not in ARCANA_TARGETED_TAROTS:
+                    continue
+                for target in range(len(run.public.hand)):
+                    try:
+                        _use_held_arcana_tarot(run, index, target)
+                    except HeadlessTransitionError:
+                        continue
+                    actions.append(EnvAction.from_alias(
+                        "USE_CONSUMABLE", {"consumable_index": index, "target_index": target},
+                    ))
         return tuple(actions)
 
     def step(self, run: HeadlessRunState, action: EnvAction) -> HeadlessRunState:
@@ -750,7 +773,11 @@ class PackTransitionEngine:
         if action.alias == "USE_CONSUMABLE":
             from games.balatro.env.consumable_use import use_supported_consumable_exact
 
-            return use_supported_consumable_exact(run, action.payload()["consumable_index"])
+            payload = action.payload()
+            index = payload["consumable_index"]
+            if "target_index" in payload:
+                return _use_held_arcana_tarot(run, index, payload["target_index"])
+            return use_supported_consumable_exact(run, index)
         if action.alias == "CHOOSE_PACK_OPTION":
             payload = action.payload()
             if "begin_three_targets" in payload:

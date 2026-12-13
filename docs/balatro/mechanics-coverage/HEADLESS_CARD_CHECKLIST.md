@@ -146,6 +146,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.
   - [x] Apply held Lovers through an exact ordinary-hand tactical decision.
   - [x] Use held Lovers through the production tactical planner when it enables an exact clear.
+  - [ ] Use held Lovers on one temporary-hand card in paid Arcana. Preserve the original pick count, restore and replay the same decision, and keep an unsupported original-card rank change out of the action mask.
   - [ ] Finish the held Boss audit within the shared Tarot target guard.
     - [x] Preserve The Wall and Violet Vessel requirements on held use and subsequent Play. CI 48993721330 passed.
     - [x] Preserve The Water's zero discards and The Manacle's smaller hand through use and subsequent Play. CI 48993928414 passed.

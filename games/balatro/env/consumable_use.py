@@ -106,7 +106,9 @@ def validate_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> N
         raise HeadlessTransitionError("Planet cannot be used in current state")
 
 
-def _require_held_consumable(run: HeadlessRunState, consumable_index: int):
+def _require_held_consumable(
+    run: HeadlessRunState, consumable_index: int, *, targeted_arcana: bool = False,
+):
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
     state = run.public
@@ -132,11 +134,12 @@ def _require_held_consumable(run: HeadlessRunState, consumable_index: int):
     if open_arcana:
         from games.balatro.env.pack import validate_skip_pack_exact
 
+        supported_keys = ARCANA_TARGETED_TAROTS if targeted_arcana else _SUPPORTED_TAROTS
         if (
             run.arcana_target_selection is not None
             or type(item) is not GeneratedShopConsumableItem
             or item.card_type != "Tarot"
-            or item.center_key not in _SUPPORTED_TAROTS
+            or item.center_key not in supported_keys
         ):
             raise HeadlessTransitionError("held consumable effect is outside the exact open Arcana boundary")
         validate_skip_pack_exact(run)
@@ -829,6 +832,18 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
     next_run = _apply_tarot_effect(run.copy(), key, occupied=frozenset(run.pack_choices))
     _record_tarot_use(next_run, key)
     return next_run
+
+
+def use_held_arcana_targeted_tarot_exact(
+    run: HeadlessRunState, index: int, target_index: int,
+) -> HeadlessRunState:
+    """Apply an exact held Tarot to the temporary Arcana hand."""
+    if run.public.phase != "TAROT_PACK":
+        raise HeadlessTransitionError("held targeted Arcana use requires an open Arcana pack")
+    item = _require_held_consumable(run, index, targeted_arcana=True)
+    next_run = use_arcana_targeted_exact(run, item.center_key, target_index)
+    consumed = next_run.public.consumables.pop(index)
+    return _restore_consumed_center(next_run, consumed)
 
 
 _HELD_TWO_TARGET_TAROTS = frozenset({"c_death", "c_empress", "c_hanged_man", "c_heirophant", "c_magician", "c_strength"})

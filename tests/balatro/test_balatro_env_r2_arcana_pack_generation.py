@@ -272,6 +272,53 @@ def test_open_arcana_keeps_offers_when_held_tarot_generates_or_edits_cards(cente
         assert result.rng_snapshot() != before
 
 
+def test_paid_arcana_exposes_exact_single_targets_for_held_tarot():
+    from games.balatro.env.action_encoding import action_index, legal_action_mask
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.ppo_campaign import make_ppo_training_environment
+    from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    environment = make_ppo_training_environment(0)
+    environment.reset(seed="B2189F31")
+    environment.step(EnvAction.from_alias("SELECT_BLIND"))
+    shop = generate_forced_held_consumables(environment._backend.run, "c_lovers")
+    shop = generate_forced_held_consumables(shop, "c_strength")
+    environment._backend._run = shop
+    pack = "p_arcana_normal_1"
+    shop.public.shop_boosters[0] = GeneratedShopBoosterItem(
+        pack, "Arcana", "Arcana Pack", 4, 4, 3, 1, 1, shop.generated_center_discovered(pack),
+    )
+    environment.step(EnvAction.from_alias("OPEN_PACK", {"slot": 0}))
+    opened = environment._backend.run
+    target = opened.public.hand[0]
+    identity = (target.rank, target.suit)
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 0})
+    unsupported = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 1, "target_index": 0})
+    mask = legal_action_mask(environment.legal_actions())
+    assert mask.values[action_index(action)]
+    assert not mask.values[action_index(unsupported)]
+
+    snapshot = environment.serialize()
+    replay = make_ppo_training_environment(0)
+    replay.restore(snapshot)
+    for current in (environment, replay):
+        current.step(action)
+        result = current._backend.run
+        assert result.public.hand[0].enhancement == "Wild"
+        assert result.pack_choices == opened.pack_choices and result.pack_choices_remaining == 1
+        assert [item.center_key for item in result.public.consumables] == ["c_strength"]
+        assert result.consumable_usage_counts == {"c_lovers": 1}
+        assert action not in current.legal_actions()
+        assert result.rng_snapshot() == opened.rng_snapshot()
+        current.step(EnvAction.from_alias("SKIP_PACK"))
+        retained = next(
+            card for card in current._backend.run.draw_pile if (card.rank, card.suit) == identity
+        )
+        assert retained.enhancement == "Wild"
+    assert environment.serialize() == replay.serialize()
+
+
 @pytest.mark.parametrize("variant", [1, 2])
 def test_charm_pack_requires_explicit_variant_and_opens_free_mega_arcana(variant):
     from games.balatro.env.actions import EnvAction
@@ -397,6 +444,10 @@ def test_arcana_picks_apply_hermit_and_temperance_without_held_inventory_changes
             for index in range(len(run.public.hand))
         ),
         EnvAction.from_alias("SKIP_PACK"),
+        *(
+            EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": index})
+            for index in range(len(run.public.hand))
+        ),
     )
 
     partial = engine.step(run, pick)
