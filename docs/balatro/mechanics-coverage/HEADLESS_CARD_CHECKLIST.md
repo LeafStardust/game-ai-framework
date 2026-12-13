@@ -163,11 +163,11 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [x] Destroy a debuffed copy with Hanged Man. Verify the physical survivor remains in the hand and deck in both projection and execution. CI 49065600735 passed.
     - [x] Replace an enhancement on a previously played card. Verify that the replacement clears only that card's Ante history, then deal The Pillar and check which cards are debuffed. CI 49065887686 passed.
     - [x] Replace an enhancement on a debuffed card during The Pillar. Verify that the card's history and owned debuff clear, the retained snapshot agrees, and the next Play uses the new enhancement. CI 49065887686 passed.
-    - [ ] Apply Strength or a suit conversion to an affected added copy during The Pillar. Preserve its Ante history, the original card, the owned debuff, and the next Play's scoring.
-    - [ ] Use Death on two unplayed copies during The Pillar. Copy the right card onto the left and keep both undebuffed. Reject a donor whose Ante history is already set.
+    - [x] Apply Strength or a suit conversion to an affected added copy during The Pillar. Preserve its Ante history, the original card, the owned debuff, and the next Play's scoring. CI 49066215610 passed.
+    - [x] Use Death on two unplayed copies during The Pillar. Copy the right card onto the left and keep both undebuffed. Reject a donor whose Ante history is already set. CI 49066215610 passed.
     - [ ] Destroy an affected and an unaffected copy during The Pillar. Remove their snapshot entries, preserve the third copy and its debuff, and play the surviving copy. Reject original-card destruction even when a copy has the same rank and suit.
-    - [ ] Apply Strength to a 10 during The Plant. Verify the new Jack is debuffed, unchanged cards retain their debuffs, and Play omits the Jack's card Chips. Audit Tower separately for The Plant's Stone face check.
-    - [ ] Use Death to replace a debuffed face copy with a non-face donor during The Plant. Verify the converted card scores normally, the original face remains debuffed, and Tower stays unavailable.
+    - [x] Apply Strength to a 10 during The Plant. Verify the new Jack is debuffed, unchanged cards retain their debuffs, and Play omits the Jack's card Chips. Audit Tower separately for The Plant's Stone face check. CI 49065996231 passed.
+    - [x] Use Death to replace a debuffed face copy with a non-face donor during The Plant. Verify the converted card scores normally, the original face remains debuffed, and Tower stays unavailable. CI 49065996231 passed.
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.

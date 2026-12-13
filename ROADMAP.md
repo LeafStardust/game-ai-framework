@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`fe0c9f28`.
+`a86fa7b1`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: fe0c9f28. GitHub Actions run 49065887686
-  logged 4,532 passed and 1,622 deselected.
+- Last verified implementation: a86fa7b1. GitHub Actions run 49066215610
+  logged 4,537 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -368,12 +368,14 @@ CI evidence across all four suit Bosses (49065372737), including planner
 projection, retained debuffs and next-Play scoring. Bounded suit Boss deck
 changes and Hanged Man copy destruction passed CI (49065600735).
 Tarot enhancement replacement now clears the affected card's prior Ante
-history, including active Pillar debuff authority (CI 49065887686). Pillar
-base changes and Hanged Man (a86fa7b1, 41ce2571), The Plant (4ae0ff80),
-and non-targeted held Tarot in open Arcana (4be1b914, 7ca30838) are pushed
-with focused tests and await CI. Next, admit exact targeted held use on
-Arcana's temporary hand, starting with single-card targets. Preserve paid
-pack deck guards and distinguish inventory use from a pack pick.
+history, including active Pillar debuff authority (CI 49065887686). The
+Plant's face-debuff changes passed (49065996231), and bounded held
+Strength, suit changes, and Death passed in The Pillar (49066215610).
+Hanged Man's snapshot removal (41ce2571) and held Tarot in open Arcana
+(4be1b914, 7ca30838, 137834af) are pushed with focused tests and await CI.
+The one-card held Arcana action appends 66 slots in action v8. Next, add
+staged two- and three-card held Arcana targets with exact completion,
+retained inventory identity, and snapshot replay.
 Keep The Plant's Stone face-check RNG and unclassified callback paths guarded.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
