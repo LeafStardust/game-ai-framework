@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: add836b0. GitHub Actions run 50111408927
-  logged 4,740 passed and 1,622 deselected.
+- Last verified implementation: 946e4c16. GitHub Actions run 50112160285
+  logged 4,744 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -200,10 +200,16 @@ picks, offers and RNG. Taking the offer spends one pick. After restore,
 skipping retains Stone and Lovers replaces it with Wild on the original
 Ace of Spades through the next deal. CI 50111408927 logged 4,740 passed and 1,622 deselected.
 
-Next, verify the CI log for 946e4c16. It covers the restored Charm
-action mask, hidden Stone identity and the Devil offer that moves into
-Tower's slot. Keep automatic Charm entry and held Tower under The Plant
-unavailable.
+Restoring the Charm pack preserves the encoded observation and hides
+the Stone's rank and suit. The spent inventory action disappears.
+Taking Tower from the pack moves Devil into its slot, where a second
+selection applies Gold to the same Ace. CI 50112160285 logged 4,744 passed and 1,622 deselected.
+
+Next, audit held Lovers under The Plant. Compare the same five-card
+Play before and after use for seeds 5, 11 and 32. Check projection,
+restore, hand type and score as specified in the existing
+[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Keep automatic Charm entry and held Tower under The Plant unavailable.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the

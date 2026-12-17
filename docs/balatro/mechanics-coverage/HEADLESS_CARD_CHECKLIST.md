@@ -166,6 +166,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Use held one-, two-, and three-card Tarot effects on the temporary Ethereal hand. Preserve the spectral offers, restore between highlights, and retain the exact playing-card identities after closing the pack. CI 49985975853 passed.
   - [x] In a seeded Ethereal hand, verify all eight enhancement Tarots, all four suit conversions, Strength and Death. Apply the maximum target count, restore each staged choice, then check the changed physical cards after closing the pack. Preserve unrelated cards, offers, picks and RNG. CI 49988578741 passed.
   - [ ] Finish the held Boss audit within the shared Tarot target guard.
+    - [ ] Under The Plant, restore after held Lovers. Play a Wild Ace of Spades with four Hearts (seed 5, Flush for 228), a debuffed Wild Jack of Spades with four Diamonds (seed 11, High Card for 5), or a debuffed Wild King of Diamonds with four Diamonds (seed 32, Flush for 184). Check the projected debuff and the actual scoring hand.
     - [x] Preserve The Wall and Violet Vessel requirements on held use and subsequent Play. CI 48993721330 passed.
     - [x] Preserve The Water's zero discards and The Manacle's smaller hand through use and subsequent Play. CI 48993928414 passed.
     - [x] Preserve The Needle's hands adjustment, The Flint's scoring modifier, The Tooth's charge, and the hand rules of The Psychic, The Eye, The Mouth and The Arm through use and subsequent Play. CI 49065035991 passed.
@@ -255,7 +256,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply held Tower to an eligible ordinary-hand target on an exact deck.
   - [x] In both explicit Charm variants, use the offered Tower on the Ace of Spades (seed 1). Restore with one pick left. Skip to retain Stone or choose Lovers on the same card to replace Stone with Wild. Verify the next deal. CI 50111408927 passed.
   - [x] In both explicit Charm variants, use Tower from inventory on the same Ace (seed 1). Verify that the offer list, two picks and RNG stay unchanged. Restore, skip and check Stone in the next deal. CI 50111408927 passed.
-  - [ ] Restore each seed 1 Charm variant through the headless environment. Check the visible offers and target mask for Tower in inventory versus Tower in the pack. After use, verify the spent action disappears or maps to the next offer, and restore the Stone before the final choice. Hide its rank and suit from the agent. Reuse the shifted slot to apply Devil and verify Gold on the original Ace.
+  - [x] Restore each seed 1 Charm variant through the headless environment. Check the visible offers and target mask for Tower in inventory versus Tower in the pack. After use, verify the spent action disappears or maps to the next offer, and restore the Stone before the final choice. Hide its rank and suit from the agent. Reuse the shifted slot to apply Devil and verify Gold on the original Ace. CI 50112160285 passed.
   - [ ] Keep automatic Charm entry unavailable until the exact variant draw is owned. Keep held Tower under The Plant blocked pending its Stone face check.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Diamonds through public Arcana choices.
