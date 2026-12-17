@@ -197,16 +197,16 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply Steel before the following held-score multiplier.
   - [x] Apply Steel to a debuffed card under a suit Boss. Hold it while playing another card and check that the held multiplier is suppressed. CI 50035403978 passed.
   - [x] Under The Plant, compare planner and execution. Apply Steel to a debuffed face card or an unaffected number card. Restore and play a different card. Only the number card multiplies the score. Check Steel survives cash-out. CI 50099955747 passed.
-  - [ ] Under The Plant with a Red Seal, play a ten with the enhanced card held. Verify two Steel multipliers on the number card and none on the debuffed face card.
-  - [ ] Under The Pillar, compare projection and restore on two previously played cards, then hold the newly enhanced seven while playing a ten. Verify Steel scores after the selected history clears and a second debuffed card stays blocked until cash-out.
+  - [x] Under The Plant with a Red Seal, play a ten with the enhanced card held. Verify two Steel multipliers on the number card and none on the debuffed face card. CI 50100750952 passed.
+  - [x] Under The Pillar, compare projection and restore on two previously played cards, then hold the newly enhanced seven while playing a ten. Verify Steel scores after the selected history clears and a second debuffed card stays blocked until cash-out. CI 50101325832 passed.
 - **Justice**. Glass scoring, seeded shatter or survival, identical copy identity, and held use.
   - [x] Apply Glass to one selected card. Immediate Arcana use verified on supported added cards.
   - [x] Verify seeded original-card shatter.
   - [x] Apply held Justice to an eligible ordinary-hand target on an exact deck.
   - [x] Apply Glass to a debuffed card under a suit Boss. Check the score, shatter eligibility, retained identity and RNG after Play. CI 50035403978 passed.
   - [x] Under The Plant, compare planner and execution. Apply Glass to a debuffed face card or an unaffected number card. Restore and play it. Verify no roll for the face card, seeded survival and shatter for the number card, and permanent deck identity. CI 50099955747 passed.
-  - [ ] Under The Plant with a Red Seal, play the enhanced card to clear. Verify two scoring triggers and one shatter roll on the seven, neither on the debuffed Queen, and the removal ledger after cash-out.
-  - [ ] Under The Pillar, compare projection and restore on two previously played cards, then play the newly enhanced seven. Verify Glass survival and shatter through redraw and clear, including the remaining debuff's position after removal and cleanup after cash-out.
+  - [x] Under The Plant with a Red Seal, play the enhanced card to clear. Verify two scoring triggers and one shatter roll on the seven, neither on the debuffed Queen, and the removal ledger after cash-out. CI 50100750952 passed.
+  - [x] Under The Pillar, compare projection and restore on two previously played cards, then play the newly enhanced seven. Verify Glass survival and shatter through redraw and clear, including the remaining debuff's position after removal and cleanup after cash-out. CI 50101325832 passed.
 - **The Hermit**. Balance at activation, cap at $20 gain, debt or zero balance, and held versus pack timing.
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
   - [x] Use a held Hermit in a paid Arcana pack. Remove it from inventory, cap the payout, and leave the pack offers, picks, hand and RNG intact through snapshot restore. CI 49066731363 passed.
@@ -247,8 +247,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Pay $3 for held Gold before interest in the following cash-out.
   - [x] Apply Gold to a debuffed card under a suit Boss and hold it through a clear. Check the payout before the Boss debuff is removed. CI 50035403978 passed.
   - [x] Under The Plant, compare planner and execution. Apply Gold to a debuffed face card or an unaffected number card. Clear with a different card at $4. Verify only the number card pays $3 before interest and both retain Gold after cleanup. CI 50099955747 passed.
-  - [ ] Under The Plant with a Red Seal, clear with the enhanced card held at $4. Verify two Gold payouts before interest on the number card and neither on the debuffed face card.
-  - [ ] Under The Pillar, compare projection and restore on two previously played cards, then hold the newly enhanced seven through clear. Verify Gold pays before interest after the selected history clears and the other debuff persists until cash-out.
+  - [x] Under The Plant with a Red Seal, clear with the enhanced card held at $4. Verify two Gold payouts before interest on the number card and neither on the debuffed face card. CI 50100750952 passed.
+  - [x] Under The Pillar, compare projection and restore on two previously played cards, then hold the newly enhanced seven through clear. Verify Gold pays before interest after the selected history clears and the other debuff persists until cash-out. CI 50101325832 passed.
 - **The Tower**. Stone replacement, hidden face, modifier retention, pack entry and held use.
   - [ ] Under The Pillar with a Red Seal, replace a previously played Queen. Verify Stone ignores the Queen's rank and scores twice for 105, only its history resets, and cash-out retains the seal and enhancement.
   - [x] Apply Stone to an eligible card in open Arcana, including supported editions and seals and snapshot restore.

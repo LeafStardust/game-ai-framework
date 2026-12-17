@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: b6a8e965. GitHub Actions run 50099955747
-  logged 4,707 passed and 1,622 deselected.
+- Last verified implementation: cc0151ff. GitHub Actions run 50101325832
+  logged 4,732 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -182,9 +182,17 @@ restore. A debuffed Queen skips all three effects. An unaffected seven
 triggers Steel while held, rolls once for Glass when played, or pays
 Gold before interest. CI 50099955747 logged 4,707 passed and 1,622 deselected.
 
-Next, verify Plant Red Seal and Glass redraw or clear in 71a81598,
-then Pillar history in cc0151ff and Wild versus Stone in 4eed867f.
-These commits are pushed and awaiting CI verification.
+Under The Plant, Red Seal repeats Steel, scoring Glass and Gold on
+the unaffected seven. Glass rolls for shatter once across both
+triggers. The debuffed Queen triggers none of them. CI 50100750952
+logged 4,720 passed and 1,622 deselected for 71a81598.
+
+Under The Pillar, Chariot, Justice and Devil clear only the selected
+card's history. The other debuff stays on the correct card after
+Glass shatters. Cash-out clears the debuffs. CI 50101325832 logged 4,732 passed and 1,622 deselected.
+
+Next, verify CI for Wild and Stone on a Red Seal Queen under The
+Pillar (4eed867f). Then audit Tower in both explicit Charm variants.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the
