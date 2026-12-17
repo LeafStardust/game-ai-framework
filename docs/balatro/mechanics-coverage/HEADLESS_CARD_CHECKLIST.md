@@ -171,6 +171,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [x] Destroy a debuffed copy with Hanged Man. Verify the physical survivor remains in the hand and deck in both projection and execution. CI 49065600735 passed.
     - [x] Replace an enhancement on a previously played card. Verify that the replacement clears only that card's Ante history, then deal The Pillar and check which cards are debuffed. CI 49065887686 passed.
     - [x] Replace an enhancement on a debuffed card during The Pillar. Verify that the card's history and owned debuff clear, the retained snapshot agrees, and the next Play uses the new enhancement. CI 49065887686 passed.
+    - [ ] Reapply each of the eight enhancements to an unplayed card in hand, including mixed two-card choices. Consume the Tarot once, update usage and the last-used center, retain editions and seals, and leave RNG unchanged.
     - [x] Reapply the same enhancement to a previously played card to clear its Ante history, including an active Pillar debuff. Verify the available target and following Play. CI 49986213889 passed.
     - [x] Apply Strength or a suit conversion to an affected added copy during The Pillar. Preserve its Ante history, the original card, the owned debuff, and the next Play's scoring. CI 49066215610 passed.
     - [x] Use Death on two unplayed copies during The Pillar. Copy the right card onto the left and keep both undebuffed. Reject a donor whose Ante history is already set. CI 49066215610 passed.

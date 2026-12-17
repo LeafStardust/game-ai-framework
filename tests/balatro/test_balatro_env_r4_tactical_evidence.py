@@ -59,7 +59,8 @@ def _card_signature(card):
     ("c_justice", "Glass", 1), ("c_tower", "Stone", 1),
     ("c_empress", "Mult", 2), ("c_heirophant", "Bonus", 2), ("c_magician", "Lucky", 2),
 ])
-def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(center, enhancement, count):
+@pytest.mark.parametrize("repeat", [False, True])
+def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(center, enhancement, count, repeat):
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
     from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
@@ -87,11 +88,9 @@ def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(cent
         apply_planned_tactical_step_with_evidence(run, engine)
     assert run.public.consumables == [item] and not run.consumable_usage_counts
     targets[-1].face_down = False
-    source.enhancement = enhancement
-    with pytest.raises(HeadlessTransitionError, match="target is not exact"):
-        apply_planned_tactical_step_with_evidence(run, engine)
-    assert run.public.consumables == [item] and not run.consumable_usage_counts
-    source.enhancement = prior_enhancement
+    if repeat:
+        source.enhancement = enhancement
+        assert not source.played_this_ante
 
     result, evidence = apply_planned_tactical_step_with_evidence(run, engine)
     converted = result.public.hand[0]

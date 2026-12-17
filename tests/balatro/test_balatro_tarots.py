@@ -648,12 +648,15 @@ def test_justice_applies_glass_enhancement():
     assert card.enhancement == "Glass"
 
 
-def test_justice_rejects_an_already_glass_noop_target():
+def test_justice_requires_the_glass_target_to_be_in_hand():
     card = BalatroCard("2", "Hearts", enhancement="Glass")
     tarot = create_tarot("Justice")
     context = ConsumableContext(state=BalatroState(), cards=[card])
 
     assert tarot.can_use(context) is False
+    context.state.hand = [card]
+    assert tarot.can_use(context)
+    assert tarot.get_target_cards(context.state) == [[card]]
 
 
 def test_hermit_doubles_money_with_gain_capped_at_twenty():

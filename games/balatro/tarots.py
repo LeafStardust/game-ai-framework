@@ -13,27 +13,12 @@ def _replace_card_enhancement(card: BalatroCard, enhancement: str) -> None:
     card.played_this_ante_observed = True
 
 
-def _enhancement_replacement_changes_card(card: BalatroCard, enhancement: str) -> bool:
-    return (
-        getattr(card, "enhancement", None) != enhancement
-        or (
-            getattr(card, "played_this_ante_observed", False) is True
-            and getattr(card, "played_this_ante", False) is True
-        )
-    )
-
-
-def _enhancement_targets(state, enhancement: str, *, maximum: int) -> list[list[BalatroCard]]:
-    eligible = [
-        card
-        for card in state.hand
-        if _enhancement_replacement_changes_card(card, enhancement)
-    ]
+def _enhancement_targets(state, *, maximum: int) -> list[list[BalatroCard]]:
+    # Reapplying an existing enhancement still consumes the Tarot and records its use.
     return [
         list(cards)
         for size in range(1, maximum + 1)
-        if size <= len(eligible)
-        for cards in combinations(eligible, size)
+        for cards in combinations(state.hand, size)
     ]
 
 
@@ -86,7 +71,6 @@ class Magician(TarotCard):
         return (
             0 < len(context.cards) <= 2
             and context.has_valid_cards()
-            and all(_enhancement_replacement_changes_card(card, "Lucky") for card in context.cards)
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
@@ -96,7 +80,7 @@ class Magician(TarotCard):
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
-        return _enhancement_targets(state, "Lucky", maximum=2)
+        return _enhancement_targets(state, maximum=2)
 
 
 class HighPriestess(TarotCard):
@@ -125,7 +109,6 @@ class Empress(TarotCard):
         return (
             0 < len(context.cards) <= 2
             and context.has_valid_cards()
-            and all(_enhancement_replacement_changes_card(card, "Mult") for card in context.cards)
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
@@ -135,7 +118,7 @@ class Empress(TarotCard):
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
-        return _enhancement_targets(state, "Mult", maximum=2)
+        return _enhancement_targets(state, maximum=2)
 
 
 class Emperor(TarotCard):
@@ -164,7 +147,6 @@ class Hierophant(TarotCard):
         return (
             0 < len(context.cards) <= 2
             and context.has_valid_cards()
-            and all(_enhancement_replacement_changes_card(card, "Bonus") for card in context.cards)
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
@@ -174,7 +156,7 @@ class Hierophant(TarotCard):
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
-        return _enhancement_targets(state, "Bonus", maximum=2)
+        return _enhancement_targets(state, maximum=2)
 
 
 class Lovers(TarotCard):
@@ -183,18 +165,14 @@ class Lovers(TarotCard):
         super().__init__("The Lovers")
 
     def can_use(self, context: ConsumableContext) -> bool:
-        return (
-            len(context.cards) == 1
-            and context.has_valid_cards()
-            and _enhancement_replacement_changes_card(context.cards[0], "Wild")
-        )
+        return len(context.cards) == 1 and context.has_valid_cards()
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         _replace_card_enhancement(context.cards[0], "Wild")
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
-        return _enhancement_targets(state, "Wild", maximum=1)
+        return _enhancement_targets(state, maximum=1)
 
 
 class Chariot(TarotCard):
@@ -203,18 +181,14 @@ class Chariot(TarotCard):
         super().__init__("The Chariot")
 
     def can_use(self, context: ConsumableContext) -> bool:
-        return (
-            len(context.cards) == 1
-            and context.has_valid_cards()
-            and _enhancement_replacement_changes_card(context.cards[0], "Steel")
-        )
+        return len(context.cards) == 1 and context.has_valid_cards()
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         _replace_card_enhancement(context.cards[0], "Steel")
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
-        return _enhancement_targets(state, "Steel", maximum=1)
+        return _enhancement_targets(state, maximum=1)
 
 
 class Justice(TarotCard):
@@ -223,18 +197,14 @@ class Justice(TarotCard):
         super().__init__("Justice")
 
     def can_use(self, context: ConsumableContext) -> bool:
-        return (
-            len(context.cards) == 1
-            and context.has_valid_cards()
-            and _enhancement_replacement_changes_card(context.cards[0], "Glass")
-        )
+        return len(context.cards) == 1 and context.has_valid_cards()
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         _replace_card_enhancement(context.cards[0], "Glass")
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
-        return _enhancement_targets(state, "Glass", maximum=1)
+        return _enhancement_targets(state, maximum=1)
 
 
 class Hermit(TarotCard):
@@ -399,18 +369,14 @@ class Devil(TarotCard):
         super().__init__("The Devil")
 
     def can_use(self, context: ConsumableContext) -> bool:
-        return (
-            len(context.cards) == 1
-            and context.has_valid_cards()
-            and _enhancement_replacement_changes_card(context.cards[0], "Gold")
-        )
+        return len(context.cards) == 1 and context.has_valid_cards()
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         _replace_card_enhancement(context.cards[0], "Gold")
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
-        return _enhancement_targets(state, "Gold", maximum=1)
+        return _enhancement_targets(state, maximum=1)
 
 
 class Tower(TarotCard):
@@ -419,18 +385,14 @@ class Tower(TarotCard):
         super().__init__("The Tower")
 
     def can_use(self, context: ConsumableContext) -> bool:
-        return (
-            len(context.cards) == 1
-            and context.has_valid_cards()
-            and _enhancement_replacement_changes_card(context.cards[0], "Stone")
-        )
+        return len(context.cards) == 1 and context.has_valid_cards()
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         _replace_card_enhancement(context.cards[0], "Stone")
         return context
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
-        return _enhancement_targets(state, "Stone", maximum=1)
+        return _enhancement_targets(state, maximum=1)
 
 
 class Star(TarotCard):
