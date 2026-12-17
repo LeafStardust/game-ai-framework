@@ -13,6 +13,7 @@ from games.balatro.env.episode_backend import PPOHeadlessBackend
 from games.balatro.env.joker_sale import can_sell_joker_exact
 from games.balatro.env.transition import ShopTransitionEngine
 from games.balatro.env.observation_encoding import (
+    BOSS_NAMES,
     JOKER_CENTER_KEYS,
     MAX_SHOP_BOOSTERS,
     PACK_CENTER_KEYS,
@@ -3225,6 +3226,8 @@ def episode_86_with_flint():
             EnvAction.from_alias("BUY_CONSUMABLE", {"slot": 0}),
             EnvAction.from_alias("END_SHOP"),
             EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
         )),
     )
 
@@ -3235,7 +3238,7 @@ def test_env_ppo_rollout_crosses_exact_flint_play_boundary(
     episode = episode_86_with_flint
 
     assert episode.game_seed == "7D4CD200"
-    assert episode.action_count == 12
+    assert episode.action_count == 14
     assert episode.rewards[-1] == -1.0
     assert episode.boundaries[-1].status is RunStatus.LOSS
     assert [decision.action.alias for decision in episode.decisions] == [
@@ -3251,12 +3254,19 @@ def test_env_ppo_rollout_crosses_exact_flint_play_boundary(
         "BUY_CONSUMABLE",
         "END_SHOP",
         "SELECT_BLIND",
+        "END_SHOP",
+        "SELECT_BLIND",
     ]
 
     before = episode.boundaries[11]
     after = episode.boundaries[12]
     assert (before.ante, before.phase, before.money) == (2, "BLIND_SELECT", 23)
-    assert (after.ante, after.phase, after.money) == (2, "GAME_OVER", 23)
+    assert (after.ante, after.phase, after.money) == (2, "SHOP", 32)
+    flint = episode.boundaries[13]
+    assert _observation_feature(flint.observation, "state.boss_name") == float(BOSS_NAMES.index("The Flint") + 1)
+    assert (episode.boundaries[-1].ante, episode.boundaries[-1].phase, episode.boundaries[-1].money) == (
+        2, "GAME_OVER", 32,
+    )
     assert _observation_feature(before.observation, "state.hand_size") == 8.0
     greedy_center = float(JOKER_CENTER_KEYS.index("j_greedy_joker") + 1)
     assert _observation_feature(
@@ -3268,7 +3278,7 @@ def test_env_ppo_rollout_crosses_exact_flint_play_boundary(
     assert _observation_feature(
         episode.boundaries[9].observation, "jokers.0.center"
     ) == 0.0
-    assert episode.boundaries[-1].score == 1044
+    assert episode.boundaries[-1].score == 113
 
 
 @pytest.fixture(scope="module")
