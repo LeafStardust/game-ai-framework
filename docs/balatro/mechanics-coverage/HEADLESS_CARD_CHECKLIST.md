@@ -194,7 +194,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **Strength**. One and two targets, face transitions, Ace wrap, retained identity and held use.
   - [x] Raise one or two eligible cards by one rank in an open Arcana pack, including Ace to 2.
   - [x] Advance the rank of eligible held targets while preserving exact deck composition.
-  - [ ] Change an original 10 to a Jack and an original Ace to a 2. Track both by their original creation positions, replay the snapshot, and verify face and Ante-history debuffs after the next deal.
+  - [x] Change an original 10 to a Jack and an original Ace to a 2. Track both by their original creation positions, replay the snapshot, and verify face and Ante-history debuffs after the next deal. CI 49983240755 passed.
   - [ ] Change an original rank during The Plant and The Pillar, retaining its physical identity and refreshing only the debuff that the active Boss owns.
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
   - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.

@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`da868ef0`.
+`6185781f`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: da868ef0. GitHub Actions run 49113466783
-  logged 4,562 passed and 1,622 deselected.
+- Last verified implementation: 6185781f. GitHub Actions run 49983240755
+  logged 4,564 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -383,9 +383,14 @@ or retraining. Original Hanged Man removals passed across admitted Bosses
 (49112470313, 49112552708, 49112712216). Retained-copy changes into Boss
 deals and conversions after earlier original removals passed
 (49112952041, 49113184761). Tactical Hermit and Temperance passed
-(49113466783). Next, retain the physical originals' creation identities
-after a rank or suit change, then verify removal, snapshots and dealing
-before admitting those original-card actions.
+(49113466783). Original Strength in an ordinary hand now retains its
+creation identity, survives restore and removal, and deals into The Plant
+and The Pillar (CI 49983240755). Original suit and Death changes, active Boss
+conversions, paid and free Arcana originals, and held no-target Tarot in
+other packs are pushed with focused tests. Subsequent CI exposed the
+improved Flint replay needing two further actions. The fixture update
+2fc4b7ce passes locally and awaits CI. Next, audit targeted held Tarot
+use on the temporary Ethereal hand using the retained physical identities.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
 CI (48992886957). This verifies discovery, blind progression, pack restore,
