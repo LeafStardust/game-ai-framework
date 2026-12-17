@@ -776,6 +776,29 @@ def _assert_pillar_snapshot(run, retained):
     assert tuple(card.debuffed for card in run.require_playing_card_order()) == expected
 
 
+@pytest.mark.parametrize("seed,group,identity,debuffed,baseline,converted", [
+    (5, (0, 1, 4, 6, 7), ("A", "Spades"), False, ("HIGH_CARD", 16), ("FLUSH", 228)),
+    (11, (0, 2, 3, 4, 6), ("J", "Spades"), True, ("HIGH_CARD", 5), ("HIGH_CARD", 5)),
+    (32, (1, 2, 4, 5, 7), ("K", "Diamonds"), True, ("FLUSH", 184), ("FLUSH", 184)),
+])
+def test_env_r4_plant_lovers_flush_uses_only_printed_suit_when_debuffed(
+    seed, group, identity, debuffed, baseline, converted,
+):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+
+    run = _held_tarot_debuff_boss_run("The Plant", "c_lovers", seed=seed)
+    target = group[0]
+    card = run.public.hand[target]
+    assert (card.rank, card.suit) == identity and card.debuffed is debuffed
+    assert {run.public.hand[i].suit for i in group[1:]} == ({"Hearts"} if seed == 5 else {"Diamonds"})
+    restored = _apply_boss_enhancement(run, target, "Wild")
+    for source, (hand, score) in ((run, baseline), (restored, converted)):
+        played = apply_supported_ordinary_play(source, group)
+        counts = played.public.round_hand_play_counts
+        assert {name: count for name, count in counts.items() if count} == {hand: 1}
+        assert played.public.score == score
+
+
 @pytest.mark.parametrize("center,enhancement,score", [
     ("c_lovers", "Wild", 25), ("c_tower", "Stone", 105),
 ])
