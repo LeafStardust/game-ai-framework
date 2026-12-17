@@ -804,7 +804,7 @@ def use_arcana_targeted_exact(
         )
     else:
         effect.use(ConsumableContext(state=state, cards=copied_targets))
-    if key in _ARCANA_BASE_CONVERSION_TAROTS and next_run.removed_original_cards:
+    if key in _ARCANA_BASE_CONVERSION_TAROTS and (next_run.removed_original_cards or next_run.original_card_changes):
         next_run.require_playing_card_order()
     _record_tarot_use(next_run, key)
     return next_run
@@ -948,9 +948,11 @@ def use_held_targeted_tarot_exact(
         _apply_held_tarot_card_effect(
             effect, ConsumableContext(state=next_state, cards=copied_targets), run=next_run,
         )
-    if item.center_key == "c_strength" and not supported_boss:
-        if not next_run.has_bounded_base_copy_order(next_run.playing_card_order):
-            next_run.record_original_card_changes()
+    if (
+        converts_base and item.center_key != "c_death" and not supported_boss
+        and not next_run.has_bounded_base_copy_order(next_run.playing_card_order)
+    ):
+        next_run.record_original_card_changes()
     if (converts_base or destroys_cards) and not next_run.has_bounded_base_copy_order(next_run.require_playing_card_order()):
         raise HeadlessTransitionError("Held Tarot deck change exceeds supported next-play deck composition")
     _record_tarot_use(next_run, item.center_key)
