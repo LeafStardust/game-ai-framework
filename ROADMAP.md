@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`ae2c3b20`.
+`c85550e3`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 48ed4815. GitHub Actions run 49986213889
-  logged 4,582 passed and 1,622 deselected.
+- Last verified implementation: 7c1e4e67. GitHub Actions run 49988578741
+  logged 4,599 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -392,17 +392,24 @@ reaches The Flint after clearing the Big Blind (2fc4b7ce).
 
 Held targeting in Ethereal passed CI 49985975853 (4,580 passed and
 1,622 deselected). Reapplying an enhancement clears observed Ante play
-history, including The Pillar's owned debuff (CI 49986213889). Filtering
-mixed hidden groups before tactical simulation awaits CI for ae2c3b20.
+history, including The Pillar's owned debuff (CI 49986213889).
 
-Next, verify the public-information boundary for face-down held Tarot.
-In a seeded House hand, swapping two hidden cards leaves the same public
-observation. Applying Lovers directly to the same slot in each hand makes
-the Wild card's rank and suit distinguishable in owned_deck. Keep hidden
-targets masked until the pinned game's deck view and reveal timing establish
-what the player can learn. Check both the tactical projection and encoded
-observation before admitting hidden actions. Continue visible held Tarot
-coverage with Temperance in Ethereal, Standard and Buffoon packs.
+The tactical planner filters mixed hidden groups before simulation
+(CI 49987423708, 4,585 passed). Temperance payouts survive Ethereal,
+Standard and Buffoon exit (49988274376, 4,588 passed). All 15 targeted
+Tarots now have Ethereal tests that compare the permanent card order
+through pack exit (49988578741, 4,599 passed). Each run deselected 1,622.
+
+Keep face-down targets masked. Swapping two hidden cards in The House
+preserves the encoded observation and the planner's visible groups.
+Bypassing the guard to apply Lovers at the same slot changes the encoded
+owned deck. The pinned deck viewer distinguishes the full collection
+from unplayed cards using wheel_flipped. Headless currently lacks that
+marker. Verify the two views and reveal timing before enabling hidden use.
+
+Next, verify c85550e3 in CI for all eight repeat enhancements on unplayed
+cards. Audit repeated use in held and immediate Arcana, including inventory,
+pick counts and usage history after restore.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
 CI (48992886957). This verifies discovery, blind progression, pack restore,
