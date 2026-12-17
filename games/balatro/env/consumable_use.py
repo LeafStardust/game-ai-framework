@@ -134,9 +134,7 @@ def _require_held_consumable(
     if open_pack:
         from games.balatro.env.pack import validate_skip_pack_exact
 
-        supported_keys = _ECONOMY_TAROTS
-        if open_arcana:
-            supported_keys = ARCANA_TARGETED_TAROTS if targeted_arcana else _SUPPORTED_TAROTS
+        supported_keys = ARCANA_TARGETED_TAROTS if open_arcana and targeted_arcana else _SUPPORTED_TAROTS
         if (
             run.arcana_target_selection is not None
             or (run.held_arcana_target_selection is not None and not targeted_arcana)

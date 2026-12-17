@@ -250,12 +250,21 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
             state.phase == "TAROT_PACK"
             and not state.shop_active and run.pack_return_phase == "BLIND_SELECT"
         )
+        judgement_pack = (
+            key_append == "jud"
+            and state.phase in {"TAROT_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "BUFFOON_PACK"}
+            and not state.shop_active and run.pack_return_phase in {"BLIND_SELECT", "SHOP"}
+        )
         if (
-            not (held_shop or ethereal_pack or arcana_pack)
+            not (held_shop or ethereal_pack or arcana_pack or judgement_pack)
             or not shop_generation_vouchers_are_exact(state)
             or not run.pending_tags_are_exact()
         ):
             raise HeadlessTransitionError("Consumable requires exact Joker generation modifiers")
+        if judgement_pack:
+            from games.balatro.env.pack import validate_skip_pack_exact
+
+            validate_skip_pack_exact(run)
         return
     if key_append != "buf" or not isinstance(run, HeadlessRunState):
         raise HeadlessTransitionError("unsupported Joker generation boundary")

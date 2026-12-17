@@ -118,6 +118,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Fool**. Last eligible Tarot or Planet, self-exclusion, consumption order, and space after use.
   - [x] Copy the last Tarot or Planet into a free held slot. Held and immediate Arcana use verified within capacity guards.
   - [x] Copy the last Tarot from full held inventory during Arcana, using the slot released by The Fool and keeping both pack picks. CI 49066976328 passed.
+  - [ ] Use held Fool in Standard Pack and preserve its playing-card offers while copying the last Tarot.
 - **The Magician**. One and two targets, replacement and retention, Lucky rolls after application, and held use.
   - [x] Apply Lucky to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
@@ -127,6 +128,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The High Priestess**. Zero, one or two generated Planets, hidden-hand eligibility, and duplicate suppression.
   - [x] Generate up to two Planets. Held and immediate Arcana use verified within capacity guards.
   - [x] Use held High Priestess with one slot available after consumption during Arcana. Create one Planet and preserve all pack offers. CI 49066976328 passed.
+  - [ ] Generate held Planets during Ethereal and leave its spectral offers intact.
 - **The Empress**. One and two targets, Mult replacement and scoring, and held use.
   - [x] Apply Mult to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
@@ -137,6 +139,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Emperor**. Available slots, use and offer suppression, generated Tarot order, and inventory restore.
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
   - [x] Use held Emperor while the seeded first draw is a visible Arcana offer. Resample that draw and leave the open pack unchanged. CI 49066976328 passed.
+  - [ ] Generate held Tarots during Ethereal without consuming the pack pick.
 - **The Hierophant**. One and two targets, Bonus replacement and scoring, and held use.
   - [x] Apply Bonus to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
@@ -187,6 +190,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Wheel of Fortune**. No eligible Joker, chance and target streams, edited Jokers, odds modifiers, and sale price.
   - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
   - [x] Use held Wheel during Arcana with a seeded Foil outcome. Verify price and preserved pack picks. CI 49066976328 passed.
+  - [ ] Use held Wheel in Standard Pack and preserve its playing-card offers while updating the eligible Joker edition.
 - **Strength**. One and two targets, face transitions, Ace wrap, retained identity and held use.
   - [x] Raise one or two eligible cards by one rank in an open Arcana pack, including Ace to 2.
   - [x] Advance the rank of eligible held targets while preserving exact deck composition.
@@ -248,6 +252,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.
   - [x] Use held Judgement during Arcana. Acquire the seeded supported Joker without spending a pack pick. CI 49066976328 passed.
+  - [ ] Use held Judgement during Buffoon and preserve its offered Joker identities and picks, including duplicate suppression.
 - **The World**. One to three targets, Spades including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Spades through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.

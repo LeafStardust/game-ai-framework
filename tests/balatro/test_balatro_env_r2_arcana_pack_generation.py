@@ -592,6 +592,59 @@ def test_held_hermit_preserves_non_arcana_pack_offers_and_picks(tag, phase):
     assert serialize_headless_run_state(opened) == before
 
 
+@pytest.mark.parametrize("center,tag,seed,held_centers,joker_centers", [
+    ("c_fool", "tag_standard", 6, ["c_hermit"], []),
+    ("c_emperor", "tag_ethereal", 6, ["c_magician", "c_fool"], []),
+    ("c_high_priestess", "tag_ethereal", 6, ["c_saturn", "c_earth"], []),
+    ("c_wheel_of_fortune", "tag_standard", 3, [], ["j_joker"]),
+    ("c_judgement", "tag_buffoon", 2, [], ["j_joker"]),
+])
+def test_held_tarot_generation_during_other_packs_preserves_offers(center, tag, seed, held_centers, joker_centers):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = pristine_red_white_reset(seed)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run.tags = [tag]
+    run.draw_pile = run.require_playing_card_order()
+    run = generate_forced_held_consumables(run, center)
+    if center == "c_fool":
+        run.public.last_tarot_planet = "c_hermit"
+    elif center == "c_wheel_of_fortune":
+        joker = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True),
+        )
+        run.require_joker_order_state().acquire(joker, run.public.jokers)
+        run.public.jokers.append(joker)
+    opened = open_pending_tag_pack_exact(run)
+    engine = PackTransitionEngine()
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    before = opened.rng_snapshot()
+    assert action in engine.legal_actions(opened)
+    assert opened.rng_snapshot() == before
+    result = engine.step(opened, action)
+    assert result.pack_choices == opened.pack_choices
+    assert result.pack_choices_remaining == opened.pack_choices_remaining
+    assert result.public.hand == opened.public.hand
+    assert result.public.money == opened.public.money
+    assert result.consumable_usage_counts == {center: 1}
+    assert [item.center_key for item in result.public.consumables] == held_centers
+    assert [joker.center for joker in result.public.jokers] == joker_centers
+    assert (result.rng_snapshot() == before) is (center == "c_fool")
+    if center == "c_wheel_of_fortune":
+        (joker,) = result.public.jokers
+        assert (joker.edition, joker.cost) == ("Foil", 4)
+    elif center == "c_judgement":
+        assert joker_centers[0] not in {offer.center_key for offer in result.pack_choices}
+    closed = engine.step(result, EnvAction.from_alias("SKIP_PACK"))
+    assert closed.public.phase == "BLIND_SELECT"
+    assert not closed.pack_choices
+
+
 def test_charm_skip_requires_variant_authority_before_advancing_the_blind():
     from games.balatro.blinds.blind import BlindType
     from games.balatro.env.pack import skip_pack_exact
