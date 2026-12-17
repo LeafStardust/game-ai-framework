@@ -190,6 +190,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Raise one or two eligible cards by one rank in an open Arcana pack, including Ace to 2.
   - [x] Advance the rank of eligible held targets while preserving exact deck composition.
   - [ ] Change an original 10 to a Jack and an original Ace to a 2. Track both by their original creation positions, replay the snapshot, and verify face and Ante-history debuffs after the next deal.
+  - [ ] Change an original rank during The Plant and The Pillar, retaining its physical identity and refreshing only the debuff that the active Boss owns.
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
   - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.
   - [x] Remove eligible held non-Glass copies and keep unselected physical cards.
@@ -238,6 +239,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Convert a surviving copy after Hanged Man removed its identical original. Preserve the original removal and verify the next deal. CI 49113184761 passed.
   - [ ] Convert a surviving copy and an original in the same held action after Hanged Man. Preserve the removal and both current faces through the next deal.
   - [ ] Convert originals with different suits in one action. Retain their creation order and original suit tiebreaks through snapshot restore, Play, Discard and the next deal.
+  - [ ] Convert an original during each suit Boss. Refresh the target's debuff, preserve the other cards, and check the next Play.
   - [x] Start a three-card held Sun choice in Arcana only when an exact completion exists. Restore between both highlights, reject an unsupported original-card change, and consume the held card only after the third highlight. CI 49112338752 passed.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.

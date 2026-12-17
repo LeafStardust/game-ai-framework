@@ -864,6 +864,11 @@ def _apply_held_tarot_card_effect(
     effect: TarotCard, context: ConsumableContext, *, run: HeadlessRunState | None = None,
 ) -> ConsumableContext:
     result = effect.use(context)
+    if (
+        run is not None and type(effect) in _ARCANA_BASE_CONVERSION_TAROTS.values()
+        and not run.has_bounded_base_copy_order(run.playing_card_order)
+    ):
+        run.record_original_card_changes()
     if getattr(context.state.blind, "type", None) is not BlindType.BOSS or isinstance(effect, HangedMan):
         return result
     if context.state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES:
@@ -948,11 +953,6 @@ def use_held_targeted_tarot_exact(
         _apply_held_tarot_card_effect(
             effect, ConsumableContext(state=next_state, cards=copied_targets), run=next_run,
         )
-    if (
-        converts_base and not supported_boss
-        and not next_run.has_bounded_base_copy_order(next_run.playing_card_order)
-    ):
-        next_run.record_original_card_changes()
     if (converts_base or destroys_cards) and not next_run.has_bounded_base_copy_order(next_run.require_playing_card_order()):
         raise HeadlessTransitionError("Held Tarot deck change exceeds supported next-play deck composition")
     _record_tarot_use(next_run, item.center_key)

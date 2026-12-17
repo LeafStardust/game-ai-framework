@@ -743,8 +743,10 @@ def test_env_r4_held_suit_conversion_refreshes_three_copies_under_suit_bosses(bo
     first_copy = len(run.public.hand)
     for _ in range(3):
         append_playing_card_copy(run, origin)
-    with pytest.raises(HeadlessTransitionError, match="supported next-play deck composition"):
-        use_held_targeted_tarot_exact(run, 0, (origin_index,))
+    changed_original = use_held_targeted_tarot_exact(run, 0, (origin_index,))
+    assert changed_original.original_card_changes == (((origin.rank, origin.suit), (origin.rank, suit)),)
+    assert changed_original.public.hand[origin_index].debuffed
+    assert apply_supported_ordinary_play(changed_original, (origin_index,)).public.score == 5
 
     converted = use_held_targeted_tarot_exact(run, 0, tuple(range(first_copy, first_copy + 3)))
     assert _card_signature(converted.public.hand[origin_index]) == _card_signature(origin)
@@ -980,6 +982,15 @@ def test_env_r4_held_tarot_refreshes_face_debuffs_in_the_plant(center, rank, new
         donor = next(card for card in run.public.hand if card.rank == "7")
         append_playing_card_copy(run, donor)
         indices = (position, position + 1)
+    origin_index = next(i for i, card in enumerate(run.public.hand) if card is origin)
+    original_indices = (origin_index, position + 1) if center == "c_death" else (origin_index,)
+    original_result = use_held_targeted_tarot_exact(run, 0, original_indices)
+    original_changed = original_result.public.hand[origin_index]
+    assert original_result.original_card_changes == (
+        ((origin.rank, origin.suit), (original_changed.rank, original_changed.suit)),
+    )
+    assert (original_changed.rank, original_changed.debuffed) == (new_rank, debuffed)
+    assert apply_supported_ordinary_play(original_result, (origin_index,)).public.score == score
 
     with pytest.raises(HeadlessTransitionError, match="supported active blind"):
         use_held_targeted_tarot_exact(run, 1, (position,))
@@ -1041,6 +1052,15 @@ def test_env_r4_held_tarot_base_change_preserves_exact_pillar_authority(center, 
         with pytest.raises(HeadlessTransitionError, match="authoritative unplayed target history"):
             use_held_targeted_tarot_exact(run, 0, (position, position + 2))
         indices = (position, position + 1)
+    origin = sources["10"] if center == "c_death" else sources["7"]
+    origin_index = next(i for i, card in enumerate(run.public.hand) if card is origin)
+    original_indices = (origin_index, position + 1) if center == "c_death" else (origin_index,)
+    original_result = use_held_targeted_tarot_exact(run, 0, original_indices)
+    original_changed = original_result.public.hand[origin_index]
+    assert (original_changed.rank, original_changed.suit, original_changed.played_this_ante, original_changed.debuffed) == expected
+    assert original_result.original_card_changes == (((origin.rank, origin.suit), expected[:2]),)
+    assert original_result.pillar_debuff_snapshot == run.pillar_debuff_snapshot
+    assert apply_supported_ordinary_play(original_result, (origin_index,)).public.score == score
     result = use_held_targeted_tarot_exact(run, 0, indices)
     card = result.public.hand[position]
     assert (card.rank, card.suit, card.played_this_ante, card.debuffed) == expected
