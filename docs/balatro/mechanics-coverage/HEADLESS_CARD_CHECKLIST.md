@@ -152,6 +152,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Use held Lovers through the production tactical planner when it enables an exact clear.
   - [x] Use held Lovers on one temporary-hand card in paid Arcana. Preserve the original pick count and restore and replay the same decision. CI 49067290935 passed.
   - [x] Use held one-, two-, and three-card Tarot effects on the temporary Ethereal hand. Preserve the spectral offers, restore between highlights, and retain the exact playing-card identities after closing the pack. CI 49985975853 passed.
+  - [ ] In a seeded Ethereal hand, verify all eight enhancement Tarots, all four suit conversions, Strength and Death. Apply the maximum target count, restore each staged choice, then check the changed physical cards after closing the pack. Preserve unrelated cards, offers, picks and RNG.
   - [ ] Finish the held Boss audit within the shared Tarot target guard.
     - [x] Preserve The Wall and Violet Vessel requirements on held use and subsequent Play. CI 48993721330 passed.
     - [x] Preserve The Water's zero discards and The Manacle's smaller hand through use and subsequent Play. CI 48993928414 passed.

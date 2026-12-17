@@ -654,8 +654,24 @@ def test_held_tarot_generation_during_other_packs_preserves_offers(center, tag, 
     assert not closed.pack_choices
 
 
-@pytest.mark.parametrize("center,count", [("c_lovers", 1), ("c_empress", 2), ("c_sun", 3), ("c_hanged_man", 2)])
-def test_held_targeted_tarot_uses_ethereal_temporary_hand_without_spending_pack_pick(center, count):
+@pytest.mark.parametrize("center,count,expected", [
+    ("c_lovers", 1, "Wild"),
+    ("c_chariot", 1, "Steel"),
+    ("c_justice", 1, "Glass"),
+    ("c_devil", 1, "Gold"),
+    ("c_tower", 1, "Stone"),
+    ("c_empress", 2, "Mult"),
+    ("c_magician", 2, "Lucky"),
+    ("c_heirophant", 2, "Bonus"),
+    ("c_sun", 3, "Hearts"),
+    ("c_moon", 3, "Clubs"),
+    ("c_star", 3, "Diamonds"),
+    ("c_world", 3, "Spades"),
+    ("c_strength", 2, ("2", "A")),
+    ("c_death", 2, ("K", "K")),
+    ("c_hanged_man", 2, None),
+])
+def test_held_targeted_tarot_uses_ethereal_temporary_hand_without_spending_pack_pick(center, count, expected):
     from games.balatro.env.action_encoding import action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
@@ -672,6 +688,9 @@ def test_held_targeted_tarot_uses_ethereal_temporary_hand_without_spending_pack_
     run = generate_forced_held_consumables(run, center)
     opened = open_pending_tag_pack_exact(run)
     engine = PackTransitionEngine()
+    order = opened.require_playing_card_order()
+    positions = [next(i for i, card in enumerate(order) if card is target) for target in opened.public.hand[:count]]
+    expected_order = [(card.rank, card.suit, card.enhancement) for card in order]
     targets = tuple(range(count))
     if count == 1:
         result = engine.step(opened, EnvAction.from_alias("USE_CONSUMABLE", {
@@ -703,16 +722,24 @@ def test_held_targeted_tarot_uses_ethereal_temporary_hand_without_spending_pack_
         assert result.removed_original_cards == tuple(sorted(
             (card.rank, card.suit) for card in opened.public.hand[:count]
         ))
-    elif center == "c_sun":
-        assert [card.suit for card in result.public.hand[:count]] == ["Hearts"] * count
+        for position in sorted(positions, reverse=True):
+            expected_order.pop(position)
     else:
-        assert [card.enhancement for card in result.public.hand[:count]] == [
-            "Wild" if center == "c_lovers" else "Mult"
-        ] * count
+        for index, position in enumerate(positions):
+            rank, suit, enhancement = expected_order[position]
+            if center in {"c_strength", "c_death"}:
+                rank = expected[index]
+            elif count == 3:
+                suit = expected
+            else:
+                enhancement = expected
+            expected_order[position] = (rank, suit, enhancement)
+    assert [(card.rank, card.suit, card.enhancement) for card in result.require_playing_card_order()] == expected_order
     closed = engine.step(result, EnvAction.from_alias("SKIP_PACK"))
     assert closed.public.phase == "BLIND_SELECT"
     assert closed.has_bounded_base_copy_order(closed.require_playing_card_order())
-    assert len(closed.draw_pile) == (50 if center == "c_hanged_man" else 52)
+    assert len(closed.draw_pile) == len(expected_order)
+    assert [(card.rank, card.suit, card.enhancement) for card in closed.require_playing_card_order()] == expected_order
 
 
 def test_charm_skip_requires_variant_authority_before_advancing_the_blind():
