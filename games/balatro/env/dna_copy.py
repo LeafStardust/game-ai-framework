@@ -9,7 +9,6 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
-    has_bounded_base_copy_order,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
@@ -28,7 +27,7 @@ def append_dna_copy(run: HeadlessRunState, source: BalatroCard) -> BalatroCard:
     ):
         raise HeadlessTransitionError("DNA requires its exact single played source")
     if (
-        not has_bounded_base_copy_order(order, run.removed_original_cards)
+        not run.has_bounded_base_copy_order(order)
         or len(order) >= MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
     ):
         raise HeadlessTransitionError("DNA requires a retained deck within its copy bound")

@@ -21,7 +21,6 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     MAX_DNA_DECK_CARDS,
-    has_bounded_base_copy_order,
 )
 from games.balatro.env.consumable_centers import VANILLA_PLANET_CENTER_ORDER, VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
 from games.balatro.env.round_zones import (
@@ -524,7 +523,7 @@ def _validate_standard_pick(run: HeadlessRunState, index: int) -> None:
     order = run.require_playing_card_order()
     if (
         run.public.owned_deck is None
-        or not has_bounded_base_copy_order([*order, card], run.removed_original_cards)
+        or not run.has_bounded_base_copy_order([*order, card])
         or len(order) >= MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
     ):
         raise HeadlessTransitionError("Standard Pack pick exceeds retained deck authority")
@@ -612,9 +611,7 @@ def choose_pack_option_exact(
 def _require_paid_arcana_deck_composition(next_run: HeadlessRunState) -> None:
     if (
         next_run.public.phase == "TAROT_PACK" and next_run.pack_return_phase == "SHOP"
-        and not has_bounded_base_copy_order(
-            next_run.require_playing_card_order(), next_run.removed_original_cards,
-        )
+        and not next_run.has_bounded_base_copy_order(next_run.require_playing_card_order())
     ):
         raise HeadlessTransitionError("paid Arcana pick exceeds supported next-blind deck composition")
 

@@ -67,8 +67,18 @@ EXACT_PLAYING_CARD_EDITIONS = frozenset({None, "Foil", "Holographic", "Polychrom
 EXACT_PLAYING_CARD_SEALS = frozenset({None, "Red", "Gold", "Blue", "Purple"})
 
 
+def surviving_base_identities(
+    removed_original_cards: tuple[tuple[str, str], ...],
+) -> tuple[tuple[str, str], ...]:
+    if not removed_original_cards:
+        return VANILLA_BASE_CREATION_ORDER
+    removed = set(removed_original_cards)
+    return tuple(identity for identity in VANILLA_BASE_CREATION_ORDER if identity not in removed)
+
+
 def has_bounded_base_copy_order(
     cards: Sequence[BalatroCard], removed_original_cards: tuple[tuple[str, str], ...] = (),
+    original_card_changes: tuple[tuple[tuple[str, str], tuple[str, str]], ...] = (),
 ) -> bool:
     """Validate retained base survivors followed by distinct copy objects."""
     if type(removed_original_cards) is not tuple or any(
@@ -82,9 +92,23 @@ def has_bounded_base_copy_order(
     removed = set(removed_original_cards)
     if tuple(sorted(removed)) != removed_original_cards:
         return False
-    expected = VANILLA_BASE_CREATION_ORDER
-    if removed:
-        expected = tuple(identity for identity in expected if identity not in removed)
+    originals = surviving_base_identities(removed_original_cards)
+    if type(original_card_changes) is not tuple or any(
+        type(change) is not tuple or len(change) != 2
+        or any(
+            type(face) is not tuple or len(face) != 2
+            or any(type(value) is not str for value in face)
+            or face not in _VANILLA_BASE_IDENTITIES
+            for face in change
+        )
+        or change[0] not in originals or change[0] == change[1]
+        for change in original_card_changes
+    ):
+        return False
+    changes = dict(original_card_changes)
+    if tuple(sorted(changes.items())) != original_card_changes:
+        return False
+    expected = tuple(changes.get(identity, identity) for identity in originals) if changes else originals
     base_count = len(expected)
     if not base_count <= len(cards) <= MAX_DNA_DECK_CARDS - len(removed_original_cards):
         return False
@@ -97,7 +121,7 @@ def has_bounded_base_copy_order(
         # A surviving DNA copy cannot replace an absent original in the prefix.
         if actual != expected:
             return False
-    elif set(actual) != set(expected):
+    elif changes or set(actual) != set(expected):
         # A live snapshot can prove a different creation order via its card IDs.
         return False
     return all((card.rank, card.suit) in _VANILLA_BASE_IDENTITIES for card in cards[base_count:])

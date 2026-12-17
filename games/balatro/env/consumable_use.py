@@ -23,7 +23,6 @@ from games.balatro.env.card_order import (
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     MAX_DNA_DECK_CARDS,
     VANILLA_ENHANCED_POOL,
-    has_bounded_base_copy_order,
 )
 from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
 from games.balatro.env.joker_removal import (
@@ -286,7 +285,7 @@ def use_pack_cryptid_exact(
     state = run.public
     order = run.require_playing_card_order()
     if (
-        not has_bounded_base_copy_order(order, run.removed_original_cards)
+        not run.has_bounded_base_copy_order(order)
         or len(order) + 2 > MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
         or len(state.hand) + 2 > MAX_HAND_CARDS
     ):
@@ -407,6 +406,8 @@ def use_pack_conversion_spectral_exact(run: HeadlessRunState, option_index: int)
     _require_pack_spectral_offer(run, option_index, key, "Conversion Spectral")
     if key not in {"c_sigil", "c_ouija"}:
         raise HeadlessTransitionError("Selected Spectral does not convert the hand")
+    if run.original_card_changes:
+        raise HeadlessTransitionError("Conversion Spectral does not yet own retained original-card changes")
     require_retained_spectral_pack_zones(run)
     state = run.public
     if len(state.hand) < 2 or type(state.hand_size) is not int or state.hand_size < 1:
@@ -724,9 +725,7 @@ def _is_exact_tarot_target(card: BalatroCard, *, allow_debuffed: bool = False) -
 
 
 def _require_tarot_enhancement_deck(run: HeadlessRunState, key: str) -> None:
-    if key in {"c_justice", "c_tower"} and not has_bounded_base_copy_order(
-        run.require_playing_card_order(), run.removed_original_cards,
-    ):
+    if key in {"c_justice", "c_tower"} and not run.has_bounded_base_copy_order(run.require_playing_card_order()):
         raise HeadlessTransitionError(f"{ARCANA_TARGETED_TAROTS[key]().name} requires a supported physical deck")
 
 
@@ -935,9 +934,7 @@ def use_held_targeted_tarot_exact(
         _require_hanged_man_targets(run, cards, allow_active_pillar=pillar)
         if len(cards) == len(state.hand):
             raise HeadlessTransitionError("Held Hanged Man requires a card remaining for the tactical phase")
-    if (converts_base or destroys_cards) and not has_bounded_base_copy_order(
-        run.require_playing_card_order(), run.removed_original_cards,
-    ):
+    if (converts_base or destroys_cards) and not run.has_bounded_base_copy_order(run.require_playing_card_order()):
         raise HeadlessTransitionError("Held Tarot deck change requires exact base and copy order")
     next_run = run.copy()
     next_state = next_run.public
@@ -951,9 +948,10 @@ def use_held_targeted_tarot_exact(
         _apply_held_tarot_card_effect(
             effect, ConsumableContext(state=next_state, cards=copied_targets), run=next_run,
         )
-    if (converts_base or destroys_cards) and not has_bounded_base_copy_order(
-        next_run.require_playing_card_order(), next_run.removed_original_cards,
-    ):
+    if item.center_key == "c_strength" and not supported_boss:
+        if not next_run.has_bounded_base_copy_order(next_run.playing_card_order):
+            next_run.record_original_card_changes()
+    if (converts_base or destroys_cards) and not next_run.has_bounded_base_copy_order(next_run.require_playing_card_order()):
         raise HeadlessTransitionError("Held Tarot deck change exceeds supported next-play deck composition")
     _record_tarot_use(next_run, item.center_key)
     return _restore_consumed_center(next_run, consumed)

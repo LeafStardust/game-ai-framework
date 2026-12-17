@@ -18,11 +18,11 @@ from __future__ import annotations
 
 from games.balatro.card import BalatroCard
 from games.balatro.env.card_order import (
-    BASE_DECK_CARD_COUNT,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
     has_bounded_base_copy_order,
+    surviving_base_identities,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
@@ -137,10 +137,10 @@ def require_original_suit_nominals_for_bounded_base(
     """Check inferred or fully retained original suits for a proven base order."""
     if _can_infer_base_original_suit_nominals(order, removed_original_cards=removed_original_cards):
         return
-    base_count = BASE_DECK_CARD_COUNT - len(removed_original_cards)
+    originals = surviving_base_identities(removed_original_cards)
     for index, card in enumerate(order):
         original = _card_original_suit_nominal(card, pristine=False)
-        if index < base_count and original != _card_original_suit_nominal(card, pristine=True):
+        if index < len(originals) and original != _SUIT_NOMINAL[originals[index][1]] / 10.0:
             raise HeadlessTransitionError("retained original suit disagrees with the unchanged base card")
 
 

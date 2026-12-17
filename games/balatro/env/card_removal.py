@@ -7,7 +7,7 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
-    has_bounded_base_copy_order,
+    surviving_base_identities,
 )
 from games.balatro.env.deal import _can_infer_base_original_suit_nominals, retain_original_suit_nominals
 from games.balatro.env.round_zones import require_exact_selecting_hand_zones, require_retained_spectral_pack_zones
@@ -18,7 +18,7 @@ def remove_played_six(run: HeadlessRunState, source: BalatroCard) -> None:
     """Remove the authoritative played object from the caller's isolated branch."""
     state = run.public
     order = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(order, run.removed_original_cards):
+    if not run.has_bounded_base_copy_order(order):
         raise HeadlessTransitionError("played-six removal requires exact retained deck order")
     position = next((index for index, card in enumerate(order) if card is source), None)
     if (
@@ -53,12 +53,25 @@ def remove_played_glass(run: HeadlessRunState, source: BalatroCard) -> None:
     position = next((index for index, card in enumerate(order) if card is source), -1)
     if (
         position < 0
-        or not has_bounded_base_copy_order(order, run.removed_original_cards)
+        or not run.has_bounded_base_copy_order(order)
         or source.enhancement != "Glass"
         or not any(card is source for card in run.played_pile)
     ):
         raise HeadlessTransitionError("Glass removal requires an exact played Glass card")
     _remove_played_card(run, source, position)
+
+
+def _original_identity(run: HeadlessRunState, card: BalatroCard, position: int) -> tuple[str, str]:
+    if run.original_card_changes:
+        return surviving_base_identities(run.removed_original_cards)[position]
+    return card.rank, card.suit
+
+
+def _record_original_removals(run: HeadlessRunState, identities: tuple[tuple[str, str], ...]) -> None:
+    run.removed_original_cards = tuple(sorted((*run.removed_original_cards, *identities)))
+    run.original_card_changes = tuple(
+        change for change in run.original_card_changes if change[0] not in identities
+    )
 
 
 def _remove_played_card(run: HeadlessRunState, source: BalatroCard, position: int) -> None:
@@ -74,8 +87,7 @@ def _remove_played_card(run: HeadlessRunState, source: BalatroCard, position: in
 
     base_count = BASE_DECK_CARD_COUNT - len(run.removed_original_cards)
     if position < base_count:
-        identity = (source.rank, source.suit)
-        run.removed_original_cards = tuple(sorted((*run.removed_original_cards, identity)))
+        _record_original_removals(run, (_original_identity(run, source, position),))
     if snapshot is not None:
         predeal, created = snapshot
         if position < len(predeal):
@@ -107,7 +119,9 @@ def remove_retained_hand_cards(
     ):
         raise HeadlessTransitionError("destruction requires distinct authoritative hand cards and an owned deck")
     order = run.require_playing_card_order()
-    if track_original_removals and not has_bounded_base_copy_order(order, run.removed_original_cards):
+    if run.original_card_changes and not track_original_removals:
+        raise HeadlessTransitionError("hand destruction requires tracked original-card changes")
+    if track_original_removals and not run.has_bounded_base_copy_order(order):
         raise HeadlessTransitionError("tracked hand destruction requires exact retained deck order")
     snapshot = run.pillar_debuff_snapshot
     if snapshot is not None:
@@ -119,8 +133,8 @@ def remove_retained_hand_cards(
             tuple(debuffed for debuffed, stays in zip(created, keep[len(predeal):], strict=True) if stays),
         )
     removed_originals = tuple(
-        (card.rank, card.suit)
-        for card in order[:BASE_DECK_CARD_COUNT - len(run.removed_original_cards)]
+        _original_identity(run, card, index)
+        for index, card in enumerate(order[:BASE_DECK_CARD_COUNT - len(run.removed_original_cards)])
         if id(card) in removed
     )
     if not track_original_removals or not _can_infer_base_original_suit_nominals(
@@ -132,6 +146,6 @@ def remove_retained_hand_cards(
     state.owned_deck[:] = [card for card in state.owned_deck if id(card) not in removed]
     state.hand[:] = [card for card in state.hand if id(card) not in removed]
     if track_original_removals:
-        run.removed_original_cards = tuple(sorted((*run.removed_original_cards, *removed_originals)))
+        _record_original_removals(run, removed_originals)
     elif removed_originals:
         run.removed_original_cards = ()

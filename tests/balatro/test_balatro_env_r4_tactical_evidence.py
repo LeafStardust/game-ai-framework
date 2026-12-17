@@ -131,8 +131,14 @@ def test_env_r4_held_base_conversion_preserves_original_deck_authority(center, c
     run.public.consumables.append(item)
     original_index, original = next((i, card) for i, card in enumerate(run.public.hand) if card.suit != suit)
     original.enhancement, original.edition, original.seal = "Bonus", "Foil", "Red"
-    with pytest.raises(HeadlessTransitionError, match="supported next-play deck composition"):
-        use_held_targeted_tarot_exact(run, 0, (original_index,))
+    if center == "c_strength":
+        raised = use_held_targeted_tarot_exact(run, 0, (original_index,))
+        assert raised.original_card_changes == (
+            ((original.rank, original.suit), (raised.public.hand[original_index].rank, original.suit)),
+        )
+    else:
+        with pytest.raises(HeadlessTransitionError, match="supported next-play deck composition"):
+            use_held_targeted_tarot_exact(run, 0, (original_index,))
     assert run.public.consumables == [item] and not run.consumable_usage_counts
 
     first_copy = len(run.public.hand)
@@ -149,6 +155,72 @@ def test_env_r4_held_base_conversion_preserves_original_deck_authority(center, c
         assert (card.enhancement, card.edition, card.seal) == ("Bonus", "Foil", "Red")
     assert result.consumable_usage_counts == {center: 1} and not result.public.consumables
     assert result.rng_snapshot() == run.rng_snapshot()
+
+
+@pytest.mark.parametrize("boss", ["The Plant", "The Pillar"])
+def test_env_r4_held_strength_tracks_originals_through_removal_and_boss_deal(boss):
+    from games.balatro.env.blind_start import (
+        start_supported_nonboss_blind, start_supported_pillar, start_supported_plant,
+    )
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.blind = Blind(BlindType.BIG, 1, reward=4)
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run = generate_forced_held_consumables(start_supported_nonboss_blind(run), "c_strength")
+    targets = tuple(i for i, card in enumerate(run.public.hand) if card.rank in {"A", "10"})
+    order = run.require_playing_card_order()
+    ace_position = next(i for i, card in enumerate(order) if (card.rank, card.suit) == ("A", "Hearts"))
+    ten_position = next(i for i, card in enumerate(order) if (card.rank, card.suit) == ("10", "Spades"))
+    raised = use_held_targeted_tarot_exact(run, 0, targets)
+    assert raised.original_card_changes == (
+        (("10", "Spades"), ("J", "Spades")),
+        (("A", "Hearts"), ("2", "Hearts")),
+    )
+    assert raised.rng_snapshot() == run.rng_snapshot()
+    snapshot = serialize_headless_run_state(raised)
+    replay = restore_headless_run_state(snapshot)
+    assert serialize_headless_run_state(replay) == snapshot
+    altered = replay.copy()
+    altered.original_card_changes = ((("10", "Spades"), ("Q", "Spades")),)
+    with pytest.raises(HeadlessTransitionError, match="original card changes"):
+        serialize_headless_run_state(altered)
+    altered = replay.copy()
+    altered.require_playing_card_order()[ace_position].original_suit_nominal = None
+    with pytest.raises(HeadlessTransitionError, match="exact original-suit nominal"):
+        serialize_headless_run_state(altered)
+
+    replay = generate_forced_held_consumables(replay, "c_hanged_man")
+    ace = replay.require_playing_card_order()[ace_position]
+    index = next(i for i, card in enumerate(replay.public.hand) if card is ace)
+    removed = use_held_targeted_tarot_exact(replay, 0, (index,))
+    assert removed.removed_original_cards == (("A", "Hearts"),)
+    assert removed.original_card_changes == ((("10", "Spades"), ("J", "Spades")),)
+    assert sum((card.rank, card.suit) == ("2", "Hearts") for card in removed.require_playing_card_order()) == 1
+    ten_position -= int(ace_position < ten_position)
+    jack = removed.require_playing_card_order()[ten_position]
+    index = next(i for i, card in enumerate(removed.public.hand) if card is jack)
+    cleared = apply_supported_ordinary_play(removed, (index,))
+    shop = cash_out_baseline_ordinary_blind(cleared)
+    shop.public.phase = "BLIND_SELECT"
+    shop.public.shop_active = False
+    shop.public.ante = 2
+    shop.public.boss_name = boss
+    shop.public.blind = Blind(BlindType.BOSS, 1600, reward=5)
+    start = start_supported_plant if boss == "The Plant" else start_supported_pillar
+    dealt = start(shop)
+    assert dealt.original_card_changes == removed.original_card_changes
+    assert dealt.removed_original_cards == removed.removed_original_cards
+    cards = dealt.require_playing_card_order()
+    assert (cards[ten_position].rank, cards[ten_position].suit, cards[ten_position].debuffed) == ("J", "Spades", True)
+    other_jack = next(card for i, card in enumerate(cards) if i != ten_position and (card.rank, card.suit) == ("J", "Spades"))
+    assert other_jack.debuffed is (boss == "The Plant")
 
 
 def test_env_r4_held_death_changes_left_copy_and_preserves_donor():

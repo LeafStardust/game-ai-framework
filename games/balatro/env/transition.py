@@ -26,6 +26,7 @@ from games.balatro.env.card_order import (
     derive_playing_card_order,
     has_bounded_base_copy_order,
     playing_card_order_matches,
+    surviving_base_identities,
 )
 from games.balatro.env.joker_order import JokerOrderError, JokerOrderState
 from games.balatro.env.rng import BalatroRNG
@@ -245,6 +246,7 @@ class HeadlessRunState:
     opening_draw_capacity: int | None = None
     pillar_debuff_snapshot: tuple[tuple[bool, ...], tuple[bool, ...]] | None = None
     removed_original_cards: tuple[tuple[str, str], ...] = ()
+    original_card_changes: tuple[tuple[tuple[str, str], tuple[str, str]], ...] = ()
     gros_michel_extinct: bool = False
     staged_shop_jokers: tuple[Any, ...] = ()
 
@@ -426,7 +428,7 @@ class HeadlessRunState:
                     "playing_card_order must reference the authoritative owned cards exactly"
                 )
 
-        if self.removed_original_cards != ():
+        if self.removed_original_cards != () or self.original_card_changes != ():
             self.require_playing_card_order()
 
         if self.joker_order_state is None:
@@ -532,14 +534,33 @@ class HeadlessRunState:
             raise HeadlessTransitionError(
                 "playing-card creation order is stale relative to the public deck"
             )
-        if self.removed_original_cards != () and (
+        if (self.removed_original_cards != () or self.original_card_changes != ()) and (
             self.public.owned_deck is None
-            or not has_bounded_base_copy_order(
-                self.playing_card_order, self.removed_original_cards
-            )
+            or not self.has_bounded_base_copy_order(self.playing_card_order)
         ):
-            raise HeadlessTransitionError("invalid retained removed base sixes")
+            raise HeadlessTransitionError("invalid retained removed base cards or original card changes")
+        if self.original_card_changes:
+            from games.balatro.env.deal import require_original_suit_nominals_for_bounded_base
+
+            require_original_suit_nominals_for_bounded_base(self.playing_card_order, self.removed_original_cards)
         return list(self.playing_card_order)
+
+    def has_bounded_base_copy_order(self, cards: list[BalatroCard]) -> bool:
+        return has_bounded_base_copy_order(cards, self.removed_original_cards, self.original_card_changes)
+
+    def record_original_card_changes(self) -> None:
+        """Record new faces after a verified in-place change to the base deck."""
+        order = self.playing_card_order
+        originals = surviving_base_identities(self.removed_original_cards)
+        if order is None or len(order) < len(originals) or any(card.live_id is not None for card in order):
+            raise HeadlessTransitionError("original card changes require retained headless creation order")
+        changes = []
+        for original, card in zip(originals, order[:len(originals)], strict=True):
+            current = (card.rank, card.suit)
+            if current != original:
+                changes.append((original, current))
+        self.original_card_changes = tuple(sorted(changes))
+        self.require_playing_card_order()
 
     def require_joker_order_state(self) -> JokerOrderState:
         if self.joker_order_state is None:
@@ -835,9 +856,7 @@ class ShopTransitionEngine:
                 ):
                     return False
                 if item.center_key in ("j_dna", "j_sixth_sense") and (
-                    state.owned_deck is None or not has_bounded_base_copy_order(
-                        run.require_playing_card_order(), run.removed_original_cards
-                    )
+                    state.owned_deck is None or not run.has_bounded_base_copy_order(run.require_playing_card_order())
                 ):
                     return False
                 if item.center_key == "j_madness":

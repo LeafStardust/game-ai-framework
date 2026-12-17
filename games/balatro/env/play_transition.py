@@ -98,7 +98,6 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
-    has_bounded_base_copy_order,
 )
 from games.balatro.env.card_removal import remove_played_glass, remove_played_six
 from games.balatro.jokers.vampire import VampireJoker
@@ -165,7 +164,7 @@ def _require_plain_base_cards(
     allow_verdant_leaf_debuffs: bool,
 ) -> None:
     order = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(order, run.removed_original_cards):
+    if not run.has_bounded_base_copy_order(order):
         raise HeadlessTransitionError(
             "R4 baseline Play currently requires the unmodified base-card composition"
         )

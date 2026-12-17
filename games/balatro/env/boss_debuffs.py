@@ -22,7 +22,6 @@ from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
-    has_bounded_base_copy_order,
 )
 from games.balatro.hand_rules import card_matches_suit, hand_rules_for_state
 
@@ -51,7 +50,7 @@ def _require_exact_base_permanent_cards(
 ) -> list[BalatroCard]:
     state = run.public
     cards = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(cards, run.removed_original_cards):
+    if not run.has_bounded_base_copy_order(cards):
         raise HeadlessTransitionError(
             f"{label} requires exact base permanent-card composition"
         )
@@ -123,7 +122,7 @@ def require_static_suit_boss_debuff_state(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("boss has no audited static suit debuff")
 
     cards = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(cards, run.removed_original_cards):
+    if not run.has_bounded_base_copy_order(cards):
         raise HeadlessTransitionError(
             "static suit Boss state requires exact base permanent-card set"
         )
@@ -168,7 +167,7 @@ def require_plant_face_debuff_state(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("Plant cleanup requires The Plant boss")
 
     cards = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(cards, run.removed_original_cards):
+    if not run.has_bounded_base_copy_order(cards):
         raise HeadlessTransitionError(
             "Plant cleanup requires exact base permanent-card set"
         )
@@ -240,7 +239,7 @@ def require_pillar_history_debuff_state(run: HeadlessRunState) -> None:
     if run.public.boss_name != "The Pillar":
         raise HeadlessTransitionError("Pillar debuff state requires The Pillar boss")
     cards = run.require_playing_card_order()
-    if not has_bounded_base_copy_order(cards, run.removed_original_cards) or any(
+    if not run.has_bounded_base_copy_order(cards) or any(
         not card.played_this_ante_observed for card in cards
     ):
         raise HeadlessTransitionError(
