@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`67717c74`.
+`72703a8b`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 67717c74. GitHub Actions run 50045877778
-  logged 4,682 passed and 1,622 deselected.
+- Last verified implementation: f451b2f2. GitHub Actions run 50094176379
+  logged 4,697 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -163,11 +163,14 @@ are verified through restore, repricing and the next Play. CI 50045433172 logged
 Generation requires an integer Ante. Both generators and Wheel reject
 invalid inflation before advertising an action or rolling RNG. CI 50045877778 logged 4,682 passed and 1,622 deselected.
 
-Next, audit mixed two-card use of Magician, Empress and Hierophant
-under suit Bosses and The Pillar. Compare the planner's visible targets
-with execution, including one debuffed and one unaffected card, retained
-history, the next Play and restore. Record the cases in the existing
-[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Magician, Empress and Hierophant now have mixed-target coverage under
+all four suit Bosses and The Pillar. The planner and execution agree on
+the selected cards, their debuffs, history and individual Plays after restore. CI 50094176379 logged 4,697 passed and 1,622 deselected.
+
+Next, verify both cards scoring together in 8b8c0986 and The Plant's
+High Card behavior in 72703a8b. Mark the corresponding cases in the
+[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
+when the complete behavior passes.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the
