@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 8b8c0986. GitHub Actions run 50094726684
-  logged 4,697 passed and 1,622 deselected.
+- Last verified implementation: 72703a8b. GitHub Actions run 50095279533
+  logged 4,700 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -172,8 +172,17 @@ Suit debuffs suppress one card. The Pillar releases the previously played
 target after conversion. The checks include Lucky hit and miss streams,
 both cards' history after redraw and another snapshot restore. CI 50094726684 logged 4,697 passed and 1,622 deselected.
 
-Next, verify The Plant's mixed High Card cases in 72703a8b and update
-the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Under The Plant, a debuffed Queen still determines High Card when
+played with a seven. The seven contributes no Chips, Mult or Lucky
+rolls as a kicker. Magician, Empress and Hierophant passed on both
+individual cards and the combined hand after restore. CI 50095279533 logged 4,700 passed and 1,622 deselected.
+
+Next, audit held Chariot, Justice and Devil under The Plant. Check
+debuffed face cards alongside unaffected cards, projection and restore,
+Steel held scoring, Glass shatter eligibility and Gold settlement.
+Record the exact scenarios in the existing
+[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
+before implementation.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the
