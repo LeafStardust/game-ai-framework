@@ -26,6 +26,15 @@ _EDITION_SURCHARGE: dict[str | None, int] = {
 }
 
 
+def shop_inflation_is_exact(state) -> bool:
+    """Validate pricing before offering an action that may roll a new card or edition."""
+    return (
+        state.shop_inflation_observed is True
+        and type(state.shop_inflation) is int
+        and state.shop_inflation >= 0
+    )
+
+
 def vanilla_card_cost(
     base_cost: int,
     *,

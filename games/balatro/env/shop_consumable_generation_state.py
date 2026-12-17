@@ -28,7 +28,7 @@ from games.balatro.env.shop_consumable_items import (
     OrdinaryShopConsumableDescriptor,
     describe_base_shop_consumable_from_records,
 )
-from games.balatro.env.shop_pricing import vanilla_card_cost
+from games.balatro.env.shop_pricing import shop_inflation_is_exact, vanilla_card_cost
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import expected_shop_discount_percent_for_vouchers
@@ -313,6 +313,8 @@ def require_held_consumable_generation_authority(
 ) -> dict[str, list[dict]]:
     pools = _validate_observed_consumable_generation_pools(run)
     state = run.public
+    if type(state.ante) is not int:
+        raise HeadlessTransitionError(f"Held {card_type} generation requires an exact integer Ante")
     if (
         type(state.consumable_slots) is not int
         or not 0 <= len(state.consumables) <= state.consumable_slots
@@ -326,7 +328,7 @@ def require_held_consumable_generation_authority(
         or state.shop_discount_percent_observed is not True
         or type(state.shop_discount_percent) is not int
         or state.shop_discount_percent != discount
-        or state.shop_inflation_observed is not True
+        or not shop_inflation_is_exact(state)
     ):
         raise HeadlessTransitionError(f"Held {card_type} generation requires exact price inputs")
     records = {record["key"]: record for record in pools[card_type]}
@@ -385,8 +387,6 @@ def generate_high_priestess_planet(
     """Draw one non-soulable Planet from the High Priestess stream."""
     pools = require_held_consumable_generation_authority(run, "Planet")
     ante = run.public.ante
-    if type(ante) is not int:
-        raise HeadlessTransitionError("Held Planet generation requires an exact integer Ante")
     pool = current_consumable_pool_from_eligible_keys(
         "Planet", {record["key"] for record in pools["Planet"]} - occupied,
     )

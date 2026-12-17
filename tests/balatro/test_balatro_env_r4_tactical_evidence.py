@@ -1327,19 +1327,41 @@ def test_env_r4_tactical_wheel_commits_before_edition_and_play(seed, edition, pr
 
 @pytest.mark.parametrize("edited", [False, True])
 def test_env_r4_tactical_wheel_requires_editionless_joker(edited):
-    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
-
     run = _active_hand_with_held_tarot(3, "c_wheel_of_fortune", None)
     if edited:
         _add_wheel_target(run, edition="Foil", price=4)
+    _assert_random_tarot_blocked(run, "editionless Joker")
+
+
+@pytest.mark.parametrize("center", ["c_emperor", "c_high_priestess"])
+@pytest.mark.parametrize("ante", [None, False])
+def test_env_r4_tactical_generator_needs_exact_ante(center, ante):
+    run = _active_hand_with_held_tarot(2, center, None)
+    run.public.ante = ante
+    _assert_random_tarot_blocked(run, "exact integer Ante")
+
+
+@pytest.mark.parametrize("center", ["c_emperor", "c_high_priestess", "c_wheel_of_fortune"])
+@pytest.mark.parametrize("inflation", [None, False, -1])
+def test_env_r4_tactical_random_tarot_needs_exact_inflation(center, inflation):
+    run = _active_hand_with_held_tarot(0, center, None)
+    if center == "c_wheel_of_fortune":
+        _add_wheel_target(run)
+    run.public.shop_inflation = inflation
+    _assert_random_tarot_blocked(run, "pricing|price inputs")
+
+
+def _assert_random_tarot_blocked(run, message):
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 
     def decide(state):
         assert isinstance(state.consumables[0], GeneratedShopConsumableItem)
         return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=state.consumables[0]))
 
-    with pytest.raises(HeadlessTransitionError, match="editionless Joker"):
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match=message):
         apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
-    assert "wheel_of_fortune" not in run.rng.nodes
+    assert run.rng_snapshot() == before
     assert len(run.public.consumables) == 1 and not run.consumable_usage_counts
 
 

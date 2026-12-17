@@ -34,7 +34,7 @@ from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_p
 from games.balatro.env.round_zones import require_exact_selecting_hand_zones, require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
 from games.balatro.env.shop_generation import edition_from_roll
-from games.balatro.env.shop_pricing import vanilla_card_cost, vanilla_card_sell_cost
+from games.balatro.env.shop_pricing import shop_inflation_is_exact, vanilla_card_cost, vanilla_card_sell_cost
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_joker_generation import (
     acquire_generated_owned_joker,
@@ -445,7 +445,7 @@ def use_pack_conversion_spectral_exact(run: HeadlessRunState, option_index: int)
 
 
 def _editionless_pack_joker_indices(state, name: str) -> list[int]:
-    if not shop_pricing_vouchers_are_exact(state) or state.shop_inflation_observed is not True:
+    if not shop_pricing_vouchers_are_exact(state) or not shop_inflation_is_exact(state):
         raise HeadlessTransitionError(f"{name} requires authoritative Joker pricing")
     if any(not hasattr(joker, "edition") for joker in state.jokers):
         raise HeadlessTransitionError(f"{name} requires exact owned Joker editions")
