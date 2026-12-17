@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 3dd94a0b. GitHub Actions run 50037890530
-  logged 4,648 passed and 1,622 deselected.
+- Last verified implementation: 154c3b45. GitHub Actions run 50038351040
+  logged 4,649 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -144,9 +144,13 @@ Teller gains one Mult per use in a separate run without restore (CI
 50037890530, 4,648 passed and 1,622 deselected). Snapshots currently admit
 only the base Joker. Keep Fortune Teller restore with the Joker lifecycle.
 
-Next, verify the duplicate inventory regression (154c3b45) and active-hand
-Fool projection (abdd038f). Update the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
-from each CI log.
+With two Empress copies, the generation pool restores Empress exactly once
+when the final copy leaves inventory (CI 50038351040, 4,649 passed and
+1,622 deselected).
+
+Next, verify active-hand Fool projection (abdd038f). Update the
+[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
+from the CI log.
 
 Keep face-down targets masked. Swapping two hidden cards in The House
 preserves the encoded observation and the planner's visible groups.
