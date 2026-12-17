@@ -229,6 +229,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
   - [x] Convert up to three eligible held cards to Clubs within the deck guard.
+  - [ ] Convert an original in a Charm pack with a known variant, remove it with held Hanged Man, restore the pack state and deal the surviving original identities.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Hearts through public Arcana choices.

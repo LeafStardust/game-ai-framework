@@ -514,6 +514,47 @@ def test_charm_pack_requires_explicit_variant_and_opens_free_mega_arcana(variant
     assert closed.rng_snapshot() == opened.rng_snapshot()
 
 
+def test_charm_arcana_preserves_original_identity_through_conversion_and_destruction():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(25)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run.tags = ["tag_charm"]
+    run.draw_pile = run.require_playing_card_order()
+    run = generate_forced_held_consumables(run, "c_hanged_man")
+    opened = open_pending_tag_pack_exact(run, charm_variant=2)
+    engine = PackTransitionEngine()
+    target = next(i for i, card in enumerate(opened.public.hand) if card.suit != "Clubs")
+    card = opened.public.hand[target]
+    original = (card.rank, card.suit)
+    current = (card.rank, "Clubs")
+    converted = engine.step(opened, EnvAction.from_alias("CHOOSE_PACK_OPTION", {
+        "option_index": opened.pack_choices.index("c_moon"), "target_index": target,
+    }))
+    assert converted.original_card_changes == ((original, current),)
+    assert converted.pack_choices_remaining == 1
+    restored = restore_headless_run_state(serialize_headless_run_state(converted))
+    removed = engine.step(restored, EnvAction.from_alias("USE_CONSUMABLE", {
+        "consumable_index": 0, "target_index": target,
+    }))
+    assert removed.removed_original_cards == (original,)
+    assert not removed.original_card_changes
+    assert removed.pack_choices_remaining == 1
+    assert removed.rng_snapshot() == opened.rng_snapshot()
+    assert sum((card.rank, card.suit) == current for card in removed.require_playing_card_order()) == 1
+    closed = engine.step(removed, EnvAction.from_alias("SKIP_PACK"))
+    dealt = start_supported_nonboss_blind(closed)
+    assert dealt.removed_original_cards == (original,)
+    assert len(dealt.require_playing_card_order()) == 51
+    assert len(dealt.public.hand) == 8
+
+
 def test_charm_skip_requires_variant_authority_before_advancing_the_blind():
     from games.balatro.blinds.blind import BlindType
     from games.balatro.env.pack import skip_pack_exact
@@ -1205,7 +1246,12 @@ def test_arcana_strength_advances_both_targets_in_one_pick():
 
     run.pack_return_phase = "SHOP"
     run.pack_choices.append("c_devil")
-    assert action not in engine.legal_actions(run)
+    paid = engine.step(run, action)
+    assert paid.public.phase == "SHOP"
+    assert paid.original_card_changes == result.original_card_changes == (
+        (("A", "Hearts"), ("2", "Hearts")),
+        (("K", "Hearts"), ("A", "Hearts")),
+    )
 
 
 def test_arcana_death_copies_right_card_onto_left_without_replacing_either_identity():
@@ -1269,7 +1315,11 @@ def test_arcana_death_copies_right_card_onto_left_without_replacing_either_ident
     assert serialize_headless_run_state(run) == snapshot
 
     run.pack_return_phase = "SHOP"
-    assert action not in engine.legal_actions(run)
+    paid = engine.step(run, action)
+    assert paid.pack_choices_remaining == 1
+    assert paid.original_card_changes == result.original_card_changes == (
+        ((left.rank, left.suit), (right.rank, right.suit)),
+    )
 
 
 @pytest.mark.parametrize("count", [1, 2])

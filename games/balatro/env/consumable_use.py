@@ -787,9 +787,13 @@ def use_arcana_targeted_exact(
         raise HeadlessTransitionError("Arcana Tarot target variant is not exact")
     _require_tarot_enhancement_deck(run, key)
 
+    bounded_base = False
+    if key in _ARCANA_BASE_CONVERSION_TAROTS or key == "c_hanged_man":
+        order = run.require_playing_card_order()
+        bounded_base = run.has_bounded_base_copy_order(order)
     if key in _ARCANA_BASE_CONVERSION_TAROTS:
         _require_tarot_base_conversion(run, key, targets)
-        if run.pack_return_phase == "SHOP" and not run.has_bounded_base_copy_order(run.require_playing_card_order()):
+        if run.pack_return_phase == "SHOP" and not bounded_base:
             raise HeadlessTransitionError("paid Arcana conversion requires exact base and copy order")
 
     if key == "c_hanged_man":
@@ -802,12 +806,12 @@ def use_arcana_targeted_exact(
     copied_targets = [state.hand[index] for index in indices]
     if key == "c_hanged_man":
         remove_retained_hand_cards(
-            next_run, copied_targets, track_original_removals=run.pack_return_phase == "SHOP",
+            next_run, copied_targets, track_original_removals=bounded_base or run.pack_return_phase == "SHOP",
         )
     else:
         effect.use(ConsumableContext(state=state, cards=copied_targets))
     if (
-        key in _ARCANA_BASE_CONVERSION_TAROTS and run.pack_return_phase == "SHOP"
+        key in _ARCANA_BASE_CONVERSION_TAROTS and bounded_base
         and not next_run.has_bounded_base_copy_order(next_run.playing_card_order)
     ):
         next_run.record_original_card_changes()
