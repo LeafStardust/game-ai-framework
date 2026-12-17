@@ -253,8 +253,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Under The Pillar with a Red Seal, replace a previously played Queen. Verify Stone ignores the Queen's rank and scores twice for 105, only its history resets, and cash-out retains the seal and enhancement. CI 50102589190 passed.
   - [x] Apply Stone to an eligible card in open Arcana, including supported editions and seals and snapshot restore.
   - [x] Apply held Tower to an eligible ordinary-hand target on an exact deck.
-  - [ ] In both explicit Charm variants, use the offered Tower on the Ace of Spades (seed 1). Restore with one pick left. Skip to retain Stone or choose Lovers on the same card to replace Stone with Wild. Verify the next deal.
-  - [ ] In both explicit Charm variants, use Tower from inventory on the same Ace (seed 1). Verify that the offer list, two picks and RNG stay unchanged. Restore, skip and check Stone in the next deal.
+  - [x] In both explicit Charm variants, use the offered Tower on the Ace of Spades (seed 1). Restore with one pick left. Skip to retain Stone or choose Lovers on the same card to replace Stone with Wild. Verify the next deal. CI 50111408927 passed.
+  - [x] In both explicit Charm variants, use Tower from inventory on the same Ace (seed 1). Verify that the offer list, two picks and RNG stay unchanged. Restore, skip and check Stone in the next deal. CI 50111408927 passed.
   - [ ] Restore each seed 1 Charm variant through the headless environment. Check the visible offers and target mask for Tower in inventory versus Tower in the pack. After use, verify the spent action disappears or maps to the next offer, and restore the Stone before the final choice. Hide its rank and suit from the agent. Reuse the shifted slot to apply Devil and verify Gold on the original Ace.
   - [ ] Keep automatic Charm entry unavailable until the exact variant draw is owned. Keep held Tower under The Plant blocked pending its Stone face check.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.

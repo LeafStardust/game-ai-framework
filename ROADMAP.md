@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`4eed867f`.
+`946e4c16`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 4eed867f. GitHub Actions run 50102589190
-  logged 4,734 passed and 1,622 deselected.
+- Last verified implementation: add836b0. GitHub Actions run 50111408927
+  logged 4,740 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -195,13 +195,15 @@ With a Red Seal under The Pillar, the previously played Queen scores
 25 after Lovers and 105 after Tower. The seal and enhancement remain
 after cash-out. CI 50102589190 logged 4,734 passed and 1,622 deselected.
 
-Next, add deterministic Tower regressions in
-`tests/balatro/test_balatro_env_r2_arcana_pack_generation.py` for both
-explicit Charm variants. Seed 1 offers Tower and Lovers. Check the
-Ace of Spades after restore and the next deal, then compare inventory
-use with taking the offer. See the existing
-[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Keep unknown Charm variants and held Tower under The Plant unavailable.
+In both explicit Charm variants, Tower from inventory preserves both
+picks, offers and RNG. Taking the offer spends one pick. After restore,
+skipping retains Stone and Lovers replaces it with Wild on the original
+Ace of Spades through the next deal. CI 50111408927 logged 4,740 passed and 1,622 deselected.
+
+Next, verify the CI log for 946e4c16. It covers the restored Charm
+action mask, hidden Stone identity and the Devil offer that moves into
+Tower's slot. Keep automatic Charm entry and held Tower under The Plant
+unavailable.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the
@@ -497,8 +499,8 @@ Charm skip and free Mega Arcana entry with an explicitly known variant passed
 CI (48992886957). This verifies discovery, blind progression, pack restore,
 and cleanup. The strategic skip mask still requires a source for the unkeyed
 variant before automatic Charm entry can be admitted.
-The verified Arcana effect tests begin with an open pack. The agent can acquire a Stone in
-Standard Pack today. Automatic Charm entry still needs the Tag variant authority described in the pack entry audit below.
+Tower now has coverage from explicit Charm entry through the next deal.
+The agent can also acquire a Stone in a Standard Pack.
 Sigil and Ouija now have verified Stone regressions covering physical base
 changes without exposing the base face to the agent. Vampire projections
 with a hidden Stone face fail closed. Vampire reveals the retained face in
@@ -513,8 +515,8 @@ a five-card Royal Flush before Stone scoring. First-shop Buffoon and Meteor
 read the unkeyed RNG for pack art variants. Their existing owners require the
 variant as input. Charm also uses the unkeyed RNG and its pack entry is
 guarded. Keep exact live variants separate from fixed PPO profile inputs
-and continue auditing other unkeyed consumers. Held use and unsupported Tower
-targets remain guarded. Higher stakes and training remain on hold.
+and continue auditing other unkeyed consumers. Held Tower under The Plant
+remains guarded pending exact Stone face checks. Higher stakes and training remain on hold.
 
 The Mark and The Plant share effective face detection, including
 Pareidolia. Rank-sensitive scoring owners now exclude the underlying
