@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 2fc4b7ce. GitHub Actions run 49985585464
-  logged 4,576 passed and 1,622 deselected.
+- Last verified implementation: 48ed4815. GitHub Actions run 49986213889
+  logged 4,582 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -390,16 +390,19 @@ active Boss conversions, paid and free Arcana originals, and held no-target
 Tarot in other packs passed CI 49985585464. The updated seeded replay now
 reaches The Flint after clearing the Big Blind (2fc4b7ce).
 
-Pending CI covers held targeting in Ethereal (c6b029e9), repeat enhancement
-use clearing observed Ante history (48ed4815), and filtering mixed hidden
-groups before tactical simulation (ae2c3b20).
+Held targeting in Ethereal passed CI 49985975853 (4,580 passed and
+1,622 deselected). Reapplying an enhancement clears observed Ante play
+history, including The Pillar's owned debuff (CI 49986213889). Filtering
+mixed hidden groups before tactical simulation awaits CI for ae2c3b20.
 
-Next, finish the face-down held Tarot audit. In the pinned card.lua,
-use_consumeable flips highlighted enhancement targets twice, and Card:flip
-clears wheel_flipped on the first back-to-front flip. Check how the public
-deck composition and planner projection handle a hidden card changing
-before enabling any such target. Verify subsequent Play and replay. Keep
-unsupported choices masked.
+Next, verify the public-information boundary for face-down held Tarot.
+In a seeded House hand, swapping two hidden cards leaves the same public
+observation. Applying Lovers directly to the same slot in each hand makes
+the Wild card's rank and suit distinguishable in owned_deck. Keep hidden
+targets masked until the pinned game's deck view and reveal timing establish
+what the player can learn. Check both the tactical projection and encoded
+observation before admitting hidden actions. Continue visible held Tarot
+coverage with Temperance in Ethereal, Standard and Buffoon packs.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
 CI (48992886957). This verifies discovery, blind progression, pack restore,

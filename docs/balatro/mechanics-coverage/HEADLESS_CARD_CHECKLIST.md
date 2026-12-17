@@ -151,7 +151,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply held Lovers through an exact ordinary-hand tactical decision.
   - [x] Use held Lovers through the production tactical planner when it enables an exact clear.
   - [x] Use held Lovers on one temporary-hand card in paid Arcana. Preserve the original pick count and restore and replay the same decision. CI 49067290935 passed.
-  - [ ] Use held one-, two-, and three-card Tarot effects on the temporary Ethereal hand. Preserve the spectral offers, restore between highlights, and retain the exact playing-card identities after closing the pack.
+  - [x] Use held one-, two-, and three-card Tarot effects on the temporary Ethereal hand. Preserve the spectral offers, restore between highlights, and retain the exact playing-card identities after closing the pack. CI 49985975853 passed.
   - [ ] Finish the held Boss audit within the shared Tarot target guard.
     - [x] Preserve The Wall and Violet Vessel requirements on held use and subsequent Play. CI 48993721330 passed.
     - [x] Preserve The Water's zero discards and The Manacle's smaller hand through use and subsequent Play. CI 48993928414 passed.
@@ -159,7 +159,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [x] Play after converting a visible card during The Hook. Compare the forced discard order and RNG snapshot with a Play of the same card without conversion. CI 49065035991 passed.
     - [x] Convert a face-up card while The Mark has hidden face cards. Preserve the facing map and RNG. Reject a face-down target without consuming the Tarot or publishing it to the planner. CI 49065035991 passed.
     - [ ] With visible and face-down cards under The Mark, test Empress, Death and Sun on mixed groups. Reject the entire group before simulating private cards. Keep all eligible visible groups and preserve inventory, history and RNG on rejection.
-    - [ ] Before enabling a face-down enhancement, account for both flips and the cleared wheel flag. Verify permanent deck observations, hidden positions and subsequent Play without revealing private mappings.
+    - [ ] Before enabling a face-down enhancement, account for both flips and the cleared wheel flag. Verify permanent deck observations, hidden positions and subsequent Play without revealing private mappings. In The House, swap two hidden cards and apply Lovers to the same slot. The current owned deck would identify the changed face. Check what the player sees before exposing that action.
     - [x] Use a visible target after The Fish, The Wheel, and The House reveal a mix of face-up and face-down cards. Compare the next redraw and RNG with a Play without conversion. CI 49065064056 passed.
     - [x] Use Lovers on an unaffected card during each suit Boss. The new Wild card becomes debuffed, contributes no card Chips in Play, and leaves other debuffs unchanged. CI 49065372737 passed.
     - [x] Use Tower on an affected card during each suit Boss. The new Stone loses the suit debuff, scores as Stone, and leaves other debuffs unchanged. CI 49065372737 passed.
@@ -170,7 +170,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [x] Destroy a debuffed copy with Hanged Man. Verify the physical survivor remains in the hand and deck in both projection and execution. CI 49065600735 passed.
     - [x] Replace an enhancement on a previously played card. Verify that the replacement clears only that card's Ante history, then deal The Pillar and check which cards are debuffed. CI 49065887686 passed.
     - [x] Replace an enhancement on a debuffed card during The Pillar. Verify that the card's history and owned debuff clear, the retained snapshot agrees, and the next Play uses the new enhancement. CI 49065887686 passed.
-    - [ ] Reapply the same enhancement to a previously played card to clear its Ante history, including an active Pillar debuff. Verify the available target and following Play.
+    - [x] Reapply the same enhancement to a previously played card to clear its Ante history, including an active Pillar debuff. Verify the available target and following Play. CI 49986213889 passed.
     - [x] Apply Strength or a suit conversion to an affected added copy during The Pillar. Preserve its Ante history, the original card, the owned debuff, and the next Play's scoring. CI 49066215610 passed.
     - [x] Use Death on two unplayed copies during The Pillar. Copy the right card onto the left and keep both undebuffed. Reject a donor whose Ante history is already set. CI 49066215610 passed.
     - [x] Destroy an affected and an unaffected copy during The Pillar. Remove their snapshot entries, preserve the third copy and its debuff, and play the surviving copy. CI 49066378295 passed.
@@ -218,6 +218,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Pay Joker sell value up to $50. Held and immediate Arcana use verified with exact sell values.
   - [x] Use held Temperance during Arcana. Pay exact current sell values and preserve the remaining pack picks. Reject use during a staged three-card choice. CI 49066731363 passed.
   - [x] Use held Temperance during a tactical hand. Pay the current Joker sell value and reject a decision that attaches a playing-card target. CI 49113466783 passed.
+  - [ ] Use Temperance with known Joker sale values during Ethereal, Standard and Buffoon. Verify the payout after restore, preserve offers and picks, and retain the money on exit.
 - **The Devil**. Gold replacement, held end-round payout and interest order, and held use.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.
