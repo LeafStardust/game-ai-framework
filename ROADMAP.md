@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`72703a8b`.
+`4eed867f`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 72703a8b. GitHub Actions run 50095279533
-  logged 4,700 passed and 1,622 deselected.
+- Last verified implementation: b6a8e965. GitHub Actions run 50099955747
+  logged 4,707 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -177,12 +177,14 @@ played with a seven. The seven contributes no Chips, Mult or Lucky
 rolls as a kicker. Magician, Empress and Hierophant passed on both
 individual cards and the combined hand after restore. CI 50095279533 logged 4,700 passed and 1,622 deselected.
 
-Next, audit held Chariot, Justice and Devil under The Plant. Check
-debuffed face cards alongside unaffected cards, projection and restore,
-Steel held scoring, Glass shatter eligibility and Gold settlement.
-Record the exact scenarios in the existing
-[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
-before implementation.
+Under The Plant, enhancements from Chariot, Justice and Devil survive
+restore. A debuffed Queen skips all three effects. An unaffected seven
+triggers Steel while held, rolls once for Glass when played, or pays
+Gold before interest. CI 50099955747 logged 4,707 passed and 1,622 deselected.
+
+Next, verify Plant Red Seal and Glass redraw or clear in 71a81598,
+then Pillar history in cc0151ff and Wild versus Stone in 4eed867f.
+These commits are pushed and awaiting CI verification.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the
