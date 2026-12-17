@@ -713,6 +713,9 @@ def _held_tarot_debuff_boss_run(boss, center):
 @pytest.mark.parametrize("center,enhancement,starts_debuffed,ends_debuffed,score", [
     ("c_lovers", "Wild", False, True, 5),
     ("c_tower", "Stone", True, False, 55),
+    ("c_magician", "Lucky", True, True, 5),
+    ("c_empress", "Mult", True, True, 5),
+    ("c_justice", "Glass", True, True, 5),
     ("c_heirophant", "Bonus", True, True, 5),
 ])
 def test_env_r4_held_tarot_refreshes_only_its_targets_under_suit_bosses(
@@ -760,6 +763,35 @@ def test_env_r4_held_tarot_refreshes_only_its_targets_under_suit_bosses(
     assert converted.rng_snapshot() == run.rng_snapshot()
     played = apply_supported_ordinary_play(converted, (target,))
     assert played.public.score == score
+    assert played.rng_snapshot() == converted.rng_snapshot()
+    assert played.require_playing_card_order()[physical_index].enhancement == enhancement
+
+
+@pytest.mark.parametrize("boss", ["The Goad", "The Window", "The Head", "The Club"])
+@pytest.mark.parametrize("center,enhancement", [("c_chariot", "Steel"), ("c_devil", "Gold")])
+def test_debuffed_held_tarot_enhancement_stays_inactive_through_boss_clear(boss, center, enhancement):
+    from games.balatro.env.boss_cash_out import cash_out_supported_boss
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+
+    run = _held_tarot_debuff_boss_run(boss, center)
+    run.public.score = run.public.blind.requirement - 1
+    target = next(i for i, card in enumerate(run.public.hand) if card.debuffed)
+    play = next(i for i, card in enumerate(run.public.hand) if not card.debuffed)
+    position = next(
+        i for i, card in enumerate(run.require_playing_card_order()) if card is run.public.hand[target]
+    )
+    converted = use_held_targeted_tarot_exact(run, 0, (target,))
+    assert converted.public.hand[target].enhancement == enhancement
+    assert converted.public.hand[target].debuffed
+    control = apply_supported_ordinary_play(run, (play,))
+    cleared = apply_supported_ordinary_play(converted, (play,))
+    assert cleared.public.phase == control.public.phase == "ROUND_EVAL"
+    assert cleared.public.score == control.public.score
+    settled = cash_out_supported_boss(cleared)
+    assert settled.public.money == cash_out_supported_boss(control).public.money
+    retained = settled.require_playing_card_order()[position]
+    assert retained.enhancement == enhancement and not retained.debuffed
 
 
 @pytest.mark.parametrize("boss,suit,center", [

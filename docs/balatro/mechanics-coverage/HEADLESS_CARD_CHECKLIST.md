@@ -124,6 +124,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
   - [x] Expose two-card pack choices in the agent action mask and verify snapshot replay.
   - [x] Apply the held Tarot to eligible ordinary-hand targets through the tactical owner.
+  - [ ] Apply Lucky to a debuffed card under a suit Boss. Confirm the next Play keeps the debuff, scores only base High Card and skips both Lucky rolls.
   - [ ] Remaining held variants and Boss contexts.
 - **The High Priestess**. Zero, one or two generated Planets, hidden-hand eligibility, and duplicate suppression.
   - [x] Generate up to two Planets. Held and immediate Arcana use verified within capacity guards.
@@ -135,6 +136,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Expose two-card pack choices in the agent action mask and verify snapshot replay.
   - [x] Apply the held Tarot to eligible ordinary-hand targets through the tactical owner.
   - [x] Select two temporary-hand cards for held Empress in Arcana. Restore after the first highlight, apply both together, and keep the pack's picks. CI 49112338752 passed.
+  - [ ] Apply Mult to a debuffed card under a suit Boss. Confirm the projected and executed debuff and no added Mult on Play.
   - [ ] Remaining held variants and Boss contexts.
 - **The Emperor**. Available slots, use and offer suppression, generated Tarot order, and inventory restore.
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
@@ -183,11 +185,13 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply Steel to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.
   - [x] Apply Steel before the following held-score multiplier.
+  - [ ] Apply Steel to a debuffed card under a suit Boss. Hold it while playing another card and check that the held multiplier is suppressed.
   - [ ] Remaining held contexts.
 - **Justice**. Glass scoring, seeded shatter or survival, identical copy identity, and held use.
   - [x] Apply Glass to one selected card. Immediate Arcana use verified on supported added cards.
   - [x] Verify seeded original-card shatter.
   - [x] Apply held Justice to an eligible ordinary-hand target on an exact deck.
+  - [ ] Apply Glass to a debuffed card under a suit Boss. Check the score, shatter eligibility, retained identity and RNG after Play.
   - [ ] Remaining held contexts.
 - **The Hermit**. Balance at activation, cap at $20 gain, debt or zero balance, and held versus pack timing.
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
@@ -226,6 +230,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.
   - [x] Pay $3 for held Gold before interest in the following cash-out.
+  - [ ] Apply Gold to a debuffed card under a suit Boss and hold it through a clear. Check the payout before the Boss debuff is removed.
   - [ ] Remaining held contexts.
 - **The Tower**. Stone replacement, hidden face, modifier retention, pack entry and held use.
   - [x] Apply Stone to an eligible card in open Arcana, including supported editions and seals and snapshot restore.
