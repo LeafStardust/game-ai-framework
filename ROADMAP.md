@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`d9552ec6`.
+`6a4fe9b7`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 946e4c16. GitHub Actions run 50112160285
-  logged 4,744 passed and 1,622 deselected.
+- Last verified implementation: d9552ec6. GitHub Actions run 50115098144
+  logged 4,747 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -205,16 +205,14 @@ the Stone's rank and suit. The spent inventory action disappears.
 Taking Tower from the pack moves Devil into its slot, where a second
 selection applies Gold to the same Ace. CI 50112160285 logged 4,744 passed and 1,622 deselected.
 
-Next, verify held Lovers under The Plant (d9552ec6, pending CI).
-The same five cards scored 16 then 228, 5 then 5 and 184 then 184
-in local checks for seeds 5, 11 and 32 respectively.
+Under The Plant, Lovers raises the off-suit Ace hand from 16 to
+228. The debuffed Jack still scores High Card for 5 and the debuffed
+King still counts toward the printed-suit Flush for 184. CI 50115098144 logged 4,747 passed and 1,622 deselected.
 
-While CI runs, fix the observed Tarot Glass history mismatch. With
-Justice under The Plant, seed 4 removes the seven of Hearts but leaves
-glass_cards_destroyed at zero. Verify the counter through restore and
-cash-out. Then audit Hanged Man destruction of Glass without Jokers,
-including held and offered use. Keep unsupported callbacks unavailable.
-See the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Next, verify CI for 6a4fe9b7. The change records played Glass shatters
+and permits Hanged Man to destroy Glass on exact decks without Jokers.
+Check the Justice and Hanged Man entries in the
+[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
 Keep automatic Charm entry and held Tower under The Plant unavailable.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
