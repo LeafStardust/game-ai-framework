@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: cc0151ff. GitHub Actions run 50101325832
-  logged 4,732 passed and 1,622 deselected.
+- Last verified implementation: 4eed867f. GitHub Actions run 50102589190
+  logged 4,734 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -191,8 +191,17 @@ Under The Pillar, Chariot, Justice and Devil clear only the selected
 card's history. The other debuff stays on the correct card after
 Glass shatters. Cash-out clears the debuffs. CI 50101325832 logged 4,732 passed and 1,622 deselected.
 
-Next, verify CI for Wild and Stone on a Red Seal Queen under The
-Pillar (4eed867f). Then audit Tower in both explicit Charm variants.
+With a Red Seal under The Pillar, the previously played Queen scores
+25 after Lovers and 105 after Tower. The seal and enhancement remain
+after cash-out. CI 50102589190 logged 4,734 passed and 1,622 deselected.
+
+Next, add deterministic Tower regressions in
+`tests/balatro/test_balatro_env_r2_arcana_pack_generation.py` for both
+explicit Charm variants. Seed 1 offers Tower and Lovers. Check the
+Ace of Spades after restore and the next deal, then compare inventory
+use with taking the offer. See the existing
+[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Keep unknown Charm variants and held Tower under The Plant unavailable.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the

@@ -158,7 +158,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Select a debuffed and an unaffected card together under each suit Boss and The Pillar. Compare the planner and restored execution. Clear selected Ante history, preserve other cards and suit debuffs, and verify Bonus Chips on the next Play. Play both as a Pair and check which cards score, RNG use and both history flags after redraw. CI 50094726684 passed.
   - [x] Under The Plant, enhance a debuffed Queen and a seven together. Play each alone and both as High Card. The Queen remains debuffed, and the seven only scores when played alone. Check the restored hand and RNG. CI 50095279533 passed.
 - **The Lovers**. Wild replacement and debuffed suit behavior, pack restore, and held use.
-  - [ ] Under The Pillar with a Red Seal, replace a previously played Queen. Verify Wild scores the Queen twice for 25, only its history resets, and cash-out retains the seal and enhancement.
+  - [x] Under The Pillar with a Red Seal, replace a previously played Queen. Verify Wild scores the Queen twice for 25, only its history resets, and cash-out retains the seal and enhancement. CI 50102589190 passed.
   - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.
   - [x] Apply held Lovers through an exact ordinary-hand tactical decision.
   - [x] Use held Lovers through the production tactical planner when it enables an exact clear.
@@ -250,10 +250,12 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Under The Plant with a Red Seal, clear with the enhanced card held at $4. Verify two Gold payouts before interest on the number card and neither on the debuffed face card. CI 50100750952 passed.
   - [x] Under The Pillar, compare projection and restore on two previously played cards, then hold the newly enhanced seven through clear. Verify Gold pays before interest after the selected history clears and the other debuff persists until cash-out. CI 50101325832 passed.
 - **The Tower**. Stone replacement, hidden face, modifier retention, pack entry and held use.
-  - [ ] Under The Pillar with a Red Seal, replace a previously played Queen. Verify Stone ignores the Queen's rank and scores twice for 105, only its history resets, and cash-out retains the seal and enhancement.
+  - [x] Under The Pillar with a Red Seal, replace a previously played Queen. Verify Stone ignores the Queen's rank and scores twice for 105, only its history resets, and cash-out retains the seal and enhancement. CI 50102589190 passed.
   - [x] Apply Stone to an eligible card in open Arcana, including supported editions and seals and snapshot restore.
   - [x] Apply held Tower to an eligible ordinary-hand target on an exact deck.
-  - [ ] Remaining held contexts and automatic Charm entry.
+  - [ ] In both explicit Charm variants, use the offered Tower on the Ace of Spades (seed 1). Restore with one pick left. Skip to retain Stone or choose Lovers on the same card to replace Stone with Wild. Verify the next deal.
+  - [ ] In both explicit Charm variants, use Tower from inventory on the same Ace (seed 1). Verify that the offer list, two picks and RNG stay unchanged. Restore, skip and check Stone in the next deal.
+  - [ ] Keep automatic Charm entry unavailable until the exact variant draw is owned. Keep held Tower under The Plant blocked pending its Stone face check.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Diamonds through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
