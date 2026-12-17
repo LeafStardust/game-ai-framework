@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`6185781f`.
+`48ed4815`.
 
 ## Objective
 
@@ -388,9 +388,19 @@ creation identity, survives restore and removal, and deals into The Plant
 and The Pillar (CI 49983240755). Original suit and Death changes, active Boss
 conversions, paid and free Arcana originals, and held no-target Tarot in
 other packs are pushed with focused tests. Subsequent CI exposed the
-improved Flint replay needing two further actions. The fixture update
-2fc4b7ce passes locally and awaits CI. Next, audit targeted held Tarot
-use on the temporary Ethereal hand using the retained physical identities.
+improved Flint replay needing two further actions. The free Arcana checkpoint
+f1dcabc9 logged 4,567 passed, 1,622 deselected and one Flint fixture error
+in CI 49984689321. The fixture update 2fc4b7ce passes locally and awaits CI.
+Held targeted Tarot on visible Ethereal temporary-hand cards (c6b029e9)
+and repeated enhancement replacement clearing observed Ante play history
+(48ed4815) also have focused local regressions and await CI. Keep their
+checklist entries open until the full gate passes.
+
+Next, reconcile the pending CI results and update the existing Tarot
+checklist. Audit face-down held Tarot targeting against the pinned vanilla
+source, including eligibility, hidden-information boundaries, facing after
+application, and subsequent scoring. Keep unsupported choices masked until
+their exact behavior can be established.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
 CI (48992886957). This verifies discovery, blind progression, pack restore,
