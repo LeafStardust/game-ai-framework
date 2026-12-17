@@ -201,7 +201,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Under The Plant with a Red Seal, play a ten with the enhanced card held. Verify two Steel multipliers on the number card and none on the debuffed face card. CI 50100750952 passed.
   - [x] Under The Pillar, compare projection and restore on two previously played cards, then hold the newly enhanced seven while playing a ten. Verify Steel scores after the selected history clears and a second debuffed card stays blocked until cash-out. CI 50101325832 passed.
 - **Justice**. Glass scoring, seeded shatter or survival, identical copy identity, and held use.
-  - [ ] Start with prior Glass destruction history. Apply Justice under The Plant and The Pillar. After Play, add one per shattered card, even with Red Seal. Preserve the count on survival or debuff, after restore and through cash-out.
+  - [x] Start with prior Glass destruction history. Apply Justice under The Plant and The Pillar. After Play, add one per shattered card, even with Red Seal. Preserve the count on survival or debuff, after restore and through cash-out. CI 50117621748 passed.
   - [x] Apply Glass to one selected card. Immediate Arcana use verified on supported added cards.
   - [x] Verify seeded original-card shatter.
   - [x] Apply held Justice to an eligible ordinary-hand target on an exact deck.
@@ -225,7 +225,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Change an original 10 to a Jack and an original Ace to a 2. Track both by their original creation positions, replay the snapshot, and verify face and Ante-history debuffs after the next deal. CI 49983240755 passed.
   - [x] Change an original rank during The Plant and The Pillar, retaining its physical identity and refreshing only the debuff that the active Boss owns. CI 49985585464 passed.
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
-  - [ ] With no Jokers, destroy one Glass, Glass plus an ordinary card, or two Glass cards. Verify held and offered use, surviving copies, exact removal history, restore, a single Tarot use and no scoring roll. Reject unsupported Joker callbacks without mutation.
+  - [x] With no Jokers, destroy one Glass, Glass plus an ordinary card, or two Glass cards. Verify held and offered use, surviving copies, exact removal history, restore, a single Tarot use and no scoring roll. Reject unsupported Joker callbacks without mutation. CI 50117621748 passed.
+  - [ ] With the ordinary +4 Mult Joker (j_joker), audit Hanged Man on Glass in hand and in Arcana. Check the action mask, exact removal count, restore, unchanged Joker and next Play. Keep Glass Joker and Canio unavailable pending their destruction callbacks.
   - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.
   - [x] Remove eligible held non-Glass copies and keep unselected physical cards.
   - [x] Audit a selected non-Glass original with an identical added copy in an ordinary blind. Record the original's identity, keep the copy, and verify Play, Discard, and the next exact deal. CI 49112338752 passed.
