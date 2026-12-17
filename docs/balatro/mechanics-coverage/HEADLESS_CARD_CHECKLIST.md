@@ -196,12 +196,14 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply Steel before the following held-score multiplier.
   - [x] Apply Steel to a debuffed card under a suit Boss. Hold it while playing another card and check that the held multiplier is suppressed. CI 50035403978 passed.
   - [ ] Under The Plant, compare planner and execution. Apply Steel to a debuffed face card or an unaffected number card. Restore and play a different card. Only the number card multiplies the score. Check Steel survives cash-out.
+  - [ ] Under The Plant with a Red Seal, play a ten with the enhanced card held. Verify two Steel multipliers on the number card and none on the debuffed face card.
 - **Justice**. Glass scoring, seeded shatter or survival, identical copy identity, and held use.
   - [x] Apply Glass to one selected card. Immediate Arcana use verified on supported added cards.
   - [x] Verify seeded original-card shatter.
   - [x] Apply held Justice to an eligible ordinary-hand target on an exact deck.
   - [x] Apply Glass to a debuffed card under a suit Boss. Check the score, shatter eligibility, retained identity and RNG after Play. CI 50035403978 passed.
   - [ ] Under The Plant, compare planner and execution. Apply Glass to a debuffed face card or an unaffected number card. Restore and play it. Verify no roll for the face card, seeded survival and shatter for the number card, and permanent deck identity.
+  - [ ] Under The Plant with a Red Seal, play the enhanced card to clear. Verify two scoring triggers and one shatter roll on the seven, neither on the debuffed Queen, and the removal ledger after cash-out.
 - **The Hermit**. Balance at activation, cap at $20 gain, debt or zero balance, and held versus pack timing.
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
   - [x] Use a held Hermit in a paid Arcana pack. Remove it from inventory, cap the payout, and leave the pack offers, picks, hand and RNG intact through snapshot restore. CI 49066731363 passed.
@@ -242,6 +244,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Pay $3 for held Gold before interest in the following cash-out.
   - [x] Apply Gold to a debuffed card under a suit Boss and hold it through a clear. Check the payout before the Boss debuff is removed. CI 50035403978 passed.
   - [ ] Under The Plant, compare planner and execution. Apply Gold to a debuffed face card or an unaffected number card. Clear with a different card at $4. Verify only the number card pays $3 before interest and both retain Gold after cleanup.
+  - [ ] Under The Plant with a Red Seal, clear with the enhanced card held at $4. Verify two Gold payouts before interest on the number card and neither on the debuffed face card.
 - **The Tower**. Stone replacement, hidden face, modifier retention, pack entry and held use.
   - [x] Apply Stone to an eligible card in open Arcana, including supported editions and seals and snapshot restore.
   - [x] Apply held Tower to an eligible ordinary-hand target on an exact deck.

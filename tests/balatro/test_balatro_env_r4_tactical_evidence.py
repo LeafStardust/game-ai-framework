@@ -753,17 +753,22 @@ def _apply_plant_enhancement(run, target, enhancement):
         assert card.enhancement == (enhancement if source is original else source.enhancement)
         if source is original:
             assert restored.public.hand[target] is card
+            assert card.seal == original.seal
     return restored
 
 
 @pytest.mark.parametrize("center,enhancement", [("c_chariot", "Steel"), ("c_devil", "Gold")])
 @pytest.mark.parametrize("target,debuffed", [(0, True), (3, False)])
-def test_env_r4_plant_held_steel_and_gold_through_cash_out(center, enhancement, target, debuffed):
+@pytest.mark.parametrize("seal,steel_score,gold_balance", [(None, 22, 16), ("Red", 33, 20)])
+def test_env_r4_plant_held_steel_and_gold_through_cash_out(
+    center, enhancement, target, debuffed, seal, steel_score, gold_balance,
+):
     from games.balatro.env.boss_cash_out import cash_out_supported_boss
     from games.balatro.env.play_transition import apply_supported_ordinary_play
 
     run = _held_tarot_debuff_boss_run("The Plant", center)
     run.public.score = run.public.blind.requirement - 1
+    run.public.hand[target].seal = seal
     assert run.public.money == 4
     assert run.public.hand[target].debuffed is debuffed
     assert run.public.hand[1].rank == "10"
@@ -771,13 +776,14 @@ def test_env_r4_plant_held_steel_and_gold_through_cash_out(center, enhancement, 
     restored = _apply_plant_enhancement(run, target, enhancement)
     cleared = apply_supported_ordinary_play(restored, (1,))
     assert cleared.public.phase == "ROUND_EVAL"
-    assert cleared.public.score - run.public.score == (22 if enhancement == "Steel" and not debuffed else 15)
+    assert cleared.public.score - run.public.score == (steel_score if enhancement == "Steel" and not debuffed else 15)
     assert cleared.public.money == 4
     settled = cash_out_supported_boss(cleared)
-    # $3 from Gold crosses the first $5 interest threshold.
-    assert settled.public.money == (16 if enhancement == "Gold" and not debuffed else 12)
+    # Gold takes $4 to $7, or $10 with Red Seal, before interest.
+    assert settled.public.money == (gold_balance if enhancement == "Gold" and not debuffed else 12)
     retained = settled.require_playing_card_order()[position]
     assert retained.enhancement == enhancement and not retained.debuffed
+    assert retained.seal == seal
 
 
 @pytest.mark.parametrize("seed,target,identity,debuffed,shatters", [
@@ -785,12 +791,20 @@ def test_env_r4_plant_held_steel_and_gold_through_cash_out(center, enhancement, 
     (4, 3, ("7", "Hearts"), False, True),
     (0, 3, ("7", "Spades"), False, False),
 ])
-def test_env_r4_plant_justice_glass_roll_and_removal(seed, target, identity, debuffed, shatters):
+@pytest.mark.parametrize("seal,glass_score", [(None, 24), ("Red", 76)])
+@pytest.mark.parametrize("clear", [False, True])
+def test_env_r4_plant_justice_glass_roll_and_removal(
+    seed, target, identity, debuffed, shatters, seal, glass_score, clear,
+):
+    from games.balatro.env.boss_cash_out import cash_out_supported_boss
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
 
     run = _held_tarot_debuff_boss_run("The Plant", "c_justice", seed=seed)
     source = run.public.hand[target]
+    source.seal = seal
+    if clear:
+        run.public.score = run.public.blind.requirement - 1
     assert (source.rank, source.suit) == identity and source.debuffed is debuffed
     restored = _apply_plant_enhancement(run, target, "Glass")
     expected = restored.copy()
@@ -798,14 +812,24 @@ def test_env_r4_plant_justice_glass_roll_and_removal(seed, target, identity, deb
         assert (expected.rng.random("glass") < 0.25) is shatters
     played = apply_supported_ordinary_play(restored, (target,))
     replay = restore_headless_run_state(serialize_headless_run_state(played))
-    assert replay.public.score == (5 if debuffed else 24)
+    assert replay.public.score - run.public.score == (5 if debuffed else glass_score)
     assert replay.rng_snapshot() == expected.rng_snapshot()
     assert replay.removed_original_cards == ((identity,) if shatters else ())
     order = [(card.rank, card.suit) for card in run.require_playing_card_order()]
     if shatters:
         order.remove(identity)
     assert [(card.rank, card.suit) for card in replay.require_playing_card_order()] == order
-    assert [card.enhancement for card in replay.public.discard_pile] == ([] if shatters else ["Glass"])
+    if not clear:
+        assert replay.public.phase == "SELECTING_HAND"
+        assert [card.enhancement for card in replay.public.discard_pile] == ([] if shatters else ["Glass"])
+    else:
+        assert replay.public.phase == "ROUND_EVAL"
+        settled = restore_headless_run_state(serialize_headless_run_state(cash_out_supported_boss(replay)))
+        assert settled.removed_original_cards == replay.removed_original_cards
+        assert [(card.rank, card.suit) for card in settled.require_playing_card_order()] == order
+        if not shatters:
+            retained = settled.require_playing_card_order()[order.index(identity)]
+            assert (retained.enhancement, retained.seal, retained.debuffed) == ("Glass", seal, False)
 
 
 @pytest.mark.parametrize("boss,seed,affected,other", [
