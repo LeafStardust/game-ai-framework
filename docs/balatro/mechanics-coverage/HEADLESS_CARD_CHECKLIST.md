@@ -208,7 +208,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
   - [x] Use held Wheel during Arcana with a seeded Foil outcome. Verify price and preserved pack picks. CI 49066976328 passed.
   - [x] Use held Wheel in Standard Pack and preserve its playing-card offers while updating the eligible Joker edition. CI 49985585464 passed.
-  - [ ] Use held Wheel during an active blind with an editionless base Joker. Offer the same choice before misses and all three edition outcomes, with no preview. Verify price, sale value, next Play and restore. Reject an empty or edited pool without a draw.
+  - [x] Use held Wheel during an active blind with an editionless base Joker. Offer the same choice before misses and all three edition outcomes, with no preview. Verify price, sale value, next Play and restore. Reject an empty or edited pool without a draw. CI 50045433172 passed.
 - **Strength**. One and two targets, face transitions, Ace wrap, retained identity and held use.
   - [x] Raise one or two eligible cards by one rank in an open Arcana pack, including Ace to 2.
   - [x] Advance the rank of eligible held targets while preserving exact deck composition.
