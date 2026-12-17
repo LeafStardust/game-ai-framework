@@ -748,8 +748,11 @@ def _require_tarot_base_conversion(
 def _require_hanged_man_targets(
     run: HeadlessRunState, cards: list[BalatroCard], *, allow_active_pillar: bool = False,
 ) -> None:
+    shatters = any(card.enhancement == "Glass" for card in cards)
+    if shatters and not run.has_bounded_base_copy_order(run.require_playing_card_order()):
+        raise HeadlessTransitionError("Hanged Man Glass removal requires exact base and copy order")
     if (
-        any(card.enhancement == "Glass" for card in cards)
+        (shatters and run.public.jokers)
         or (run.pillar_debuff_snapshot is not None and not allow_active_pillar)
         or any(isinstance(joker, (CanioJoker, GlassJoker)) for joker in run.public.jokers)
     ):

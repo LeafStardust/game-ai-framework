@@ -347,8 +347,11 @@ def test_env_r4_held_death_changes_left_copy_and_preserves_donor():
     assert result.rng_snapshot() == run.rng_snapshot()
 
 
-def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_originals():
+@pytest.mark.parametrize("glass_count", [0, 1, 2])
+def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_originals(glass_count):
     from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.jokers.glass_joker import GlassJoker
     from games.balatro.env.dna_copy import append_playing_card_copy
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
@@ -362,19 +365,30 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
     run.public.consumables.append(item)
     source = run.public.hand[0]
     first = len(run.public.hand)
-    append_playing_card_copy(run, source)
+    other = append_playing_card_copy(run, source)
     glass = append_playing_card_copy(run, source)
     survivor = append_playing_card_copy(run, source)
     survivor.seal = "Purple"
     with pytest.raises(HeadlessTransitionError, match="distinct targets"):
         use_held_targeted_tarot_exact(run, 0, (first, first))
-    glass.enhancement = "Glass"
-    with pytest.raises(HeadlessTransitionError, match="destruction callbacks are not owned"):
-        use_held_targeted_tarot_exact(run, 0, (first, first + 1))
-    assert len(run.require_playing_card_order()) == 55 and run.public.consumables == [item]
-    glass.enhancement = None
+    run.public.glass_cards_destroyed = 3
+    if glass_count:
+        glass.enhancement = "Glass"
+        if glass_count == 2:
+            other.enhancement = "Glass"
+        blocked = run.copy()
+        blocked.public.jokers.append(GlassJoker())
+        with pytest.raises(HeadlessTransitionError, match="destruction callbacks are not owned"):
+            use_held_targeted_tarot_exact(blocked, 0, (first, first + 1))
+        assert len(blocked.require_playing_card_order()) == 55
+        assert blocked.public.glass_cards_destroyed == 3 and blocked.public.consumables == [item]
 
     result = use_held_targeted_tarot_exact(run, 0, (first, first + 1))
+    assert len(run.require_playing_card_order()) == 55 and run.public.consumables == [item]
+    assert run.public.glass_cards_destroyed == 3
+    result = restore_headless_run_state(serialize_headless_run_state(result))
+    assert result.public.glass_cards_destroyed == 3 + glass_count
+    assert not result.removed_original_cards
     order = result.require_playing_card_order()
     assert len(order) == 53 and len(result.public.hand) == first + 1
     assert (result.public.hand[0].rank, result.public.hand[0].suit) == (source.rank, source.suit)
@@ -879,6 +893,7 @@ def test_env_r4_boss_justice_glass_roll_and_removal(
     retained_identity = ("4", "Diamonds") if seed == 4 else ("2", "Hearts")
     history = (identity, retained_identity) if boss == "The Pillar" else ()
     run = _held_tarot_debuff_boss_run(boss, "c_justice", seed=seed, played=history)
+    run.public.glass_cards_destroyed = 2
     source = run.public.hand[target]
     source.seal = seal
     if clear:
@@ -891,6 +906,8 @@ def test_env_r4_boss_justice_glass_roll_and_removal(
     played = apply_supported_ordinary_play(restored, (target,))
     replay = restore_headless_run_state(serialize_headless_run_state(played))
     assert replay.public.score - run.public.score == (5 if debuffed else glass_score)
+    assert restored.public.glass_cards_destroyed == 2
+    assert replay.public.glass_cards_destroyed == 2 + int(shatters)
     assert replay.rng_snapshot() == expected.rng_snapshot()
     assert replay.removed_original_cards == ((identity,) if shatters else ())
     order = [(card.rank, card.suit) for card in run.require_playing_card_order()]
@@ -905,6 +922,7 @@ def test_env_r4_boss_justice_glass_roll_and_removal(
     else:
         assert replay.public.phase == "ROUND_EVAL"
         settled = restore_headless_run_state(serialize_headless_run_state(cash_out_supported_boss(replay)))
+        assert settled.public.glass_cards_destroyed == replay.public.glass_cards_destroyed
         assert settled.pillar_debuff_snapshot is None
         assert not any(card.debuffed for card in settled.require_playing_card_order())
         assert settled.removed_original_cards == replay.removed_original_cards

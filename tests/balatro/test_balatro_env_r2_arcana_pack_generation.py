@@ -418,7 +418,8 @@ def test_paid_arcana_restores_staged_held_multi_target_selection(center, count, 
 
 
 @pytest.mark.parametrize("held", [False, True])
-def test_paid_arcana_tracks_original_hanged_man_removals_before_returning_to_shop(held):
+@pytest.mark.parametrize("glass", [False, True])
+def test_paid_arcana_tracks_original_hanged_man_removals_before_returning_to_shop(held, glass):
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.blind_start import start_supported_nonboss_blind
     from games.balatro.env.ppo_campaign import make_ppo_training_environment
@@ -439,6 +440,8 @@ def test_paid_arcana_tracks_original_hanged_man_removals_before_returning_to_sho
     )
     environment.step(EnvAction.from_alias("OPEN_PACK", {"slot": 0}))
     opened = environment._backend.run
+    if glass:
+        opened.public.hand[1].enhancement = "Glass"
     expected_removed = tuple(sorted((card.rank, card.suit) for card in opened.public.hand[:2]))
     if held:
         environment.step(EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "begin_held_targets": 2}))
@@ -454,6 +457,7 @@ def test_paid_arcana_tracks_original_hanged_man_removals_before_returning_to_sho
 
     partial = environment._backend.run
     assert partial.pack_choices_remaining == (2 if held else 1)
+    assert partial.public.glass_cards_destroyed == int(glass)
     assert partial.removed_original_cards == expected_removed
     assert len(partial.public.hand) == 6
     assert partial.consumable_usage_counts == {"c_hanged_man": 1}
@@ -480,6 +484,7 @@ def test_paid_arcana_tracks_original_hanged_man_removals_before_returning_to_sho
     assert len(environment._backend.run.draw_pile) == 50
     environment.step(EnvAction.from_alias("END_SHOP"))
     dealt = start_supported_nonboss_blind(environment._backend.run)
+    assert dealt.public.glass_cards_destroyed == int(glass)
     assert dealt.removed_original_cards == expected_removed
     assert len(dealt.require_playing_card_order()) == 50
     assert len(dealt.public.hand) == 8
@@ -1735,13 +1740,13 @@ def test_arcana_death_copies_right_card_onto_left_without_replacing_either_ident
     )
 
 
-@pytest.mark.parametrize("count", [1, 2])
-def test_arcana_hanged_man_removes_only_the_selected_physical_cards(count):
+@pytest.mark.parametrize("count,glass_count", [(1, 0), (2, 0), (1, 1), (2, 1), (2, 2)])
+def test_arcana_hanged_man_removes_only_the_selected_physical_cards(count, glass_count):
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.dna_copy import append_playing_card_copy
     from games.balatro.env.pack import PackTransitionEngine
     from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
-    from games.balatro.env.serialization import serialize_headless_run_state
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
 
     run = pristine_red_white_reset(15)
     run.draw_pile = run.require_playing_card_order()
@@ -1760,21 +1765,32 @@ def test_arcana_hanged_man_removes_only_the_selected_physical_cards(count):
         params["second_target_index"] = 1
     pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", params)
 
-    forbidden = run.public.hand[count - 1]
-    forbidden.enhancement = "Glass"
+    run.public.glass_cards_destroyed = 2
+    if glass_count:
+        for card in run.public.hand[:glass_count]:
+            card.enhancement = "Glass"
+    else:
+        source.enhancement = "Stone"
     before = serialize_headless_run_state(run)
-    assert pick not in engine.legal_actions(run)
-    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
-        engine.step(run, pick)
-    assert serialize_headless_run_state(run) == before
-    forbidden.enhancement = None
-    source.enhancement = "Stone"
+    if glass_count:
+        from games.balatro.jokers.glass_joker import GlassJoker
+
+        blocked = run.copy()
+        blocked.public.jokers.append(GlassJoker())
+        assert pick not in engine.legal_actions(blocked)
+        with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
+            engine.step(blocked, pick)
+        assert blocked.public.glass_cards_destroyed == 2 and len(blocked.public.hand) == 9
+    assert pick in engine.legal_actions(run)
     removed_faces = [(card.rank, card.suit) for card in run.public.hand[:count]]
     expected_faces = [(card.rank, card.suit) for card in run.require_playing_card_order()]
     for face in removed_faces:
         expected_faces.remove(face)
     result = engine.step(run, pick)
 
+    assert serialize_headless_run_state(run) == before
+    result = restore_headless_run_state(serialize_headless_run_state(result))
+    assert result.public.glass_cards_destroyed == 2 + glass_count
     assert result.public.phase == "BLIND_SELECT"
     assert len(run.require_playing_card_order()) == 53
     assert len(result.require_playing_card_order()) == len(result.draw_pile) == 53 - count
@@ -1789,6 +1805,7 @@ def test_arcana_hanged_man_removes_only_the_selected_physical_cards(count):
     run.pack_return_phase = "SHOP"
     run.pack_choices.append("c_hermit")
     paid = engine.step(run, pick)
+    assert paid.public.glass_cards_destroyed == 2 + glass_count
     assert paid.public.phase == "SHOP" and paid.public.shop_active
     assert paid.removed_original_cards == tuple(sorted(removed_faces))
     assert [(card.rank, card.suit) for card in paid.require_playing_card_order()] == expected_faces

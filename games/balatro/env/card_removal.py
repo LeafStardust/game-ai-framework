@@ -59,6 +59,7 @@ def remove_played_glass(run: HeadlessRunState, source: BalatroCard) -> None:
     ):
         raise HeadlessTransitionError("Glass removal requires an exact played Glass card")
     _remove_played_card(run, source, position)
+    run.public.glass_cards_destroyed += 1
 
 
 def _original_identity(run: HeadlessRunState, card: BalatroCard, position: int) -> tuple[str, str]:
@@ -145,6 +146,8 @@ def remove_retained_hand_cards(
     run.playing_card_order[:] = survivors
     state.owned_deck[:] = [card for card in state.owned_deck if id(card) not in removed]
     state.hand[:] = [card for card in state.hand if id(card) not in removed]
+    # Hanged Man shatters selected Glass directly, without a scoring roll.
+    state.glass_cards_destroyed += sum(card.enhancement == "Glass" for card in cards)
     if track_original_removals:
         _record_original_removals(run, removed_originals)
     elif removed_originals:
