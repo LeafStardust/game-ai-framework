@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`c85550e3`.
+`64503f2b`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 7c1e4e67. GitHub Actions run 49988578741
-  logged 4,599 passed and 1,622 deselected.
+- Last verified implementation: 446a6813. GitHub Actions run 50034281126
+  logged 4,626 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -129,6 +129,27 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
+**Section 4 of 13, Tarot.** Reusing any of the eight enhancement Tarots
+on an unplayed matching card is legal. Held and offered Arcana use,
+mixed pairs and replay passed CI 50034281126 (4,626 passed, 1,622 deselected)
+after correcting stale rejection assertions in 446a6813.
+
+Next, verify the suit Boss tests in 64503f2b and update the five related
+entries in the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Then cover The Fool after repeated Empress use in Arcana. Verify the
+Fortune Teller callback separately. Snapshots currently admit only the
+base Joker, so keep Fortune Teller restoration with the Joker lifecycle.
+
+Keep face-down targets masked. Swapping two hidden cards in The House
+preserves the encoded observation and the planner's visible groups.
+Bypassing the guard to apply Lovers at the same slot changes the encoded
+owned deck. The pinned deck viewer distinguishes the full collection
+from unplayed cards using wheel_flipped. Headless currently lacks that
+marker. Verify the two views and reveal timing before enabling hidden use.
+
+<details>
+<summary>Earlier card mechanics checkpoints</summary>
+
 The Tower's Stone lifecycle regressions verify deal order, draw, and discard
 identity. With one Stone and no Jokers, Play is verified in Small/Big Blinds,
 The Wall, and Violet Vessel. CI run 47797073949 logged 4,274 passed and
@@ -154,7 +175,7 @@ only hand (CI run 48264158665, 4,292 passed and 1,621 deselected). The Water pre
 hand-type restrictions to Stone-only High Card (CI run 48268155496,
 4,295 passed and 1,621 deselected).
 
-Enhancements remains active. The Arm reduces High Card level before Stone
+The Arm reduces High Card level before Stone
 scores (CI 48274385215, 4,296 passed), and The Tooth charges $1 for the Stone
 (CI 48274853811, 4,297 passed). Stone deal, draw, and discard now also pass
 with inferred base-suit metadata (CI 48275911425, 4,298 passed). All three
@@ -400,17 +421,6 @@ Standard and Buffoon exit (49988274376, 4,588 passed). All 15 targeted
 Tarots now have Ethereal tests that compare the permanent card order
 through pack exit (49988578741, 4,599 passed). Each run deselected 1,622.
 
-Keep face-down targets masked. Swapping two hidden cards in The House
-preserves the encoded observation and the planner's visible groups.
-Bypassing the guard to apply Lovers at the same slot changes the encoded
-owned deck. The pinned deck viewer distinguishes the full collection
-from unplayed cards using wheel_flipped. Headless currently lacks that
-marker. Verify the two views and reveal timing before enabling hidden use.
-
-Next, verify c85550e3 in CI for all eight repeat enhancements on unplayed
-cards. Audit repeated use in held and immediate Arcana, including inventory,
-pick counts and usage history after restore.
-
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
 CI (48992886957). This verifies discovery, blind progression, pack restore,
 and cleanup. The strategic skip mask still requires a source for the unkeyed
@@ -437,6 +447,8 @@ targets remain guarded. Higher stakes and training remain on hold.
 The Mark and The Plant share effective face detection, including
 Pareidolia. Rank-sensitive scoring owners now exclude the underlying
 Stone rank. CI run `47789066992` logged 4,269 passed and 1,621 deselected.
+
+</details>
 
 <details>
 <summary>Earlier verified mechanics checkpoints</summary>
