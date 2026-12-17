@@ -118,7 +118,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Fool**. Last eligible Tarot or Planet, self-exclusion, consumption order, and space after use.
   - [x] Copy the last Tarot or Planet into a free held slot. Held and immediate Arcana use verified within capacity guards.
   - [x] Copy the last Tarot from full held inventory during Arcana, using the slot released by The Fool and keeping both pack picks. CI 49066976328 passed.
-  - [ ] Use held Fool in Standard Pack and preserve its playing-card offers while copying the last Tarot.
+  - [x] Use held Fool in Standard Pack and preserve its playing-card offers while copying the last Tarot. CI 49985585464 passed.
 - **The Magician**. One and two targets, replacement and retention, Lucky rolls after application, and held use.
   - [x] Apply Lucky to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
@@ -128,7 +128,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The High Priestess**. Zero, one or two generated Planets, hidden-hand eligibility, and duplicate suppression.
   - [x] Generate up to two Planets. Held and immediate Arcana use verified within capacity guards.
   - [x] Use held High Priestess with one slot available after consumption during Arcana. Create one Planet and preserve all pack offers. CI 49066976328 passed.
-  - [ ] Generate held Planets during Ethereal and leave its spectral offers intact.
+  - [x] Generate held Planets during Ethereal and leave its spectral offers intact. CI 49985585464 passed.
 - **The Empress**. One and two targets, Mult replacement and scoring, and held use.
   - [x] Apply Mult to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
@@ -139,7 +139,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Emperor**. Available slots, use and offer suppression, generated Tarot order, and inventory restore.
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
   - [x] Use held Emperor while the seeded first draw is a visible Arcana offer. Resample that draw and leave the open pack unchanged. CI 49066976328 passed.
-  - [ ] Generate held Tarots during Ethereal without consuming the pack pick.
+  - [x] Generate held Tarots during Ethereal without consuming the pack pick. CI 49985585464 passed.
 - **The Hierophant**. One and two targets, Bonus replacement and scoring, and held use.
   - [x] Apply Bonus to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
@@ -190,16 +190,16 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
   - [x] Use a held Hermit in a paid Arcana pack. Remove it from inventory, cap the payout, and leave the pack offers, picks, hand and RNG intact through snapshot restore. CI 49066731363 passed.
   - [x] Use held Hermit through a tactical decision without selecting playing cards. Preserve score, hands, discards and RNG, and record the empty target list in public evidence. CI 49113466783 passed.
-  - [ ] Use held Hermit during Ethereal, Standard, and Buffoon packs. Preserve all offered cards and remaining picks, then close the pack with the updated money.
+  - [x] Use held Hermit during Ethereal, Standard, and Buffoon packs. Preserve all offered cards and remaining picks, then close the pack with the updated money. CI 49985585464 passed.
 - **The Wheel of Fortune**. No eligible Joker, chance and target streams, edited Jokers, odds modifiers, and sale price.
   - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
   - [x] Use held Wheel during Arcana with a seeded Foil outcome. Verify price and preserved pack picks. CI 49066976328 passed.
-  - [ ] Use held Wheel in Standard Pack and preserve its playing-card offers while updating the eligible Joker edition.
+  - [x] Use held Wheel in Standard Pack and preserve its playing-card offers while updating the eligible Joker edition. CI 49985585464 passed.
 - **Strength**. One and two targets, face transitions, Ace wrap, retained identity and held use.
   - [x] Raise one or two eligible cards by one rank in an open Arcana pack, including Ace to 2.
   - [x] Advance the rank of eligible held targets while preserving exact deck composition.
   - [x] Change an original 10 to a Jack and an original Ace to a 2. Track both by their original creation positions, replay the snapshot, and verify face and Ante-history debuffs after the next deal. CI 49983240755 passed.
-  - [ ] Change an original rank during The Plant and The Pillar, retaining its physical identity and refreshing only the debuff that the active Boss owns.
+  - [x] Change an original rank during The Plant and The Pillar, retaining its physical identity and refreshing only the debuff that the active Boss owns. CI 49985585464 passed.
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
   - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.
   - [x] Remove eligible held non-Glass copies and keep unselected physical cards.
@@ -213,7 +213,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
   - [x] Copy the right card onto the left in an open Arcana pack within the verified card-history and deck guards.
   - [x] Copy the right card onto an eligible left copy in ordinary held use.
-  - [ ] Replace an original with a card whose current face matches a third original. Preserve both physical identities, and confirm removing the converted card records its own original identity.
+  - [x] Replace an original with a card whose current face matches a third original. Preserve both physical identities, and confirm removing the converted card records its own original identity. CI 49985585464 passed.
 - **Temperance**. Current sell values, editions and accrued values, $50 cap, and no Jokers.
   - [x] Pay Joker sell value up to $50. Held and immediate Arcana use verified with exact sell values.
   - [x] Use held Temperance during Arcana. Pay exact current sell values and preserve the remaining pack picks. Reject use during a staged three-card choice. CI 49066731363 passed.
@@ -238,7 +238,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
   - [x] Convert up to three eligible held cards to Clubs within the deck guard.
-  - [ ] Convert an original in a Charm pack with a known variant, remove it with held Hanged Man, restore the pack state and deal the surviving original identities.
+  - [x] Convert an original in a Charm pack with a known variant, remove it with held Hanged Man, restore the pack state and deal the surviving original identities. CI 49985585464 passed.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Hearts through public Arcana choices.
@@ -247,16 +247,16 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Convert up to three eligible held cards to Hearts within the deck guard.
   - [x] Carry a Hearts-converted copy into The Head, The Plant and The Pillar. Preserve its original suit tiebreak, recompute each Boss debuff from the current card or its play history, and reject missing retained suit data. CI 49112952041 passed.
   - [x] Convert a surviving copy after Hanged Man removed its identical original. Preserve the original removal and verify the next deal. CI 49113184761 passed.
-  - [ ] Convert a surviving copy and an original in the same held action after Hanged Man. Preserve the removal and both current faces through the next deal.
-  - [ ] Convert originals with different suits in one action. Retain their creation order and original suit tiebreaks through snapshot restore, Play, Discard and the next deal.
-  - [ ] Convert an original during each suit Boss. Refresh the target's debuff, preserve the other cards, and check the next Play.
-  - [ ] Convert original cards in a paid Arcana pack, through both an offered Tarot and the staged held selection. Return to the shop with their original creation identities and the correct remaining picks.
+  - [x] Convert a surviving copy and an original in the same held action after Hanged Man. Preserve the removal and both current faces through the next deal. CI 49985585464 passed.
+  - [x] Convert originals with different suits in one action. Retain their creation order and original suit tiebreaks through snapshot restore, Play, Discard and the next deal. CI 49985585464 passed.
+  - [x] Convert an original during each suit Boss. Refresh the target's debuff, preserve the other cards, and check the next Play. CI 49985585464 passed.
+  - [x] Convert original cards in a paid Arcana pack, through both an offered Tarot and the staged held selection. Return to the shop with their original creation identities and the correct remaining picks. CI 49985585464 passed.
   - [x] Start a three-card held Sun choice in Arcana only when an exact completion exists. Restore between both highlights and consume the held card only after the third highlight. CI 49112338752 passed.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.
   - [x] Use held Judgement during Arcana. Acquire the seeded supported Joker without spending a pack pick. CI 49066976328 passed.
-  - [ ] Use held Judgement during Buffoon and preserve its offered Joker identities and picks, including duplicate suppression.
+  - [x] Use held Judgement during Buffoon and preserve its offered Joker identities and picks, including duplicate suppression. CI 49985585464 passed.
 - **The World**. One to three targets, Spades including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Spades through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.

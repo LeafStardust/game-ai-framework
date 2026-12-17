@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`48ed4815`.
+`ae2c3b20`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 6185781f. GitHub Actions run 49983240755
-  logged 4,564 passed and 1,622 deselected.
+- Last verified implementation: 2fc4b7ce. GitHub Actions run 49985585464
+  logged 4,576 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -385,22 +385,21 @@ deals and conversions after earlier original removals passed
 (49112952041, 49113184761). Tactical Hermit and Temperance passed
 (49113466783). Original Strength in an ordinary hand now retains its
 creation identity, survives restore and removal, and deals into The Plant
-and The Pillar (CI 49983240755). Original suit and Death changes, active Boss
-conversions, paid and free Arcana originals, and held no-target Tarot in
-other packs are pushed with focused tests. Subsequent CI exposed the
-improved Flint replay needing two further actions. The free Arcana checkpoint
-f1dcabc9 logged 4,567 passed, 1,622 deselected and one Flint fixture error
-in CI 49984689321. The fixture update 2fc4b7ce passes locally and awaits CI.
-Held targeted Tarot on visible Ethereal temporary-hand cards (c6b029e9)
-and repeated enhancement replacement clearing observed Ante play history
-(48ed4815) also have focused local regressions and await CI. Keep their
-checklist entries open until the full gate passes.
+and The Pillar (CI 49983240755). Original suit and Death changes,
+active Boss conversions, paid and free Arcana originals, and held no-target
+Tarot in other packs passed CI 49985585464. The updated seeded replay now
+reaches The Flint after clearing the Big Blind (2fc4b7ce).
 
-Next, reconcile the pending CI results and update the existing Tarot
-checklist. Audit face-down held Tarot targeting against the pinned vanilla
-source, including eligibility, hidden-information boundaries, facing after
-application, and subsequent scoring. Keep unsupported choices masked until
-their exact behavior can be established.
+Pending CI covers held targeting in Ethereal (c6b029e9), repeat enhancement
+use clearing observed Ante history (48ed4815), and filtering mixed hidden
+groups before tactical simulation (ae2c3b20).
+
+Next, finish the face-down held Tarot audit. In the pinned card.lua,
+use_consumeable flips highlighted enhancement targets twice, and Card:flip
+clears wheel_flipped on the first back-to-front flip. Check how the public
+deck composition and planner projection handle a hidden card changing
+before enabling any such target. Verify subsequent Play and replay. Keep
+unsupported choices masked.
 
 Charm skip and free Mega Arcana entry with an explicitly known variant passed
 CI (48992886957). This verifies discovery, blind progression, pack restore,
