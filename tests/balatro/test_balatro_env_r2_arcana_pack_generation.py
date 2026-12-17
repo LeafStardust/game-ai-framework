@@ -1132,10 +1132,6 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
         source.face_down = True
         assert pick(3, target) not in engine.legal_actions(run)
         source.face_down = False
-        source.enhancement = enhancement
-        assert pick(3, target) not in engine.legal_actions(run)
-        with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
-            engine.step(run, pick(3, target))
     source.enhancement = previous_enhancement
     source.seal = "Gold"
     position = next(i for i, card in enumerate(run.require_playing_card_order()) if card is source)
@@ -1149,10 +1145,56 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     assert result.consumable_usage_counts == {center: 1}
     assert result.rng_snapshot() == run.rng_snapshot()
 
+
+@pytest.mark.parametrize("held", [False, True])
+@pytest.mark.parametrize("center,enhancement", [
+    ("c_lovers", "Wild"), ("c_chariot", "Steel"), ("c_justice", "Glass"),
+    ("c_devil", "Gold"), ("c_tower", "Stone"), ("c_empress", "Mult"),
+    ("c_magician", "Lucky"), ("c_heirophant", "Bonus"),
+])
+def test_arcana_repeated_enhancement_spends_only_its_source(center, enhancement, held):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(15)
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    if held:
+        run = generate_forced_held_consumables(run, center)
+    run.draw_pile = run.require_playing_card_order()
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_sun" if held else center, "c_star", "c_moon", "c_hermit", "c_world"]
+    run.pack_choices_remaining = 2
+    run.public.hand[0].enhancement = enhancement
+    run.public.hand[0].seal = "Gold"
+    if held:
+        action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 0})
+    else:
+        action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0})
+    engine = PackTransitionEngine()
+    restored = restore_headless_run_state(serialize_headless_run_state(run))
+    assert action in engine.legal_actions(restored)
+    result = engine.step(restored, action)
+    assert result.pack_choices == (run.pack_choices if held else run.pack_choices[1:])
+    assert result.pack_choices_remaining == (2 if held else 1)
+    assert not result.public.consumables
+    assert result.consumable_usage_counts == {center: 1}
+    assert result.public.last_tarot_planet == center
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert result.public.hand[0].enhancement == enhancement
+    assert result.public.hand[0].seal == "Gold"
+
+
+@pytest.mark.parametrize("repeat_second", [False, True])
 @pytest.mark.parametrize(("center", "enhancement"), [
     ("c_empress", "Mult"), ("c_heirophant", "Bonus"), ("c_magician", "Lucky"),
 ])
-def test_two_target_arcana_pick_applies_atomically(center, enhancement):
+def test_two_target_arcana_pick_applies_atomically(center, enhancement, repeat_second):
     from games.balatro.env.action_encoding import action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.pack import PackTransitionEngine, choose_pack_option_exact
@@ -1184,12 +1226,9 @@ def test_two_target_arcana_pick_applies_atomically(center, enhancement):
     with pytest.raises(HeadlessTransitionError):
         choose_pack_option_exact(run, 0, 0, second_target_index=1)
     second.face_down = False
-    second.enhancement = enhancement
-    with pytest.raises(HeadlessTransitionError):
-        choose_pack_option_exact(run, 0, 0, second_target_index=1)
+    if repeat_second:
+        second.enhancement = enhancement
     assert first.enhancement == "Stone" and not run.consumable_usage_counts
-
-    second.enhancement = None
     baseline = serialize_headless_run_state(run)
     assert legal_action_mask(engine.legal_actions(run)).values[action_index(action)]
     partial = engine.step(run, action)
