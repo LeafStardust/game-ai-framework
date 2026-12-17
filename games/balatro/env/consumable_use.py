@@ -1039,7 +1039,7 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         effect = ARCANA_TARGETED_TAROTS[item.center_key]()
         candidates = [
             tuple(positions[id(card)] for card in group) for group in effect.get_target_cards(observation)
-            if not any(card.is_stone for card in group)
+            if not any(card.face_down or not card.facing_observed or card.is_stone for card in group)
         ]
         groups: list[tuple[int, ...]] = []
         rejected_targets: set[int] = set()

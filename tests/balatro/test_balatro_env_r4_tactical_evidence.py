@@ -539,21 +539,14 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
         assert played.rng_snapshot() == control.rng_snapshot() != run.rng_snapshot()
 
 
-@pytest.mark.parametrize("boss", ["The Mark", "The Fish", "The Wheel", "The House"])
-def test_env_r4_held_lovers_targets_only_visible_cards_in_facing_bosses(boss):
+def _held_tarot_facing_boss_run(boss, center):
     from games.balatro.env.boss_facing import (
         start_supported_deterministic_facing_boss,
         start_supported_fish,
         start_supported_wheel,
     )
-    from games.balatro.env.consumable_use import (
-        expose_held_tarot_to_tactical_policy,
-        use_held_targeted_tarot_exact,
-    )
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.play_transition import apply_supported_ordinary_play
-    from games.balatro.env.public_observation import public_observation_state
-    from games.balatro.env.serialization import serialize_headless_run_state
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 
     run = pristine_red_white_reset(0)
@@ -574,7 +567,49 @@ def test_env_r4_held_lovers_targets_only_visible_cards_in_facing_bosses(boss):
     run = start(run)
     if boss != "The Mark":
         run = apply_supported_ordinary_play(run, (0,))
-    run = generate_forced_held_consumables(run, "c_lovers")
+    return generate_forced_held_consumables(run, center)
+
+
+@pytest.mark.parametrize("center,count", [("c_empress", 2), ("c_death", 2), ("c_sun", 3)])
+def test_env_r4_mixed_tarot_groups_stay_out_of_private_simulation(monkeypatch, center, count):
+    from itertools import combinations
+
+    from games.balatro.env import consumable_use
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.serialization import serialize_headless_run_state
+
+    run = _held_tarot_facing_boss_run("The Mark", center)
+    observation = public_observation_state(run.public)
+    visible = [i for i, card in enumerate(observation.hand) if not card.face_down]
+    hidden = next(i for i, card in enumerate(observation.hand) if card.face_down)
+    mixed = tuple(sorted([hidden, *visible[:count - 1]]))
+    before = serialize_headless_run_state(run)
+    execute = consumable_use.use_held_targeted_tarot_exact
+    with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+        execute(run, 0, mixed)
+
+    def check_visible_targets(source, index, indices):
+        assert all(i in visible for i in indices)
+        return execute(source, index, indices)
+
+    monkeypatch.setattr(consumable_use, "use_held_targeted_tarot_exact", check_visible_targets)
+    consumable_use.expose_held_tarot_to_tactical_policy(run, observation)
+    groups = observation.consumables[0].target_groups
+    assert {group for group in groups if len(group) == count} == set(combinations(visible, count))
+    assert serialize_headless_run_state(run) == before
+
+
+@pytest.mark.parametrize("boss", ["The Mark", "The Fish", "The Wheel", "The House"])
+def test_env_r4_held_lovers_targets_only_visible_cards_in_facing_bosses(boss):
+    from games.balatro.env.consumable_use import (
+        expose_held_tarot_to_tactical_policy,
+        use_held_targeted_tarot_exact,
+    )
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.serialization import serialize_headless_run_state
+
+    run = _held_tarot_facing_boss_run(boss, "c_lovers")
     facing = [card.face_down for card in run.public.hand]
     visible = [index for index, face_down in enumerate(facing) if not face_down]
     hidden = facing.index(True)

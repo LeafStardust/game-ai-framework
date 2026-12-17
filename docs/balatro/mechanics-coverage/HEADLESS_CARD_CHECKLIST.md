@@ -158,6 +158,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [x] Preserve The Needle's hands adjustment, The Flint's scoring modifier, The Tooth's charge, and the hand rules of The Psychic, The Eye, The Mouth and The Arm through use and subsequent Play. CI 49065035991 passed.
     - [x] Play after converting a visible card during The Hook. Compare the forced discard order and RNG snapshot with a Play of the same card without conversion. CI 49065035991 passed.
     - [x] Convert a face-up card while The Mark has hidden face cards. Preserve the facing map and RNG. Reject a face-down target without consuming the Tarot or publishing it to the planner. CI 49065035991 passed.
+    - [ ] With visible and face-down cards under The Mark, test Empress, Death and Sun on mixed groups. Reject the entire group before simulating private cards. Keep all eligible visible groups and preserve inventory, history and RNG on rejection.
+    - [ ] Before enabling a face-down enhancement, account for both flips and the cleared wheel flag. Verify permanent deck observations, hidden positions and subsequent Play without revealing private mappings.
     - [x] Use a visible target after The Fish, The Wheel, and The House reveal a mix of face-up and face-down cards. Compare the next redraw and RNG with a Play without conversion. CI 49065064056 passed.
     - [x] Use Lovers on an unaffected card during each suit Boss. The new Wild card becomes debuffed, contributes no card Chips in Play, and leaves other debuffs unchanged. CI 49065372737 passed.
     - [x] Use Tower on an affected card during each suit Boss. The new Stone loses the suit debuff, scores as Stone, and leaves other debuffs unchanged. CI 49065372737 passed.
