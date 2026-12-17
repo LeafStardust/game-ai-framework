@@ -83,6 +83,7 @@ _PLANET_KEY_BY_NAME = {
 _USE_PHASES = frozenset({"SHOP", "SELECTING_HAND"})
 _TAROT_USE_PACK_PHASES = frozenset({"TAROT_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "BUFFOON_PACK"})
 _ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
+_TACTICAL_NO_TARGET_TAROTS = {**_ECONOMY_TAROTS, "c_fool": Fool}
 _GENERATION_TAROTS = {"c_emperor": "Tarot", "c_high_priestess": "Planet"}
 _SUPPORTED_TAROTS = {
     **_ECONOMY_TAROTS, "c_fool": Fool, "c_emperor": Emperor, "c_high_priestess": HighPriestess,
@@ -980,6 +981,7 @@ class _ObservedHeldTarot(Consumable):
     target_groups: tuple[tuple[int, ...], ...]
     price: int = 3
     discovered: bool | None = None
+    fool_copy: GeneratedShopConsumableItem | PlanetCard | None = None
 
     @property
     def name(self) -> str:
@@ -990,11 +992,26 @@ class _ObservedHeldTarot(Consumable):
         return self.effect.category
 
     def can_use(self, context: ConsumableContext) -> bool:
+        if isinstance(self.effect, Fool):
+            return (
+                not context.cards and self.fool_copy is not None
+                and context.state.last_tarot_planet == self.fool_copy.center_key
+                and len(context.state.consumables) <= context.state.consumable_slots
+            )
         positions = {id(card): index for index, card in enumerate(context.state.hand)}
         indices = tuple(positions.get(id(card), -1) for card in context.cards)
         return indices in self.target_groups and self.effect.can_use(context)
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
+        if isinstance(self.effect, Fool):
+            if not self.can_use(context):
+                raise HeadlessTransitionError("The Fool requires its observed copy target")
+            # The planner removes the used consumable after applying its effect.
+            created = deepcopy(self.fool_copy)
+            context.state.consumables.append(created)
+            context.state.last_tarot_planet = "c_fool"
+            context.data["copy"] = created
+            return context
         return _apply_held_tarot_card_effect(self.effect, context)
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
@@ -1004,14 +1021,14 @@ class _ObservedHeldTarot(Consumable):
         ]
 
 
-def use_tactical_economy_tarot_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
-    """Consume a verified no-target economy Tarot during an active hand."""
+def use_tactical_no_target_tarot_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
+    """Consume a verified no-target Tarot during an active hand."""
     item = _require_held_consumable(run, index)
     if (
         run.public.phase != "SELECTING_HAND" or type(item) is not GeneratedShopConsumableItem
-        or item.card_type != "Tarot" or item.center_key not in _ECONOMY_TAROTS
+        or item.card_type != "Tarot" or item.center_key not in _TACTICAL_NO_TARGET_TAROTS
     ):
-        raise HeadlessTransitionError("tactical no-target use requires an exact held economy Tarot")
+        raise HeadlessTransitionError("tactical use requires a supported held Tarot without playing-card targets")
     from games.balatro.env.play_transition import require_supported_play_context
 
     require_supported_play_context(run)
@@ -1026,13 +1043,16 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
             type(item) is not GeneratedShopConsumableItem or item.card_type != "Tarot"
         ):
             continue
-        if item.center_key in _ECONOMY_TAROTS:
+        if item.center_key in _TACTICAL_NO_TARGET_TAROTS:
             try:
-                use_tactical_economy_tarot_exact(run, index)
+                preview = use_tactical_no_target_tarot_exact(run, index)
             except HeadlessTransitionError:
                 continue
-            effect = _ECONOMY_TAROTS[item.center_key]()
-            observation.consumables[index] = _ObservedHeldTarot(effect, ((),), item.price, item.discovered)
+            effect = _TACTICAL_NO_TARGET_TAROTS[item.center_key]()
+            observation.consumables[index] = _ObservedHeldTarot(
+                effect, ((),), item.price, item.discovered,
+                fool_copy=preview.public.consumables[-1] if item.center_key == "c_fool" else None,
+            )
             continue
         if item.center_key not in _HELD_TARGETED_TAROTS:
             continue

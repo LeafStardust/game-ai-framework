@@ -1191,6 +1191,78 @@ def test_env_r4_held_hanged_man_removes_pillar_snapshot_entries_for_selected_cop
     assert apply_supported_ordinary_play(result, (first_copy,)).public.score == 5
 
 
+def _active_hand_with_fool(history):
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run = generate_forced_held_consumables(start_supported_nonboss_blind(run), "c_fool")
+    run = generate_forced_held_consumables(run, "c_hermit")
+    run.public.last_tarot_planet = history
+    return run
+
+
+@pytest.mark.parametrize("history", ["c_empress", "c_saturn"])
+def test_env_r4_tactical_fool_projects_exact_copy_from_full_inventory(history):
+    from copy import deepcopy
+
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = _active_hand_with_fool(history)
+    snapshot = serialize_headless_run_state(run)
+
+    def decide(state):
+        held = state.consumables[0]
+        assert held.name == "The Fool"
+        assert held.get_target_cards(state) == [[]]
+        assert not held.can_use(ConsumableContext(state=state, cards=[state.hand[0]]))
+        projection = deepcopy(state)
+        fool = projection.consumables[0]
+        context = ConsumableContext(state=projection, target=fool)
+        assert fool.can_use(context)
+        fool.use(context)
+        projection.remove_consumable(fool)
+        retained, created = projection.consumables
+        assert retained.name == "The Hermit"
+        assert created.center_key == history
+        assert projection.last_tarot_planet == "c_fool"
+        assert not fool.can_use(context)
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=held))
+
+    engine = SimpleNamespace(decide=decide)
+    result, evidence = apply_planned_tactical_step_with_evidence(run, engine)
+    replay, _ = apply_planned_tactical_step_with_evidence(restore_headless_run_state(snapshot), engine)
+    assert serialize_headless_run_state(replay) == serialize_headless_run_state(result)
+    assert serialize_headless_run_state(run) == snapshot
+    assert evidence.selected_hand_indices == ()
+    assert [item.center_key for item in result.public.consumables] == ["c_hermit", history]
+    assert result.public.last_tarot_planet == "c_fool"
+    assert result.consumable_usage_counts == {"c_fool": 1}
+    assert result.rng_snapshot() == run.rng_snapshot()
+
+
+@pytest.mark.parametrize("history", [None, "c_fool", "c_soul", "c_empress"])
+def test_env_r4_tactical_fool_rejects_invalid_history_or_card_target(history):
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    run = _active_hand_with_fool(history)
+
+    def decide(state):
+        if history != "c_empress":
+            assert isinstance(state.consumables[0], GeneratedShopConsumableItem)
+        cards = [state.hand[0]] if history == "c_empress" else []
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=state.consumables[0], cards=cards))
+
+    with pytest.raises(HeadlessTransitionError, match="The Fool|forced held consumable|held targeted Tarot"):
+        apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert [item.center_key for item in run.public.consumables] == ["c_fool", "c_hermit"]
+    assert not run.consumable_usage_counts
+
+
 @pytest.mark.parametrize("center,gain", [("c_hermit", 20), ("c_temperance", 1)])
 def test_env_r4_held_economy_tarot_tactical_use_records_no_playing_card_targets(center, gain):
     from games.balatro.consumable import ConsumableContext

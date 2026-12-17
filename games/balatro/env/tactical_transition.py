@@ -393,9 +393,9 @@ def _apply_decided_tactical_action(
     action: BalatroAction,
 ) -> HeadlessRunState:
     if action.name == USE_CONSUMABLE and not action.cards:
-        from games.balatro.env.consumable_use import use_tactical_economy_tarot_exact
+        from games.balatro.env.consumable_use import use_tactical_no_target_tarot_exact
 
-        return use_tactical_economy_tarot_exact(run, visible_consumable_index(observation, action))
+        return use_tactical_no_target_tarot_exact(run, visible_consumable_index(observation, action))
     indices = _selected_observation_indices(observation, action)
     if action.name == DISCARD_CARDS:
         return apply_supported_tactical_discard(run, indices)
