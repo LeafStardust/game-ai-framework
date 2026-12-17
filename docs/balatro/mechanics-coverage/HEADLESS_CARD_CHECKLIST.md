@@ -128,7 +128,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Expose two-card pack choices in the agent action mask and verify snapshot replay.
   - [x] Apply the held Tarot to eligible ordinary-hand targets through the tactical owner.
   - [x] Apply Lucky to a debuffed card under a suit Boss. Confirm the next Play keeps the debuff, scores only base High Card and skips both Lucky rolls. CI 50035403978 passed.
-  - [ ] Select a debuffed and an unaffected card together under each suit Boss and The Pillar. Compare the planner and restored execution. Clear selected Ante history, preserve other cards and suit debuffs, and verify Lucky rolls on the next Play. Play both as a Pair and check which cards score, RNG use and both history flags after redraw.
+  - [x] Select a debuffed and an unaffected card together under each suit Boss and The Pillar. Compare the planner and restored execution. Clear selected Ante history, preserve other cards and suit debuffs, and verify Lucky rolls on the next Play. Play both as a Pair and check which cards score, RNG use and both history flags after redraw. CI 50094726684 passed.
   - [ ] Under The Plant, enhance a debuffed Queen and a seven together. Play each alone and both as High Card. The Queen remains debuffed, and the seven only scores when played alone. Check the restored hand and RNG.
 - **The High Priestess**. Zero, one or two generated Planets, hidden-hand eligibility, and duplicate suppression.
   - [x] Generate up to two Planets. Held and immediate Arcana use verified within capacity guards.
@@ -143,7 +143,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply the held Tarot to eligible ordinary-hand targets through the tactical owner.
   - [x] Select two temporary-hand cards for held Empress in Arcana. Restore after the first highlight, apply both together, and keep the pack's picks. CI 49112338752 passed.
   - [x] Apply Mult to a debuffed card under a suit Boss. Confirm the projected and executed debuff and no added Mult on Play. CI 50035403978 passed.
-  - [ ] Select a debuffed and an unaffected card together under each suit Boss and The Pillar. Compare the planner and restored execution. Clear selected Ante history, preserve other cards and suit debuffs, and verify Mult on the next Play. Play both as a Pair and check which cards score, RNG use and both history flags after redraw.
+  - [x] Select a debuffed and an unaffected card together under each suit Boss and The Pillar. Compare the planner and restored execution. Clear selected Ante history, preserve other cards and suit debuffs, and verify Mult on the next Play. Play both as a Pair and check which cards score, RNG use and both history flags after redraw. CI 50094726684 passed.
   - [ ] Under The Plant, enhance a debuffed Queen and a seven together. Play each alone and both as High Card. The Queen remains debuffed, and the seven only scores when played alone. Check the restored hand and RNG.
 - **The Emperor**. Available slots, use and offer suppression, generated Tarot order, and inventory restore.
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
@@ -155,7 +155,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
   - [x] Expose two-card pack choices in the agent action mask and verify snapshot replay.
   - [x] Apply the held Tarot to eligible ordinary-hand targets through the tactical owner.
-  - [ ] Select a debuffed and an unaffected card together under each suit Boss and The Pillar. Compare the planner and restored execution. Clear selected Ante history, preserve other cards and suit debuffs, and verify Bonus Chips on the next Play. Play both as a Pair and check which cards score, RNG use and both history flags after redraw.
+  - [x] Select a debuffed and an unaffected card together under each suit Boss and The Pillar. Compare the planner and restored execution. Clear selected Ante history, preserve other cards and suit debuffs, and verify Bonus Chips on the next Play. Play both as a Pair and check which cards score, RNG use and both history flags after redraw. CI 50094726684 passed.
   - [ ] Under The Plant, enhance a debuffed Queen and a seven together. Play each alone and both as High Card. The Queen remains debuffed, and the seven only scores when played alone. Check the restored hand and RNG.
 - **The Lovers**. Wild replacement and debuffed suit behavior, pack restore, and held use.
   - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.

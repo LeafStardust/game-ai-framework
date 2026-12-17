@@ -82,7 +82,7 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: f451b2f2. GitHub Actions run 50094176379
+- Last verified implementation: 8b8c0986. GitHub Actions run 50094726684
   logged 4,697 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
@@ -167,10 +167,13 @@ Magician, Empress and Hierophant now have mixed-target coverage under
 all four suit Bosses and The Pillar. The planner and execution agree on
 the selected cards, their debuffs, history and individual Plays after restore. CI 50094176379 logged 4,697 passed and 1,622 deselected.
 
-Next, verify both cards scoring together in 8b8c0986 and The Plant's
-High Card behavior in 72703a8b. Mark the corresponding cases in the
-[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
-when the complete behavior passes.
+Playing both enhanced cards as a Pair is verified with sevens and aces.
+Suit debuffs suppress one card. The Pillar releases the previously played
+target after conversion. The checks include Lucky hit and miss streams,
+both cards' history after redraw and another snapshot restore. CI 50094726684 logged 4,697 passed and 1,622 deselected.
+
+Next, verify The Plant's mixed High Card cases in 72703a8b and update
+the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the
