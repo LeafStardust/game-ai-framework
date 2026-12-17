@@ -727,13 +727,14 @@ def _held_tarot_debuff_boss_run(boss, center, *, played=(), seed=0):
     ("The Head", 0, ("7", "Hearts"), ("7", "Spades")),
     ("The Club", 2, ("A", "Clubs"), ("A", "Diamonds")),
     ("The Pillar", 0, ("7", "Spades"), ("7", "Hearts")),
+    ("The Plant", 0, ("Q", "Clubs"), ("7", "Spades")),
 ])
 @pytest.mark.parametrize("center,enhancement,sevens,aces,pillar_pair", [
     ("c_magician", "Lucky", (252, 374), (16, 42), 528),
     ("c_empress", "Mult", (60, 102), (80, 126), 240),
     ("c_heirophant", "Bonus", (42, 94), (46, 102), 168),
 ])
-def test_env_r4_mixed_tarot_pair_under_boss(
+def test_env_r4_mixed_tarot_targets_under_boss(
     boss, seed, affected, other, center, enhancement, sevens, aces, pillar_pair,
 ):
     from games.balatro.consumable import ConsumableContext
@@ -773,31 +774,34 @@ def test_env_r4_mixed_tarot_pair_under_boss(
 
     # Each branch starts from the same restored hand. Seed 0 hits both
     # Lucky effects on the first scoring card. Seed 2 misses both.
-    single_score, pair_score = sevens if affected[0] == "7" else aces
+    single_score, pair_score = sevens if other[0] == "7" else aces
+    lucky_roll = (seed == 0,) if enhancement == "Lucky" else ()
     if boss == "The Pillar":
+        _assert_mixed_tarot_play(restored, (blocked,), single_score, lucky_roll)
         pair_score = pillar_pair
-    for selection, expected_score in (
-        ((blocked,), single_score if boss == "The Pillar" else 5),
-        ((clear,), single_score),
-        (targets, pair_score),
-    ):
-        _assert_mixed_tarot_play(restored, selection, expected_score, enhancement, seed)
+        combined_rolls = (True, False) if enhancement == "Lucky" else ()
+    else:
+        _assert_mixed_tarot_play(restored, (blocked,), 5, ())
+        combined_rolls = lucky_roll
+    if boss == "The Plant":
+        # The debuffed Queen still wins High Card. The seven is a kicker.
+        pair_score = 5
+        combined_rolls = ()
+    _assert_mixed_tarot_play(restored, (clear,), single_score, lucky_roll)
+    _assert_mixed_tarot_play(restored, targets, pair_score, combined_rolls)
 
 
-def _assert_mixed_tarot_play(restored, selection, expected_score, enhancement, seed):
+def _assert_mixed_tarot_play(restored, selection, expected_score, lucky_rolls):
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
 
     expected_rng = restored.copy()
     money = restored.public.money
-    if enhancement == "Lucky":
-        active = [i for i in selection if not restored.public.hand[i].debuffed]
-        for trigger in range(len(active)):
-            hit = seed == 0 and trigger == 0
-            assert (expected_rng.rng.random("lucky_mult") < 0.2) is hit
-            assert (expected_rng.rng.random("lucky_money") < 1 / 15) is hit
-            if hit:
-                money += 20
+    for hit in lucky_rolls:
+        assert (expected_rng.rng.random("lucky_mult") < 0.2) is hit
+        assert (expected_rng.rng.random("lucky_money") < 1 / 15) is hit
+        if hit:
+            money += 20
     played = apply_supported_ordinary_play(restored, selection)
     assert played.public.score == expected_score
     assert played.public.money == money
@@ -807,7 +811,7 @@ def _assert_mixed_tarot_play(restored, selection, expected_score, enhancement, s
     for card, index in zip(replay.public.discard_pile, selection, strict=True):
         source = restored.public.hand[index]
         assert (card.rank, card.suit) == (source.rank, source.suit)
-        assert card.enhancement == enhancement and card.played_this_ante
+        assert card.enhancement == source.enhancement and card.played_this_ante
         assert card.debuffed is source.debuffed
 
 
