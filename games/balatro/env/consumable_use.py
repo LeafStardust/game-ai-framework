@@ -83,10 +83,12 @@ _PLANET_KEY_BY_NAME = {
 _USE_PHASES = frozenset({"SHOP", "SELECTING_HAND"})
 _TAROT_USE_PACK_PHASES = frozenset({"TAROT_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "BUFFOON_PACK"})
 _ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
-_TACTICAL_NO_TARGET_TAROTS = {**_ECONOMY_TAROTS, "c_fool": Fool}
 _GENERATION_TAROTS = {"c_emperor": "Tarot", "c_high_priestess": "Planet"}
-_SUPPORTED_TAROTS = {
+_TACTICAL_NO_TARGET_TAROTS = {
     **_ECONOMY_TAROTS, "c_fool": Fool, "c_emperor": Emperor, "c_high_priestess": HighPriestess,
+}
+_SUPPORTED_TAROTS = {
+    **_TACTICAL_NO_TARGET_TAROTS,
     "c_judgement": Judgement, "c_wheel_of_fortune": WheelOfFortune,
 }
 
@@ -1003,6 +1005,8 @@ class _ObservedHeldTarot(Consumable):
         return indices in self.target_groups and self.effect.can_use(context)
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
+        if isinstance(self.effect, (Emperor, HighPriestess)):
+            raise HeadlessTransitionError("random Tarot generation requires a committed tactical action")
         if isinstance(self.effect, Fool):
             if not self.can_use(context):
                 raise HeadlessTransitionError("The Fool requires its observed copy target")
@@ -1021,8 +1025,7 @@ class _ObservedHeldTarot(Consumable):
         ]
 
 
-def use_tactical_no_target_tarot_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
-    """Consume a verified no-target Tarot during an active hand."""
+def _require_tactical_no_target_tarot(run: HeadlessRunState, index: int) -> None:
     item = _require_held_consumable(run, index)
     if (
         run.public.phase != "SELECTING_HAND" or type(item) is not GeneratedShopConsumableItem
@@ -1032,6 +1035,11 @@ def use_tactical_no_target_tarot_exact(run: HeadlessRunState, index: int) -> Hea
     from games.balatro.env.play_transition import require_supported_play_context
 
     require_supported_play_context(run)
+
+
+def use_tactical_no_target_tarot_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
+    """Consume a verified no-target Tarot during an active hand."""
+    _require_tactical_no_target_tarot(run, index)
     return use_supported_consumable_exact(run, index)
 
 
@@ -1044,14 +1052,22 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         ):
             continue
         if item.center_key in _TACTICAL_NO_TARGET_TAROTS:
+            fool_copy = None
             try:
-                preview = use_tactical_no_target_tarot_exact(run, index)
+                if item.center_key in _GENERATION_TAROTS:
+                    # Availability must not depend on the next private RNG draw.
+                    _require_tactical_no_target_tarot(run, index)
+                    _supported_tarot_key(run, index)
+                else:
+                    preview = use_tactical_no_target_tarot_exact(run, index)
+                    if item.center_key == "c_fool":
+                        fool_copy = preview.public.consumables[-1]
             except HeadlessTransitionError:
                 continue
             effect = _TACTICAL_NO_TARGET_TAROTS[item.center_key]()
             observation.consumables[index] = _ObservedHeldTarot(
                 effect, ((),), item.price, item.discovered,
-                fool_copy=preview.public.consumables[-1] if item.center_key == "c_fool" else None,
+                fool_copy=fool_copy,
             )
             continue
         if item.center_key not in _HELD_TARGETED_TAROTS:

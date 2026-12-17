@@ -1191,16 +1191,96 @@ def test_env_r4_held_hanged_man_removes_pillar_snapshot_entries_for_selected_cop
     assert apply_supported_ordinary_play(result, (first_copy,)).public.score == 5
 
 
-def _active_hand_with_fool(history):
+def _active_hand_with_generator(seed, center, retained):
     from games.balatro.env.blind_start import start_supported_nonboss_blind
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 
-    run = pristine_red_white_reset(0)
+    run = pristine_red_white_reset(seed)
     run.public.shop_inflation_observed = True
     run.public.shop_discount_percent_observed = True
-    run = generate_forced_held_consumables(start_supported_nonboss_blind(run), "c_fool")
-    run = generate_forced_held_consumables(run, "c_hermit")
+    run = generate_forced_held_consumables(start_supported_nonboss_blind(run), center)
+    if retained:
+        run = generate_forced_held_consumables(run, retained)
+    return run
+
+
+@pytest.mark.parametrize("seed,center,retained,expected", [
+    (2, "c_emperor", None, ["c_justice", "c_lovers"]),
+    (2, "c_emperor", "c_justice", ["c_justice", "c_hermit"]),
+    (24, "c_high_priestess", None, ["c_pluto", "c_uranus"]),
+    (24, "c_high_priestess", "c_pluto", ["c_pluto", "c_mars"]),
+])
+def test_env_r4_tactical_generator_draws_only_after_commit(seed, center, retained, expected, monkeypatch):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env import consumable_use
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = _active_hand_with_generator(seed, center, retained)
+    snapshot = serialize_headless_run_state(run)
+    original = consumable_use._apply_tarot_effect
+    draws = []
+
+    def record_effect(source, key, **kwargs):
+        draws.append(key)
+        return original(source, key, **kwargs)
+
+    monkeypatch.setattr(consumable_use, "_apply_tarot_effect", record_effect)
+
+    def decide(state):
+        assert not draws
+        held = state.consumables[0]
+        assert held.get_target_cards(state) == [[]]
+        context = ConsumableContext(state=state, target=held)
+        assert held.can_use(context)
+        assert not held.can_use(ConsumableContext(state=state, cards=[state.hand[0]]))
+        with pytest.raises(HeadlessTransitionError, match="committed tactical action"):
+            held.use(context)
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=held))
+
+    engine = SimpleNamespace(decide=decide)
+    result, evidence = apply_planned_tactical_step_with_evidence(run, engine)
+    assert draws == [center]
+    assert evidence.selected_hand_indices == ()
+    assert [item.center_key for item in result.public.consumables] == expected
+    assert result.public.last_tarot_planet == center
+    assert result.consumable_usage_counts == {center: 1}
+    assert result.consumable_usage_totals["tarot"] == 1
+    assert all(result.generated_center_discovered(key) for key in expected)
+    pools = result.public.consumable_generation_pools
+    assert center in {record["key"] for record in pools["Tarot"]}
+    assert not set(expected).intersection(record["key"] for pool in pools.values() for record in pool)
+    assert result.rng_snapshot() != run.rng_snapshot()
+    assert serialize_headless_run_state(run) == snapshot
+    draws.clear()
+    replay, _ = apply_planned_tactical_step_with_evidence(restore_headless_run_state(snapshot), engine)
+    assert serialize_headless_run_state(replay) == serialize_headless_run_state(result)
+
+
+@pytest.mark.parametrize("center", ["c_emperor", "c_high_priestess"])
+@pytest.mark.parametrize("missing_pool", [False, True])
+def test_env_r4_tactical_generator_rejects_missing_pool_or_card_targets(center, missing_pool):
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    run = _active_hand_with_generator(2, center, None)
+    run.public.consumable_generation_pool_observed = not missing_pool
+    before = run.rng_snapshot()
+
+    def decide(state):
+        if missing_pool:
+            assert isinstance(state.consumables[0], GeneratedShopConsumableItem)
+        cards = [] if missing_pool else [state.hand[0]]
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=state.consumables[0], cards=cards))
+
+    with pytest.raises(HeadlessTransitionError, match="generation pool|held targeted Tarot"):
+        apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert [item.center_key for item in run.public.consumables] == [center]
+    assert not run.consumable_usage_counts
+    assert run.rng_snapshot() == before
+
+
+def _active_hand_with_fool(history):
+    run = _active_hand_with_generator(0, "c_fool", "c_hermit")
     run.public.last_tarot_planet = history
     return run
 
