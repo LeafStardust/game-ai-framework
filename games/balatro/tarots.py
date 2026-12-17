@@ -13,11 +13,21 @@ def _replace_card_enhancement(card: BalatroCard, enhancement: str) -> None:
     card.played_this_ante_observed = True
 
 
+def _enhancement_replacement_changes_card(card: BalatroCard, enhancement: str) -> bool:
+    return (
+        getattr(card, "enhancement", None) != enhancement
+        or (
+            getattr(card, "played_this_ante_observed", False) is True
+            and getattr(card, "played_this_ante", False) is True
+        )
+    )
+
+
 def _enhancement_targets(state, enhancement: str, *, maximum: int) -> list[list[BalatroCard]]:
     eligible = [
         card
         for card in state.hand
-        if getattr(card, "enhancement", None) != enhancement
+        if _enhancement_replacement_changes_card(card, enhancement)
     ]
     return [
         list(cards)
@@ -76,7 +86,7 @@ class Magician(TarotCard):
         return (
             0 < len(context.cards) <= 2
             and context.has_valid_cards()
-            and all(card.enhancement != "Lucky" for card in context.cards)
+            and all(_enhancement_replacement_changes_card(card, "Lucky") for card in context.cards)
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
@@ -115,7 +125,7 @@ class Empress(TarotCard):
         return (
             0 < len(context.cards) <= 2
             and context.has_valid_cards()
-            and all(card.enhancement != "Mult" for card in context.cards)
+            and all(_enhancement_replacement_changes_card(card, "Mult") for card in context.cards)
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
@@ -154,7 +164,7 @@ class Hierophant(TarotCard):
         return (
             0 < len(context.cards) <= 2
             and context.has_valid_cards()
-            and all(card.enhancement != "Bonus" for card in context.cards)
+            and all(_enhancement_replacement_changes_card(card, "Bonus") for card in context.cards)
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
@@ -176,7 +186,7 @@ class Lovers(TarotCard):
         return (
             len(context.cards) == 1
             and context.has_valid_cards()
-            and context.cards[0].enhancement != "Wild"
+            and _enhancement_replacement_changes_card(context.cards[0], "Wild")
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
@@ -196,7 +206,7 @@ class Chariot(TarotCard):
         return (
             len(context.cards) == 1
             and context.has_valid_cards()
-            and context.cards[0].enhancement != "Steel"
+            and _enhancement_replacement_changes_card(context.cards[0], "Steel")
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
@@ -216,7 +226,7 @@ class Justice(TarotCard):
         return (
             len(context.cards) == 1
             and context.has_valid_cards()
-            and context.cards[0].enhancement != "Glass"
+            and _enhancement_replacement_changes_card(context.cards[0], "Glass")
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
@@ -392,7 +402,7 @@ class Devil(TarotCard):
         return (
             len(context.cards) == 1
             and context.has_valid_cards()
-            and context.cards[0].enhancement != "Gold"
+            and _enhancement_replacement_changes_card(context.cards[0], "Gold")
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
@@ -412,7 +422,7 @@ class Tower(TarotCard):
         return (
             len(context.cards) == 1
             and context.has_valid_cards()
-            and context.cards[0].enhancement != "Stone"
+            and _enhancement_replacement_changes_card(context.cards[0], "Stone")
         )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:

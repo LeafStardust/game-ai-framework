@@ -883,7 +883,8 @@ def test_env_r4_held_hanged_man_keeps_debuffed_physical_survivor(boss, destroy_o
 
 
 @pytest.mark.parametrize("active_pillar", [False, True])
-def test_env_r4_held_hierophant_clears_only_the_target_history_for_pillar(active_pillar):
+@pytest.mark.parametrize("repeated", [False, True])
+def test_env_r4_held_hierophant_clears_only_the_target_history_for_pillar(active_pillar, repeated):
     from games.balatro.consumable import ConsumableContext
     from games.balatro.env.blind_start import start_supported_pillar
     from games.balatro.env.consumable_use import (
@@ -904,6 +905,8 @@ def test_env_r4_held_hierophant_clears_only_the_target_history_for_pillar(active
     retained_identity = ("2", "Hearts")
     for card in run.require_playing_card_order():
         card.played_this_ante = (card.rank, card.suit) in {target_identity, retained_identity}
+        if repeated and (card.rank, card.suit) == target_identity:
+            card.enhancement = "Bonus"
 
     def start_pillar(run):
         run.public.phase = "BLIND_SELECT"
