@@ -81,6 +81,7 @@ _PLANET_KEY_BY_NAME = {
     for name, planet in PLANET_CARDS.items()
 }
 _USE_PHASES = frozenset({"SHOP", "SELECTING_HAND"})
+_TAROT_USE_PACK_PHASES = frozenset({"TAROT_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "BUFFOON_PACK"})
 _ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
 _GENERATION_TAROTS = {"c_emperor": "Tarot", "c_high_priestess": "Planet"}
 _SUPPORTED_TAROTS = {
@@ -111,7 +112,8 @@ def _require_held_consumable(
         raise TypeError("run must be HeadlessRunState")
     state = run.public
     open_arcana = state.phase == "TAROT_PACK"
-    if state.phase not in _USE_PHASES and not open_arcana:
+    open_pack = state.phase in _TAROT_USE_PACK_PHASES
+    if state.phase not in _USE_PHASES and not open_pack:
         raise HeadlessTransitionError(
             "exact consumable use requires active SHOP or SELECTING_HAND"
         )
@@ -129,10 +131,12 @@ def _require_held_consumable(
     item = state.consumables[consumable_index]
     if getattr(item, "debuffed", False):
         raise HeadlessTransitionError("debuffed consumable cannot be used")
-    if open_arcana:
+    if open_pack:
         from games.balatro.env.pack import validate_skip_pack_exact
 
-        supported_keys = ARCANA_TARGETED_TAROTS if targeted_arcana else _SUPPORTED_TAROTS
+        supported_keys = _ECONOMY_TAROTS
+        if open_arcana:
+            supported_keys = ARCANA_TARGETED_TAROTS if targeted_arcana else _SUPPORTED_TAROTS
         if (
             run.arcana_target_selection is not None
             or (run.held_arcana_target_selection is not None and not targeted_arcana)
@@ -140,7 +144,7 @@ def _require_held_consumable(
             or item.card_type != "Tarot"
             or item.center_key not in supported_keys
         ):
-            raise HeadlessTransitionError("held consumable effect is outside the exact open Arcana boundary")
+            raise HeadlessTransitionError("held consumable effect is outside the exact open pack boundary")
         validate_skip_pack_exact(run)
     return item
 
@@ -1163,7 +1167,7 @@ def _can_use_supported_consumable(run: HeadlessRunState, index: int) -> bool:
             validate_use_planet_exact(run, index)
         elif type(item) is GeneratedHeldSpectral:
             _use_wraith_exact(run, index, item)
-        elif run.public.phase == "TAROT_PACK" or _supported_tarot_key(run, index) == "c_judgement":
+        elif run.public.phase in _TAROT_USE_PACK_PHASES or _supported_tarot_key(run, index) == "c_judgement":
             use_supported_consumable_exact(run, index)
     except (TypeError, HeadlessTransitionError):
         return False

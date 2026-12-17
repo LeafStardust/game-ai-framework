@@ -797,10 +797,11 @@ class PackTransitionEngine:
                         }))
         if can_skip_pack_exact(run):
             actions.append(EnvAction.from_alias("SKIP_PACK"))
-        if run.public.phase == "TAROT_PACK":
+        if run.public.phase in PACK_PHASES:
             from games.balatro.env.consumable_use import ConsumableTransitionEngine
 
             actions.extend(ConsumableTransitionEngine().legal_actions(run))
+        if run.public.phase == "TAROT_PACK":
             for index, item in enumerate(run.public.consumables):
                 if getattr(item, "center_key", None) not in ARCANA_TARGETED_TAROTS:
                     continue
