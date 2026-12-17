@@ -255,6 +255,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply held Tower to an eligible ordinary-hand target on an exact deck.
   - [ ] In both explicit Charm variants, use the offered Tower on the Ace of Spades (seed 1). Restore with one pick left. Skip to retain Stone or choose Lovers on the same card to replace Stone with Wild. Verify the next deal.
   - [ ] In both explicit Charm variants, use Tower from inventory on the same Ace (seed 1). Verify that the offer list, two picks and RNG stay unchanged. Restore, skip and check Stone in the next deal.
+  - [ ] Restore each seed 1 Charm variant through the headless environment. Check the visible offers and target mask for Tower in inventory versus Tower in the pack. After use, verify the spent action disappears or maps to the next offer, and restore the Stone before the final choice. Hide its rank and suit from the agent. Reuse the shifted slot to apply Devil and verify Gold on the original Ace.
   - [ ] Keep automatic Charm entry unavailable until the exact variant draw is owned. Keep held Tower under The Plant blocked pending its Stone face check.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
   - [x] Convert one or two eligible cards to Diamonds through public Arcana choices.

@@ -514,13 +514,8 @@ def test_charm_pack_requires_explicit_variant_and_opens_free_mega_arcana(variant
     assert closed.rng_snapshot() == opened.rng_snapshot()
 
 
-@pytest.mark.parametrize("variant", [1, 2])
-@pytest.mark.parametrize("held,replace_stone", [(False, False), (False, True), (True, False)])
-def test_charm_tower_preserves_target_and_spends_only_its_source(variant, held, replace_stone):
-    from games.balatro.env.actions import EnvAction
-    from games.balatro.env.blind_start import start_supported_nonboss_blind
-    from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
-    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+def _open_charm_tower(variant, *, held):
+    from games.balatro.env.pack import open_pending_tag_pack_exact
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 
     run = pristine_red_white_reset(1)
@@ -531,7 +526,18 @@ def test_charm_tower_preserves_target_and_spends_only_its_source(variant, held, 
     run.draw_pile = run.require_playing_card_order()
     if held:
         run = generate_forced_held_consumables(run, "c_tower")
-    opened = open_pending_tag_pack_exact(run, charm_variant=variant)
+    return open_pending_tag_pack_exact(run, charm_variant=variant)
+
+
+@pytest.mark.parametrize("variant", [1, 2])
+@pytest.mark.parametrize("held,replace_stone", [(False, False), (False, True), (True, False)])
+def test_charm_tower_preserves_target_and_spends_only_its_source(variant, held, replace_stone):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    opened = _open_charm_tower(variant, held=held)
     engine = PackTransitionEngine()
     ace = opened.public.hand[0]
     assert (ace.rank, ace.suit, ace.enhancement) == ("A", "Spades", None)
@@ -577,6 +583,51 @@ def test_charm_tower_preserves_target_and_spends_only_its_source(variant, held, 
     assert len(order) == 52
     assert [(i, card.rank, card.suit, card.enhancement) for i, card in enumerate(order) if card.enhancement] == [
         (position, "A", "Spades", "Wild" if replace_stone else "Stone"),
+    ]
+
+
+@pytest.mark.parametrize("variant", [1, 2])
+@pytest.mark.parametrize("held", [False, True])
+def test_charm_tower_policy_mask_and_hidden_stone_after_restore(variant, held):
+    from games.balatro.env.action_encoding import action_index, legal_action_mask
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.ppo_campaign import make_ppo_training_environment
+    from games.balatro.env.serialization import serialize_headless_run_state
+
+    opened = _open_charm_tower(variant, held=held)
+    env = make_ppo_training_environment(0)
+    env.reset(seed=1)
+    env.restore(dict(env.serialize(), run=serialize_headless_run_state(opened)))
+    assert env.frame.pack_choices == tuple(opened.pack_choices)
+    if held:
+        action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 0})
+    else:
+        assert env.frame.pack_choices[3:] == ("c_tower", "c_devil")
+        action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 3, "target_index": 0})
+    slot = action_index(action)
+    assert legal_action_mask(env.legal_actions()).values[slot]
+    observed, *_ = env.step(action)
+    replay = make_ppo_training_environment(0)
+    restored, _ = replay.restore(env.serialize())
+    assert replay.frame.encoded_observation() == env.frame.encoded_observation()
+    for observation in (observed, restored):
+        stone = observation.hand[0]
+        assert stone.is_stone and (stone.rank, stone.suit) == ("?", "?")
+    assert replay.frame.pack_choices_remaining == (2 if held else 1)
+    mask = legal_action_mask(replay.legal_actions())
+    if held:
+        assert not mask.values[slot]
+        assert replay.frame.pack_choices == tuple(opened.pack_choices)
+        return
+
+    # The slot now selects Devil. Reusing it must not replay Tower.
+    assert mask.values[slot] and replay.frame.pack_choices[3:] == ("c_devil",)
+    replay.step(action)
+    closed = replay._backend.run
+    assert closed.public.phase == "BLIND_SELECT"
+    assert closed.consumable_usage_counts == {"c_tower": 1, "c_devil": 1}
+    assert [(c.rank, c.suit, c.enhancement) for c in closed.require_playing_card_order() if c.enhancement] == [
+        ("A", "Spades", "Gold"),
     ]
 
 
