@@ -293,11 +293,12 @@ def test_paid_arcana_exposes_exact_single_targets_for_held_tarot():
     opened = environment._backend.run
     target = opened.public.hand[0]
     identity = (target.rank, target.suit)
+    position = next(i for i, card in enumerate(opened.require_playing_card_order()) if card is target)
     action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 0})
-    unsupported = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 1, "target_index": 0})
+    strength = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 1, "target_index": 0})
     mask = legal_action_mask(environment.legal_actions())
     assert mask.values[action_index(action)]
-    assert not mask.values[action_index(unsupported)]
+    assert mask.values[action_index(strength)]
 
     snapshot = environment.serialize()
     replay = make_ppo_training_environment(0)
@@ -309,18 +310,23 @@ def test_paid_arcana_exposes_exact_single_targets_for_held_tarot():
         assert result.pack_choices == opened.pack_choices and result.pack_choices_remaining == 1
         assert [item.center_key for item in result.public.consumables] == ["c_strength"]
         assert result.consumable_usage_counts == {"c_lovers": 1}
-        assert action not in current.legal_actions()
+        assert action in current.legal_actions()
         assert result.rng_snapshot() == opened.rng_snapshot()
+        current.step(action)
+        converted = current._backend.run
+        ranks = ("2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A")
+        new_identity = (ranks[(ranks.index(identity[0]) + 1) % len(ranks)], identity[1])
+        assert converted.original_card_changes == ((identity, new_identity),)
+        assert converted.pack_choices_remaining == 1
         current.step(EnvAction.from_alias("SKIP_PACK"))
-        retained = next(
-            card for card in current._backend.run.draw_pile if (card.rank, card.suit) == identity
-        )
+        retained = current._backend.run.require_playing_card_order()[position]
+        assert (retained.rank, retained.suit) == new_identity
         assert retained.enhancement == "Wild"
     assert environment.serialize() == replay.serialize()
 
 
-@pytest.mark.parametrize("center,count", [("c_empress", 2), ("c_sun", 3)])
-def test_paid_arcana_restores_staged_held_multi_target_selection(center, count):
+@pytest.mark.parametrize("center,count,copy_targets", [("c_empress", 2, False), ("c_sun", 3, True), ("c_sun", 3, False)])
+def test_paid_arcana_restores_staged_held_multi_target_selection(center, count, copy_targets):
     from copy import deepcopy
     from dataclasses import replace
 
@@ -339,7 +345,7 @@ def test_paid_arcana_restores_staged_held_multi_target_selection(center, count):
     shop.public.shop_boosters[0] = GeneratedShopBoosterItem(
         pack, "Arcana", "Arcana Pack", 4, 4, 3, 1, 1, shop.generated_center_discovered(pack),
     )
-    if center == "c_sun":
+    if copy_targets:
         sources = [card for card in shop.require_playing_card_order() if card.suit == "Clubs"][:3]
         for source in sources:
             copied = replace(source)
@@ -350,11 +356,14 @@ def test_paid_arcana_restores_staged_held_multi_target_selection(center, count):
             shop.draw_pile.append(copied)
     environment.step(EnvAction.from_alias("OPEN_PACK", {"slot": 0}))
     opened = environment._backend.run
-    if center == "c_sun":
+    if copy_targets:
         copies = {id(card) for card in opened.require_playing_card_order()[-3:]}
         targets = tuple(index for index, card in enumerate(opened.public.hand) if id(card) in copies)
         assert len(targets) == 3
         assert all(opened.public.hand[index].suit == "Clubs" for index in targets)
+    elif center == "c_sun":
+        targets = tuple(i for i, card in enumerate(opened.public.hand) if card.suit != "Hearts")[:3]
+        assert len(targets) == 3
     else:
         targets = (0, 1)
     begin = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "begin_held_targets": count})
@@ -397,7 +406,15 @@ def test_paid_arcana_restores_staged_held_multi_target_selection(center, count):
         assert [result.public.hand[index].enhancement for index in targets] == ["Mult"] * 2
     else:
         assert [result.public.hand[index].suit for index in targets] == ["Hearts"] * 3
-        assert all(card.suit == "Clubs" for card in opened.require_playing_card_order()[-3:])
+        if copy_targets:
+            assert all(card.suit == "Clubs" for card in opened.require_playing_card_order()[-3:])
+            assert result.original_card_changes == ()
+        else:
+            assert result.original_card_changes == tuple(sorted(
+                ((opened.public.hand[index].rank, opened.public.hand[index].suit),
+                 (opened.public.hand[index].rank, "Hearts"))
+                for index in targets
+            ))
 
 
 @pytest.mark.parametrize("held", [False, True])
@@ -446,14 +463,14 @@ def test_paid_arcana_tracks_original_hanged_man_removals_before_returning_to_sho
         assert partial.pack_choices == opened.pack_choices
     partial = generate_forced_held_consumables(partial, "c_sun")
     environment._backend._run = partial
-    same_suit = next(i for i, card in enumerate(partial.public.hand) if card.suit == "Hearts")
     changed_suit = next(i for i, card in enumerate(partial.public.hand) if card.suit != "Hearts")
-    assert EnvAction.from_alias(
+    origin = partial.public.hand[changed_suit]
+    action = EnvAction.from_alias(
         "USE_CONSUMABLE", {"consumable_index": 0, "target_index": changed_suit},
-    ) not in environment.legal_actions()
-    environment.step(EnvAction.from_alias(
-        "USE_CONSUMABLE", {"consumable_index": 0, "target_index": same_suit},
-    ))
+    )
+    assert action in environment.legal_actions()
+    environment.step(action)
+    assert environment._backend.run.original_card_changes == (((origin.rank, origin.suit), (origin.rank, "Hearts")),)
     assert environment._backend.run.removed_original_cards == expected_removed
     assert environment._backend.run.pack_choices_remaining == partial.pack_choices_remaining
     snapshot = environment.serialize()
@@ -526,6 +543,7 @@ def test_charm_skip_requires_variant_authority_before_advancing_the_blind():
 
 def test_seeded_shop_arcana_offer_can_be_bought_and_used_before_the_next_blind():
     from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
     from games.balatro.env.ppo_campaign import make_ppo_training_environment
 
     environment = make_ppo_training_environment(0)
@@ -541,11 +559,13 @@ def test_seeded_shop_arcana_offer_can_be_bought_and_used_before_the_next_blind()
     assert environment.frame.pack_choices == ("c_devil", "c_tower", "c_star")
     assert opened.generated_center_discovered("p_arcana_normal_3") is True
     other_suit = next(i for i, card in enumerate(opened.public.hand) if card.suit != "Diamonds")
-    unsupported = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 2, "target_index": other_suit})
+    original = opened.public.hand[other_suit]
+    conversion = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 2, "target_index": other_suit})
     before = environment.serialize()
-    assert unsupported not in environment.legal_actions()
-    with pytest.raises(ValueError, match="illegal action"):
-        environment.step(unsupported)
+    assert conversion in environment.legal_actions()
+    converted = PackTransitionEngine().step(opened, conversion)
+    assert converted.public.phase == "SHOP"
+    assert converted.original_card_changes == (((original.rank, original.suit), (original.rank, "Diamonds")),)
     assert environment.serialize() == before
     target = opened.public.hand[0]
     position = next(i for i, card in enumerate(opened.require_playing_card_order()) if card is target)

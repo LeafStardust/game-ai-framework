@@ -147,7 +147,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.
   - [x] Apply held Lovers through an exact ordinary-hand tactical decision.
   - [x] Use held Lovers through the production tactical planner when it enables an exact clear.
-  - [x] Use held Lovers on one temporary-hand card in paid Arcana. Preserve the original pick count, restore and replay the same decision, and keep an unsupported original-card rank change out of the action mask. CI 49067290935 passed.
+  - [x] Use held Lovers on one temporary-hand card in paid Arcana. Preserve the original pick count and restore and replay the same decision. CI 49067290935 passed.
   - [ ] Finish the held Boss audit within the shared Tarot target guard.
     - [x] Preserve The Wall and Violet Vessel requirements on held use and subsequent Play. CI 48993721330 passed.
     - [x] Preserve The Water's zero discards and The Manacle's smaller hand through use and subsequent Play. CI 48993928414 passed.
@@ -166,7 +166,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
     - [x] Replace an enhancement on a debuffed card during The Pillar. Verify that the card's history and owned debuff clear, the retained snapshot agrees, and the next Play uses the new enhancement. CI 49065887686 passed.
     - [x] Apply Strength or a suit conversion to an affected added copy during The Pillar. Preserve its Ante history, the original card, the owned debuff, and the next Play's scoring. CI 49066215610 passed.
     - [x] Use Death on two unplayed copies during The Pillar. Copy the right card onto the left and keep both undebuffed. Reject a donor whose Ante history is already set. CI 49066215610 passed.
-    - [x] Destroy an affected and an unaffected copy during The Pillar. Remove their snapshot entries, preserve the third copy and its debuff, and play the surviving copy. Reject original-card destruction even when a copy has the same rank and suit. CI 49066378295 passed.
+    - [x] Destroy an affected and an unaffected copy during The Pillar. Remove their snapshot entries, preserve the third copy and its debuff, and play the surviving copy. CI 49066378295 passed.
     - [x] Apply Strength to a 10 during The Plant. Verify the new Jack is debuffed, unchanged cards retain their debuffs, and Play omits the Jack's card Chips. Audit Tower separately for The Plant's Stone face check. CI 49065996231 passed.
     - [x] Use Death to replace a debuffed face copy with a non-face donor during The Plant. Verify the converted card scores normally, the original face remains debuffed, and Tower stays unavailable. CI 49065996231 passed.
 - **The Chariot**. Steel replacement and held-score order, with Red Seal or Mime, and held use.
@@ -240,7 +240,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [ ] Convert a surviving copy and an original in the same held action after Hanged Man. Preserve the removal and both current faces through the next deal.
   - [ ] Convert originals with different suits in one action. Retain their creation order and original suit tiebreaks through snapshot restore, Play, Discard and the next deal.
   - [ ] Convert an original during each suit Boss. Refresh the target's debuff, preserve the other cards, and check the next Play.
-  - [x] Start a three-card held Sun choice in Arcana only when an exact completion exists. Restore between both highlights, reject an unsupported original-card change, and consume the held card only after the third highlight. CI 49112338752 passed.
+  - [ ] Convert original cards in a paid Arcana pack, through both an offered Tarot and the staged held selection. Return to the shop with their original creation identities and the correct remaining picks.
+  - [x] Start a three-card held Sun choice in Arcana only when an exact completion exists. Restore between both highlights and consume the held card only after the third highlight. CI 49112338752 passed.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.

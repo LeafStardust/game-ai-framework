@@ -789,6 +789,8 @@ def use_arcana_targeted_exact(
 
     if key in _ARCANA_BASE_CONVERSION_TAROTS:
         _require_tarot_base_conversion(run, key, targets)
+        if run.pack_return_phase == "SHOP" and not run.has_bounded_base_copy_order(run.require_playing_card_order()):
+            raise HeadlessTransitionError("paid Arcana conversion requires exact base and copy order")
 
     if key == "c_hanged_man":
         _require_hanged_man_targets(run, targets)
@@ -804,6 +806,11 @@ def use_arcana_targeted_exact(
         )
     else:
         effect.use(ConsumableContext(state=state, cards=copied_targets))
+    if (
+        key in _ARCANA_BASE_CONVERSION_TAROTS and run.pack_return_phase == "SHOP"
+        and not next_run.has_bounded_base_copy_order(next_run.playing_card_order)
+    ):
+        next_run.record_original_card_changes()
     if key in _ARCANA_BASE_CONVERSION_TAROTS and (next_run.removed_original_cards or next_run.original_card_changes):
         next_run.require_playing_card_order()
     _record_tarot_use(next_run, key)
