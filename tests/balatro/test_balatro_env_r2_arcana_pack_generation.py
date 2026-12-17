@@ -558,11 +558,13 @@ def test_charm_arcana_preserves_original_identity_through_conversion_and_destruc
 @pytest.mark.parametrize("tag,phase", [
     ("tag_ethereal", "SPECTRAL_PACK"), ("tag_standard", "STANDARD_PACK"), ("tag_buffoon", "BUFFOON_PACK"),
 ])
-def test_held_hermit_preserves_non_arcana_pack_offers_and_picks(tag, phase):
+@pytest.mark.parametrize("center,expected_money", [("c_hermit", 50), ("c_temperance", 31)])
+def test_held_economy_tarot_preserves_non_arcana_pack_offers_and_picks(tag, phase, center, expected_money):
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
 
     run = pristine_red_white_reset(25)
     run.public.ante = 2
@@ -571,7 +573,14 @@ def test_held_hermit_preserves_non_arcana_pack_offers_and_picks(tag, phase):
     run.public.shop_discount_percent_observed = True
     run.tags = [tag]
     run.draw_pile = run.require_playing_card_order()
-    run = generate_forced_held_consumables(run, "c_hermit")
+    run = generate_forced_held_consumables(run, center)
+    if center == "c_temperance":
+        joker = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True),
+        )
+        run.require_joker_order_state().acquire(joker, run.public.jokers)
+        run.public.jokers.append(joker)
+        assert joker.sell_cost == 1
     opened = open_pending_tag_pack_exact(run)
     assert opened.public.phase == phase
     action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
@@ -579,16 +588,16 @@ def test_held_hermit_preserves_non_arcana_pack_offers_and_picks(tag, phase):
     before = serialize_headless_run_state(opened)
     assert action in engine.legal_actions(opened)
     consumed = engine.step(restore_headless_run_state(before), action)
-    assert consumed.public.money == 50
+    assert consumed.public.money == expected_money
     assert consumed.public.phase == phase
     assert consumed.pack_choices == opened.pack_choices
     assert consumed.pack_choices_remaining == opened.pack_choices_remaining
     assert consumed.public.hand == opened.public.hand
     assert consumed.rng_snapshot() == opened.rng_snapshot()
-    assert consumed.consumable_usage_counts == {"c_hermit": 1}
+    assert consumed.consumable_usage_counts == {center: 1}
     assert not consumed.public.consumables and action not in engine.legal_actions(consumed)
     closed = engine.step(consumed, EnvAction.from_alias("SKIP_PACK"))
-    assert closed.public.phase == "BLIND_SELECT" and closed.public.money == 50
+    assert closed.public.phase == "BLIND_SELECT" and closed.public.money == expected_money
     assert serialize_headless_run_state(opened) == before
 
 
