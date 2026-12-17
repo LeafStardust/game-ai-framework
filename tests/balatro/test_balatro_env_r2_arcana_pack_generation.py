@@ -1146,6 +1146,61 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     assert result.rng_snapshot() == run.rng_snapshot()
 
 
+@pytest.mark.parametrize("fortune_teller", [False, True], ids=["snapshot", "fortune-teller"])
+def test_arcana_fool_copies_reapplied_empress(fortune_teller):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.jokers.fortune_teller import FortuneTellerJoker
+
+    run = pristine_red_white_reset(15)
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run = generate_forced_held_consumables(run, "c_empress")
+    run.draw_pile = run.require_playing_card_order()
+    run = draw_retained_spectral_pack_hand(run)
+    run.public.phase = "TAROT_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_fool", "c_star", "c_moon", "c_devil", "c_hermit"]
+    run.pack_choices_remaining = 2
+    run.public.hand[0].enhancement = "Mult"
+    if fortune_teller:
+        joker = FortuneTellerJoker()
+        joker.sell_cost = 3
+        run.require_joker_order_state().acquire(joker, run.public.jokers)
+        run.public.jokers.append(joker)
+
+    engine = PackTransitionEngine()
+    fool = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
+    assert fool not in engine.legal_actions(run)
+    use = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 0})
+    after_empress = engine.step(run, use)
+    assert after_empress.public.hand[0].enhancement == "Mult"
+    assert not after_empress.public.consumables
+    assert after_empress.public.last_tarot_planet == "c_empress"
+    assert after_empress.pack_choices_remaining == 2
+    assert after_empress.pack_choices == run.pack_choices
+    if fortune_teller:
+        assert after_empress.public.jokers[0].mult == 1
+    else:
+        after_empress = restore_headless_run_state(serialize_headless_run_state(after_empress))
+
+    assert fool in engine.legal_actions(after_empress)
+    result = engine.step(after_empress, fool)
+    assert [item.center_key for item in result.public.consumables] == ["c_empress"]
+    assert result.pack_choices_remaining == 1
+    assert result.pack_choices == run.pack_choices[1:]
+    assert result.public.last_tarot_planet == "c_fool"
+    assert result.consumable_usage_counts == {"c_empress": 1, "c_fool": 1}
+    assert result.consumable_usage_totals["tarot"] == 2
+    assert result.rng_snapshot() == run.rng_snapshot()
+    if fortune_teller:
+        assert result.public.jokers[0].mult == 2
+        assert after_empress.public.jokers[0].mult == 1
+
+
 @pytest.mark.parametrize("held", [False, True])
 @pytest.mark.parametrize("center,enhancement", [
     ("c_lovers", "Wild"), ("c_chariot", "Steel"), ("c_justice", "Glass"),
