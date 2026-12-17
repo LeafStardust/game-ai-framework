@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 446a6813. GitHub Actions run 50034281126
-  logged 4,626 passed and 1,622 deselected.
+- Last verified implementation: 64503f2b. GitHub Actions run 50035403978
+  logged 4,646 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -134,10 +134,14 @@ on an unplayed matching card is legal. Held and offered Arcana use,
 mixed pairs and replay passed CI 50034281126 (4,626 passed, 1,622 deselected)
 after correcting stale rejection assertions in 446a6813.
 
-Next, verify the suit Boss tests in 64503f2b and update the five related
-entries in the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Then cover The Fool after repeated Empress use in Arcana. Verify the
-Fortune Teller callback separately. Snapshots currently admit only the
+All four suit Bosses suppress debuffed Lucky, Mult and Glass on Play.
+Held Steel and Gold stay inactive through Boss clear and cash-out.
+The enhancements survive cleanup (CI 50035403978, 4,646 passed and
+1,622 deselected).
+
+Next, add a deterministic regression for The Fool after repeated Empress
+use in Arcana, as specified in the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Verify the Fortune Teller callback separately. Snapshots currently admit only the
 base Joker, so keep Fortune Teller restoration with the Joker lifecycle.
 
 Keep face-down targets masked. Swapping two hidden cards in The House
