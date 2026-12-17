@@ -690,8 +690,12 @@ def test_env_r4_held_hanged_man_preserves_boss_continuation_after_original_remov
         assert all(card.face_down == (card.rank in {"J", "Q", "K"}) for card in played.public.hand)
 
 
-def _held_tarot_debuff_boss_run(boss, center):
-    from games.balatro.env.blind_start import start_supported_plant, start_supported_static_suit_debuff_boss
+def _held_tarot_debuff_boss_run(boss, center, *, played=()):
+    from games.balatro.env.blind_progression import BlindProgressionState
+    from games.balatro.env.boss_selection import BOSS_KEY_BY_NAME
+    from games.balatro.env.blind_start import (
+        start_supported_pillar, start_supported_plant, start_supported_static_suit_debuff_boss,
+    )
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 
@@ -702,8 +706,82 @@ def _held_tarot_debuff_boss_run(boss, center):
     run.public.blind_score = 1600
     run.public.shop_inflation_observed = True
     run.public.shop_discount_percent_observed = True
-    start = start_supported_plant if boss == "The Plant" else start_supported_static_suit_debuff_boss
+    run.blind_progression_state = BlindProgressionState(
+        small_status="Defeated", big_status="Defeated", boss_status="Current",
+        blind_on_deck="Boss", blind_ante=2, boss_name=boss,
+    )
+    run.boss_selection_state.usage_counts[BOSS_KEY_BY_NAME[boss]] += 1
+    for card in run.require_playing_card_order():
+        if (card.rank, card.suit) in played:
+            card.played_this_ante = True
+    start = {
+        "The Plant": start_supported_plant,
+        "The Pillar": start_supported_pillar,
+    }.get(boss, start_supported_static_suit_debuff_boss)
     return generate_forced_held_consumables(start(run), center)
+
+
+@pytest.mark.parametrize("boss,affected,other", [
+    ("The Goad", ("7", "Spades"), ("7", "Hearts")),
+    ("The Window", ("8", "Diamonds"), ("7", "Hearts")),
+    ("The Head", ("7", "Hearts"), ("7", "Spades")),
+    ("The Club", ("6", "Clubs"), ("7", "Hearts")),
+    ("The Pillar", ("7", "Spades"), ("7", "Hearts")),
+])
+@pytest.mark.parametrize("center,enhancement,score", [
+    ("c_magician", "Lucky", 252),
+    ("c_empress", "Mult", 60),
+    ("c_heirophant", "Bonus", 42),
+])
+def test_env_r4_mixed_tarot_pair_under_boss(boss, affected, other, center, enhancement, score):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    retained = ("2", "Hearts")
+    run = _held_tarot_debuff_boss_run(boss, center, played=(affected, retained))
+    positions = {(card.rank, card.suit): i for i, card in enumerate(run.public.hand)}
+    blocked, clear = positions[affected], positions[other]
+    assert run.public.hand[blocked].debuffed and not run.public.hand[clear].debuffed
+    targets = tuple(sorted((blocked, clear)))
+    before = serialize_headless_run_state(run)
+    projected = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, projected)
+    held = projected.consumables[0]
+    assert targets in held.target_groups
+    context = ConsumableContext(state=projected, cards=[projected.hand[i] for i in targets])
+    assert held.can_use(context)
+    held.use(context)
+
+    converted = use_held_targeted_tarot_exact(restore_headless_run_state(before), 0, targets)
+    assert serialize_headless_run_state(run) == before
+    assert converted.consumable_usage_counts == {center: 1} and not converted.public.consumables
+    assert converted.rng_snapshot() == run.rng_snapshot()
+    restored = restore_headless_run_state(serialize_headless_run_state(converted))
+    for i, card in enumerate(restored.public.hand):
+        expected = enhancement if i in targets else None
+        debuffed = run.public.hand[i].debuffed and not (boss == "The Pillar" and i == blocked)
+        for observed in (card, projected.hand[i]):
+            assert observed.enhancement == expected
+            assert observed.debuffed is debuffed
+            assert observed.played_this_ante is (i == positions[retained])
+    if boss == "The Pillar":
+        assert sum(restored.pillar_debuff_snapshot[0]) == 1
+
+    # Both active targets are sevens. Seed 0 triggers both Lucky effects.
+    for index in targets:
+        active = index == clear or boss == "The Pillar"
+        lucky = active and enhancement == "Lucky"
+        expected_rng = restored.copy()
+        if lucky:
+            assert expected_rng.rng.random("lucky_mult") < 0.2
+            assert expected_rng.rng.random("lucky_money") < 1 / 15
+        played = apply_supported_ordinary_play(restored, (index,))
+        assert played.public.score == (score if active else 5)
+        assert played.public.money == restored.public.money + (20 if lucky else 0)
+        assert played.rng_snapshot() == expected_rng.rng_snapshot()
 
 
 @pytest.mark.parametrize("boss,suit", [
