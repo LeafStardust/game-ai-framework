@@ -262,6 +262,43 @@ def test_env_r4_held_sun_changes_three_original_suits_through_redraw_and_boss_de
         assert card.suit == "Hearts" and card.debuffed
 
 
+def test_env_r4_held_death_original_removal_preserves_both_donor_identities():
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(0)
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run = generate_forced_held_consumables(start_supported_nonboss_blind(run), "c_death")
+    original = run.public.hand[0]
+    donor_original = run.public.hand[1]
+    original_identity = (original.rank, original.suit)
+    donor_identity = (donor_original.rank, donor_original.suit)
+    donor_original.enhancement = "Steel"
+    position = len(run.public.hand)
+    append_playing_card_copy(run, donor_original)
+
+    converted = use_held_targeted_tarot_exact(run, 0, (0, position))
+    assert converted.original_card_changes == ((original_identity, donor_identity),)
+    assert len({id(card) for card in (converted.public.hand[0], converted.public.hand[1], converted.public.hand[-1])}) == 3
+    assert all(converted.public.hand[index].enhancement == "Steel" for index in (0, 1, position))
+    restored = restore_headless_run_state(serialize_headless_run_state(converted))
+    restored = generate_forced_held_consumables(restored, "c_hanged_man")
+    result = use_held_targeted_tarot_exact(restored, 0, (0,))
+    assert result.original_card_changes == ()
+    assert result.removed_original_cards == (original_identity,)
+    assert sum((card.rank, card.suit) == donor_identity for card in result.require_playing_card_order()) == 2
+    assert result.public.hand[0] is not result.public.hand[-1]
+    assert (result.public.hand[0].rank, result.public.hand[0].suit) == donor_identity
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert apply_supported_ordinary_play(result, (0,)).public.score > 0
+
+
 def test_env_r4_held_death_changes_left_copy_and_preserves_donor():
     from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
     from games.balatro.env.dna_copy import append_playing_card_copy
@@ -282,8 +319,8 @@ def test_env_r4_held_death_changes_left_copy_and_preserves_donor():
     append_playing_card_copy(run, left)
     donor = append_playing_card_copy(run, right)
     pair = (first_copy, first_copy + 1)
-    with pytest.raises(HeadlessTransitionError, match="next-play deck composition"):
-        use_held_targeted_tarot_exact(run, 0, (0, donor_index))
+    original_converted = use_held_targeted_tarot_exact(run, 0, (0, donor_index))
+    assert original_converted.original_card_changes == (((left.rank, left.suit), (right.rank, right.suit)),)
     donor.played_this_ante = True
     with pytest.raises(HeadlessTransitionError, match="authoritative unplayed target history"):
         use_held_targeted_tarot_exact(run, 0, pair)
@@ -294,7 +331,7 @@ def test_env_r4_held_death_changes_left_copy_and_preserves_donor():
         held = state.consumables[0]
         groups = held.get_target_cards(state)
         public_positions = {id(card): index for index, card in enumerate(state.hand)}
-        assert (0, donor_index) not in {tuple(public_positions[id(card)] for card in group) for group in groups}
+        assert (0, donor_index) in {tuple(public_positions[id(card)] for card in group) for group in groups}
         assert pair in {tuple(public_positions[id(card)] for card in group) for group in groups}
         return SimpleNamespace(action=BalatroAction(
             USE_CONSUMABLE, target=held, cards=[state.hand[index] for index in pair],

@@ -949,7 +949,7 @@ def use_held_targeted_tarot_exact(
             effect, ConsumableContext(state=next_state, cards=copied_targets), run=next_run,
         )
     if (
-        converts_base and item.center_key != "c_death" and not supported_boss
+        converts_base and not supported_boss
         and not next_run.has_bounded_base_copy_order(next_run.playing_card_order)
     ):
         next_run.record_original_card_changes()
