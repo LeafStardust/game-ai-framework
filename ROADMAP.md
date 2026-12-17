@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`946e4c16`.
+`d9552ec6`.
 
 ## Objective
 
@@ -205,10 +205,16 @@ the Stone's rank and suit. The spent inventory action disappears.
 Taking Tower from the pack moves Devil into its slot, where a second
 selection applies Gold to the same Ace. CI 50112160285 logged 4,744 passed and 1,622 deselected.
 
-Next, audit held Lovers under The Plant. Compare the same five-card
-Play before and after use for seeds 5, 11 and 32. Check projection,
-restore, hand type and score as specified in the existing
-[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Next, verify held Lovers under The Plant (d9552ec6, pending CI).
+The same five cards scored 16 then 228, 5 then 5 and 184 then 184
+in local checks for seeds 5, 11 and 32 respectively.
+
+While CI runs, fix the observed Tarot Glass history mismatch. With
+Justice under The Plant, seed 4 removes the seven of Hearts but leaves
+glass_cards_destroyed at zero. Verify the counter through restore and
+cash-out. Then audit Hanged Man destruction of Glass without Jokers,
+including held and offered use. Keep unsupported callbacks unavailable.
+See the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
 Keep automatic Charm entry and held Tower under The Plant unavailable.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
