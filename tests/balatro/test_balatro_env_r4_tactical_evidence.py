@@ -776,6 +776,31 @@ def _assert_pillar_snapshot(run, retained):
     assert tuple(card.debuffed for card in run.require_playing_card_order()) == expected
 
 
+@pytest.mark.parametrize("center,enhancement,score", [
+    ("c_lovers", "Wild", 25), ("c_tower", "Stone", 105),
+])
+def test_env_r4_pillar_red_seal_queen_after_held_tarot(center, enhancement, score):
+    from games.balatro.env.boss_cash_out import cash_out_supported_boss
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = _held_tarot_debuff_boss_run(
+        "The Pillar", center, played=(("Q", "Clubs"), ("2", "Hearts")),
+    )
+    queen = run.public.hand[0]
+    assert queen.debuffed and queen.rank == "Q"
+    queen.seal = "Red"
+    run.public.score = run.public.blind.requirement - 1
+    restored = _apply_boss_enhancement(run, 0, enhancement)
+    cleared = apply_supported_ordinary_play(restored, (0,))
+    assert cleared.public.score - run.public.score == score
+    _assert_pillar_snapshot(cleared, run.public.hand[-1])
+    settled = restore_headless_run_state(serialize_headless_run_state(cash_out_supported_boss(cleared)))
+    assert settled.pillar_debuff_snapshot is None
+    retained, = (c for c in settled.require_playing_card_order() if (c.rank, c.suit) == ("Q", "Clubs"))
+    assert (retained.enhancement, retained.seal, retained.debuffed) == (enhancement, "Red", False)
+
+
 @pytest.mark.parametrize("center,enhancement", [("c_chariot", "Steel"), ("c_devil", "Gold")])
 @pytest.mark.parametrize("boss,target,debuffed", [
     ("The Plant", 0, True), ("The Plant", 3, False), ("The Pillar", 3, False),

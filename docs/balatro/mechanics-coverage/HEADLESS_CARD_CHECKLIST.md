@@ -158,6 +158,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Select a debuffed and an unaffected card together under each suit Boss and The Pillar. Compare the planner and restored execution. Clear selected Ante history, preserve other cards and suit debuffs, and verify Bonus Chips on the next Play. Play both as a Pair and check which cards score, RNG use and both history flags after redraw. CI 50094726684 passed.
   - [x] Under The Plant, enhance a debuffed Queen and a seven together. Play each alone and both as High Card. The Queen remains debuffed, and the seven only scores when played alone. Check the restored hand and RNG. CI 50095279533 passed.
 - **The Lovers**. Wild replacement and debuffed suit behavior, pack restore, and held use.
+  - [ ] Under The Pillar with a Red Seal, replace a previously played Queen. Verify Wild scores the Queen twice for 25, only its history resets, and cash-out retains the seal and enhancement.
   - [x] Apply Wild to one visible card in an open Arcana pack, including after restoring a Tower pick.
   - [x] Apply held Lovers through an exact ordinary-hand tactical decision.
   - [x] Use held Lovers through the production tactical planner when it enables an exact clear.
@@ -249,6 +250,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [ ] Under The Plant with a Red Seal, clear with the enhanced card held at $4. Verify two Gold payouts before interest on the number card and neither on the debuffed face card.
   - [ ] Under The Pillar, compare projection and restore on two previously played cards, then hold the newly enhanced seven through clear. Verify Gold pays before interest after the selected history clears and the other debuff persists until cash-out.
 - **The Tower**. Stone replacement, hidden face, modifier retention, pack entry and held use.
+  - [ ] Under The Pillar with a Red Seal, replace a previously played Queen. Verify Stone ignores the Queen's rank and scores twice for 105, only its history resets, and cash-out retains the seal and enhancement.
   - [x] Apply Stone to an eligible card in open Arcana, including supported editions and seals and snapshot restore.
   - [x] Apply held Tower to an eligible ordinary-hand target on an exact deck.
   - [ ] Remaining held contexts and automatic Charm entry.
