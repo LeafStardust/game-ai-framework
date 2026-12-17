@@ -134,7 +134,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Use held High Priestess with one slot available after consumption during Arcana. Create one Planet and preserve all pack offers. CI 49066976328 passed.
   - [x] Generate held Planets during Ethereal and leave its spectral offers intact. CI 49985585464 passed.
   - [x] During an active blind, use the held card alone and with a second item. Generate two Planets or fill the one released slot. Check seeded order, duplicate suppression, discovery, history and replay. Offer the action without drawing or exposing future cards. Reject missing pool authority and playing-card targets. CI 50044657317 passed.
-  - [ ] Hide both generation actions when the Ante is missing or boolean. Hide generation and Wheel with invalid inflation even on a Wheel miss. A forced action must fail before RNG, inventory or history changes.
+  - [x] Hide both generation actions when the Ante is missing or boolean. Hide generation and Wheel with invalid inflation even on a Wheel miss. A forced action must fail before RNG, inventory or history changes. CI 50045877778 passed.
 - **The Empress**. One and two targets, Mult replacement and scoring, and held use.
   - [x] Apply Mult to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.

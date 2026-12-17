@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 6d2bee95. GitHub Actions run 50045433172
-  logged 4,669 passed and 1,622 deselected.
+- Last verified implementation: 67717c74. GitHub Actions run 50045877778
+  logged 4,682 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -160,8 +160,18 @@ Wheel of Fortune is available during an active hand for an exact
 editionless base Joker pool. A miss, Foil, Holographic and Polychrome
 are verified through restore, repricing and the next Play. CI 50045433172 logged 4,669 passed and 1,622 deselected.
 
-Next, check Ante and inflation guards (67717c74) in CI and update
-the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Generation requires an integer Ante. Both generators and Wheel reject
+invalid inflation before advertising an action or rolling RNG. CI 50045877778 logged 4,682 passed and 1,622 deselected.
+
+Next, audit mixed two-card use of Magician, Empress and Hierophant
+under suit Bosses and The Pillar. Compare the planner's visible targets
+with execution, including one debuffed and one unaffected card, retained
+history, the next Play and restore. Record the cases in the existing
+[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+
+Keep active-hand Judgement unavailable until every eligible Joker outcome
+can resolve through acquisition and subsequent Play. Checking only the
+seeded result would disclose private draw information through legality.
 
 For later strategy work, use seed 0, one hand, no discards,
 200 required, last Tarot Lovers and a held Fool. The production planner
