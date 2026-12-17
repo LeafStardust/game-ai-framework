@@ -1146,8 +1146,12 @@ def test_arcana_enhancement_preserves_authoritative_card_on_pack_close(
     assert result.rng_snapshot() == run.rng_snapshot()
 
 
-@pytest.mark.parametrize("fortune_teller", [False, True], ids=["snapshot", "fortune-teller"])
-def test_arcana_fool_copies_reapplied_empress(fortune_teller):
+@pytest.mark.parametrize("fortune_teller,copies", [
+    pytest.param(False, 1, id="snapshot"),
+    pytest.param(False, 2, id="full-inventory"),
+    pytest.param(True, 1, id="fortune-teller"),
+])
+def test_arcana_fool_copies_reapplied_empress(fortune_teller, copies):
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.pack import PackTransitionEngine
     from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
@@ -1158,7 +1162,7 @@ def test_arcana_fool_copies_reapplied_empress(fortune_teller):
     run = pristine_red_white_reset(15)
     run.public.shop_inflation_observed = True
     run.public.shop_discount_percent_observed = True
-    run = generate_forced_held_consumables(run, "c_empress")
+    run = generate_forced_held_consumables(run, "c_empress", count=copies)
     run.draw_pile = run.require_playing_card_order()
     run = draw_retained_spectral_pack_hand(run)
     run.public.phase = "TAROT_PACK"
@@ -1178,7 +1182,7 @@ def test_arcana_fool_copies_reapplied_empress(fortune_teller):
     use = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 0})
     after_empress = engine.step(run, use)
     assert after_empress.public.hand[0].enhancement == "Mult"
-    assert not after_empress.public.consumables
+    assert len(after_empress.public.consumables) == copies - 1
     assert after_empress.public.last_tarot_planet == "c_empress"
     assert after_empress.pack_choices_remaining == 2
     assert after_empress.pack_choices == run.pack_choices
@@ -1189,7 +1193,7 @@ def test_arcana_fool_copies_reapplied_empress(fortune_teller):
 
     assert fool in engine.legal_actions(after_empress)
     result = engine.step(after_empress, fool)
-    assert [item.center_key for item in result.public.consumables] == ["c_empress"]
+    assert [item.center_key for item in result.public.consumables] == ["c_empress"] * copies
     assert result.pack_choices_remaining == 1
     assert result.pack_choices == run.pack_choices[1:]
     assert result.public.last_tarot_planet == "c_fool"
@@ -1199,6 +1203,17 @@ def test_arcana_fool_copies_reapplied_empress(fortune_teller):
     if fortune_teller:
         assert result.public.jokers[0].mult == 2
         assert after_empress.public.jokers[0].mult == 1
+    else:
+        for remaining in reversed(range(copies)):
+            result = restore_headless_run_state(serialize_headless_run_state(result))
+            assert all(item["key"] != "c_empress" for item in result.public.consumable_generation_pools["Tarot"])
+            result = engine.step(result, use)
+            assert len(result.public.consumables) == remaining
+            assert result.pack_choices_remaining == 1
+        pool = result.public.consumable_generation_pools["Tarot"]
+        assert sum(item["key"] == "c_empress" for item in pool) == 1
+        assert result.consumable_usage_counts == {"c_empress": 1 + copies, "c_fool": 1}
+        assert result.rng_snapshot() == run.rng_snapshot()
 
 
 @pytest.mark.parametrize("held", [False, True])

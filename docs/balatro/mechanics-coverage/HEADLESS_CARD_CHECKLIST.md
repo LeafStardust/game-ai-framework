@@ -120,6 +120,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Copy the last Tarot from full held inventory during Arcana, using the slot released by The Fool and keeping both pack picks. CI 49066976328 passed.
   - [x] Use held Fool in Standard Pack and preserve its playing-card offers while copying the last Tarot. CI 49985585464 passed.
   - [ ] Reapply held Empress to a Mult card in Mega Arcana, restore, then choose The Fool. Verify the new Empress, one remaining pick and two Tarot uses. Separately check Fortune Teller gains one Mult per use without restoring that Joker.
+  - [ ] Start with two held Empress cards. Use one, take The Fool, and restore the two identical copies. Spend each copy separately. Return Empress to the generation pool exactly once after the last copy leaves inventory.
 - **The Magician**. One and two targets, replacement and retention, Lucky rolls after application, and held use.
   - [x] Apply Lucky to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
