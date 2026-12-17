@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`abdd038f`.
+`67717c74`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: abdd038f. GitHub Actions run 50039173008
-  logged 4,655 passed and 1,622 deselected.
+- Last verified implementation: 1c5f1fda. GitHub Actions run 50044657317
+  logged 4,663 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -152,11 +152,13 @@ The tactical planner can use The Fool with a full inventory and project
 a known Tarot or Planet copy. Missing, self and Spectral history stay
 unavailable (CI 50039173008, 4,655 passed and 1,622 deselected).
 
-Next, audit active-hand Emperor and High Priestess generation. Check
-capacity after consumption, suppression, history, restore and public
-information. Keep future seeded draws out of the planner's observation.
-Record the cases in the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
-before implementing them.
+The Emperor and The High Priestess can be used in a tactical hand.
+They generate one or two cards after releasing their slot. The public
+planner sees eligibility without sampling the private draw. CI 50044657317 logged 4,663 passed and 1,622 deselected.
+
+Next, check tactical Wheel of Fortune (6d2bee95) and Ante and pricing
+validation (67717c74) against CI. Record each result in the
+[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
 
 For later strategy work, use seed 0, one hand, no discards,
 200 required, last Tarot Lovers and a held Fool. The production planner

@@ -133,7 +133,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Generate up to two Planets. Held and immediate Arcana use verified within capacity guards.
   - [x] Use held High Priestess with one slot available after consumption during Arcana. Create one Planet and preserve all pack offers. CI 49066976328 passed.
   - [x] Generate held Planets during Ethereal and leave its spectral offers intact. CI 49985585464 passed.
-  - [ ] During an active blind, use the held card alone and with a second item. Generate two Planets or fill the one released slot. Check seeded order, duplicate suppression, discovery, history and replay. Offer the action without drawing or exposing future cards. Reject missing pool authority and playing-card targets.
+  - [x] During an active blind, use the held card alone and with a second item. Generate two Planets or fill the one released slot. Check seeded order, duplicate suppression, discovery, history and replay. Offer the action without drawing or exposing future cards. Reject missing pool authority and playing-card targets. CI 50044657317 passed.
   - [ ] Hide both generation actions when the Ante is missing or boolean. Hide generation and Wheel with invalid inflation even on a Wheel miss. A forced action must fail before RNG, inventory or history changes.
 - **The Empress**. One and two targets, Mult replacement and scoring, and held use.
   - [x] Apply Mult to one visible card in an open Arcana pack.
@@ -147,7 +147,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Generate up to two Tarots. Held and immediate Arcana use verified, including visible-offer suppression.
   - [x] Use held Emperor while the seeded first draw is a visible Arcana offer. Resample that draw and leave the open pack unchanged. CI 49066976328 passed.
   - [x] Generate held Tarots during Ethereal without consuming the pack pick. CI 49985585464 passed.
-  - [ ] During an active blind, use the held card alone and with a second item. Generate two Tarots or fill the one released slot. Check seeded order, duplicate suppression, discovery, history and replay. Offer the action without drawing or exposing future cards. Reject missing pool authority and playing-card targets.
+  - [x] During an active blind, use the held card alone and with a second item. Generate two Tarots or fill the one released slot. Check seeded order, duplicate suppression, discovery, history and replay. Offer the action without drawing or exposing future cards. Reject missing pool authority and playing-card targets. CI 50044657317 passed.
 - **The Hierophant**. One and two targets, Bonus replacement and scoring, and held use.
   - [x] Apply Bonus to one visible card in an open Arcana pack.
   - [x] Apply the immediate effect atomically to two eligible cards through the pack transition.
