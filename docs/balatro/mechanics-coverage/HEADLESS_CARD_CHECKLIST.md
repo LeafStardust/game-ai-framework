@@ -182,7 +182,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Hermit**. Balance at activation, cap at $20 gain, debt or zero balance, and held versus pack timing.
   - [x] Double money up to a gain of $20. Held and immediate Arcana use verified.
   - [x] Use a held Hermit in a paid Arcana pack. Remove it from inventory, cap the payout, and leave the pack offers, picks, hand and RNG intact through snapshot restore. CI 49066731363 passed.
-  - [ ] Use held Hermit through a tactical decision without selecting playing cards. Preserve score, hands, discards and RNG, and record the empty target list in public evidence.
+  - [x] Use held Hermit through a tactical decision without selecting playing cards. Preserve score, hands, discards and RNG, and record the empty target list in public evidence. CI 49113466783 passed.
 - **The Wheel of Fortune**. No eligible Joker, chance and target streams, edited Jokers, odds modifiers, and sale price.
   - [x] Verified seeded held and immediate use on an exact editionless base Joker pool, including odds, price, and no Negative result.
   - [x] Use held Wheel during Arcana with a seeded Foil outcome. Verify price and preserved pack picks. CI 49066976328 passed.
@@ -196,9 +196,9 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Audit a selected non-Glass original with an identical added copy in an ordinary blind. Record the original's identity, keep the copy, and verify Play, Discard, and the next exact deal. CI 49112338752 passed.
   - [x] Destroy two originals in paid Arcana with an immediate pick and with a staged held Tarot. Preserve the removal ledger when the pack returns to the shop. Spend a pick only when using the offered Tarot. CI 49112338752 passed.
   - [x] Start a suit Boss after a tracked ordinary Hanged Man removal. Deal only surviving physical cards and recompute the Boss debuffs from their suits. CI 49112338752 passed.
-  - [ ] Destroy a debuffed original while a suit Boss or The Pillar is active. Keep its identical copy and debuff, update the removal ledger and any retained Pillar entries, and play the copy.
-  - [ ] Destroy a debuffed face card during The Plant. Preserve the identical copy and its debuff, then verify it contributes no card Chips on Play.
-  - [ ] Destroy a visible original during The Hook and The Mark. Preserve the former's forced discard sequence and the latter's hidden-card restrictions on the next Play. Reject destruction of the last available hand cards while the tactical owner has no empty-hand continuation.
+  - [x] Destroy a debuffed original while a suit Boss or The Pillar is active. Keep its identical copy and debuff, update the removal ledger and any retained Pillar entries, and play the copy. CI 49112470313 passed.
+  - [x] Destroy a debuffed face card during The Plant. Preserve the identical copy and its debuff, then verify it contributes no card Chips on Play. CI 49112552708 passed.
+  - [x] Destroy a visible original during The Hook and The Mark. Preserve the former's forced discard sequence and the latter's hidden-card restrictions on the next Play. Reject destruction of the last available hand cards while the tactical owner has no empty-hand continuation. CI 49112712216 passed.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
   - [x] Copy the right card onto the left in an open Arcana pack within the verified card-history and deck guards.
@@ -207,7 +207,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **Temperance**. Current sell values, editions and accrued values, $50 cap, and no Jokers.
   - [x] Pay Joker sell value up to $50. Held and immediate Arcana use verified with exact sell values.
   - [x] Use held Temperance during Arcana. Pay exact current sell values and preserve the remaining pack picks. Reject use during a staged three-card choice. CI 49066731363 passed.
-  - [ ] Use held Temperance during a tactical hand. Pay the current Joker sell value and reject a decision that attaches a playing-card target.
+  - [x] Use held Temperance during a tactical hand. Pay the current Joker sell value and reject a decision that attaches a playing-card target. CI 49113466783 passed.
 - **The Devil**. Gold replacement, held end-round payout and interest order, and held use.
   - [x] Apply Gold to one selected card. Immediate Arcana use verified for supported targets.
   - [x] Apply the held Tarot to an eligible ordinary-hand target.
@@ -234,8 +234,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
   - [x] Convert up to three eligible held cards to Hearts within the deck guard.
-  - [ ] Carry a Hearts-converted copy into The Head, The Plant and The Pillar. Preserve its original suit tiebreak, recompute each Boss debuff from the current card or its play history, and reject missing retained suit data.
-  - [ ] Convert a surviving copy after Hanged Man removed its identical original. Preserve the original removal, verify the next deal, and reject a rank or suit change to another original.
+  - [x] Carry a Hearts-converted copy into The Head, The Plant and The Pillar. Preserve its original suit tiebreak, recompute each Boss debuff from the current card or its play history, and reject missing retained suit data. CI 49112952041 passed.
+  - [x] Convert a surviving copy after Hanged Man removed its identical original. Preserve the original removal, verify the next deal, and reject a rank or suit change to another original. CI 49113184761 passed.
   - [ ] Convert originals with different suits in one action. Retain their creation order and original suit tiebreaks through snapshot restore, Play, Discard and the next deal.
   - [x] Start a three-card held Sun choice in Arcana only when an exact completion exists. Restore between both highlights, reject an unsupported original-card change, and consume the held card only after the third highlight. CI 49112338752 passed.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
