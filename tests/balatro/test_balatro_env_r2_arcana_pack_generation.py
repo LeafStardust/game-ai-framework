@@ -514,6 +514,72 @@ def test_charm_pack_requires_explicit_variant_and_opens_free_mega_arcana(variant
     assert closed.rng_snapshot() == opened.rng_snapshot()
 
 
+@pytest.mark.parametrize("variant", [1, 2])
+@pytest.mark.parametrize("held,replace_stone", [(False, False), (False, True), (True, False)])
+def test_charm_tower_preserves_target_and_spends_only_its_source(variant, held, replace_stone):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(1)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run.tags = ["tag_charm"]
+    run.draw_pile = run.require_playing_card_order()
+    if held:
+        run = generate_forced_held_consumables(run, "c_tower")
+    opened = open_pending_tag_pack_exact(run, charm_variant=variant)
+    engine = PackTransitionEngine()
+    ace = opened.public.hand[0]
+    assert (ace.rank, ace.suit, ace.enhancement) == ("A", "Spades", None)
+    position = next(i for i, card in enumerate(opened.require_playing_card_order()) if card is ace)
+    offers = opened.pack_choices.copy()
+    assert opened.pack_choices_remaining == 2
+    if held:
+        assert "c_tower" not in offers
+        action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 0})
+    else:
+        action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {
+            "option_index": offers.index("c_tower"), "target_index": 0,
+        })
+        offers.remove("c_tower")
+
+    before = serialize_headless_run_state(opened)
+    assert action in engine.legal_actions(opened)
+    picked = engine.step(opened, action)
+    assert serialize_headless_run_state(opened) == before
+    restored = restore_headless_run_state(serialize_headless_run_state(picked))
+    assert restored.public.phase == "TAROT_PACK"
+    assert restored.pack_choices == offers
+    assert restored.pack_choices_remaining == (2 if held else 1)
+    assert not restored.public.consumables
+    assert restored.consumable_usage_counts == {"c_tower": 1}
+    assert restored.rng_snapshot() == opened.rng_snapshot()
+    stone = restored.public.hand[0]
+    assert stone is restored.require_playing_card_order()[position]
+    assert stone.is_stone and (stone.rank, stone.suit) == ("A", "Spades")
+
+    if replace_stone:
+        finish = EnvAction.from_alias("CHOOSE_PACK_OPTION", {
+            "option_index": offers.index("c_lovers"), "target_index": 0,
+        })
+    else:
+        finish = EnvAction.from_alias("SKIP_PACK")
+    assert finish in engine.legal_actions(restored)
+    closed = engine.step(restored, finish)
+    assert closed.public.phase == "BLIND_SELECT"
+    assert closed.consumable_usage_counts == ({"c_tower": 1, "c_lovers": 1} if replace_stone else {"c_tower": 1})
+    dealt = start_supported_nonboss_blind(closed)
+    order = dealt.require_playing_card_order()
+    assert len(order) == 52
+    assert [(i, card.rank, card.suit, card.enhancement) for i, card in enumerate(order) if card.enhancement] == [
+        (position, "A", "Spades", "Wild" if replace_stone else "Stone"),
+    ]
+
+
 def test_charm_arcana_preserves_original_identity_through_conversion_and_destruction():
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.blind_start import start_supported_nonboss_blind
