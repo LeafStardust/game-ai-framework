@@ -1191,7 +1191,7 @@ def test_env_r4_held_hanged_man_removes_pillar_snapshot_entries_for_selected_cop
     assert apply_supported_ordinary_play(result, (first_copy,)).public.score == 5
 
 
-def _active_hand_with_generator(seed, center, retained):
+def _active_hand_with_held_tarot(seed, center, retained):
     from games.balatro.env.blind_start import start_supported_nonboss_blind
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
@@ -1216,7 +1216,7 @@ def test_env_r4_tactical_generator_draws_only_after_commit(seed, center, retaine
     from games.balatro.env import consumable_use
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
 
-    run = _active_hand_with_generator(seed, center, retained)
+    run = _active_hand_with_held_tarot(seed, center, retained)
     snapshot = serialize_headless_run_state(run)
     original = consumable_use._apply_tarot_effect
     draws = []
@@ -1262,7 +1262,7 @@ def test_env_r4_tactical_generator_draws_only_after_commit(seed, center, retaine
 def test_env_r4_tactical_generator_rejects_missing_pool_or_card_targets(center, missing_pool):
     from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 
-    run = _active_hand_with_generator(2, center, None)
+    run = _active_hand_with_held_tarot(2, center, None)
     run.public.consumable_generation_pool_observed = not missing_pool
     before = run.rng_snapshot()
 
@@ -1279,8 +1279,72 @@ def test_env_r4_tactical_generator_rejects_missing_pool_or_card_targets(center, 
     assert run.rng_snapshot() == before
 
 
+def _add_wheel_target(run, edition=None, price=2):
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    joker = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_joker", 1, 2, edition, price, True),
+    )
+    run.require_joker_order_state().acquire(joker, run.public.jokers)
+    run.public.jokers.append(joker)
+
+
+@pytest.mark.parametrize("seed,edition,price,score", [
+    (0, None, 2, 80),
+    (2, "Holographic", 5, 225),
+    (3, "Foil", 4, 325),
+    (70, "Polychrome", 7, 112),
+])
+def test_env_r4_tactical_wheel_commits_before_edition_and_play(seed, edition, price, score):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    center = "c_wheel_of_fortune"
+    run = _active_hand_with_held_tarot(seed, center, None)
+    _add_wheel_target(run)
+
+    def decide(state):
+        wheel = state.consumables[0]
+        assert state.jokers[0].edition is None
+        assert wheel.get_target_cards(state) == [[]]
+        context = ConsumableContext(state=state, target=wheel)
+        assert wheel.can_use(context)
+        with pytest.raises(HeadlessTransitionError, match="committed tactical action"):
+            wheel.use(context)
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=wheel))
+
+    result, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert evidence.selected_hand_indices == ()
+    assert not result.public.consumables and result.consumable_usage_counts == {center: 1}
+    assert result.public.last_tarot_planet == center
+    assert set(result.rng.nodes) - set(run.rng.nodes) == {"wheel_of_fortune"}
+    restored = restore_headless_run_state(serialize_headless_run_state(result))
+    (owned,) = restored.public.jokers
+    assert (owned.edition, owned.cost, owned.sell_cost) == (edition, price, price // 2)
+    assert apply_supported_ordinary_play(restored, (0,)).public.score == score
+
+
+@pytest.mark.parametrize("edited", [False, True])
+def test_env_r4_tactical_wheel_requires_editionless_joker(edited):
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    run = _active_hand_with_held_tarot(3, "c_wheel_of_fortune", None)
+    if edited:
+        _add_wheel_target(run, edition="Foil", price=4)
+
+    def decide(state):
+        assert isinstance(state.consumables[0], GeneratedShopConsumableItem)
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=state.consumables[0]))
+
+    with pytest.raises(HeadlessTransitionError, match="editionless Joker"):
+        apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert "wheel_of_fortune" not in run.rng.nodes
+    assert len(run.public.consumables) == 1 and not run.consumable_usage_counts
+
+
 def _active_hand_with_fool(history):
-    run = _active_hand_with_generator(0, "c_fool", "c_hermit")
+    run = _active_hand_with_held_tarot(0, "c_fool", "c_hermit")
     run.public.last_tarot_planet = history
     return run
 

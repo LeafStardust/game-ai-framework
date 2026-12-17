@@ -84,13 +84,11 @@ _USE_PHASES = frozenset({"SHOP", "SELECTING_HAND"})
 _TAROT_USE_PACK_PHASES = frozenset({"TAROT_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "BUFFOON_PACK"})
 _ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
 _GENERATION_TAROTS = {"c_emperor": "Tarot", "c_high_priestess": "Planet"}
-_TACTICAL_NO_TARGET_TAROTS = {
-    **_ECONOMY_TAROTS, "c_fool": Fool, "c_emperor": Emperor, "c_high_priestess": HighPriestess,
+_RANDOM_TACTICAL_TAROTS = {
+    "c_emperor": Emperor, "c_high_priestess": HighPriestess, "c_wheel_of_fortune": WheelOfFortune,
 }
-_SUPPORTED_TAROTS = {
-    **_TACTICAL_NO_TARGET_TAROTS,
-    "c_judgement": Judgement, "c_wheel_of_fortune": WheelOfFortune,
-}
+_TACTICAL_NO_TARGET_TAROTS = {**_ECONOMY_TAROTS, "c_fool": Fool, **_RANDOM_TACTICAL_TAROTS}
+_SUPPORTED_TAROTS = {**_TACTICAL_NO_TARGET_TAROTS, "c_judgement": Judgement}
 
 
 def validate_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> None:
@@ -1005,8 +1003,8 @@ class _ObservedHeldTarot(Consumable):
         return indices in self.target_groups and self.effect.can_use(context)
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
-        if isinstance(self.effect, (Emperor, HighPriestess)):
-            raise HeadlessTransitionError("random Tarot generation requires a committed tactical action")
+        if type(self.effect) in _RANDOM_TACTICAL_TAROTS.values():
+            raise HeadlessTransitionError("random Tarot effects require a committed tactical action")
         if isinstance(self.effect, Fool):
             if not self.can_use(context):
                 raise HeadlessTransitionError("The Fool requires its observed copy target")
@@ -1054,7 +1052,7 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         if item.center_key in _TACTICAL_NO_TARGET_TAROTS:
             fool_copy = None
             try:
-                if item.center_key in _GENERATION_TAROTS:
+                if item.center_key in _RANDOM_TACTICAL_TAROTS:
                     # Availability must not depend on the next private RNG draw.
                     _require_tactical_no_target_tarot(run, index)
                     _supported_tarot_key(run, index)
