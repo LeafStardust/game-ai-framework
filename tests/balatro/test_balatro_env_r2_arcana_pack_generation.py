@@ -645,6 +645,67 @@ def test_held_tarot_generation_during_other_packs_preserves_offers(center, tag, 
     assert not closed.pack_choices
 
 
+@pytest.mark.parametrize("center,count", [("c_lovers", 1), ("c_empress", 2), ("c_sun", 3), ("c_hanged_man", 2)])
+def test_held_targeted_tarot_uses_ethereal_temporary_hand_without_spending_pack_pick(center, count):
+    from games.balatro.env.action_encoding import action_index, legal_action_mask
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.state import EnvStateFrame
+
+    run = pristine_red_white_reset(6)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    run.tags = ["tag_ethereal"]
+    run.draw_pile = run.require_playing_card_order()
+    run = generate_forced_held_consumables(run, center)
+    opened = open_pending_tag_pack_exact(run)
+    engine = PackTransitionEngine()
+    targets = tuple(range(count))
+    if count == 1:
+        result = engine.step(opened, EnvAction.from_alias("USE_CONSUMABLE", {
+            "consumable_index": 0, "target_index": 0,
+        }))
+    else:
+        begin = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "begin_held_targets": count})
+        assert legal_action_mask(engine.legal_actions(opened)).values[action_index(begin)]
+        result = engine.step(opened, begin)
+        for i, target in enumerate(targets):
+            result = restore_headless_run_state(serialize_headless_run_state(result))
+            frame = EnvStateFrame(
+                result.public, pack_choices=tuple(result.pack_choices), pack_choices_remaining=1,
+                held_arcana_target_selection=result.held_arcana_target_selection,
+            )
+            assert frame.encoded_observation().values[-4:] == (
+                (1.0, float(count)) + tuple(float(index + 1) for index in targets[:i]) + (0.0,) * (2 - i)
+            )
+            assert result.public.consumables and not result.consumable_usage_counts
+            highlight = EnvAction.from_alias("USE_CONSUMABLE", {"select_held_target": target})
+            assert legal_action_mask(engine.legal_actions(result)).values[action_index(highlight)]
+            result = engine.step(result, highlight)
+    assert result.pack_choices == opened.pack_choices
+    assert result.pack_choices_remaining == opened.pack_choices_remaining == 1
+    assert result.rng_snapshot() == opened.rng_snapshot()
+    assert result.consumable_usage_counts == {center: 1} and not result.public.consumables
+    assert result.held_arcana_target_selection is None
+    if center == "c_hanged_man":
+        assert result.removed_original_cards == tuple(sorted(
+            (card.rank, card.suit) for card in opened.public.hand[:count]
+        ))
+    elif center == "c_sun":
+        assert [card.suit for card in result.public.hand[:count]] == ["Hearts"] * count
+    else:
+        assert [card.enhancement for card in result.public.hand[:count]] == [
+            "Wild" if center == "c_lovers" else "Mult"
+        ] * count
+    closed = engine.step(result, EnvAction.from_alias("SKIP_PACK"))
+    assert closed.public.phase == "BLIND_SELECT"
+    assert closed.has_bounded_base_copy_order(closed.require_playing_card_order())
+    assert len(closed.draw_pile) == (50 if center == "c_hanged_man" else 52)
+
+
 def test_charm_skip_requires_variant_authority_before_advancing_the_blind():
     from games.balatro.blinds.blind import BlindType
     from games.balatro.env.pack import skip_pack_exact

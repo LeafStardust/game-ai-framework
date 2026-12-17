@@ -613,7 +613,7 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         values.extend((0.0, 0.0, 0.0, 0.0))
     else:
         if (
-            selection is not None or state.phase != "TAROT_PACK"
+            selection is not None or state.phase not in {"TAROT_PACK", "SPECTRAL_PACK"}
             or type(held) is not tuple or not 2 <= len(held) <= 4
             or any(type(value) is not int or value < 0 for value in held)
             or held[0] >= len(state.consumables) or held[1] not in {2, 3}

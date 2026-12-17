@@ -106,12 +106,12 @@ def validate_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> N
 
 
 def _require_held_consumable(
-    run: HeadlessRunState, consumable_index: int, *, targeted_arcana: bool = False,
+    run: HeadlessRunState, consumable_index: int, *, targeted_pack_tarot: bool = False,
 ):
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
     state = run.public
-    open_arcana = state.phase == "TAROT_PACK"
+    pack_has_hand = state.phase in {"TAROT_PACK", "SPECTRAL_PACK"}
     open_pack = state.phase in _TAROT_USE_PACK_PHASES
     if state.phase not in _USE_PHASES and not open_pack:
         raise HeadlessTransitionError(
@@ -134,10 +134,10 @@ def _require_held_consumable(
     if open_pack:
         from games.balatro.env.pack import validate_skip_pack_exact
 
-        supported_keys = ARCANA_TARGETED_TAROTS if open_arcana and targeted_arcana else _SUPPORTED_TAROTS
+        supported_keys = ARCANA_TARGETED_TAROTS if pack_has_hand and targeted_pack_tarot else _SUPPORTED_TAROTS
         if (
             run.arcana_target_selection is not None
-            or (run.held_arcana_target_selection is not None and not targeted_arcana)
+            or (run.held_arcana_target_selection is not None and not targeted_pack_tarot)
             or type(item) is not GeneratedShopConsumableItem
             or item.card_type != "Tarot"
             or item.center_key not in supported_keys
@@ -755,12 +755,12 @@ def _require_hanged_man_targets(
         raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")
 
 
-def use_arcana_targeted_exact(
+def use_pack_targeted_tarot_exact(
     run: HeadlessRunState, key: str, target_index: int, *,
     second_target_index: int | None = None, third_target_index: int | None = None,
 ) -> HeadlessRunState:
     """Apply a verified targeted Tarot within the retained deck lifecycle."""
-    if run.public.phase != "TAROT_PACK" or key not in ARCANA_TARGETED_TAROTS:
+    if run.public.phase not in {"TAROT_PACK", "SPECTRAL_PACK"} or key not in ARCANA_TARGETED_TAROTS:
         raise HeadlessTransitionError("Targeted Arcana use is outside the exact boundary")
     if run.consumable_usage_observed is not True or type(run.generated_center_discovered(key)) is not bool:
         raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
@@ -845,15 +845,15 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
     return next_run
 
 
-def use_held_arcana_targeted_tarot_exact(
+def use_held_pack_targeted_tarot_exact(
     run: HeadlessRunState, index: int, target_index: int, *,
     second_target_index: int | None = None, third_target_index: int | None = None,
 ) -> HeadlessRunState:
-    """Apply an exact held Tarot to the temporary Arcana hand."""
-    if run.public.phase != "TAROT_PACK":
-        raise HeadlessTransitionError("held targeted Arcana use requires an open Arcana pack")
-    item = _require_held_consumable(run, index, targeted_arcana=True)
-    next_run = use_arcana_targeted_exact(
+    """Apply an exact held Tarot to a temporary pack hand."""
+    if run.public.phase not in {"TAROT_PACK", "SPECTRAL_PACK"}:
+        raise HeadlessTransitionError("held targeted Tarot requires an open pack hand")
+    item = _require_held_consumable(run, index, targeted_pack_tarot=True)
+    next_run = use_pack_targeted_tarot_exact(
         run, item.center_key, target_index,
         second_target_index=second_target_index, third_target_index=third_target_index,
     )

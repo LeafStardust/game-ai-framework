@@ -402,7 +402,7 @@ def _choose_mega_consumable(
     second_target_index: int | None = None, third_target_index: int | None = None,
 ) -> HeadlessRunState:
     from games.balatro.env.consumable_use import (
-        ARCANA_TARGETED_TAROTS, use_arcana_targeted_exact, use_arcana_tarot_exact, use_celestial_offer_exact,
+        ARCANA_TARGETED_TAROTS, use_pack_targeted_tarot_exact, use_arcana_tarot_exact, use_celestial_offer_exact,
     )
 
     validate_skip_pack_exact(run)
@@ -410,7 +410,7 @@ def _choose_mega_consumable(
         raise HeadlessTransitionError("Mega consumable pack option index is out of range")
     center = run.pack_choices[index]
     if run.public.phase == "TAROT_PACK" and center in ARCANA_TARGETED_TAROTS:
-        result = use_arcana_targeted_exact(
+        result = use_pack_targeted_tarot_exact(
             run, center, target_index,
             second_target_index=second_target_index, third_target_index=third_target_index,
         )
@@ -616,13 +616,13 @@ def _require_paid_arcana_deck_composition(next_run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("paid Arcana pick exceeds supported next-blind deck composition")
 
 
-def _use_held_arcana_tarot(
+def _use_held_pack_tarot(
     run: HeadlessRunState, index: int, targets: tuple[int, ...],
 ) -> HeadlessRunState:
-    from games.balatro.env.consumable_use import use_held_arcana_targeted_tarot_exact
+    from games.balatro.env.consumable_use import use_held_pack_targeted_tarot_exact
 
     first, second, third = targets + (None,) * (3 - len(targets))
-    next_run = use_held_arcana_targeted_tarot_exact(
+    next_run = use_held_pack_targeted_tarot_exact(
         run, index, first, second_target_index=second, third_target_index=third,
     )
     _require_paid_arcana_deck_composition(next_run)
@@ -701,13 +701,13 @@ def _can_complete_three_targets(run: HeadlessRunState, option: int, selected: tu
     return False
 
 
-def _can_complete_held_arcana_targets(
+def _can_complete_held_pack_targets(
     run: HeadlessRunState, index: int, count: int, selected: tuple[int, ...],
 ) -> bool:
     from games.balatro.env.consumable_use import ARCANA_THREE_TARGET_TAROTS, ARCANA_TWO_TARGET_TAROTS
     from games.balatro.env.observation_encoding import MAX_HAND_CARDS
 
-    if run.public.phase != "TAROT_PACK" or not 0 <= index < len(run.public.consumables):
+    if run.public.phase not in {"TAROT_PACK", "SPECTRAL_PACK"} or not 0 <= index < len(run.public.consumables):
         return False
     centers = ARCANA_TWO_TARGET_TAROTS if count == 2 else ARCANA_THREE_TARGET_TAROTS
     if getattr(run.public.consumables[index], "center_key", None) not in centers:
@@ -718,7 +718,7 @@ def _can_complete_held_arcana_targets(
     lower_bound = selected[-1] + 1 if selected else 0
     for remaining in combinations(range(lower_bound, hand_size), count - len(selected)):
         try:
-            _use_held_arcana_tarot(run, index, selected + remaining)
+            _use_held_pack_tarot(run, index, selected + remaining)
         except HeadlessTransitionError:
             continue
         return True
@@ -734,7 +734,7 @@ def validate_arcana_target_selection(run: HeadlessRunState) -> None:
             or any(type(value) is not int or value < 0 for value in held)
             or held[1] not in {2, 3} or len(held) - 2 >= held[1]
             or tuple(sorted(set(held[2:]))) != held[2:]
-            or not _can_complete_held_arcana_targets(run, held[0], held[1], held[2:])
+            or not _can_complete_held_pack_targets(run, held[0], held[1], held[2:])
         ):
             raise HeadlessTransitionError("held Arcana target selection has no exact completion")
     if selection is None:
@@ -757,7 +757,7 @@ class PackTransitionEngine:
             return tuple(
                 EnvAction.from_alias("USE_CONSUMABLE", {"select_held_target": target})
                 for target in range(first_candidate, len(run.public.hand))
-                if _can_complete_held_arcana_targets(run, index, count, (*selected, target))
+                if _can_complete_held_pack_targets(run, index, count, (*selected, target))
             )
         if run.arcana_target_selection is not None:
             validate_arcana_target_selection(run)
@@ -801,20 +801,20 @@ class PackTransitionEngine:
             from games.balatro.env.consumable_use import ConsumableTransitionEngine
 
             actions.extend(ConsumableTransitionEngine().legal_actions(run))
-        if run.public.phase == "TAROT_PACK":
+        if run.public.phase in {"TAROT_PACK", "SPECTRAL_PACK"}:
             for index, item in enumerate(run.public.consumables):
                 if getattr(item, "center_key", None) not in ARCANA_TARGETED_TAROTS:
                     continue
                 for target in range(len(run.public.hand)):
                     try:
-                        _use_held_arcana_tarot(run, index, (target,))
+                        _use_held_pack_tarot(run, index, (target,))
                     except HeadlessTransitionError:
                         continue
                     actions.append(EnvAction.from_alias(
                         "USE_CONSUMABLE", {"consumable_index": index, "target_index": target},
                     ))
                 for count in (2, 3):
-                    if _can_complete_held_arcana_targets(run, index, count, ()):
+                    if _can_complete_held_pack_targets(run, index, count, ()):
                         actions.append(EnvAction.from_alias("USE_CONSUMABLE", {
                             "consumable_index": index, "begin_held_targets": count,
                         }))
@@ -835,13 +835,13 @@ class PackTransitionEngine:
                 index, count, *selected = run.held_arcana_target_selection
                 targets = (*selected, payload["select_held_target"])
                 if len(targets) == count:
-                    return _use_held_arcana_tarot(run, index, targets)
+                    return _use_held_pack_tarot(run, index, targets)
                 next_run = run.copy()
                 next_run.held_arcana_target_selection = (index, count, *targets)
                 return next_run
             index = payload["consumable_index"]
             if "target_index" in payload:
-                return _use_held_arcana_tarot(run, index, (payload["target_index"],))
+                return _use_held_pack_tarot(run, index, (payload["target_index"],))
             return use_supported_consumable_exact(run, index)
         if action.alias == "CHOOSE_PACK_OPTION":
             payload = action.payload()
