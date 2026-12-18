@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`50193628`.
+`0307889d`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 50193628. GitHub Actions run 50234405817
-  logged 4,769 passed and 1,622 deselected.
+- Last verified implementation: 0307889d. GitHub Actions run 50236070401
+  logged 4,775 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -224,13 +224,17 @@ removal and restore. With those editions the next King scores 325, 225,
 112 and 75 respectively. Unknown editions and malformed Joker states
 stay blocked. CI 50234405817 logged 4,769 passed and 1,622 deselected.
 
-Next, verify the debuffed Glass original and copy cases for Hanged Man
-under The Plant, The Pillar and The Club in one parameterized regression.
-Use seed 0, the Queen of Clubs and the ordinary +4 Mult Joker. Record
-the copy in The Pillar's created-card snapshot. See the existing
+Under The Plant, The Pillar and The Club, Hanged Man shatters only
+the selected Glass Queen. After restore the other Queen remains debuffed
+and scores 25 with the base Joker. Only destroying the original updates
+the original-card ledger. CI 50236070401 logged 4,775 passed and 1,622 deselected.
+
+Next, audit The Sun, The World, The Star and The Moon together under
+the four suit Bosses. Use the seeded three-card groups in the
 [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Keep unsupported Joker callbacks, automatic Charm entry and held Tower
-under The Plant unavailable.
+Check planner projection, original-card changes, restore, unaffected
+debuffs and subsequent Play. Keep unsupported Joker callbacks, automatic
+Charm entry and held Tower under The Plant unavailable.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the

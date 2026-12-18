@@ -228,7 +228,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] With no Jokers, destroy one Glass, Glass plus an ordinary card, or two Glass cards. Verify held and offered use, surviving copies, exact removal history, restore, a single Tarot use and no scoring roll. Reject unsupported Joker callbacks without mutation. CI 50117621748 passed.
   - [x] With the ordinary +4 Mult Joker (j_joker), audit Hanged Man on Glass in hand and in Arcana. Check the action mask, exact removal count, restore, unchanged Joker and next Play. Keep Glass Joker and Canio unavailable pending their destruction callbacks. CI 50233764925 passed.
   - [x] Repeat the Glass Ace removal with each supported j_joker edition in hand and Arcana. Check that the edition survives restore and the King scores 325 with Foil, 225 with Holographic, 112 with Polychrome or 75 with Negative. Reject unsupported editions, non-integer Mult, wrong centers and debuffed Jokers. CI 50234405817 passed.
-  - [ ] With the ordinary +4 Mult Joker, destroy either the debuffed Glass Queen of Clubs or its identical copy under The Plant, The Pillar and The Club. Verify one shatter, unchanged RNG, original removal only when selected, the Pillar snapshot, and 25 points for the surviving debuffed Queen after restore.
+  - [x] With the ordinary +4 Mult Joker, destroy either the debuffed Glass Queen of Clubs or its identical copy under The Plant, The Pillar and The Club. Verify one shatter, unchanged RNG, original removal only when selected, the Pillar snapshot, and 25 points for the surviving debuffed Queen after restore. CI 50236070401 passed.
   - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.
   - [x] Remove eligible held non-Glass copies and keep unselected physical cards.
   - [x] Audit a selected non-Glass original with an identical added copy in an ordinary blind. Record the original's identity, keep the copy, and verify Play, Discard, and the next exact deal. CI 49112338752 passed.
@@ -264,12 +264,14 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Restore each seed 1 Charm variant through the headless environment. Check the visible offers and target mask for Tower in inventory versus Tower in the pack. After use, verify the spent action disappears or maps to the next offer, and restore the Stone before the final choice. Hide its rank and suit from the agent. Reuse the shifted slot to apply Devil and verify Gold on the original Ace. CI 50112160285 passed.
   - [ ] Keep automatic Charm entry unavailable until the exact variant draw is owned. Keep held Tower under The Plant blocked pending its Stone face check.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
+  - [ ] Under The Club, seed 0, use held The Star on hand indices 0, 2, 3 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 15 instead of 5 and an unselected card stays debuffed.
   - [x] Convert one or two eligible cards to Diamonds through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
   - [x] Convert up to three eligible held cards to Diamonds within the deck guard.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **The Moon**. One to three targets, Clubs including same-suit picks, retained base order and held use.
+  - [ ] Under The Window, seed 0, use held The Moon on hand indices 0, 2, 3 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 13 instead of 5 and an unselected card stays debuffed.
   - [x] Convert one or two eligible cards to Clubs through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
@@ -277,6 +279,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Convert an original in a Charm pack with a known variant, remove it with held Hanged Man, restore the pack state and deal the surviving original identities. CI 49985585464 passed.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
+  - [ ] Under The Goad, seed 1, use held The Sun on hand indices 0, 1, 5 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 10 instead of 5 and an unselected card stays debuffed.
   - [x] Convert one or two eligible cards to Hearts through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
@@ -294,6 +297,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Use held Judgement during Arcana. Acquire the seeded supported Joker without spending a pack pick. CI 49066976328 passed.
   - [x] Use held Judgement during Buffoon and preserve its offered Joker identities and picks, including duplicate suppression. CI 49985585464 passed.
 - **The World**. One to three targets, Spades including same-suit picks, retained base order and held use.
+  - [ ] Under The Head, seed 0, use held The World on hand indices 0, 3, 4 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 12 instead of 5 and an unselected card stays debuffed.
   - [x] Convert one or two eligible cards to Spades through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
