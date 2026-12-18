@@ -1268,6 +1268,59 @@ def test_env_r4_held_hanged_man_keeps_debuffed_physical_survivor(boss, destroy_o
     assert apply_supported_ordinary_play(result, (resulting_index,)).public.score == 5
 
 
+@pytest.mark.parametrize("boss", ["The Plant", "The Pillar", "The Club"])
+@pytest.mark.parametrize("destroy_original", [False, True])
+def test_env_r4_hanged_man_shatters_only_selected_debuffed_glass(boss, destroy_original):
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    identity = ("Q", "Clubs")
+    history = (identity,) if boss == "The Pillar" else ()
+    run = _held_tarot_debuff_boss_run(boss, "c_hanged_man", played=history)
+    joker = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True)
+    )
+    run.require_joker_order_state().acquire(joker, run.public.jokers)
+    run.public.jokers.append(joker)
+    queen = run.public.hand[0]
+    assert (queen.rank, queen.suit) == identity and queen.debuffed
+    queen.enhancement = "Glass"
+    original_slot = next(i for i, c in enumerate(run.require_playing_card_order()) if c is queen)
+    copy_index = len(run.public.hand)
+    copied = append_playing_card_copy(run, queen)
+    assert copied is not queen and copied == queen
+    if boss == "The Pillar":
+        predeal, created = run.pillar_debuff_snapshot
+        run.pillar_debuff_snapshot = (predeal, (*created, copied.debuffed))
+
+    before = serialize_headless_run_state(run)
+    target = 0 if destroy_original else copy_index
+    result = use_held_targeted_tarot_exact(run, 0, (target,))
+    assert serialize_headless_run_state(run) == before
+    restored = restore_headless_run_state(serialize_headless_run_state(result))
+    assert restored.removed_original_cards == ((identity,) if destroy_original else ())
+    assert restored.public.glass_cards_destroyed == 1
+    assert restored.consumable_usage_counts == {"c_hanged_man": 1}
+    assert restored.rng_snapshot() == run.rng_snapshot()
+    order = restored.require_playing_card_order()
+    assert len(order) == 52
+    survivor = copy_index - 1 if destroy_original else 0
+    card = restored.public.hand[survivor]
+    assert card is order[-1 if destroy_original else original_slot]
+    assert (card.rank, card.suit) == identity and card.debuffed and card.enhancement == "Glass"
+    if boss == "The Pillar":
+        expected = (predeal[:original_slot] + predeal[original_slot + 1:], (True,)) if destroy_original else (predeal, ())
+        assert restored.pillar_debuff_snapshot == expected
+
+    played = apply_supported_ordinary_play(restored, (survivor,))
+    assert played.public.score == 25
+    assert played.public.glass_cards_destroyed == 1
+    assert played.rng_snapshot() == run.rng_snapshot()
+
+
 @pytest.mark.parametrize("active_pillar", [False, True])
 @pytest.mark.parametrize("repeated", [False, True])
 def test_env_r4_held_hierophant_clears_only_the_target_history_for_pillar(active_pillar, repeated):
