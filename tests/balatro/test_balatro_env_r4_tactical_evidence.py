@@ -1144,6 +1144,52 @@ def test_env_r4_held_suit_conversion_refreshes_three_copies_under_suit_bosses(bo
     assert apply_supported_ordinary_play(converted, (first_copy,)).public.score == 5
 
 
+@pytest.mark.parametrize("boss,center,suit,seed,targets,freed,blocked,score", [
+    ("The Goad", "c_sun", "Hearts", 1, (0, 1, 5), 5, 6, 10),
+    ("The Head", "c_world", "Spades", 0, (0, 3, 4), 4, 7, 12),
+    ("The Club", "c_star", "Diamonds", 0, (0, 2, 3), 0, 1, 15),
+    ("The Window", "c_moon", "Clubs", 0, (0, 2, 3), 2, 6, 13),
+])
+def test_env_r4_held_suit_tarot_lifts_only_selected_original_debuffs(
+    boss, center, suit, seed, targets, freed, blocked, score,
+):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+
+    run = _held_tarot_debuff_boss_run(boss, center, seed=seed)
+    hand = run.public.hand
+    assert hand[freed].debuffed and hand[blocked].debuffed
+    assert apply_supported_ordinary_play(run, (freed,)).public.score == 5
+    changes = tuple(sorted(
+        ((hand[i].rank, hand[i].suit), (hand[i].rank, suit)) for i in targets if hand[i].suit != suit
+    ))
+    assert len(changes) == 2
+    before = serialize_headless_run_state(run)
+    projected = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, projected)
+    held = projected.consumables[0]
+    assert targets in held.target_groups
+    context = ConsumableContext(state=projected, cards=[projected.hand[i] for i in targets])
+    assert held.can_use(context)
+    held.use(context)
+
+    converted = use_held_targeted_tarot_exact(run, 0, targets)
+    assert serialize_headless_run_state(run) == before
+    restored = restore_headless_run_state(serialize_headless_run_state(converted))
+    assert restored.original_card_changes == changes
+    assert restored.rng_snapshot() == run.rng_snapshot()
+    assert restored.consumable_usage_counts == {center: 1} and not restored.public.consumables
+    for i, original in enumerate(hand):
+        expected = (original.rank, suit if i in targets else original.suit, original.debuffed and i not in targets)
+        for card in (projected.hand[i], restored.public.hand[i]):
+            assert (card.rank, card.suit, card.debuffed) == expected
+    assert apply_supported_ordinary_play(restored, (freed,)).public.score == score
+    assert apply_supported_ordinary_play(restored, (blocked,)).public.score == 5
+
+
 @pytest.mark.parametrize("boss", ["The Head", "The Plant", "The Pillar"])
 def test_env_r4_held_suit_conversion_preserves_original_suits_into_next_boss(boss):
     from games.balatro.env.blind_start import (
