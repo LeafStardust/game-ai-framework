@@ -1895,16 +1895,25 @@ def test_env_r4_held_economy_tarot_tactical_use_records_no_playing_card_targets(
     assert evidence.after.money == 30 + gain and not evidence.after.consumables
 
 
-@pytest.mark.parametrize("center,seed,baseline,score", [
-    ("c_sun", 0, 52, 320), ("c_world", 0, 52, 336),
-    ("c_star", 1, 28, 292), ("c_moon", 2, 56, 324),
+@pytest.mark.parametrize("center,seed,baseline,score,slow_clock", [
+    ("c_sun", 0, 52, 320, False), ("c_sun", 0, 52, 320, True),
+    ("c_world", 0, 52, 336, False),
+    ("c_star", 1, 28, 292, False), ("c_moon", 2, 56, 324, False),
 ])
-def test_env_r4_production_planner_uses_suit_tarot_for_last_hand_flush(center, seed, baseline, score):
+def test_env_r4_production_planner_uses_suit_tarot_for_last_hand_flush(
+    center, seed, baseline, score, slow_clock, monkeypatch,
+):
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 
+    if slow_clock:
+        from itertools import count
+
+        clock = count().__next__
+        for module in ("blind_clear_planner", "hand_action_planner_core", "consumable_escape"):
+            monkeypatch.setattr(f"games.balatro.live.{module}.perf_counter", clock)
     run = pristine_red_white_reset(seed)
     run.public.phase = "DRAW_TO_HAND"
     run = deal_supported_round_start(run)

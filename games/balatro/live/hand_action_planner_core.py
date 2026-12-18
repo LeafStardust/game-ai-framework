@@ -302,9 +302,9 @@ class D1LiveBlindClearPlanner(LiveBlindClearPlanner):
         # Give its proof a bounded slice of the shared wall-clock budget so a hard
         # target cannot consume the entire deadline before D1 admits its first
         # ordinary Play/Discard node.
-        sun_deadline = perf_counter() + self._SUN_ROOT_PROOF_SECONDS
+        sun_deadline = None
         if self.deadline is not None:
-            sun_deadline = min(self.deadline, sun_deadline)
+            sun_deadline = min(self.deadline, perf_counter() + self._SUN_ROOT_PROOF_SECONDS)
 
         try:
             recommendation = SunConsumableEscapePlanner(

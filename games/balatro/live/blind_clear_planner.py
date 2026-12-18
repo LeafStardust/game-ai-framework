@@ -576,10 +576,8 @@ class LiveBlindClearPlanner:
 
         initial_root = int(getattr(self, "nodes_evaluated", 0)) == 0
         soft_deadline = None
-        if initial_root:
-            soft_deadline = perf_counter() + self.ROOT_CANDIDATE_BOOTSTRAP_SECONDS
-            if self.deadline is not None:
-                soft_deadline = min(self.deadline, soft_deadline)
+        if initial_root and self.deadline is not None:
+            soft_deadline = min(self.deadline, perf_counter() + self.ROOT_CANDIDATE_BOOTSTRAP_SECONDS)
 
         self._check_deadline()
         plays = self.action_generator.generate_play_actions(state)
@@ -594,6 +592,7 @@ class LiveBlindClearPlanner:
             state,
             plays,
             limit=play_limit,
+            initial_root=initial_root,
             soft_deadline=soft_deadline,
         )
 
@@ -719,11 +718,12 @@ class LiveBlindClearPlanner:
         plays,
         *,
         limit: int,
+        initial_root: bool = False,
         soft_deadline: float | None = None,
     ):
         if limit <= 0:
             return []
-        priority = self._play_priority if soft_deadline is None else self._cheap_play_key
+        priority = self._cheap_play_key if initial_root or soft_deadline is not None else self._play_priority
         ranked = self._rank_actions_with_deadline(
             state,
             plays,

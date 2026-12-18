@@ -144,6 +144,19 @@ def test_initial_root_bootstrap_stops_candidate_expansion(monkeypatch):
     assert planner.nodes_evaluated == 0
 
 
+def test_initial_root_without_deadline_keeps_full_beam_without_clock(monkeypatch):
+    evaluator = _Evaluator()
+    actions = _actions()
+    planner = LiveBlindClearPlanner(
+        evaluator=evaluator, action_generator=_Actions(actions),
+        play_width=len(actions), discard_width=0, horizon=2, deadline=None,
+    )
+    monkeypatch.setattr(module, "perf_counter", lambda: pytest.fail("unexpected clock read"))
+    ranked = planner._candidate_actions(SimpleNamespace(discards_remaining=0), allow_discards=False)
+    assert len(ranked) == len(actions)
+    assert evaluator.calls == 0
+
+
 def test_no_deadline_preserves_candidate_priority_order(monkeypatch):
     evaluator = _Evaluator()
     actions = _actions()
