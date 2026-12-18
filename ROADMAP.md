@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`0307889d`.
+`8add1c42`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 0307889d. GitHub Actions run 50236070401
-  logged 4,775 passed and 1,622 deselected.
+- Last verified implementation: 8add1c42. GitHub Actions run 50240132821
+  logged 4,783 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -229,12 +229,24 @@ the selected Glass Queen. After restore the other Queen remains debuffed
 and scores 25 with the base Joker. Only destroying the original updates
 the original-card ledger. CI 50236070401 logged 4,775 passed and 1,622 deselected.
 
-Next, audit The Sun, The World, The Star and The Moon together under
-the four suit Bosses. Use the seeded three-card groups in the
+The four held suit Tarots each lifted the selected debuff, left
+unselected cards alone and recorded two changes from three targets.
+After the 15-minute timeout, 3b893309 raised the Balatro job limit to
+25 minutes. The unchanged suite passed in CI 50240011538 with 4,779
+passed and 1,622 deselected.
+
+With one hand left, no discards and 200 required, the production
+planner cleared with Sun (320), World (336), Star (292) and Moon (324).
+Controls scored 52, 52, 28 and 56. These are constructed scenarios. CI 50240132821 logged 4,783 passed and 1,622 deselected.
+
+Next, audit face-down Tarot targeting under The House, starting with
+the existing Lovers item in the
 [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Check planner projection, original-card changes, restore, unaffected
-debuffs and subsequent Play. Keep unsupported Joker callbacks, automatic
-Charm entry and held Tower under The Plant unavailable.
+Trace the two flips in card.lua (1108, 1148, 4113-4120) and the deck
+views in functions/UI_definitions.lua (513, 3264, 3295). Verify hidden
+card swaps, observations and restore before changing target availability.
+Keep unsupported Joker callbacks, automatic Charm entry and held Tower
+under The Plant unavailable.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the

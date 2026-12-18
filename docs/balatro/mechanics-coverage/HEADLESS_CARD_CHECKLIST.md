@@ -264,16 +264,16 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Restore each seed 1 Charm variant through the headless environment. Check the visible offers and target mask for Tower in inventory versus Tower in the pack. After use, verify the spent action disappears or maps to the next offer, and restore the Stone before the final choice. Hide its rank and suit from the agent. Reuse the shifted slot to apply Devil and verify Gold on the original Ace. CI 50112160285 passed.
   - [ ] Keep automatic Charm entry unavailable until the exact variant draw is owned. Keep held Tower under The Plant blocked pending its Stone face check.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
-  - [ ] Under The Club, seed 0, use held The Star on hand indices 0, 2, 3 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 15 instead of 5 and an unselected card stays debuffed.
-  - [ ] With seed 1, one hand, no discards and 200 required, compare the production planner without a Tarot (28 points) to holding The Star. Verify the planner uses it, restore before Play and check the Flush clears for 292.
+  - [x] Under The Club, seed 0, use held The Star on hand indices 0, 2, 3 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 15 instead of 5 and an unselected card stays debuffed. CI 50240011538 passed.
+  - [x] With seed 1, one hand, no discards and 200 required, compare the production planner without a Tarot (28 points) to holding The Star. Verify the planner uses it, restore before Play and check the Flush clears for 292. CI 50240132821 passed.
   - [x] Convert one or two eligible cards to Diamonds through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
   - [x] Convert up to three eligible held cards to Diamonds within the deck guard.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **The Moon**. One to three targets, Clubs including same-suit picks, retained base order and held use.
-  - [ ] Under The Window, seed 0, use held The Moon on hand indices 0, 2, 3 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 13 instead of 5 and an unselected card stays debuffed.
-  - [ ] With seed 2, one hand, no discards and 200 required, compare the production planner without a Tarot (56 points) to holding The Moon. Verify the planner uses it, restore before Play and check the Flush clears for 324.
+  - [x] Under The Window, seed 0, use held The Moon on hand indices 0, 2, 3 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 13 instead of 5 and an unselected card stays debuffed. CI 50240011538 passed.
+  - [x] With seed 2, one hand, no discards and 200 required, compare the production planner without a Tarot (56 points) to holding The Moon. Verify the planner uses it, restore before Play and check the Flush clears for 324. CI 50240132821 passed.
   - [x] Convert one or two eligible cards to Clubs through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
@@ -281,8 +281,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Convert an original in a Charm pack with a known variant, remove it with held Hanged Man, restore the pack state and deal the surviving original identities. CI 49985585464 passed.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
-  - [ ] Under The Goad, seed 1, use held The Sun on hand indices 0, 1, 5 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 10 instead of 5 and an unselected card stays debuffed.
-  - [ ] With seed 0, one hand, no discards and 200 required, compare the production planner without a Tarot (52 points) to holding The Sun. Verify the planner uses it, restore before Play and check the Flush clears for 320.
+  - [x] Under The Goad, seed 1, use held The Sun on hand indices 0, 1, 5 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 10 instead of 5 and an unselected card stays debuffed. CI 50240011538 passed.
+  - [x] With seed 0, one hand, no discards and 200 required, compare the production planner without a Tarot (52 points) to holding The Sun. Verify the planner uses it, restore before Play and check the Flush clears for 320. CI 50240132821 passed.
   - [x] Convert one or two eligible cards to Hearts through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
@@ -300,8 +300,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Use held Judgement during Arcana. Acquire the seeded supported Joker without spending a pack pick. CI 49066976328 passed.
   - [x] Use held Judgement during Buffoon and preserve its offered Joker identities and picks, including duplicate suppression. CI 49985585464 passed.
 - **The World**. One to three targets, Spades including same-suit picks, retained base order and held use.
-  - [ ] Under The Head, seed 0, use held The World on hand indices 0, 3, 4 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 12 instead of 5 and an unselected card stays debuffed.
-  - [ ] With seed 0, one hand, no discards and 200 required, compare the production planner without a Tarot (52 points) to holding The World. Verify the planner uses it, restore before Play and check the Flush clears for 336.
+  - [x] Under The Head, seed 0, use held The World on hand indices 0, 3, 4 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 12 instead of 5 and an unselected card stays debuffed. CI 50240011538 passed.
+  - [x] With seed 0, one hand, no discards and 200 required, compare the production planner without a Tarot (52 points) to holding The World. Verify the planner uses it, restore before Play and check the Flush clears for 336. CI 50240132821 passed.
   - [x] Convert one or two eligible cards to Spades through public Arcana choices.
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
