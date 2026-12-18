@@ -1740,6 +1740,80 @@ def test_arcana_death_copies_right_card_onto_left_without_replacing_either_ident
     )
 
 
+@pytest.mark.parametrize("source", ["hand", "inventory", "offer"])
+def test_hanged_man_shatters_glass_with_ordinary_base_joker(source):
+    from games.balatro.env.action_encoding import action_index, legal_action_mask
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = pristine_red_white_reset(0)
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    if source == "hand":
+        run = start_supported_nonboss_blind(run)
+    else:
+        run.draw_pile = run.require_playing_card_order()
+        run = draw_retained_spectral_pack_hand(run)
+        run.public.phase = "TAROT_PACK"
+        run.pack_return_phase = "BLIND_SELECT"
+        run.pack_choices = ["c_hanged_man" if source == "offer" else "c_lovers", "c_tower", "c_devil", "c_star"]
+        run.pack_choices_remaining = 1
+    if source != "offer":
+        run = generate_forced_held_consumables(run, "c_hanged_man")
+    joker = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True)
+    )
+    run.require_joker_order_state().acquire(joker, run.public.jokers)
+    run.public.jokers.append(joker)
+    target = run.public.hand[0]
+    target.enhancement = "Glass"
+    before = serialize_headless_run_state(run)
+    if source == "hand":
+        assert (target.rank, target.suit) == ("A", "Hearts")
+        projected = public_observation_state(run.public)
+        expose_held_tarot_to_tactical_policy(run, projected)
+        assert (0,) in projected.consumables[0].target_groups
+        result = use_held_targeted_tarot_exact(run, 0, (0,))
+    else:
+        engine = PackTransitionEngine()
+        if source == "offer":
+            action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0})
+        else:
+            action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 0})
+        assert legal_action_mask(engine.legal_actions(run)).values[action_index(action)]
+        for field, value in (("mult", 5), ("edition", "Foil"), ("debuffed", True), ("center", "j_jolly")):
+            blocked = run.copy()
+            setattr(blocked.public.jokers[0], field, value)
+            assert action not in engine.legal_actions(blocked)
+        result = engine.step(run, action)
+        assert result.pack_choices_remaining == int(source == "inventory")
+    assert serialize_headless_run_state(run) == before
+    restored = restore_headless_run_state(serialize_headless_run_state(result))
+    assert restored.public.glass_cards_destroyed == 1
+    assert restored.removed_original_cards == ((target.rank, target.suit),)
+    assert restored.consumable_usage_counts == {"c_hanged_man": 1}
+    assert restored.rng_snapshot() == run.rng_snapshot()
+    assert [(j.center, j.mult) for j in restored.public.jokers] == [("j_joker", 4)]
+    if source == "hand":
+        assert restored.public.hand[0].rank == "K"
+        assert apply_supported_ordinary_play(restored, (0,)).public.score == 75
+    else:
+        if source == "inventory":
+            restored = engine.step(restored, EnvAction.from_alias("SKIP_PACK"))
+        dealt = start_supported_nonboss_blind(restored)
+        assert len(dealt.require_playing_card_order()) == 51
+        assert dealt.public.glass_cards_destroyed == 1
+        assert not any(c.enhancement == "Glass" for c in dealt.require_playing_card_order())
+
+
 @pytest.mark.parametrize("count,glass_count", [(1, 0), (2, 0), (1, 1), (2, 1), (2, 2)])
 def test_arcana_hanged_man_removes_only_the_selected_physical_cards(count, glass_count):
     from games.balatro.env.actions import EnvAction

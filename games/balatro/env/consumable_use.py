@@ -752,7 +752,12 @@ def _require_hanged_man_targets(
     if shatters and not run.has_bounded_base_copy_order(run.require_playing_card_order()):
         raise HeadlessTransitionError("Hanged Man Glass removal requires exact base and copy order")
     if (
-        (shatters and run.public.jokers)
+        (shatters and any(
+            type(joker) is not FlatMultJoker or getattr(joker, "center", None) != "j_joker"
+            or joker.mult != 4 or getattr(joker, "edition", None) is not None
+            or getattr(joker, "debuffed", False) is not False
+            for joker in run.public.jokers
+        ))
         or (run.pillar_debuff_snapshot is not None and not allow_active_pillar)
         or any(isinstance(joker, (CanioJoker, GlassJoker)) for joker in run.public.jokers)
     ):
