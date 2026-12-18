@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`6a4fe9b7`.
+`50193628`.
 
 ## Objective
 
@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: 6a4fe9b7. GitHub Actions run 50117621748
-  logged 4,754 passed and 1,622 deselected.
+- Last verified implementation: db42cf28. GitHub Actions run 50233764925
+  logged 4,757 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -215,12 +215,13 @@ exact deck with no Jokers. The count survives restore and the next
 deal. The first job on 6a4fe9b7 was cancelled after pytest finished.
 The same code and tests passed on 4e404b2b. CI 50117621748 logged 4,754 passed and 1,622 deselected.
 
-Next, audit held and offered Hanged Man with Glass and the ordinary
-+4 Mult Joker (j_joker). Seed 0 in the first Small Blind gives an Ace
-of Hearts followed by a King. Removing the ordinary Ace and playing
-the King scores 75. Verify the equivalent Glass removal, history,
-restore and action availability in the existing
-[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+The Hanged Man can shatter Glass with the ordinary +4 Mult Joker.
+Held use, inventory use in Arcana and the pack offer preserve the
+Joker and record one removal. Playing the next King scores 75. CI 50233764925 logged 4,757 passed and 1,622 deselected.
+
+Next, verify CI for 50193628, which uses the existing Joker callback
+validator for the four supported editions. Check the Hanged Man entry
+in the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
 Keep unsupported Joker callbacks, automatic Charm entry and held Tower
 under The Plant unavailable.
 
@@ -447,7 +448,7 @@ targets, including Ace wrap, with one pick and one usage event. Paid
 picks that exceed the supported next-blind deck composition remain guarded.
 
 Hanged Man removes only selected physical cards. Glass is supported on
-exact decks without Jokers. Unowned callbacks and paid outcomes outside
+exact decks without Jokers or with the verified base Joker. Unowned callbacks and paid outcomes outside
 exact next-blind support stay guarded.
 
 Death's ordered two-card copy and suit conversion on up to three eligible

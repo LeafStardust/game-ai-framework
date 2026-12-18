@@ -226,7 +226,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Change an original rank during The Plant and The Pillar, retaining its physical identity and refreshing only the debuff that the active Boss owns. CI 49985585464 passed.
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
   - [x] With no Jokers, destroy one Glass, Glass plus an ordinary card, or two Glass cards. Verify held and offered use, surviving copies, exact removal history, restore, a single Tarot use and no scoring roll. Reject unsupported Joker callbacks without mutation. CI 50117621748 passed.
-  - [ ] With the ordinary +4 Mult Joker (j_joker), audit Hanged Man on Glass in hand and in Arcana. Check the action mask, exact removal count, restore, unchanged Joker and next Play. Keep Glass Joker and Canio unavailable pending their destruction callbacks.
+  - [x] With the ordinary +4 Mult Joker (j_joker), audit Hanged Man on Glass in hand and in Arcana. Check the action mask, exact removal count, restore, unchanged Joker and next Play. Keep Glass Joker and Canio unavailable pending their destruction callbacks. CI 50233764925 passed.
   - [ ] Repeat the Glass Ace removal with each supported j_joker edition in hand and Arcana. Check that the edition survives restore and the King scores 325 with Foil, 225 with Holographic, 112 with Polychrome or 75 with Negative. Reject unsupported editions, non-integer Mult, wrong centers and debuffed Jokers.
   - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.
   - [x] Remove eligible held non-Glass copies and keep unselected physical cards.
