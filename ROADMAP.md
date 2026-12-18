@@ -82,8 +82,8 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: db42cf28. GitHub Actions run 50233764925
-  logged 4,757 passed and 1,622 deselected.
+- Last verified implementation: 50193628. GitHub Actions run 50234405817
+  logged 4,769 passed and 1,622 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -219,9 +219,16 @@ The Hanged Man can shatter Glass with the ordinary +4 Mult Joker.
 Held use, inventory use in Arcana and the pack offer preserve the
 Joker and record one removal. Playing the next King scores 75. CI 50233764925 logged 4,757 passed and 1,622 deselected.
 
-Next, verify CI for 50193628, which uses the existing Joker callback
-validator for the four supported editions. Check the Hanged Man entry
-in the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Foil, Holographic, Polychrome and Negative base Jokers survive Glass
+removal and restore. With those editions the next King scores 325, 225,
+112 and 75 respectively. Unknown editions and malformed Joker states
+stay blocked. CI 50234405817 logged 4,769 passed and 1,622 deselected.
+
+Next, verify the debuffed Glass original and copy cases for Hanged Man
+under The Plant, The Pillar and The Club in one parameterized regression.
+Use seed 0, the Queen of Clubs and the ordinary +4 Mult Joker. Record
+the copy in The Pillar's created-card snapshot. See the existing
+[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
 Keep unsupported Joker callbacks, automatic Charm entry and held Tower
 under The Plant unavailable.
 
