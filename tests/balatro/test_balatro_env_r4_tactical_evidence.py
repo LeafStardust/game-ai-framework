@@ -1895,6 +1895,41 @@ def test_env_r4_held_economy_tarot_tactical_use_records_no_playing_card_targets(
     assert evidence.after.money == 30 + gain and not evidence.after.consumables
 
 
+@pytest.mark.parametrize("center,seed,baseline,score", [
+    ("c_sun", 0, 52, 320), ("c_world", 0, 52, 336),
+    ("c_star", 1, 28, 292), ("c_moon", 2, 56, 324),
+])
+def test_env_r4_production_planner_uses_suit_tarot_for_last_hand_flush(center, seed, baseline, score):
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = pristine_red_white_reset(seed)
+    run.public.phase = "DRAW_TO_HAND"
+    run = deal_supported_round_start(run)
+    run.public.blind.requirement = 200
+    run.public.hands_remaining = 1
+    run.public.discards_remaining = 0
+    run.public.shop_inflation_observed = True
+    run.public.shop_discount_percent_observed = True
+    held = generate_forced_held_consumables(run, center)
+    control, decision = apply_planned_tactical_step_with_evidence(run, make_ppo_tactical_decision_engine())
+    assert decision.action.name == PLAY_CARDS
+    assert control.public.phase == "GAME_OVER" and control.public.score == baseline
+
+    engine = make_ppo_tactical_decision_engine()
+    converted, decision = apply_planned_tactical_step_with_evidence(held, engine)
+    assert decision.action.name == USE_CONSUMABLE
+    assert converted.consumable_usage_counts == {center: 1}
+    assert converted.public.hands_remaining == 1 and not converted.public.consumables
+    restored = restore_headless_run_state(serialize_headless_run_state(converted))
+    cleared, play = apply_planned_tactical_step_with_evidence(restored, engine)
+    assert play.action.name == PLAY_CARDS
+    assert cleared.public.round_hand_play_counts["FLUSH"] == 1
+    assert cleared.public.phase == "ROUND_EVAL" and cleared.public.score == score
+
+
 def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
