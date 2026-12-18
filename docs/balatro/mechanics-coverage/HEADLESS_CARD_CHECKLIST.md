@@ -281,7 +281,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Convert an original in a Charm pack with a known variant, remove it with held Hanged Man, restore the pack state and deal the surviving original identities. CI 49985585464 passed.
   - [ ] Remaining deck, history, callback, or Boss variants where applicable.
 - **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
-  - [ ] Repeat the seed 0 last-hand Sun decision with a simulated slow clock. With no wall-clock budget, preserve the same Tarot choice and Flush for 320. With an explicit deadline, keep the live search limits.
+  - [x] Repeat the seed 0 last-hand Sun decision with a simulated slow clock. With no wall-clock budget, preserve the same Tarot choice and Flush for 320. With an explicit deadline, keep the live search limits. CI 50244754454 passed.
   - [x] Under The Goad, seed 1, use held The Sun on hand indices 0, 1, 5 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 10 instead of 5 and an unselected card stays debuffed. CI 50240011538 passed.
   - [x] With seed 0, one hand, no discards and 200 required, compare the production planner without a Tarot (52 points) to holding The Sun. Verify the planner uses it, restore before Play and check the Flush clears for 320. CI 50240132821 passed.
   - [x] Convert one or two eligible cards to Hearts through public Arcana choices.
