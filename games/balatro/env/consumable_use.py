@@ -749,16 +749,17 @@ def _require_hanged_man_targets(
     run: HeadlessRunState, cards: list[BalatroCard], *, allow_active_pillar: bool = False,
 ) -> None:
     shatters = any(card.enhancement == "Glass" for card in cards)
-    if shatters and not run.has_bounded_base_copy_order(run.require_playing_card_order()):
-        raise HeadlessTransitionError("Hanged Man Glass removal requires exact base and copy order")
+    if shatters:
+        from games.balatro.env.joker_tactical_capabilities import generated_joker_tactical_callbacks_are_exact
+
+        if not run.has_bounded_base_copy_order(run.require_playing_card_order()):
+            raise HeadlessTransitionError("Hanged Man Glass removal requires exact base and copy order")
+        # Only the base Joker has verified scoring and restore after this destruction.
+        jokers = run.public.jokers
+        if any(type(joker) is not FlatMultJoker for joker in jokers) or not generated_joker_tactical_callbacks_are_exact(jokers):
+            raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")
     if (
-        (shatters and any(
-            type(joker) is not FlatMultJoker or getattr(joker, "center", None) != "j_joker"
-            or joker.mult != 4 or getattr(joker, "edition", None) is not None
-            or getattr(joker, "debuffed", False) is not False
-            for joker in run.public.jokers
-        ))
-        or (run.pillar_debuff_snapshot is not None and not allow_active_pillar)
+        (run.pillar_debuff_snapshot is not None and not allow_active_pillar)
         or any(isinstance(joker, (CanioJoker, GlassJoker)) for joker in run.public.jokers)
     ):
         raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")

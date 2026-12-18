@@ -227,6 +227,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 - **The Hanged Man**. One and two targets, ordinary removal versus Glass shatter, callbacks, and held use.
   - [x] With no Jokers, destroy one Glass, Glass plus an ordinary card, or two Glass cards. Verify held and offered use, surviving copies, exact removal history, restore, a single Tarot use and no scoring roll. Reject unsupported Joker callbacks without mutation. CI 50117621748 passed.
   - [ ] With the ordinary +4 Mult Joker (j_joker), audit Hanged Man on Glass in hand and in Arcana. Check the action mask, exact removal count, restore, unchanged Joker and next Play. Keep Glass Joker and Canio unavailable pending their destruction callbacks.
+  - [ ] Repeat the Glass Ace removal with each supported j_joker edition in hand and Arcana. Check that the edition survives restore and the King scores 325 with Foil, 225 with Holographic, 112 with Polychrome or 75 with Negative. Reject unsupported editions, non-integer Mult, wrong centers and debuffed Jokers.
   - [x] Remove one or two eligible non-Glass cards while preserving an identical physical copy.
   - [x] Remove eligible held non-Glass copies and keep unselected physical cards.
   - [x] Audit a selected non-Glass original with an identical added copy in an ordinary blind. Record the original's identity, keep the copy, and verify Play, Discard, and the next exact deal. CI 49112338752 passed.

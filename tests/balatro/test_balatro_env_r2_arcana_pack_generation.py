@@ -1741,7 +1741,11 @@ def test_arcana_death_copies_right_card_onto_left_without_replacing_either_ident
 
 
 @pytest.mark.parametrize("source", ["hand", "inventory", "offer"])
-def test_hanged_man_shatters_glass_with_ordinary_base_joker(source):
+@pytest.mark.parametrize("edition,price,score", [
+    (None, 2, 75), ("Foil", 4, 325), ("Holographic", 5, 225),
+    ("Polychrome", 7, 112), ("Negative", 7, 75),
+])
+def test_hanged_man_shatters_glass_with_base_joker(source, edition, price, score):
     from games.balatro.env.action_encoding import action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.blind_start import start_supported_nonboss_blind
@@ -1769,7 +1773,7 @@ def test_hanged_man_shatters_glass_with_ordinary_base_joker(source):
     if source != "offer":
         run = generate_forced_held_consumables(run, "c_hanged_man")
     joker = materialize_generated_shop_joker_for_acquisition(
-        GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True)
+        GeneratedShopJokerItem("j_joker", 1, 2, edition, price, True)
     )
     run.require_joker_order_state().acquire(joker, run.public.jokers)
     run.public.jokers.append(joker)
@@ -1789,10 +1793,13 @@ def test_hanged_man_shatters_glass_with_ordinary_base_joker(source):
         else:
             action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 0})
         assert legal_action_mask(engine.legal_actions(run)).values[action_index(action)]
-        for field, value in (("mult", 5), ("edition", "Foil"), ("debuffed", True), ("center", "j_jolly")):
-            blocked = run.copy()
-            setattr(blocked.public.jokers[0], field, value)
-            assert action not in engine.legal_actions(blocked)
+        if edition is None:
+            for field, value in (
+                ("mult", 5), ("mult", 4.0), ("edition", "Unknown"), ("debuffed", True), ("center", "j_jolly"),
+            ):
+                blocked = run.copy()
+                setattr(blocked.public.jokers[0], field, value)
+                assert action not in engine.legal_actions(blocked)
         result = engine.step(run, action)
         assert result.pack_choices_remaining == int(source == "inventory")
     assert serialize_headless_run_state(run) == before
@@ -1801,10 +1808,10 @@ def test_hanged_man_shatters_glass_with_ordinary_base_joker(source):
     assert restored.removed_original_cards == ((target.rank, target.suit),)
     assert restored.consumable_usage_counts == {"c_hanged_man": 1}
     assert restored.rng_snapshot() == run.rng_snapshot()
-    assert [(j.center, j.mult) for j in restored.public.jokers] == [("j_joker", 4)]
+    assert [(j.center, j.mult, j.edition) for j in restored.public.jokers] == [("j_joker", 4, edition)]
     if source == "hand":
         assert restored.public.hand[0].rank == "K"
-        assert apply_supported_ordinary_play(restored, (0,)).public.score == 75
+        assert apply_supported_ordinary_play(restored, (0,)).public.score == score
     else:
         if source == "inventory":
             restored = engine.step(restored, EnvAction.from_alias("SKIP_PACK"))
