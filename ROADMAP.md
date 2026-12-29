@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52558089885](https://github.com/LeafStardust/game-ai-framework/actions/runs/52558089885)
-verified implementation `27273cc8` with 5,089 passed and 1,618 deselected.
+GitHub Actions [run 52561684870](https://github.com/LeafStardust/game-ai-framework/actions/runs/52561684870)
+verified implementation `46187401` with 5,110 passed and 1,618 deselected.
 
 ## Objective
 
@@ -439,29 +439,32 @@ Cloud 9, Golden Joker and To the Moon. CI 52551456958 verified 25865cc3 (5,019 p
 DNA, Midas Mask, Faceless Joker, 8 Ball, Diet Cola and Hallucination
 trigger only on their own events. CI 52552738542 verified a19b1981 (5,026 passed and 1,618 deselected).
 
-The Hanged Man can remove Glass with 48 of the 58 Joker centers admitted
-by ordinary Play. The count covers individual Joker types. CI
-52554599428 verified the first 45 (5,082 passed and 1,618 deselected).
+The Hanged Man can remove Glass with 56 of the 58 Joker centers admitted
+by ordinary Play. This count covers individual types. It does not certify
+all combinations or all 150 Jokers.
 
-Green Joker, Flash Card and Runner now retain their exact Mult or Chips
-through removal and restore. Their counters are mandatory for these
-centers only. Earlier item-only Joker records retain their format.
-Green Joker with 3 Mult reaches 4 on Play or 2 on Discard. A paid
-reroll takes Flash Card from 6 to 8 Mult. A Straight takes Runner
-from 30 to 45 Chips before scoring.
-CI 52558089885 verified 27273cc8 (5,089 passed and 1,618 deselected).
+- CI 52554599428 verified the first 45 (5,082 passed and 1,618 deselected).
+- CI 52558089885 verified Green Joker, Flash Card and Runner (5,089 passed
+  and 1,618 deselected). Earlier item-only records retain their format.
+- Egg retains its sale value and Rocket its Boss upgrades. Gros Michel
+  rolls only at round end. Campfire, Madness and Vampire retain X Mult.
+  Castle and Mail-In Rebate use the saved round targets. Snapshots reject
+  missing targets, invalid growth and inconsistent Joker state.
+  CI 52561684870 verified 46187401 (5,110 passed and 1,618 deselected).
 
-Eight more Jokers require checks of their runtime state. Sixth Sense
-(seed 4, Trance) and Seance (seed 1004, Medium) remain blocked because
-their generated Spectral rewards cannot be restored. Canio and Glass
-Joker remain outside the Play roster.
+Local JSON round trips with Green Joker, Castle and Mail-In Rebate also
+preserved three-discard saves. Only the fresh four-discard controls could
+discard again. These were constructed tests without trained weights.
+
+Sixth Sense (seed 4, Trance) and Seance (seed 1004, Medium) stay blocked
+until Section 5 supports restoring their generated Spectral rewards.
 
 Next, continue Section 4 in the [Hanged Man checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Check the CI log for 46187401 before counting the eight candidates.
-It covers Egg and Rocket cash-out values, both Gros Michel outcomes,
-Campfire, Madness and Vampire growth, and the round targets for Mail-In
-Rebate and Castle. The local checks passed (395 passed and 449 deselected).
-Training stays paused.
+Glass Joker and Canio are outside the 58. Start with Glass Joker. Verify
+its acquisition and scoring prerequisites, then count highlighted Glass
+once on Tarot use before the delayed shatter. Check Canio's separate
+face-removal callback next. Keep unsupported selections unavailable and
+training paused.
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
