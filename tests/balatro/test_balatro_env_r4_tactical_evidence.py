@@ -870,7 +870,13 @@ def test_env_r4_house_lovers_planner_never_projects_masked_plays_or_draws(monkey
     run.public.hand[7].enhancement = "Stone"
     stone_view = public_observation_state(run.public)
     assert stone_view.hand[7].rank == "?"
-    assert engine.decide(stone_view).best_play_immediate_score == 55
+    expose_held_tarot_to_tactical_policy(run, stone_view)
+    offer = stone_view.consumables[0]
+    assert offer.get_unscored_target_cards(stone_view) == [[stone_view.hand[7]]]
+    monkeypatch.setattr(type(offer.effect), "use", lambda *_: pytest.fail("planner previewed a Stone base"))
+    stone_decision = engine.decide(stone_view)
+    assert stone_decision.best_play_immediate_score == 55
+    assert all(plan.action.name != USE_CONSUMABLE for plan in stone_decision.plans)
 
 
 @pytest.mark.parametrize("path_aware", [False, True], ids=["training", "path-aware"])
@@ -1099,6 +1105,91 @@ def test_env_r4_house_enhancement_offers_validate_without_simulating_use(monkeyp
     assert result.consumable_usage_counts == {center: 1}
     assert result.rng_snapshot() == run.rng_snapshot()
     assert run.serialize() == before
+
+
+def test_env_r4_house_lovers_can_commit_to_stone_without_previewing_its_base():
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.state import EnvStateFrame
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    original = apply_supported_tactical_discard(_held_tarot_facing_boss_run("The House", "c_lovers"), (6,))
+    for index in (0, 7):
+        original.public.hand[index].enhancement = "Stone"
+    swapped = original.copy()
+    hand = swapped.public.hand
+    hand[0], hand[7] = hand[7], hand[0]
+    assert EnvStateFrame(state=original.public).encoded_observation() == EnvStateFrame(
+        state=swapped.public
+    ).encoded_observation()
+
+    def decide(state):
+        offer = state.consumables[0]
+        assert offer.get_target_cards(state) == []
+        options = offer.get_unscored_target_cards(state)
+        assert len(options) == 2
+        for group, position in zip(options, (0, 7), strict=True):
+            assert len(group) == 1 and group[0] is state.hand[position]
+            assert group[0].rank == "?" and group[0].is_stone
+            context = ConsumableContext(state, cards=group)
+            assert not offer.can_use(context)
+            with pytest.raises(HeadlessTransitionError, match="visible Tarot targets"):
+                offer.use(context)
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=offer, cards=options[0]))
+
+    for run, rank in ((original, "A"), (swapped, "2")):
+        source = HeadlessRunState.restore(run.serialize())
+        result, evidence = apply_planned_tactical_step_with_evidence(source, SimpleNamespace(decide=decide))
+        assert evidence.selected_hand_indices == (0,)
+        assert evidence.before.hand[0].rank == evidence.before.hand[7].rank == "?"
+        assert evidence.after.hand[0].rank == rank and evidence.after.hand[0].enhancement == "Wild"
+        assert evidence.after.hand[7].rank == "?" and evidence.after.hand[7].is_stone
+        assert result.consumable_usage_counts == {"c_lovers": 1}
+        assert result.rng_snapshot() == run.rng_snapshot()
+        assert len(result.require_unplayed_cards()) == 49
+        assert HeadlessRunState.restore(result.serialize()).public.hand[0].rank == rank
+
+
+@pytest.mark.parametrize("center", ["c_lovers", "c_empress"])
+def test_env_r4_house_stone_commitments_stay_separate_from_visible_previews(center):
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = apply_supported_tactical_discard(_held_tarot_facing_boss_run("The House", center), (6,))
+    run.public.hand[0].enhancement = "Stone"
+    view = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, view)
+    offer = view.consumables[0]
+    hand = view.hand
+    assert offer.get_target_cards(view) == [[hand[7]]]
+    expected = [[hand[0]]]
+    if center == "c_empress":
+        expected.append([hand[0], hand[7]])
+    assert offer.get_unscored_target_cards(view) == expected
+    hand[0].facing_observed = False
+    assert not offer.get_unscored_target_cards(view)
+    hand[0].facing_observed = True
+    hand[0], hand[1] = hand[1], hand[0]
+    assert not offer.get_unscored_target_cards(view)
+    assert offer.get_target_cards(view) == [[hand[7]]]
+
+
+def test_env_r4_plant_lovers_cannot_commit_to_stone_with_unknown_face_check():
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.public_observation import public_observation_state
+
+    run = _held_tarot_debuff_boss_run("The Plant", "c_lovers")
+    target = next(i for i, card in enumerate(run.public.hand) if not card.debuffed)
+    run.public.hand[target].enhancement = "Stone"
+    view = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, view)
+    offer = view.consumables[0]
+    assert offer.target_groups == tuple((i,) for i in range(len(view.hand)) if i != target)
+    assert not offer.get_unscored_target_cards(view)
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="Stone's face-check RNG"):
+        use_held_targeted_tarot_exact(run, 0, (target,))
+    assert run.rng_snapshot() == before
 
 
 def test_env_r4_house_synthetic_wild_distinguishes_collection_from_hidden_positions():

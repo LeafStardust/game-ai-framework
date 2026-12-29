@@ -1006,19 +1006,24 @@ def use_held_targeted_tarot_exact(
     return _restore_consumed_center(next_run, consumed)
 
 
+def _face_up_tarot_target(card: BalatroCard) -> bool:
+    return card.facing_observed and not card.face_down
+
+
 def _visible_tarot_target(card: BalatroCard) -> bool:
-    return card.facing_observed and not card.face_down and not card.is_stone
+    return _face_up_tarot_target(card) and not card.is_stone
 
 
 @dataclass
 class _ObservedHeldTarot(Consumable):
-    """A planner-facing Tarot with an exact set of visible target positions."""
+    """Separate safe previews from actions that need a fresh observation after use."""
 
     effect: TarotCard
     target_groups: tuple[tuple[int, ...], ...]
     price: int = 3
     discovered: bool | None = None
     fool_copy: GeneratedShopConsumableItem | PlanetCard | None = None
+    unscored_groups: tuple[tuple[int, ...], ...] = ()
 
     @property
     def name(self) -> str:
@@ -1065,6 +1070,18 @@ class _ObservedHeldTarot(Consumable):
             for group in self.target_groups
             if all(index < len(state.hand) and _visible_tarot_target(state.hand[index]) for index in group)
         ]
+
+
+    def get_unscored_target_cards(self, state) -> list[list[BalatroCard]]:
+        """Return choices for a committed action only. Stone hides its underlying face."""
+        choices = []
+        for group in self.unscored_groups:
+            if any(index >= len(state.hand) for index in group):
+                continue
+            cards = [state.hand[index] for index in group]
+            if all(_face_up_tarot_target(card) for card in cards) and any(card.is_stone for card in cards):
+                choices.append(cards)
+        return choices
 
 
 def _require_tactical_no_target_tarot(run: HeadlessRunState, index: int) -> None:
@@ -1115,13 +1132,14 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         if item.center_key not in _HELD_TARGETED_TAROTS:
             continue
         effect = ARCANA_TARGETED_TAROTS[item.center_key]()
+        enhancement = item.center_key in _ENHANCEMENT_TAROTS
+        selectable = _face_up_tarot_target if enhancement else _visible_tarot_target
         candidates = [
             tuple(positions[id(card)] for card in group) for group in effect.get_target_cards(observation)
-            if all(_visible_tarot_target(card) for card in group)
+            if all(selectable(card) for card in group)
         ]
         if not candidates:
             continue
-        enhancement = item.center_key in _ENHANCEMENT_TAROTS
         if enhancement:
             # These effects replace an ability in place. Neither the resulting
             # card nor a trial execution is needed to establish availability.
@@ -1133,6 +1151,7 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
             except HeadlessTransitionError:
                 continue
         groups: list[tuple[int, ...]] = []
+        unscored: list[tuple[int, ...]] = []
         rejected_targets: set[int] = set()
         for indices in candidates:
             if any(target in rejected_targets for target in indices):
@@ -1147,9 +1166,14 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
                 if len(indices) == 1:
                     rejected_targets.add(indices[0])
                 continue
-            groups.append(indices)
-        if groups:
-            observation.consumables[index] = _ObservedHeldTarot(effect, tuple(groups), item.price, item.discovered)
+            if any(observation.hand[i].is_stone for i in indices):
+                unscored.append(indices)
+            else:
+                groups.append(indices)
+        if groups or unscored:
+            observation.consumables[index] = _ObservedHeldTarot(
+                effect, tuple(groups), item.price, item.discovered, unscored_groups=tuple(unscored),
+            )
 
 
 def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
