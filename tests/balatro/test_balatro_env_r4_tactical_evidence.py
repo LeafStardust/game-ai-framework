@@ -1843,6 +1843,39 @@ def test_env_r4_house_hanged_man_shatters_concealed_glass_without_a_roll(indices
     assert run.serialize() == before
 
 
+@pytest.mark.parametrize("key,slots,discards", [("j_drunkard", 8, 5), ("j_juggler", 9, 4)])
+def test_env_r4_hanged_man_preserves_generated_resource_joker_through_refill(key, slots, discards):
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    start = pristine_red_white_reset(0)
+    start.public.shop_inflation_observed = True
+    assert (start.public.hand_size, start.public.round_reset_discards) == (8, 4)
+    owned = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=start, center_key=key, rarity=1, base_cost=4, edition=None, resamples=0,
+    ))
+    run = generate_forced_held_consumables(start_supported_nonboss_blind(owned), "c_hanged_man")
+    assert (len(run.public.hand), run.public.discards_remaining) == (slots, discards)
+    run.public.hand[0].enhancement = "Glass"
+    after = HeadlessRunState.restore(use_held_targeted_tarot_exact(run, 0, (0,)).serialize())
+    assert after.removed_original_cards == (("A", "Hearts"),)
+    assert len(after.public.hand) == slots - 1
+    assert after.rng_snapshot() == run.rng_snapshot()
+    replay = HeadlessRunState.restore(apply_supported_tactical_discard(after, (0,)).serialize())
+    assert replay.public.jokers[0].center == key
+    assert replay.public.round_reset_discards == discards
+    assert replay.public.discards_remaining == discards - 1
+    assert len(replay.public.hand) == replay.public.hand_size == slots
+    assert len(replay.draw_pile) == 51 - slots - 1
+    assert replay.public.glass_cards_destroyed == 1
+    assert apply_supported_ordinary_play(replay, (0,)).public.score == 15
+
+
 def test_env_r4_house_glass_location_does_not_change_hanged_man_choices_with_four_scorers():
     from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
     from games.balatro.env.play_transition import apply_supported_ordinary_play

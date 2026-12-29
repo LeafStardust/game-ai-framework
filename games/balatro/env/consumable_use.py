@@ -763,17 +763,17 @@ def _require_hanged_man_targets(
 ) -> None:
     shatters = possible_hidden_glass or any(card.enhancement == "Glass" for card in cards)
     if shatters:
-        from games.balatro.env.shop_items import owned_scorer_metadata
+        from games.balatro.env.shop_items import owned_joker_metadata
 
         if not run.has_bounded_base_copy_order(run.require_playing_card_order()):
             raise HeadlessTransitionError("Hanged Man Glass removal requires exact base and copy order")
-        # These scorers have neither a removal nor a Tarot-use callback.
+        # These Jokers have neither a removal nor a Tarot-use callback.
         # Require exact reconstruction even when Glass is only possible.
         for joker in run.public.jokers:
             if getattr(joker, "debuffed", False) is not False:
                 raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")
             try:
-                owned_scorer_metadata(joker)
+                owned_joker_metadata(joker)
             except HeadlessTransitionError as exc:
                 raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned") from exc
 

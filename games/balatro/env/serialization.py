@@ -18,10 +18,10 @@ from games.balatro.env.pack import generated_pack_shape_is_exact, validate_arcan
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_items import (
-    REBUILDABLE_SCORER_CENTERS,
+    REBUILDABLE_JOKER_CENTERS,
     GeneratedShopJokerItem,
     materialize_generated_shop_joker_for_acquisition,
-    owned_scorer_metadata,
+    owned_joker_metadata,
 )
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -329,7 +329,7 @@ def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
 
 
 def _owned_joker_payload(joker: Any) -> dict[str, Any]:
-    metadata = owned_scorer_metadata(joker)
+    metadata = owned_joker_metadata(joker)
     return {"item": _shop_item_payload(metadata, "JOKER"), "debuffed": getattr(joker, "debuffed", False)}
 
 
@@ -338,7 +338,7 @@ def _restore_owned_joker(payload: Any) -> Joker:
         raise HeadlessTransitionError("invalid owned Joker snapshot")
     metadata = _restore_shop_item(payload["item"], "JOKER")
     if (
-        metadata.center_key not in REBUILDABLE_SCORER_CENTERS
+        metadata.center_key not in REBUILDABLE_JOKER_CENTERS
         or metadata.discovered is not True or metadata.coupon_original_price is not None
     ):
         raise HeadlessTransitionError("unsupported owned Joker snapshot")

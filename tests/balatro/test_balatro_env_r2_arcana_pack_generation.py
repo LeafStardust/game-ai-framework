@@ -1882,6 +1882,36 @@ def test_hanged_man_preserves_held_effects_and_hand_rules(
     assert played.public.discards_remaining == 4
 
 
+@pytest.mark.parametrize("source", ["hand", "offer"])
+@pytest.mark.parametrize("removed", ["9", "A"])
+@pytest.mark.parametrize("key,rarity,cost", [
+    ("j_cloud_9", 2, 7), ("j_golden", 1, 6), ("j_to_the_moon", 2, 5),
+])
+def test_hanged_man_preserves_cashout_and_cloud_nine_survivors(source, removed, key, rarity, cost):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+    from games.balatro.env.transition import HeadlessRunState
+
+    nine = 1 if source == "hand" else 5
+    ready = _shatter_glass_with_scorer(
+        1, source, key, rarity, cost, None, cost, target_index=nine if removed == "9" else 0,
+    )
+    assert ready.removed_original_cards == ((removed, "Spades"),)
+    ready.public.money = 10
+    ready.public.hand_levels["HIGH_CARD"] = 1000
+    cleared = apply_supported_ordinary_play(ready, (0,))
+    assert cleared.public.phase == "ROUND_EVAL"
+    assert (cleared.public.hands_remaining, cleared.public.discards_remaining) == (3, 4)
+    shop = HeadlessRunState.restore(cash_out_baseline_ordinary_blind(cleared).serialize())
+    nines = 3 if removed == "9" else 4
+    assert sum(card.has_rank("9") for card in shop.public.owned_deck) == nines
+    bonus = {"j_cloud_9": nines, "j_golden": 4, "j_to_the_moon": 2}[key]
+    assert shop.public.money == 10 + 3 + 3 + 2 + bonus
+    assert shop.public.phase == "SHOP"
+    assert shop.public.glass_cards_destroyed == 1
+    assert len(shop.require_playing_card_order()) == 51
+
+
 def _shatter_glass_with_scorer(seed, source, key, rarity, cost, edition, price, *, target_index=0):
     from games.balatro.env.action_encoding import action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
