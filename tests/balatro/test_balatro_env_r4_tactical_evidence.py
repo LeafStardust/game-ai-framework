@@ -724,6 +724,40 @@ def test_env_r4_house_unplayed_flags_survive_cashout_until_the_next_blind():
     assert len(select.wheel_flipped) == 7
 
 
+def test_env_r4_house_unplayed_history_is_independent_of_facing_and_private():
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.state import EnvStateFrame
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    marked = _held_tarot_facing_boss_run("The House", "c_lovers")
+    # Synthetic history only. A card can be back-facing without still
+    # counting as unplayed. No hidden Tarot is enabled or executed here.
+    payload = marked.serialize()
+    payload["private_zones"]["wheel_flipped"].remove(payload["public"]["hand"][0])
+    unmarked = HeadlessRunState.restore(payload)
+    assert marked.public.hand[0].face_down and unmarked.public.hand[0].face_down
+
+    for step, counts in (
+        (None, (50, 49)),
+        (apply_supported_tactical_discard, (49, 48)),
+        (apply_supported_ordinary_play, (48, 48)),
+    ):
+        branches = (marked, unmarked)
+        if step:
+            branches = tuple(HeadlessRunState.restore(step(r, (0,)).serialize()) for r in branches)
+        assert tuple(len(r.require_unplayed_cards()) for r in branches) == counts
+        assert branches[0].rng_snapshot() == branches[1].rng_snapshot()
+        frames = [EnvStateFrame(state=r.public) for r in branches]
+        assert frames[0].encoded_observation() == frames[1].encoded_observation()
+        offers = []
+        for r, frame in zip(branches, frames, strict=True):
+            view = frame.observation()
+            expose_held_tarot_to_tactical_policy(r, view)
+            offers.append(view.consumables[0].target_groups)
+        assert offers[0] == offers[1]
+
+
 def test_env_r4_house_legacy_snapshot_keeps_unplayed_membership_unknown():
     from games.balatro.env.boss_disable import disable_supported_boss
     from games.balatro.env.play_transition import apply_supported_ordinary_play
