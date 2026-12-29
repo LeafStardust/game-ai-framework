@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52550731067](https://github.com/LeafStardust/game-ai-framework/actions/runs/52550731067)
-verified implementation `704b7208` with 5,005 passed and 1,618 deselected.
+GitHub Actions [run 52554599428](https://github.com/LeafStardust/game-ai-framework/actions/runs/52554599428)
+verified implementation `4bc9585d` with 5,082 passed and 1,618 deselected.
 
 ## Objective
 
@@ -104,12 +104,27 @@ Vanilla sets both counters before the initial shuffle on fresh runs
 (game.lua 2380-2383). Loading a save keeps both counters independent.
 CI 52550731067 verified 704b7208 (5,005 passed and 1,618 deselected).
 
-The following scores are historical three-discard measurements.
+The original training directories under `$env:TEMP` were empty when
+checked. The linked revisions retain the code that produced their
+respective observation formats. No weights were recovered or migrated.
+If an original checkpoint is found, preserve its bytes and check its
+contract and observation schema against the corresponding revision.
 
-- Saved v8 control stopped at 23 batches and 50,191 collected transitions.
-  The former path `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`
-  was missing during the reset audit. Its directory was empty.
-  The weights were unavailable. Compatibility tests used constructed checkpoints.
+- [459830ec](https://github.com/LeafStardust/game-ai-framework/tree/459830ecd683747e1742afb070b62853315e5291) used observation v8 for the pilot. Its former path was
+  `balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
+- [102c05d5](https://github.com/LeafStardust/game-ai-framework/tree/102c05d5a5cf81502ab54355d92236016c42f2e5) used observation v3 and training contract v4 for the original
+  `balatro-ppo-first-batch-v12-102c05d5` directory.
+- Test sessions created under those two revisions restored under the
+  same revision. The current loader rejected both older contract digests,
+  as expected for different observation formats.
+- A local cross-revision check created a test session and a game snapshot
+  using 161c6a12 (observation v17). Both restored and serialized identically.
+  New collection on the historical session was rejected. This check did
+  not use either original model.
+
+Historical three-discard results follow.
+
+- The saved v8 control stopped at 23 batches and 50,191 collected transitions.
 
 - On the 16-seed Psychic holdout, saved v8 averaged 1.0 actual Antes
   cleared and the symbolic promotion baseline averaged 0.625 with shared
@@ -418,10 +433,26 @@ seven conditional or held effects listed in the [Tarot checklist](docs/balatro/m
 These bring verified Glass removal and snapshot coverage to 34 Joker
 centers. This count is specific to The Hanged Man.
 
-Next, check the resource, payout and event Joker results in CI. Keep
-Sixth Sense and Seance unavailable for Glass destruction while saving
-their generated Spectral rewards is unsupported. Section 4 remains
-active and training stays paused.
+Resource and cash-out Jokers now preserve the four-discard baseline,
+Juggler's extra hand slot, Drunkard's fifth discard and payouts for
+Cloud 9, Golden Joker and To the Moon. CI 52551456958 verified 25865cc3 (5,019 passed and 1,618 deselected).
+DNA, Midas Mask, Faceless Joker, 8 Ball, Diet Cola and Hallucination
+trigger only on their own events. CI 52552738542 verified a19b1981 (5,026 passed and 1,618 deselected).
+
+The Hanged Man can remove Glass with 45 of the 58 Joker centers admitted
+by ordinary Play. This is a count of individual Joker types. It does not
+certify arbitrary combinations or the complete Joker collection.
+Eleven require saved runtime fields. Sixth Sense (seed 4, Trance) and
+Seance (seed 1004, Medium) remain blocked because their generated
+Spectral rewards cannot be restored. Canio and Glass Joker remain
+outside this Play roster.
+CI 52554599428 verified 4bc9585d (5,082 passed and 1,618 deselected).
+
+Next, continue Section 4 in the existing Hanged Man entry of the
+[Tarot checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Start with Green Joker, Flash Card and Runner. Save their exact nonzero
+growth, verify the subsequent trigger and preserve older snapshots.
+Keep any unverified states unavailable. Training remains paused.
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
