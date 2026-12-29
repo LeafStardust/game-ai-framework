@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52539566481](https://github.com/LeafStardust/game-ai-framework/actions/runs/52539566481)
-verified implementation `b7c2718a` with 4,935 passed and 1,618 deselected.
+GitHub Actions [run 52550731067](https://github.com/LeafStardust/game-ai-framework/actions/runs/52550731067)
+verified implementation `704b7208` with 5,005 passed and 1,618 deselected.
 
 ## Objective
 
@@ -82,31 +82,35 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-**Red Deck reset discrepancy.** The pinned source starts with three
-discards and grants Red Deck one extra at White Stake
+**Red Deck / White Stake.** Fresh games receive four discards. The
+pinned source starts with three and grants Red Deck one extra
 (functions/misc_functions.lua 1868-1872, game.lua 628, 2056, 2061 and
-2152, back.lua 209-210). Both retained R5 JSONL captures record four.
-The headless fresh reset gives three, and the dedicated pristine first
-blind guard rejects four. This changes legal actions and Banner scores.
-Earlier results belong to the old environment. Keep their saved state,
-profile identifiers and evidence intact.
+2152, back.lua 209-210). Both retained R5 captures show four. The
+[reset checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression)
+also covers the first observation and saved allowances.
+CI 52549486962 verified 67da31c5 (4,941 passed and 1,618 deselected).
 
-In a local comparison on seeds 0 through 15, the same three single-card
-discards left identical hands and RNG state. After snapshot restore,
-the fourth discard failed on all 16 current resets and succeeded on all
-16 with an explicit four-discard allowance. At seed 0, The Hanged Man
-removed a Glass Ace of Hearts and the surviving King scored 105 with
-three discards or 135 with four under Banner.
+Historical three-discard results stay separate. PPO training contracts
+v9 and v10 bind the initial allowance. The v7 and v8 contract digests
+from 161c6a12 still resolve for reading and exact fixture replay.
+Historical training sessions cannot collect under the new rules.
+Observation versions and training contract versions are independent.
+Snapshots retain their own counters. The local paired check on seeds 0
+through 15 matched hands and RNG through three discards. Only fresh
+four-discard games could discard again after restore.
 
-Check `episode_backend.pristine_red_white_reset`, the pristine guard in
-`blind_start.py` and the template in `performance.py`. Keep saved round
-allowances authoritative on restore. Review the PPO training contract
-before resuming any checkpoint. Its digest identifies the observation
-and action versions but does not explicitly record the initial allowance.
+The first BLIND_SELECT observation also shows four remaining discards.
+Vanilla sets both counters before the initial shuffle on fresh runs
+(game.lua 2380-2383). Loading a save keeps both counters independent.
+CI 52550731067 verified 704b7208 (5,005 passed and 1,618 deselected).
 
-- Saved v8 control: the local checkpoint at
-  `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
-  Training paused at 23 batches and 50,191 collected transitions.
+The following scores are historical three-discard measurements.
+
+- Saved v8 control stopped at 23 batches and 50,191 collected transitions.
+  The former path `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`
+  was missing during the reset audit. Its directory was empty.
+  The weights were unavailable. Compatibility tests used constructed checkpoints.
+
 - On the 16-seed Psychic holdout, saved v8 averaged 1.0 actual Antes
   cleared and the symbolic promotion baseline averaged 0.625 with shared
   tactics. Saved v8 averaged 0.9375 on the fresh first-shop holdout.
@@ -403,12 +407,21 @@ checks cover held, staged and offered use, paired hidden locations,
 shatters, physical order, restore and subsequent Play. See CI 52539566481.
 Keep Glass Joker, Canio and unverified stateful scorers guarded.
 
-Next, resolve the [Red Deck reset discrepancy](#current-baseline)
-before using the Banner result as a fresh-run baseline. The correction
-is a prerequisite for comparing strategies. See the [existing reset
-checks](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression).
-Section 4 stays active. After the reset, resume the remaining Hanged Man
-deck, history and callback checks. Training stays paused.
+Death followed by The Hanged Man preserves original identities and
+Remaining membership when the copied Glass card, donor or both are
+destroyed. The five pairs of Chips and Mult Jokers for Pair, Three of
+a Kind, Two Pair, Straight and Flush survive removal and restore.
+CI 52549542539 verified c977da9c (4,967 passed and 1,618 deselected).
+
+The Hanged Man now preserves the 12 suit, rank and face scorers and
+seven conditional or held effects listed in the [Tarot checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+These bring verified Glass removal and snapshot coverage to 34 Joker
+centers. This count is specific to The Hanged Man.
+
+Next, check the resource, payout and event Joker results in CI. Keep
+Sixth Sense and Seance unavailable for Glass destruction while saving
+their generated Spectral rewards is unsupported. Section 4 remains
+active and training stays paused.
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
