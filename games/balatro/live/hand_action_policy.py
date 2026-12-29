@@ -19,6 +19,7 @@ from games.balatro.live.blind_clear_planner import (
 )
 from games.balatro.live.depth_draw_outcomes import DepthAwarePublicDrawOutcomeModel
 from games.balatro.live.hand_action_planner import D1LiveBlindClearPlanner
+from games.balatro.live.hand_action_planner_core import has_masked_cards, is_masked_card
 from games.balatro.live.hand_decision import LiveHandDecisionEvaluator
 from games.balatro.hand import PokerHand
 from games.balatro.hand_evaluator import HandEvaluator
@@ -798,6 +799,41 @@ class LiveHandActionDecisionEngine:
                 action = max(discards, key=discard_key)
                 selected_kind = "Discard"
 
+        return self._structural_decision(
+            state, action, best_play, len(plays), search_attempts,
+            rationale=(
+                "D1 wall-clock budget exhausted before pace fallback completed",
+                f"selected a bounded structural {selected_kind} without further Joker-aware projection",
+                "a structural discard requires both an authoritative legal-action generator and retained-hand evaluator; otherwise timeout recovery plays the strongest made hand",
+                "take only this action, then re-observe and replan",
+            ),
+        )
+
+    def _concealed_hand_decision(self, state) -> HandActionDecision:
+        """Cycle the most unknown positions without projecting a poker hand."""
+        self.planner._require_state(state)
+        generator = self.planner.action_generator
+        plays = list(generator.generate_play_actions(state))
+        if not plays:
+            raise ValueError("concealed hand has no legal Play")
+        discards = (
+            list(generator.generate_discard_actions(state))
+            if state.discards_remaining > 0 else []
+        )
+        # The legal generator uses public hand order. Keep its first choice
+        # on equal sizes. Prefer a discard to preserve the available hands.
+        best_play = max(plays, key=lambda choice: len(choice.cards))
+        action = max(discards, key=lambda choice: len(choice.cards)) if discards else best_play
+        return self._structural_decision(
+            state, action, best_play, len(plays) + len(discards), (),
+            ("All hand positions are concealed. Cycle cards and re-observe before scoring.",),
+        )
+
+    def _structural_decision(
+        self, state, action, best_play, candidate_count, search_attempts, rationale,
+    ) -> HandActionDecision:
+        hands_remaining = max(0, int(getattr(state, "hands_remaining", 0) or 0))
+        discards_remaining = max(0, int(getattr(state, "discards_remaining", 0) or 0))
         target = float(getattr(getattr(state, "blind", None), "requirement", 0) or 0)
         score = float(getattr(state, "score", 0) or 0)
         progress = min(1.0, max(0.0, score / target)) if target > 0 else 0.0
@@ -820,7 +856,7 @@ class LiveHandActionDecisionEngine:
             value=value,
             horizon=1,
             exact=False,
-            candidate_count=len(plays),
+            candidate_count=candidate_count,
         )
         best_play_plan = (
             plan
@@ -830,7 +866,7 @@ class LiveHandActionDecisionEngine:
                 value=structural_value(best_play),
                 horizon=1,
                 exact=False,
-                candidate_count=len(plays),
+                candidate_count=candidate_count,
             )
         )
         pace_target = self.policy._pace_target(state)
@@ -849,17 +885,16 @@ class LiveHandActionDecisionEngine:
             sampled_clear_path_confirmed=False,
             setup_discard_consensus=False,
             confidence=0.25,
-            rationale=(
-                "D1 wall-clock budget exhausted before pace fallback completed",
-                f"selected a bounded structural {selected_kind} without further Joker-aware projection",
-                "a structural discard requires both an authoritative legal-action generator and retained-hand evaluator; otherwise timeout recovery plays the strongest made hand",
-                "take only this action, then re-observe and replan",
-            ),
+            rationale=rationale,
             plans=(plan,),
             search_attempts=search_attempts,
         )
 
     def _search_schedule(self, state) -> tuple[AdaptiveBlindSearchConfig, ...]:
+        # Only rank immediate actions when a public position is unknown.
+        # A count-only pile cannot supply a distribution of card identities.
+        if has_masked_cards(getattr(state, "hand", ())) or has_masked_cards(getattr(state, "deck", ())):
+            return ()
         schedule = adaptive_blind_search_schedule(
             hands_remaining=int(getattr(state, "hands_remaining", 0)),
             discards_remaining=int(getattr(state, "discards_remaining", 0)),
@@ -889,6 +924,9 @@ class LiveHandActionDecisionEngine:
             if self.max_search_seconds is not None
             else None
         )
+        hand = getattr(state, "hand", ())
+        if hand and all(is_masked_card(card) for card in hand):
+            return self._concealed_hand_decision(state)
         schedule = self._search_schedule(state)
         if self.search_schedule_mode == SEARCH_SCHEDULE_SELECTIVE and schedule:
             shallow = self._decide_schedule(state, schedule[:1])

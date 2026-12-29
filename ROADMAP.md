@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`e0e09863`.
+`e393c593`.
 
 ## Objective
 
@@ -245,17 +245,28 @@ cutoff for Sun or initial Play candidates. A simulated slow clock
 reproduced the failure and now yields 320. Live deadlines remain in
 force. Local planner and deadline suites passed 256 tests. CI 50244754454 logged 4,784 passed and 1,623 deselected.
 
-Next, continue the face-down Lovers audit under The House. Use the
-existing [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-In the seed 0 facing fixture retain the Boss selection and progression
-before restore. Swapping the hidden ten and eight preserved the encoded
-observation and sole visible target (index 7), including after visible
-use and restore. A synthetic Wild change on the hidden slot made the
-observations differ. Add a regression for that boundary and reconcile
-the two flips (card.lua 1108, 1148, 4113-4120) with the two deck views
-(functions/UI_definitions.lua 513, 3264, 3295) before exposing any hidden
-target. Keep unsupported Joker callbacks, automatic Charm entry and held
-Tower under The Plant unavailable.
+The House and The Lovers, seed 0. Exchanging the hidden ten and eight
+preserves the encoded observation through visible use, restore and Play.
+Only index 7 is offered. Direct use at hidden index 0 fails without
+mutation. A synthetic Wild edit at that slot changes two permanent-deck
+fields. CI 52500550907 verified e393c593 (4,792 passed, 1,618 deselected).
+
+Next, close the separate hidden-hand versus draw-pile leak in the
+[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Exchanging the hidden ten of Clubs with the undrawn nine of Clubs exposed
+physical membership in the tactical deck and two owned-deck facing flags.
+The planner must not project matching ranks or draw outcomes from unknown
+slots. Preserve legal Play and Discard without inventing a score.
+
+Keep hidden Tarot targets unavailable. At the pinned source,
+cardarea.lua 38-42 sets wheel_flipped on a concealed hand draw. The first
+flip reveals the card and clears that flag. The second hides it again
+without restoring the flag (card.lua 1108, 1143-1148, 4113-4122).
+The full collection still includes the card. The unplayed view counts
+draw-pile cards and flagged cards, so it excludes this newly hidden
+card (functions/UI_definitions.lua 513, 3264, 3295). Facing alone cannot
+reconstruct that view. Keep unsupported Joker callbacks, automatic Charm
+entry and held Tower under The Plant unavailable.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the
@@ -265,13 +276,6 @@ For later strategy work, use seed 0, one hand, no discards,
 200 required, last Tarot Lovers and a held Fool. The production planner
 played for 52. Forcing only The Fool first let the planner use Lovers
 and clear with 316. This was a single constructed decision.
-
-Keep face-down targets masked. Swapping two hidden cards in The House
-preserves the encoded observation and the planner's visible groups.
-Bypassing the guard to apply Lovers at the same slot changes the encoded
-owned deck. The pinned deck viewer distinguishes the full collection
-from unplayed cards using wheel_flipped. Headless currently lacks that
-marker. Verify the two views and reveal timing before enabling hidden use.
 
 <details>
 <summary>Earlier card mechanics checkpoints</summary>

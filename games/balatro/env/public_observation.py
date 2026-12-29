@@ -105,16 +105,17 @@ def mask_stone_base_identity(card: BalatroCard) -> BalatroCard:
     )
 
 
-def _public_deck_cards(cards: list) -> list:
+def _public_deck_cards(cards: list, *, hide_deal_history: bool = False) -> list:
     """Mask concealed card data before publishing deck composition."""
     public = []
     for card in cards:
-        if isinstance(card, BalatroCard) and card.face_down:
+        if isinstance(card, BalatroCard) and (card.face_down or (hide_deal_history and card.facing_observed)):
             clone = copy(card)
-            # Permanent/current deck composition is public, but a back-facing
-            # physical card's identity-to-orientation assignment is not. The
-            # retained draw order is private elsewhere and is never exposed here.
             clone.face_down = False
+            # Being observed on deal also distinguishes hidden cards from
+            # undrawn ones, even after the physical orientation is removed.
+            if hide_deal_history:
+                clone.facing_observed = False
             public.append(mask_stone_base_identity(clone))
         else:
             public.append(mask_stone_base_identity(card) if isinstance(card, BalatroCard) else card)
@@ -150,10 +151,10 @@ def public_observation_state(state: BalatroState) -> BalatroState:
     reveal the hidden card's identity. Forced-selection remains visible because
     it is an explicit controller constraint the player can see.
 
-    ``deck`` and ``owned_deck`` are canonical composition views, not physical
-    card positions. Their known identities remain visible while transient
-    back-facing assignments are removed, preventing a defeated facing Boss from
-    linking one known permanent card to its private physical orientation.
+    The full collection remains visible. When a hand or discard position
+    is hidden, the unplayed viewer can include cards outside the draw pile.
+    Publish only the physical draw count until that membership is observable.
+    Neither deck view may identify which cards were dealt face down.
 
     During active Amber Acorn, the Joker multiset remains visible but its hidden
     physical permutation does not. The source state is never mutated.
@@ -163,10 +164,21 @@ def public_observation_state(state: BalatroState) -> BalatroState:
 
     observation = state.copy()
     observation.hand = [_public_position_card(card) for card in observation.hand]
-    observation.deck = _public_deck_cards(observation.deck)
     observation.discard_pile = [_public_position_card(card) for card in observation.discard_pile]
+    hidden = any(card.face_down for card in observation.hand) or any(
+        card.face_down for card in observation.discard_pile
+    )
+    if hidden:
+        # Subtracting the physical pile from owned_deck would reveal the
+        # hidden cards. Keep one unknown slot per draw for count-based rules.
+        observation.deck = [
+            BalatroCard(_UNKNOWN_CARD_VALUE, _UNKNOWN_CARD_VALUE, face_down=True)
+            for _ in observation.deck
+        ]
+    else:
+        observation.deck = _public_deck_cards(observation.deck)
     if observation.owned_deck is not None:
-        observation.owned_deck = _public_deck_cards(observation.owned_deck)
+        observation.owned_deck = _public_deck_cards(observation.owned_deck, hide_deal_history=hidden)
     observation.jokers = _public_jokers(state)
     # Legendary eligibility belongs to the hidden Soul draw, not the observed
     # shop pool. Owned Legendary Jokers remain visible in the Joker area.

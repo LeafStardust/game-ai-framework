@@ -552,7 +552,7 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
         assert played.rng_snapshot() == control.rng_snapshot() != run.rng_snapshot()
 
 
-def _held_tarot_facing_boss_run(boss, center):
+def _held_tarot_facing_boss_run(boss, center, *, opening=False):
     from games.balatro.env.blind_progression import BlindProgressionState
     from games.balatro.env.boss_selection import BOSS_KEY_BY_NAME
     from games.balatro.env.boss_facing import (
@@ -585,7 +585,7 @@ def _held_tarot_facing_boss_run(boss, center):
         "The Wheel": start_supported_wheel,
     }[boss]
     run = start(run)
-    if boss != "The Mark":
+    if not opening and boss != "The Mark":
         run = apply_supported_ordinary_play(run, (0,))
     return generate_forced_held_consumables(run, center)
 
@@ -617,6 +617,102 @@ def test_env_r4_mixed_tarot_groups_stay_out_of_private_simulation(monkeypatch, c
     groups = observation.consumables[0].target_groups
     assert {group for group in groups if len(group) == count} == set(combinations(visible, count))
     assert serialize_headless_run_state(run) == before
+
+
+def test_env_r4_house_lovers_planner_never_projects_masked_plays_or_draws(monkeypatch):
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.live.draw_outcomes import PublicDrawOutcomeModel
+
+    run = _held_tarot_facing_boss_run("The House", "c_lovers")
+    observation = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, observation)
+    engine = make_ppo_tactical_decision_engine()
+
+    def reject_draw(*args, **kwargs):
+        pytest.fail("masked draw slots cannot be sampled as identical cards")
+
+    monkeypatch.setattr(PublicDrawOutcomeModel, "distribution", reject_draw)
+    decision = engine.decide(observation)
+    plays = [plan for plan in decision.plans if plan.action.name == PLAY_CARDS]
+    assert len(plays) == 1
+    assert plays[0].action.cards == [observation.hand[7]]
+    assert decision.best_play_immediate_score == 7
+    assert not decision.clear_path_candidates
+
+    # A visible Stone has no public base rank but still scores as Stone.
+    run.public.hand[7].enhancement = "Stone"
+    stone_view = public_observation_state(run.public)
+    assert stone_view.hand[7].rank == "?"
+    assert engine.decide(stone_view).best_play_immediate_score == 55
+
+
+@pytest.mark.parametrize("discards,expected", [(3, DISCARD_CARDS), (0, PLAY_CARDS)])
+def test_env_r4_house_lovers_opening_decision_has_no_score_projection(monkeypatch, discards, expected):
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.public_observation import public_observation_state
+
+    run = _held_tarot_facing_boss_run("The House", "c_lovers", opening=True)
+    run.public.discards_remaining = discards
+    engine = make_ppo_tactical_decision_engine()
+
+    def reject_projection(*args, **kwargs):
+        pytest.fail("a fully concealed hand has no known score")
+
+    monkeypatch.setattr(engine.planner, "_estimate_action", reject_projection)
+    decision = engine.decide(public_observation_state(run.public))
+    assert not decision.selected_plan.exact
+    assert decision.selected_immediate_score is None
+    assert not decision.clear_path_candidates
+
+    result, evidence = apply_planned_tactical_step_with_evidence(run, engine)
+    assert evidence.action.name == expected
+    assert all(card.face_down for card in evidence.before.hand)
+    assert len(evidence.action.cards) == 5
+    assert all(card is evidence.before.hand[i] for i, card in enumerate(evidence.action.cards))
+    assert sum(card.face_down for card in evidence.after.hand) == 3
+    assert result.public.consumables == run.public.consumables
+    assert result.public.discards_remaining == discards - (expected == DISCARD_CARDS)
+    assert result.public.hands_remaining == run.public.hands_remaining - (expected == PLAY_CARDS)
+
+
+def test_env_r4_house_lovers_cannot_distinguish_hidden_hand_from_draw_pile():
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.deal import _public_card_sort_key
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.state import EnvStateFrame
+
+    def assert_same_view(left, right):
+        frames = [EnvStateFrame(state=run.public) for run in (left, right)]
+        assert frames[0].encoded_observation() == frames[1].encoded_observation()
+        a, b = [frame.observation() for frame in frames]
+        assert a.hand == b.hand
+        assert a.owned_deck == b.owned_deck
+        assert a.deck == b.deck
+        assert len(a.owned_deck) == 52
+        assert len(a.deck) == 43
+        assert all(card.rank == card.suit == "?" for card in a.deck)
+
+    original = _held_tarot_facing_boss_run("The House", "c_lovers")
+    alternate = original.copy()
+    state = alternate.public
+    ten = state.hand[0]
+    assert (ten.rank, ten.suit) == ("10", "Clubs")
+    index = next(i for i, card in enumerate(alternate.draw_pile) if (card.rank, card.suit) == ("9", "Clubs"))
+    nine = alternate.draw_pile[index]
+    state.hand[0], alternate.draw_pile[index] = nine, ten
+    nine.face_down, ten.face_down = ten.face_down, nine.face_down
+    nine.facing_observed, ten.facing_observed = ten.facing_observed, nine.facing_observed
+    state.deck = sorted(alternate.draw_pile, key=_public_card_sort_key)
+
+    before = serialize_headless_run_state(alternate)
+    assert_same_view(original, alternate)
+    left, right = (use_held_targeted_tarot_exact(run, 0, (7,)) for run in (original, alternate))
+    assert_same_view(left, right)
+    assert_same_view(*(restore_headless_run_state(serialize_headless_run_state(run)) for run in (left, right)))
+    assert serialize_headless_run_state(alternate) == before
+    assert alternate.draw_pile[index] is ten and state.hand[0] is nine
 
 
 def test_env_r4_house_lovers_hides_swapped_targets_through_restore_and_play():
@@ -2117,6 +2213,10 @@ def test_env_r4_tactical_evidence_masks_face_down_identity_through_discard():
     assert discarded.face_down
     assert (discarded.rank, discarded.suit) == ("?", "?")
     assert discarded.live_id is None
+    assert all(not card.face_down for card in result.public.hand)
+    assert len(evidence.after.deck) == len(result.draw_pile) > 0
+    assert all(card.rank == card.suit == "?" for card in evidence.after.deck)
+    assert all(not card.facing_observed for card in evidence.after.owned_deck or ())
 
 
 def test_env_r4_tactical_evidence_contains_no_private_run_or_rng_authority():
