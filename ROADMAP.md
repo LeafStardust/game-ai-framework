@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`e393c593`.
+`c2101edd`.
 
 ## Objective
 
@@ -251,12 +251,48 @@ Only index 7 is offered. Direct use at hidden index 0 fails without
 mutation. A synthetic Wild edit at that slot changes two permanent-deck
 fields. CI 52500550907 verified e393c593 (4,792 passed, 1,618 deselected).
 
-Next, close the separate hidden-hand versus draw-pile leak in the
+The House, seed 0. The public observation now hides physical draw membership
+and deal history while a hand or discard position is concealed. It exposes
+the draw count and permanent collection. A hidden ten versus undrawn nine
+cannot be distinguished before or after a visible Tarot, including restore.
+This is a conservative limit. The exact unplayed deck view is still open.
+
+The production and path-aware planners rank immediate visible Plays
+without sampling unknown slots. A visible two scores 7 and a visible Stone
+scores 55. With a fully concealed hand, the planner takes the largest legal
+Discard if available, otherwise the largest legal Play, in public order.
+It does not predict a score. This choice has no strategy benchmark yet.
+
+The discard evaluator now ignores hidden ranks and suits. In the mixed
+seed 0 hand with 200 required it sees a best Play of 7 and no guaranteed
+clear. In one constructed 1,600-point House replay the training planner
+scored 711 and the path-aware planner scored 664. Both lost.
+In fixed episode 413 the planner clears The House at 612, then loses on
+Ante 2 at 660 after 15 decisions. These are individual cases.
+Average actual Antes cleared by strategy remains unmeasured for this change.
+Training stays paused.
+
+CI 52505518380 on c2101edd verified the combined changes (4,816 passed,
+1,618 deselected). All 15 held targeted Tarots passed the paired hidden-card
+check. The earlier episode 413 script ended two decisions too early after
+the corrected planner cleared The House.
+
+Next, audit the unplayed deck membership marker for The House in the
 [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Exchanging the hidden ten of Clubs with the undrawn nine of Clubs exposed
-physical membership in the tactical deck and two owned-deck facing flags.
-The planner must not project matching ranks or draw outcomes from unknown
-slots. Preserve legal Play and Discard without inventing a score.
+Start with seed 0 and the first mixed hand after Play. Distinguish the
+43 physical draw slots from the 50 unplayed cards (43 plus seven concealed
+cards) and the 52 owned cards. Verify that discarding one concealed card
+keeps it flagged, playing one clears its flag on reveal, and disabling
+the Boss or starting the next round clears all flags. Check restore and
+physical identity throughout. A local discard probe left six hidden cards
+in hand and one face-down discard. Disabling the Boss turned up the hand
+but left the discard face down. See blind.lua 371 and
+functions/state_events.lua 308. Never derive the flag from facing alone.
+The snapshot reader in `games/balatro/env/serialization.py` requires exact card fields.
+Check compatibility before changing the card record. Missing history
+cannot certify membership in the unplayed view.
+Keep the count-only projection and reject hidden targets until the marker
+and reveal history are exact.
 
 Keep hidden Tarot targets unavailable. At the pinned source,
 cardarea.lua 38-42 sets wheel_flipped on a concealed hand draw. The first
