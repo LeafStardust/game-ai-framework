@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`c2101edd`.
+`50627cac`.
 
 ## Objective
 
@@ -277,22 +277,51 @@ CI 52505518380 on c2101edd verified the combined changes (4,816 passed,
 check. The earlier episode 413 script ended two decisions too early after
 the corrected planner cleared The House.
 
-Next, audit the unplayed deck membership marker for The House in the
-[card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Start with seed 0 and the first mixed hand after Play. Distinguish the
-43 physical draw slots from the 50 unplayed cards (43 plus seven concealed
-cards) and the 52 owned cards. Verify that discarding one concealed card
-keeps it flagged, playing one clears its flag on reveal, and disabling
-the Boss or starting the next round clears all flags. Check restore and
-physical identity throughout. A local discard probe left six hidden cards
-in hand and one face-down discard. Disabling the Boss turned up the hand
-but left the discard face down. See blind.lua 371 and
-functions/state_events.lua 308. Never derive the flag from facing alone.
-The snapshot reader in `games/balatro/env/serialization.py` requires exact card fields.
-Check compatibility before changing the card record. Missing history
-cannot certify membership in the unplayed view.
-Keep the count-only projection and reject hidden targets until the marker
-and reveal history are exact.
+The House, seed 0. After one Play the agent has 43 physical draw slots,
+50 unplayed cards and 52 owned cards. Discarding the concealed ten leaves
+49 unplayed. Playing it instead reveals it and leaves 48. Disabling the
+Boss after Discard leaves 42, even though the ten is still face down.
+Seven flags survive the tested Boss cash-out, shop restore and shop exit.
+Selecting the next Small Blind clears them and leaves 44 unplayed.
+
+`HeadlessRunState.wheel_flipped` holds private physical card references.
+`require_unplayed_cards()` checks the active hand partition and returns
+members in permanent order. Snapshot v5 stores references in private zones.
+The reader accepts v4 snapshots and keeps missing history unknown until
+a reset or disable. Snapshots from 6c56a0a6 for all four facing Bosses
+retained their encoded observations and RNG when loaded by the new reader.
+The policy still sees only the draw count while cards are hidden.
+The public observation schema has not changed.
+
+CI 52512987160 verified 50627cac (4,829 passed, 1,618 deselected).
+A local audit checked 60 Tarot/Boss combinations and restored all 1,224
+visible target groups without changing the concealed member identities or RNG.
+
+Next, audit the public result of a held Lovers on a concealed card under
+The House. Use the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Keep targeting blocked. At seed 0 compare a hidden ten and eight exchanged
+between slots. The two histories must give identical choices before use.
+A synthetic change at one slot produces different permanent collections.
+Verify which differences the player can observe through Full Deck after
+use. Do not expose the hand position of the changed card or let the planner
+preview a private result. Cover restore, Discard, Play and Boss disable.
+
+The pinned source allows hand selection by count and hides the hand preview
+when a back is highlighted (cardarea.lua 113-180, card.lua 1564-1567).
+During hand selection the deck menu offers Remaining and Full Deck
+(functions/button_callbacks.lua 1408-1419, functions/UI_definitions.lua
+3105-3125). Both views copy the card base and enhancement, with different
+greying and count rules (functions/common_events.lua 2156-2180,
+functions/UI_definitions.lua 3264-3296). Confirm the final observation
+against these views separately from transient animation.
+
+Do not assume the player saw the front during the flips. Event delays use
+game speed while width changes use capped frame time (game.lua 2495-2509,
+2622-2632, engine/moveable.lua 434-442, card.lua 4126-4141). For example,
+at 4x and a steady 399 frames/s with a queue backlog large enough to process
+each frame, three blocking delays can take 21 + 11 + 16 frames. Closing
+a full-width card takes 50 frames. This timing example follows engine/event.lua 49-56 and 171-191.
+It has not been observed live.
 
 Keep hidden Tarot targets unavailable. At the pinned source,
 cardarea.lua 38-42 sets wheel_flipped on a concealed hand draw. The first
