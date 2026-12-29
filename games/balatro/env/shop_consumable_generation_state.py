@@ -240,14 +240,24 @@ def restore_removed_shop_consumables_to_generation_pool(
     removed_consumables,
 ) -> HeadlessRunState:
     """Re-admit removed visible Tarot/Planet cards before reroll generation."""
-    pools = _validate_observed_consumable_generation_pools(run)
+    pools = restored_consumable_generation_pools(run, run.public.consumables, removed_consumables)
     next_run = run.copy()
+    if pools is not None:
+        next_run.public.consumable_generation_pools = pools
+    return next_run
+
+
+def restored_consumable_generation_pools(
+    run: HeadlessRunState, retained_consumables, removed_consumables,
+) -> dict[str, list[dict]] | None:
+    """Resolve pool restoration without applying an effect. Showman leaves the pools alone."""
+    pools = _validate_observed_consumable_generation_pools(run)
     if _showman_present(run):
-        return next_run
+        return None
 
     held_keys = {
         record["key"]
-        for item in run.public.consumables
+        for item in retained_consumables
         if (record := _visible_consumable_record(item)) is not None
     }
     by_type = {
@@ -260,11 +270,10 @@ def restore_removed_shop_consumables_to_generation_pool(
             continue
         by_type[record["type"]].setdefault(record["key"], record)
 
-    next_run.public.consumable_generation_pools = {
+    return {
         card_type: _ordered_records(card_type, by_type[card_type])
         for card_type in _REQUIRED_TYPES
     }
-    return next_run
 
 
 def suppress_visible_shop_consumables_from_generation_pool(

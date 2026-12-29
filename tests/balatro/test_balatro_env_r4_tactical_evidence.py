@@ -1008,6 +1008,99 @@ def test_env_r4_held_tarot_preview_rechecks_visibility_after_hand_changes(center
     assert not context.data
 
 
+@pytest.mark.parametrize("bonus", [0, 1])
+def test_env_r4_house_lovers_never_checks_a_hidden_target_to_offer_or_commit(monkeypatch, bonus):
+    from games.balatro.env import consumable_use
+    from games.balatro.env.observation_encoding import encode_public_observation
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.state import EnvStateFrame
+
+    original = _held_tarot_facing_boss_run("The House", "c_lovers")
+    original.public.hand[0].permanent_bonus = bonus
+    swapped = original.copy()
+    hand = swapped.public.hand
+    hand[0], hand[1] = hand[1], hand[0]
+    eligible = consumable_use._is_exact_tarot_target
+    assert [eligible(run.public.hand[0]) for run in (original, swapped)] == [not bonus, True]
+    assert encode_public_observation(EnvStateFrame(state=original.public)) == encode_public_observation(
+        EnvStateFrame(state=swapped.public)
+    )
+
+    def visible_only(card, **kwargs):
+        assert not card.face_down
+        return eligible(card, **kwargs)
+
+    monkeypatch.setattr(consumable_use, "_is_exact_tarot_target", visible_only)
+    for run in (original, swapped):
+        view = public_observation_state(run.public)
+        held = view.consumables[0]
+        before = run.rng_snapshot()
+        consumable_use.expose_held_tarot_to_tactical_policy(run, view)
+        if bonus:
+            assert view.consumables[0] is held
+        else:
+            assert view.consumables[0].target_groups == ((7,),)
+
+        def decide(state):
+            return SimpleNamespace(action=BalatroAction(
+                USE_CONSUMABLE, target=state.consumables[0], cards=[state.hand[0]],
+            ))
+
+        message = "modified/debuffed" if bonus else "visible hand target"
+        with pytest.raises(HeadlessTransitionError, match=message):
+            apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+        assert run.rng_snapshot() == before
+        assert not run.consumable_usage_counts
+        assert run.public.hand[0].enhancement is None
+
+
+@pytest.mark.parametrize("center,enhancement", [
+    ("c_lovers", "Wild"), ("c_justice", "Glass"), ("c_tower", "Stone"), ("c_devil", "Gold"),
+    ("c_chariot", "Steel"), ("c_magician", "Lucky"), ("c_empress", "Mult"), ("c_heirophant", "Bonus"),
+])
+def test_env_r4_house_enhancement_offers_validate_without_simulating_use(monkeypatch, center, enhancement):
+    from games.balatro.env import consumable_use
+    from games.balatro.env.public_observation import public_observation_state
+
+    run = _held_tarot_facing_boss_run("The House", center)
+    invalid = run.copy()
+    invalid.public.consumable_generation_pools = {}
+    effect = consumable_use.ARCANA_TARGETED_TAROTS[center]
+    apply = effect.use
+    uses = []
+
+    def track_use(self, context):
+        uses.append(tuple(card.rank for card in context.cards))
+        return apply(self, context)
+
+    monkeypatch.setattr(effect, "use", track_use)
+    before = run.serialize()
+    with monkeypatch.context() as guard:
+        guard.setattr(HeadlessRunState, "copy", lambda self: pytest.fail("offering a Tarot copied the run"))
+        view = public_observation_state(run.public)
+        consumable_use.expose_held_tarot_to_tactical_policy(run, view)
+        assert view.consumables[0].target_groups == ((7,),)
+        blocked = public_observation_state(invalid.public)
+        item = blocked.consumables[0]
+        consumable_use.expose_held_tarot_to_tactical_policy(invalid, blocked)
+        assert blocked.consumables[0] is item
+    assert not uses
+    assert run.serialize() == before
+
+    def decide(state):
+        assert not uses
+        return SimpleNamespace(action=BalatroAction(
+            USE_CONSUMABLE, target=state.consumables[0], cards=[state.hand[7]],
+        ))
+
+    result, _ = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert uses == [("2",)]
+    assert result.public.hand[7].enhancement == enhancement
+    assert result.consumable_usage_counts == {center: 1}
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert run.serialize() == before
+
+
 def test_env_r4_house_synthetic_wild_distinguishes_collection_from_hidden_positions():
     from games.balatro.env.boss_disable import disable_supported_boss
     from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA

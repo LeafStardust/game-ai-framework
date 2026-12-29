@@ -48,6 +48,7 @@ from games.balatro.env.shop_consumable_generation_state import (
     generate_high_priestess_planet,
     require_held_consumable_generation_authority,
     restore_removed_shop_consumables_to_generation_pool,
+    restored_consumable_generation_pools,
 )
 from games.balatro.env.transition import (
     _EXACT_R1_JOKER_ACQUISITION_TYPES,
@@ -705,17 +706,22 @@ ARCANA_TWO_TARGET_TAROTS = frozenset({
 })
 
 
-ARCANA_TARGETED_TAROTS = {
-    **_ARCANA_BASE_CONVERSION_TAROTS,
+_ENHANCEMENT_TAROTS = {
     "c_chariot": Chariot,
     "c_devil": Devil,
     "c_empress": Empress,
-    "c_hanged_man": HangedMan,
     "c_heirophant": Hierophant,
     "c_justice": Justice,
     "c_lovers": Lovers,
     "c_magician": Magician,
     "c_tower": Tower,
+}
+
+
+ARCANA_TARGETED_TAROTS = {
+    **_ARCANA_BASE_CONVERSION_TAROTS,
+    **_ENHANCEMENT_TAROTS,
+    "c_hanged_man": HangedMan,
 }
 
 
@@ -903,10 +909,7 @@ def _apply_held_tarot_card_effect(
     return result
 
 
-def use_held_targeted_tarot_exact(
-    run: HeadlessRunState, index: int, target_indices: tuple[int, ...],
-) -> HeadlessRunState:
-    """Apply an admitted held Tarot without changing the active blind mechanic."""
+def _require_held_tarot_context(run: HeadlessRunState, index: int) -> GeneratedShopConsumableItem:
     item = _require_held_consumable(run, index)
     state = run.public
     blind_type = getattr(state.blind, "type", None)
@@ -931,6 +934,14 @@ def use_held_targeted_tarot_exact(
         require_supported_play_context(run)
     require_exact_selecting_hand_zones(run)
     _require_tarot_enhancement_deck(run, item.center_key)
+    return item
+
+
+def _require_held_tarot_targets(
+    run: HeadlessRunState, item: GeneratedShopConsumableItem, target_indices: tuple[int, ...],
+) -> TarotCard:
+    state = run.public
+    boss = state.boss_name if state.blind.type is BlindType.BOSS else None
     maximum = 1
     if item.center_key in _HELD_TWO_TARGET_TAROTS:
         maximum = 2
@@ -946,14 +957,27 @@ def use_held_targeted_tarot_exact(
         _require_visible_hand_target(run, target, "Held Tarot")
     cards = [state.hand[target] for target in target_indices]
     effect = ARCANA_TARGETED_TAROTS[item.center_key]()
-    if plant and any(card.is_stone for card in cards):
+    if boss == "The Plant" and any(card.is_stone for card in cards):
         raise HeadlessTransitionError("Plant held Tarot does not own Stone's face-check RNG")
+    allow_debuffed = boss in STATIC_SUIT_DEBUFF_BOSS_NAMES or boss in {"The Pillar", "The Plant"}
     if not all(
-        _is_exact_tarot_target(card, allow_debuffed=suit_boss or pillar or plant) for card in cards
+        _is_exact_tarot_target(card, allow_debuffed=allow_debuffed) for card in cards
     ) or not effect.can_use(
         ConsumableContext(state=state, cards=cards)
     ):
         raise HeadlessTransitionError("Held Tarot target is not exact")
+    return effect
+
+
+def use_held_targeted_tarot_exact(
+    run: HeadlessRunState, index: int, target_indices: tuple[int, ...],
+) -> HeadlessRunState:
+    """Apply an admitted held Tarot without changing the active blind mechanic."""
+    item = _require_held_tarot_context(run, index)
+    effect = _require_held_tarot_targets(run, item, target_indices)
+    state = run.public
+    cards = [state.hand[target] for target in target_indices]
+    pillar = state.blind.type is BlindType.BOSS and state.boss_name == "The Pillar"
     converts_base = item.center_key in _ARCANA_BASE_CONVERSION_TAROTS
     destroys_cards = item.center_key == "c_hanged_man"
     if converts_base:
@@ -1095,13 +1119,30 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
             tuple(positions[id(card)] for card in group) for group in effect.get_target_cards(observation)
             if all(_visible_tarot_target(card) for card in group)
         ]
+        if not candidates:
+            continue
+        enhancement = item.center_key in _ENHANCEMENT_TAROTS
+        if enhancement:
+            # These effects replace an ability in place. Neither the resulting
+            # card nor a trial execution is needed to establish availability.
+            try:
+                _require_held_tarot_context(run, index)
+                if run.public.consumable_generation_pool_observed:
+                    held = run.public.consumables
+                    restored_consumable_generation_pools(run, held[:index] + held[index + 1:], (item,))
+            except HeadlessTransitionError:
+                continue
         groups: list[tuple[int, ...]] = []
         rejected_targets: set[int] = set()
         for indices in candidates:
             if any(target in rejected_targets for target in indices):
                 continue
             try:
-                use_held_targeted_tarot_exact(run, index, indices)
+                if enhancement:
+                    _require_held_tarot_targets(run, item, indices)
+                else:
+                    # Base edits and removals still need the post-use deck check.
+                    use_held_targeted_tarot_exact(run, index, indices)
             except HeadlessTransitionError:
                 if len(indices) == 1:
                     rejected_targets.add(indices[0])
