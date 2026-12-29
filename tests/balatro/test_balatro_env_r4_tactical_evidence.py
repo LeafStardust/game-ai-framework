@@ -976,12 +976,69 @@ def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center
     assert alternate.draw_pile[index] is ten and state.hand[0] is nine
 
 
+def test_env_r4_house_synthetic_wild_distinguishes_collection_from_hidden_positions():
+    from games.balatro.env.boss_disable import disable_supported_boss
+    from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.state import EnvStateFrame
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    def compare_concealed(left, right, count):
+        frames = [EnvStateFrame(state=r.public) for r in (left, right)]
+        views = [frame.observation() for frame in frames]
+        assert views[0].hand == views[1].hand
+        assert views[0].discard_pile == views[1].discard_pile
+        assert left.rng_snapshot() == right.rng_snapshot()
+        for branch, view, target_rank in zip((left, right), views, ("10", "8"), strict=True):
+            assert [c.rank for c in view.owned_deck if c.enhancement == "Wild"] == [target_rank]
+            remaining = branch.require_unplayed_cards()
+            assert len(remaining) == count
+            assert all(c.enhancement != "Wild" for c in remaining)
+            assert all(c.rank == "?" for c in view.deck)
+        changed = [
+            name for name, a, b in zip(
+                PUBLIC_OBSERVATION_SCHEMA.feature_names,
+                frames[0].encoded_observation().values,
+                frames[1].encoded_observation().values,
+                strict=True,
+            ) if a != b
+        ]
+        assert len(changed) == 2
+        assert all(name.startswith("owned_deck.") and name.endswith(".enhancement") for name in changed)
+
+    # Only construct hypothetical final states. No hidden use or preview is
+    # admitted, and no transient animation is assumed to have been observed.
+    original = _held_tarot_facing_boss_run("The House", "c_lovers")
+    swapped = original.copy()
+    hand = swapped.public.hand
+    hand[0], hand[1] = hand[1], hand[0]
+    branches = []
+    for run in (original, swapped):
+        target = run.public.hand[0]
+        target.enhancement = "Wild"
+        run.wheel_flipped = [card for card in run.wheel_flipped if card is not target]
+        branches.append(HeadlessRunState.restore(run.serialize()))
+    compare_concealed(*branches, 49)
+
+    discarded = [apply_supported_tactical_discard(run, (0,)) for run in branches]
+    compare_concealed(*(HeadlessRunState.restore(run.serialize()) for run in discarded), 48)
+    for run, rank, score in zip(branches, ("10", "8"), (30, 28), strict=True):
+        played = apply_supported_ordinary_play(run, (0,))
+        revealed = EnvStateFrame(state=played.public).observation().discard_pile[-1]
+        assert (revealed.rank, revealed.enhancement, played.public.score) == (rank, "Wild", score)
+        assert len(played.require_unplayed_cards()) == 48
+        disabled = disable_supported_boss(run)
+        shown = EnvStateFrame(state=disabled.public).observation().hand[0]
+        assert (shown.rank, shown.enhancement) == (rank, "Wild")
+        assert len(disabled.require_unplayed_cards()) == 43
+
+
 def test_env_r4_house_lovers_hides_swapped_targets_through_restore_and_play():
     from games.balatro.env.consumable_use import (
         expose_held_tarot_to_tactical_policy,
         use_held_targeted_tarot_exact,
     )
-    from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA, encode_public_observation
+    from games.balatro.env.observation_encoding import encode_public_observation
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.public_observation import public_observation_state
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
@@ -999,22 +1056,6 @@ def test_env_r4_house_lovers_hides_swapped_targets_through_restore_and_play():
     assert [(c.rank, c.face_down) for c in hand[:2]] == [("10", True), ("8", True)]
     hand[0], hand[1] = hand[1], hand[0]
     assert encode(original) == encode(swapped)
-
-    # A synthetic edit to the same hidden slot would identify the target in
-    # the permanent collection even though the hand itself remains masked.
-    def synthetic_wild(run):
-        probe = run.copy()
-        probe.public.hand[0].enhancement = "Wild"
-        return encode(probe).values
-
-    changed = [
-        name for name, a, b in zip(
-            PUBLIC_OBSERVATION_SCHEMA.feature_names, synthetic_wild(original), synthetic_wild(swapped),
-            strict=True,
-        ) if a != b
-    ]
-    assert len(changed) == 2
-    assert all(name.startswith("owned_deck.") and name.endswith(".enhancement") for name in changed)
 
     converted = []
     for source, rank in ((original, "10"), (swapped, "8")):
