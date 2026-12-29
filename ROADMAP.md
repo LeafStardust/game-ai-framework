@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-Last synchronized implementation HEAD:
-`a15bc5f0`.
+GitHub Actions [run 52515891090](https://github.com/LeafStardust/game-ai-framework/actions/runs/52515891090)
+verified implementation `a15bc5f0` with 4,834 passed and 1,618 deselected.
 
 ## Objective
 
@@ -82,8 +82,6 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 
 ## Current baseline
 
-- Last verified implementation: e0e09863. GitHub Actions run 50244754454
-  logged 4,784 passed and 1,623 deselected.
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
   Training paused at 23 batches and 50,191 collected transitions.
@@ -309,8 +307,7 @@ use hypothetical final states. Hidden use is still unavailable.
 Planner previews now recheck a target's visibility against the current hand.
 Swapping a hidden card into a formerly visible position, or losing facing
 evidence, withdraws that group before it can mutate a preview. Other
-visible groups stay available. CI 52515891090 verified a15bc5f0 (4,834 passed,
-1,618 deselected).
+visible groups stay available.
 
 Next, audit whether held Lovers eligibility can be decided entirely from
 public information in The House. Start with the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
