@@ -976,6 +976,38 @@ def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center
     assert alternate.draw_pile[index] is ten and state.hand[0] is nine
 
 
+@pytest.mark.parametrize("center,targets", [("c_lovers", (7,)), ("c_empress", (0, 7))])
+@pytest.mark.parametrize("change", ["swap", "unobserved"])
+def test_env_r4_held_tarot_preview_rechecks_visibility_after_hand_changes(center, targets, change):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = _held_tarot_facing_boss_run("The House", center)
+    if len(targets) == 2:
+        run = apply_supported_tactical_discard(run, (6,))
+    view = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, view)
+    offer = view.consumables[0]
+    hand = view.hand
+    assert offer.can_use(ConsumableContext(view, cards=[hand[i] for i in targets]))
+
+    if change == "swap":
+        assert hand[1].face_down
+        hand[1], hand[7] = hand[7], hand[1]
+    else:
+        hand[7].facing_observed = False
+
+    context = ConsumableContext(view, cards=[hand[i] for i in targets])
+    assert offer.get_target_cards(view) == ([[hand[0]]] if len(targets) == 2 else [])
+    assert not offer.can_use(context)
+    with pytest.raises(HeadlessTransitionError, match="visible Tarot targets"):
+        offer.use(context)
+    assert all(card.enhancement is None for card in hand)
+    assert not context.data
+
+
 def test_env_r4_house_synthetic_wild_distinguishes_collection_from_hidden_positions():
     from games.balatro.env.boss_disable import disable_supported_boss
     from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA

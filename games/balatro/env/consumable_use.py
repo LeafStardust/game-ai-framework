@@ -982,6 +982,10 @@ def use_held_targeted_tarot_exact(
     return _restore_consumed_center(next_run, consumed)
 
 
+def _visible_tarot_target(card: BalatroCard) -> bool:
+    return card.facing_observed and not card.face_down and not card.is_stone
+
+
 @dataclass
 class _ObservedHeldTarot(Consumable):
     """A planner-facing Tarot with an exact set of visible target positions."""
@@ -1009,7 +1013,11 @@ class _ObservedHeldTarot(Consumable):
             )
         positions = {id(card): index for index, card in enumerate(context.state.hand)}
         indices = tuple(positions.get(id(card), -1) for card in context.cards)
-        return indices in self.target_groups and self.effect.can_use(context)
+        return (
+            indices in self.target_groups
+            and all(_visible_tarot_target(card) for card in context.cards)
+            and self.effect.can_use(context)
+        )
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         if type(self.effect) in _RANDOM_TACTICAL_TAROTS.values():
@@ -1023,12 +1031,15 @@ class _ObservedHeldTarot(Consumable):
             context.state.last_tarot_planet = "c_fool"
             context.data["copy"] = created
             return context
+        if self.target_groups != ((),) and not self.can_use(context):
+            raise HeadlessTransitionError("preview requires currently visible Tarot targets")
         return _apply_held_tarot_card_effect(self.effect, context)
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
         return [
             [state.hand[index] for index in group]
-            for group in self.target_groups if not group or group[-1] < len(state.hand)
+            for group in self.target_groups
+            if all(index < len(state.hand) and _visible_tarot_target(state.hand[index]) for index in group)
         ]
 
 
@@ -1082,7 +1093,7 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         effect = ARCANA_TARGETED_TAROTS[item.center_key]()
         candidates = [
             tuple(positions[id(card)] for card in group) for group in effect.get_target_cards(observation)
-            if not any(card.face_down or not card.facing_observed or card.is_stone for card in group)
+            if all(_visible_tarot_target(card) for card in group)
         ]
         groups: list[tuple[int, ...]] = []
         rejected_targets: set[int] = set()
