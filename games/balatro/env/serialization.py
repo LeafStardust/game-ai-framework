@@ -330,8 +330,8 @@ def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("held consumable snapshot disagrees with discovery authority")
 
 
-def _owned_joker_payload(joker: Any) -> dict[str, Any]:
-    metadata = owned_joker_metadata(joker)
+def _owned_joker_payload(joker: Any, run: HeadlessRunState) -> dict[str, Any]:
+    metadata = owned_joker_metadata(joker, run)
     payload = {"item": _shop_item_payload(metadata, "JOKER"), "debuffed": getattr(joker, "debuffed", False)}
     field = JOKER_GROWTH_FIELDS.get(metadata.center_key)
     if field is not None:
@@ -339,7 +339,7 @@ def _owned_joker_payload(joker: Any) -> dict[str, Any]:
     return payload
 
 
-def _restore_owned_joker(payload: Any) -> Joker:
+def _restore_owned_joker(payload: Any, private: Mapping[str, Any]) -> Joker:
     if not isinstance(payload, Mapping) or "item" not in payload or type(payload.get("debuffed")) is not bool:
         raise HeadlessTransitionError("invalid owned Joker snapshot")
     metadata = _restore_shop_item(payload["item"], "JOKER")
@@ -354,7 +354,9 @@ def _restore_owned_joker(payload: Any) -> Joker:
         expected.add(field)
     if set(payload) != expected:
         raise HeadlessTransitionError("invalid owned Joker snapshot fields")
-    joker = materialize_generated_shop_joker_for_acquisition(metadata)
+    joker = materialize_generated_shop_joker_for_acquisition(
+        metadata, castle_suit=private.get("castle_suit"), mail_rebate_rank=private.get("mail_rebate_rank"),
+    )
     if field is not None:
         restore_joker_growth(joker, payload[field])
     joker.debuffed = payload["debuffed"]
@@ -428,7 +430,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         elif name == "blind":
             public_payload[name] = _blind_payload(value)
         elif name == "jokers":
-            public_payload[name] = [_owned_joker_payload(joker) for joker in value]
+            public_payload[name] = [_owned_joker_payload(joker, run) for joker in value]
         elif name == "consumables":
             public_payload[name] = [_held_snapshot_payload(item) for item in value]
         elif name in _SHOP_FIELDS:
@@ -546,6 +548,18 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         return [cards[index] for index in value]
 
     public_payload = payload["public"]
+    private = payload["private"]
+    optional_fields = {
+        "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
+        "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
+        "pack_choices", "joker_order", "arcana_target_selection", "held_arcana_target_selection", "original_card_changes",
+        "hands_played", "unused_discards", "d6_reroll_count",
+    }
+    if not isinstance(private, Mapping) or set(private) - optional_fields != set(_PRIVATE_SCALARS):
+        raise HeadlessTransitionError("invalid private fields in headless snapshot")
+    if any(private[key] is None for key in optional_fields & private.keys()):
+        raise HeadlessTransitionError("invalid null optional field in headless snapshot")
+
     optional_public = {"temporary_tag_hand_size"}
     expected_public = set(vars(BalatroState())) - optional_public - {"unplayed_cards"}
     if not isinstance(public_payload, Mapping) or set(public_payload) - optional_public != expected_public:
@@ -578,7 +592,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         elif name == "jokers":
             if not isinstance(value, list):
                 raise HeadlessTransitionError("invalid owned Joker snapshot inventory")
-            state.jokers = [_restore_owned_joker(item) for item in value]
+            state.jokers = [_restore_owned_joker(item, private) for item in value]
         elif name == "consumables":
             if not isinstance(value, list):
                 raise HeadlessTransitionError("invalid held consumable snapshot inventory")
@@ -601,17 +615,6 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         zone_keys.add("wheel_flipped")
     if not isinstance(zones, Mapping) or set(zones) != zone_keys:
         raise HeadlessTransitionError("invalid private zones in headless snapshot")
-    private = payload["private"]
-    optional_fields = {
-        "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
-        "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
-        "pack_choices", "joker_order", "arcana_target_selection", "held_arcana_target_selection", "original_card_changes",
-        "hands_played", "unused_discards", "d6_reroll_count",
-    }
-    if not isinstance(private, Mapping) or set(private) - optional_fields != set(_PRIVATE_SCALARS):
-        raise HeadlessTransitionError("invalid private fields in headless snapshot")
-    if any(private[key] is None for key in optional_fields & private.keys()):
-        raise HeadlessTransitionError("invalid null optional field in headless snapshot")
     private_values = {
         key: _restore_plain(value) for key, value in private.items() if key not in {"pack_choices", "joker_order"}
     }

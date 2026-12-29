@@ -77,8 +77,8 @@ def vanilla_card_cost(
     return ordinary_cost * post_discount_multiplier
 
 
-def reprice_held_egg(joker, *, inflation: int, discount_percent: int) -> None:
-    """Apply Card:set_cost to an owned Egg with exact accumulated extra value."""
+def held_egg_sell_cost(joker, cost: int) -> int:
+    """Price an owned Egg using only its exact accumulated round-end growth."""
     if (
         getattr(joker, "center", None) != "j_egg"
         or getattr(joker, "base_cost", None) != 4
@@ -87,11 +87,17 @@ def reprice_held_egg(joker, *, inflation: int, discount_percent: int) -> None:
         or joker.sell_value < 0
         or joker.sell_value % 3
     ):
-        raise HeadlessTransitionError("Egg pricing requires exact owned sell-value state")
-    joker.cost = vanilla_card_cost(
+        raise HeadlessTransitionError("Egg pricing requires exact owned sell-value state for growth")
+    return vanilla_card_sell_cost(cost, extra_value=joker.sell_value)
+
+
+def reprice_held_egg(joker, *, inflation: int, discount_percent: int) -> None:
+    """Apply Card:set_cost to an owned Egg with exact accumulated extra value."""
+    cost = vanilla_card_cost(
         4, edition=None, inflation=inflation, discount_percent=discount_percent
     )
-    joker.sell_cost = vanilla_card_sell_cost(joker.cost, extra_value=joker.sell_value)
+    joker.sell_cost = held_egg_sell_cost(joker, cost)
+    joker.cost = cost
 
 
 def vanilla_card_sell_cost(cost: int, *, extra_value: int = 0) -> int:

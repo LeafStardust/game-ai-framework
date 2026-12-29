@@ -773,7 +773,7 @@ def _require_hanged_man_targets(
             if getattr(joker, "debuffed", False) is not False:
                 raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")
             try:
-                owned_joker_metadata(joker)
+                owned_joker_metadata(joker, run)
             except HeadlessTransitionError as exc:
                 raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned") from exc
 

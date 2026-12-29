@@ -1954,6 +1954,9 @@ def _glass_removal_with_generated_joker(key, seed, *, growth=None, before_use=Fa
         "j_faceless": (1, 4), "j_dna": (3, 8), "j_midas_mask": (2, 7),
         "j_8_ball": (1, 5), "j_diet_cola": (2, 6), "j_hallucination": (1, 4),
         "j_green_joker": (1, 4), "j_flash": (2, 5), "j_runner": (1, 5),
+        "j_egg": (1, 4), "j_rocket": (2, 6), "j_gros_michel": (1, 5),
+        "j_campfire": (3, 9), "j_madness": (2, 7), "j_vampire": (2, 7),
+        "j_mail": (1, 4), "j_castle": (2, 6),
     }[key]
     run = pristine_red_white_reset(seed)
     run.public.shop_inflation_observed = True
@@ -2002,6 +2005,9 @@ def test_hanged_man_preserves_existing_growth_through_play_and_discard(
 
 @pytest.mark.parametrize("key,field,value,bad_step", [
     ("j_green_joker", "mult", 3, -1), ("j_flash", "mult", 6, 5), ("j_runner", "chips", 30, 16),
+    ("j_egg", "sell_value", 0, 1), ("j_rocket", "dollars", 3, 2),
+    ("j_campfire", "x_mult", 1.25, 1.3), ("j_madness", "x_mult", 1.5, 1.25),
+    ("j_vampire", "x_mult", 1.1, 1.15), ("j_castle", "chips", 6, 4),
 ])
 def test_hanged_man_requires_explicit_exact_growth_on_restore_and_before_shattering(key, field, value, bad_step):
     from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
@@ -2014,7 +2020,11 @@ def test_hanged_man_requires_explicit_exact_growth_on_restore_and_before_shatter
     assert saved.pop(field) == value
     with pytest.raises(HeadlessTransitionError, match="snapshot fields"):
         HeadlessRunState.restore(snapshot)
-    for invalid in (False, float(value), None, -1, bad_step):
+    wrong_type = 1 if field == "x_mult" else float(value)
+    invalid_values = (False, wrong_type, None, -1, bad_step)
+    if field == "x_mult":
+        invalid_values += (float("nan"), float("inf"), 1e308)
+    for invalid in invalid_values:
         saved[field] = invalid
         with pytest.raises(HeadlessTransitionError, match="growth"):
             HeadlessRunState.restore(snapshot)
@@ -2028,6 +2038,179 @@ def test_hanged_man_requires_explicit_exact_growth_on_restore_and_before_shatter
             use_held_targeted_tarot_exact(held, 0, (0,))
     assert not held.removed_original_cards
     assert not held.consumable_usage_counts
+
+
+@pytest.mark.parametrize("key", ["j_egg", "j_rocket"])
+def test_hanged_man_preserves_earned_value_through_next_cashout_and_sale(key):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_end import apply_round_end_egg_growth, cash_out_baseline_ordinary_blind
+    from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, ShopTransitionEngine
+    from games.balatro.joker import JokerContext
+
+    held = _glass_removal_with_generated_joker(key, 0, before_use=True)
+    joker = held.public.jokers[0]
+    if key == "j_egg":
+        apply_round_end_egg_growth(held)
+        assert (joker.sell_value, joker.sell_cost) == (3, 5)
+        invalid_field, invalid_value = "sell_cost", 2
+    else:
+        payout = joker.apply(JokerContext(state=held.public, trigger="ROUND_ENDED", data={"boss_blind": True}))
+        assert (joker.dollars, payout.data["money"]) == (3, 3)
+        invalid_field, invalid_value = "increase", 1
+
+    invalid = HeadlessRunState.restore(held.serialize())
+    setattr(invalid.public.jokers[0], invalid_field, invalid_value)
+    with pytest.raises(HeadlessTransitionError):
+        invalid.serialize()
+    with pytest.raises(HeadlessTransitionError, match="destruction callbacks"):
+        use_held_targeted_tarot_exact(invalid, 0, (0,))
+
+    run = HeadlessRunState.restore(use_held_targeted_tarot_exact(held, 0, (0,)).serialize())
+    assert run.public.glass_cards_destroyed == 1 and run.public.money == 4
+    restored = run.public.jokers[0]
+    assert vars(restored) == {**vars(joker), "debuffed": False}
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    cleared = apply_supported_ordinary_play(run, (0,))
+    shop = HeadlessRunState.restore(cash_out_baseline_ordinary_blind(cleared).serialize())
+    grown = shop.public.jokers[0]
+    if key == "j_egg":
+        assert (grown.sell_value, grown.sell_cost) == (6, 8)
+        assert shop.public.money == 4 + 3 + 3
+        sale = 8
+    else:
+        assert (grown.dollars, grown.increase) == (3, 2)
+        assert shop.public.money == 4 + 3 + 3 + 3
+        sale = 3
+    sold = ShopTransitionEngine().step(shop, EnvAction.from_alias("SELL_JOKER", {"joker_index": 0}))
+    assert not sold.public.jokers and sold.public.money == shop.public.money + sale
+
+
+@pytest.mark.parametrize("seed,extinct", [(0, True), (2, False)])
+def test_hanged_man_leaves_gros_michel_extinction_for_round_end(seed, extinct):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _glass_removal_with_generated_joker("j_gros_michel", seed)
+    assert not run.gros_michel_extinct and not run.public.jokers[0].destroyed
+    assert "gros_michel" not in run.rng.nodes
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    cleared = apply_supported_ordinary_play(run, (0,))
+    assert "gros_michel" not in cleared.rng.nodes
+    expected_rng = cleared.copy().rng
+    expected_rng.random("gros_michel")
+    expected_rng.shuffle_in_place(list(range(51)), "cashout1", sort_key=int)
+    shop = HeadlessRunState.restore(cash_out_baseline_ordinary_blind(cleared).serialize())
+    assert shop.rng.nodes == expected_rng.nodes
+    assert shop.gros_michel_extinct is extinct
+    assert [joker.center for joker in shop.public.jokers] == ([] if extinct else ["j_gros_michel"])
+    shop.require_joker_order_state()
+    keys = {item["key"] for item in shop.public.joker_generation_pools["1"]}
+    assert "j_gros_michel" not in keys
+    assert ("j_cavendish" in keys) is extinct
+
+
+@pytest.mark.parametrize("field,value", [("destroyed", True), ("mult", 14)])
+def test_hanged_man_rejects_invalid_gros_michel_before_removal(field, value):
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.transition import HeadlessTransitionError
+
+    held = _glass_removal_with_generated_joker("j_gros_michel", 0, before_use=True)
+    setattr(held.public.jokers[0], field, value)
+    with pytest.raises(HeadlessTransitionError, match="destruction callbacks"):
+        use_held_targeted_tarot_exact(held, 0, (0,))
+    assert not held.removed_original_cards and not held.gros_michel_extinct
+
+
+def test_hanged_man_leaves_vampire_growth_for_enhanced_scoring_cards():
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _glass_removal_with_generated_joker("j_vampire", 0, growth=("x_mult", 1.1))
+    assert run.public.jokers[0].x_mult == 1.1
+    assert run.public.hand[0].rank == "K"
+    run.public.hand[0].enhancement = "Bonus"
+    played = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+    assert played.public.jokers[0].x_mult == 1.1 + 0.1
+    assert played.discard_pile[0].enhancement is None
+    assert played.public.score == 18
+    assert played.public.glass_cards_destroyed == 1
+
+
+@pytest.mark.parametrize("key", ["j_campfire", "j_madness"])
+def test_hanged_man_leaves_multiplier_growth_for_sale_or_blind_start(key):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.ordinary_round_resolution import resolve_supported_ordinary_round
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.select_blind import select_blind_exact
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+    from games.balatro.env.transition import HeadlessRunState, ShopTransitionEngine
+
+    growth = ("x_mult", 1.25) if key == "j_campfire" else None
+    run = _glass_removal_with_generated_joker(key, 0, growth=growth)
+    expected = 1.25 if key == "j_campfire" else 1.5
+    assert run.public.jokers[0].x_mult == expected
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    cleared = apply_supported_ordinary_play(run, (0,))
+    shop = resolve_supported_ordinary_round(cleared, cleared.require_blind_progression_state()).run
+    assert shop.public.jokers[0].x_mult == expected
+    if key == "j_campfire":
+        owned = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+            run=shop, center_key="j_joker", rarity=1, base_cost=2, edition=None, resamples=0,
+        ))
+        result = ShopTransitionEngine().step(owned, EnvAction.from_alias("SELL_JOKER", {"joker_index": 1}))
+        assert result.public.money == shop.public.money + 1
+    else:
+        select = ShopTransitionEngine().step(shop, EnvAction.from_alias("END_SHOP"))
+        result = select_blind_exact(activate_selected_blind_progression(select))
+    restored = HeadlessRunState.restore(result.serialize())
+    assert [joker.center for joker in restored.public.jokers] == [key]
+    assert restored.public.jokers[0].x_mult == (1.5 if key == "j_campfire" else 2.0)
+
+
+@pytest.mark.parametrize("key,seed,index,field,selected,following", [
+    ("j_castle", 0, 0, "suit", "Diamonds", "Spades"),
+    ("j_mail", 2, 4, "rank", "7", "8"),
+])
+def test_hanged_man_preserves_discard_target_until_next_round(key, seed, index, field, selected, following):
+    from games.balatro.env.ordinary_round_resolution import resolve_supported_ordinary_round
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+    from games.balatro.env.transition import HeadlessRunState
+
+    castle = key == "j_castle"
+    growth = ("chips", 6) if castle else None
+    run = _glass_removal_with_generated_joker(key, seed, growth=growth)
+    assert getattr(run.public.jokers[0], field) == selected
+    assert getattr(run.public.hand[index], field) == selected
+    assert getattr(run.public.hand[1], field) != selected
+    miss = apply_supported_tactical_discard(run, (1,))
+    hit = HeadlessRunState.restore(apply_supported_tactical_discard(run, (index,)).serialize())
+    for result in (miss, hit):
+        assert result.public.discards_remaining == 3
+        assert result.rng_snapshot() == run.rng_snapshot()
+        assert getattr(result.public.jokers[0], field) == selected
+    assert miss.public.money == 4
+    assert hit.public.money == (4 if castle else 9)
+    if castle:
+        assert (miss.public.jokers[0].chips, hit.public.jokers[0].chips) == (6, 9)
+
+    hit.public.hand_levels["HIGH_CARD"] = 1000
+    cleared = apply_supported_ordinary_play(hit, (0,))
+    expected = cleared.copy().rng
+    for node in ("cas1", "mail1"):
+        expected.pseudorandom_element_index(51, node)
+    expected.shuffle_in_place(list(range(51)), "cashout1", sort_key=int)
+    result = resolve_supported_ordinary_round(cleared, cleared.require_blind_progression_state())
+    shop = HeadlessRunState.restore(result.run.serialize())
+    assert shop.rng.nodes == expected.nodes
+    assert getattr(shop.public.jokers[0], field) == following
+    assert (shop.castle_suit if castle else shop.mail_rebate_rank) == following
+    if castle:
+        assert shop.public.jokers[0].chips == 9
 
 
 @pytest.mark.parametrize("key", ["j_dna", "j_midas_mask"])

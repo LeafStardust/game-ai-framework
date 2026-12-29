@@ -8,6 +8,7 @@ separate boundaries and remain fail-closed independently.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from games.balatro.env.joker_tactical_capabilities import (
@@ -16,6 +17,7 @@ from games.balatro.env.joker_tactical_capabilities import (
 )
 from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor
 from games.balatro.env.shop_pricing import (
+    held_egg_sell_cost,
     price_base_shop_joker_descriptor,
     vanilla_card_sell_cost,
 )
@@ -104,9 +106,13 @@ class GeneratedShopJokerItem:
         return self.center_key
 
 
-# Only these three centers need a saved scoring counter in addition to
-# the generated item. Other admitted centers keep their original payload.
-JOKER_GROWTH_FIELDS = {"j_green_joker": "mult", "j_flash": "mult", "j_runner": "chips"}
+# Counters are mandatory for these centers. Other admitted centers keep
+# the original item and debuff payload.
+JOKER_GROWTH_FIELDS = {
+    "j_green_joker": "mult", "j_flash": "mult", "j_runner": "chips",
+    "j_egg": "sell_value", "j_rocket": "dollars", "j_castle": "chips",
+    "j_campfire": "x_mult", "j_madness": "x_mult", "j_vampire": "x_mult",
+}
 REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad",
@@ -117,7 +123,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_half", "j_mystic_summit", "j_supernova", "j_raised_fist", "j_mime", "j_splash", "j_shortcut",
     "j_cloud_9", "j_golden", "j_to_the_moon", "j_drunkard", "j_juggler",
     "j_dna", "j_midas_mask", "j_faceless", "j_8_ball",
-    "j_diet_cola", "j_hallucination",
+    "j_diet_cola", "j_hallucination", "j_gros_michel", "j_mail",
     *JOKER_GROWTH_FIELDS,
 })
 
@@ -125,12 +131,25 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
 def restore_joker_growth(joker: Joker, value: object) -> None:
     """Apply the saved counter to a freshly materialized Joker using Play's validation."""
     field = JOKER_GROWTH_FIELDS[joker.center]
+    if field == "x_mult":
+        # Once float spacing exceeds one increment the next trigger is lossy.
+        step = {"j_campfire": 0.25, "j_madness": 0.5, "j_vampire": 0.1}
+        if type(value) is not float or not 1.0 <= value or math.ulp(value) > step[joker.center]:
+            raise HeadlessTransitionError("invalid owned Joker growth")
     setattr(joker, field, value)
-    if not generated_joker_tactical_callbacks_are_exact([joker]):
+    # A freshly materialized Castle already carries the authoritative round suit.
+    suit = joker.suit if type(joker) is CastleJoker else None
+    if not generated_joker_tactical_callbacks_are_exact([joker], castle_suit=suit):
         raise HeadlessTransitionError("invalid owned Joker growth")
+    if type(joker) is EggJoker:
+        joker.sell_cost = held_egg_sell_cost(joker, joker.cost)
+    elif type(joker) is RocketJoker:
+        # Only payouts reachable from acquisition by whole Boss upgrades.
+        if joker.dollars < 1 or (joker.dollars - 1) % joker.increase:
+            raise HeadlessTransitionError("invalid Rocket growth")
 
 
-def owned_joker_metadata(joker: Joker) -> GeneratedShopJokerItem:
+def owned_joker_metadata(joker: Joker, run: HeadlessRunState) -> GeneratedShopJokerItem:
     """Require exact reconstruction from the item and any verified growth."""
     center = getattr(joker, "center", None)
     if type(center) is not str or center not in REBUILDABLE_JOKER_CENTERS:
@@ -139,7 +158,9 @@ def owned_joker_metadata(joker: Joker) -> GeneratedShopJokerItem:
         center, getattr(joker, "rarity", None), getattr(joker, "base_cost", None),
         getattr(joker, "edition", None), getattr(joker, "cost", None), getattr(joker, "discovered", None),
     )
-    rebuilt = materialize_generated_shop_joker_for_acquisition(metadata)
+    rebuilt = materialize_generated_shop_joker_for_acquisition(
+        metadata, castle_suit=run.castle_suit, mail_rebate_rank=run.mail_rebate_rank,
+    )
     if type(joker) is not type(rebuilt) or type(getattr(joker, "debuffed", False)) is not bool:
         raise HeadlessTransitionError("headless snapshot requires an exact Joker and debuff")
     if center in JOKER_GROWTH_FIELDS:

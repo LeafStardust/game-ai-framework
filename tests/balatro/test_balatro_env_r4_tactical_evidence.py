@@ -1780,6 +1780,7 @@ def test_env_r4_house_unavailable_history_or_callbacks_cannot_identify_a_back(ce
         egg = materialize_generated_shop_joker_for_acquisition(
             GeneratedShopJokerItem("j_egg", 1, 4, None, 4, True)
         )
+        egg.sell_value = 1  # Impossible round-end growth must block every ambiguous group.
         run.require_joker_order_state().acquire(egg, run.public.jokers)
         run.public.jokers.append(egg)
     elif issue == "played":
@@ -1897,15 +1898,25 @@ def test_env_r4_hanged_man_glass_differs_from_ordinary_removal_only_by_shatter_c
 
 
 @pytest.mark.parametrize("key", [
-    "j_campfire", "j_castle", "j_egg", "j_gros_michel",
-    "j_madness", "j_mail", "j_rocket", "j_vampire",
+    "j_castle", "j_mail",
 ])
-def test_env_r4_hanged_man_blocks_glass_for_unrecorded_joker_state(key):
+@pytest.mark.parametrize("missing", [True, False])
+def test_env_r4_hanged_man_blocks_glass_for_inconsistent_joker_round_target(key, missing):
     from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
     from games.balatro.env.public_observation import public_tactical_observation
 
     run = _deal_hanged_man_with_joker(key)
     run.public.hand[0].enhancement = "Glass"
+    field = "castle_suit" if key == "j_castle" else "mail_rebate_rank"
+    payload = run.serialize()
+    del payload["private"][field]
+    with pytest.raises(HeadlessTransitionError, match="exact round"):
+        HeadlessRunState.restore(payload)
+    choices = ("Clubs", "Hearts") if key == "j_castle" else ("2", "3")
+    alternate = next(value for value in choices if value != getattr(run, field))
+    setattr(run, field, None if missing else alternate)
+    with pytest.raises(HeadlessTransitionError):
+        run.serialize()
     view = public_tactical_observation(run)
     expose_held_tarot_to_tactical_policy(run, view)
     assert all(0 not in group for group in view.consumables[0].target_groups)
@@ -2016,6 +2027,7 @@ def test_env_r4_house_rejects_only_groups_affected_by_known_or_possible_unsuppor
         egg = materialize_generated_shop_joker_for_acquisition(
             GeneratedShopJokerItem("j_egg", 1, 4, None, 4, True)
         )
+        egg.sell_value = 1  # Impossible round-end growth must block every ambiguous group.
         run.require_joker_order_state().acquire(egg, run.public.jokers)
         run.public.jokers.append(egg)
     view = public_tactical_observation(run)
