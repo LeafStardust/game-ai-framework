@@ -13,6 +13,7 @@ from typing import Any
 from games.balatro.actions import BalatroAction
 from games.balatro.env.blind_progression import activate_selected_blind_progression
 from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.ppo_contract import PPO_THREE_DISCARD_TRAINING_CONTRACT
 from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
 from games.balatro.env.select_blind import select_blind_exact
 from games.balatro.env.tactical_transition import apply_planned_tactical_step_with_evidence
@@ -165,15 +166,16 @@ class _IndexedLineEngine:
         })()
 
 
-def _activated_run(seed: str):
-    return select_blind_exact(
-        activate_selected_blind_progression(pristine_red_white_reset(seed))
-    )
+def start_historical_tactical_blind(seed: str):
+    """Reproduce the initial allowance in both frozen v1 tactical traces."""
+    run = pristine_red_white_reset(seed)
+    run.public.round_reset_discards = PPO_THREE_DISCARD_TRAINING_CONTRACT.initial_discards
+    return select_blind_exact(activate_selected_blind_progression(run))
 
 
 def _production_trace(seed: str) -> dict[str, object]:
     recorder = _RecordingEngine(make_ppo_tactical_decision_engine())
-    run = _activated_run(seed)
+    run = start_historical_tactical_blind(seed)
     steps = []
     while run.public.phase == "SELECTING_HAND":
         run, evidence = apply_planned_tactical_step_with_evidence(run, recorder)
@@ -191,7 +193,7 @@ def _production_trace(seed: str) -> dict[str, object]:
 
 def _clearing_trace(seed: str) -> dict[str, object]:
     engine = _IndexedLineEngine(_CLEARING_LINES[seed])
-    run = _activated_run(seed)
+    run = start_historical_tactical_blind(seed)
     steps = []
     while run.public.phase == "SELECTING_HAND":
         run, evidence = apply_planned_tactical_step_with_evidence(run, engine)

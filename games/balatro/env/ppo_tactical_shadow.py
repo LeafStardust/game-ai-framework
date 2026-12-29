@@ -10,18 +10,16 @@ import os
 from pathlib import Path
 
 from games.balatro.actions import PLAY_CARDS
-from games.balatro.env.blind_progression import activate_selected_blind_progression
-from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
 from games.balatro.env.ppo_tactical_failure_trace import (
     PPO_TACTICAL_FAILURE_TRACE_SCHEMA,
+    start_historical_tactical_blind,
 )
 from games.balatro.env.seeded_evaluation import (
     FIXED_SEEDED_CORPUS_SHA256,
     FIXED_SEEDED_CORPUS_VERSION,
     FIXED_SEEDED_EPISODES,
 )
-from games.balatro.env.select_blind import select_blind_exact
 from games.balatro.env.tactical_transition import apply_planned_tactical_step_with_evidence
 from games.balatro.live.hand_action_policy import PACE_RECOVERY
 
@@ -128,9 +126,7 @@ def _first_blind(seed: str, *, shadow: bool) -> dict[str, object]:
     if shadow:
         engine = TacticalShadowDecisionEngine(engine)
     recorder = _ActionRecorder(engine)
-    run = select_blind_exact(
-        activate_selected_blind_progression(pristine_red_white_reset(seed))
-    )
+    run = start_historical_tactical_blind(seed)
     while run.public.phase == "SELECTING_HAND":
         run, _ = apply_planned_tactical_step_with_evidence(run, recorder)
     state = run.public

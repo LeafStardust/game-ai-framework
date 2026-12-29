@@ -31,6 +31,7 @@ from games.balatro.env.ppo_contract import (
     PPO_ROLLOUT_EPISODE_SCHEMA,
     PPO_TRAINING_CONTRACT,
     PPO_TRAINING_CONTRACT_VERSION,
+    PPO_THREE_DISCARD_TRAINING_CONTRACT,
     PPOContractError,
     PPOPolicyOutput,
     PPORolloutEpisode,
@@ -208,15 +209,12 @@ def _restore_three_discard_start(environment, *, seed):
     snapshot = environment.serialize()
     public = snapshot["run"]["public"]
     assert public["round_reset_discards"] == 4
-    public["round_reset_discards"] = 3
+    public["round_reset_discards"] = PPO_THREE_DISCARD_TRAINING_CONTRACT.initial_discards
     environment.restore(snapshot)
 
 
 def _three_discard_run():
-    from games.balatro.env.ppo_contract import ppo_training_contract_for_digest
-
-    contract = ppo_training_contract_for_digest("4c528eb9cd464a370e7bd33ef8fc053247e324cd10702b625d3fc50a15369f4a")
-    return PPOTrainingRun.from_seed("RED-WHITE-PPO-V1", contract=contract)
+    return PPOTrainingRun.from_seed("RED-WHITE-PPO-V1", contract=PPO_THREE_DISCARD_TRAINING_CONTRACT)
 
 
 def _replay_three_discard_episode(environment, run, *, episode_index, policy):

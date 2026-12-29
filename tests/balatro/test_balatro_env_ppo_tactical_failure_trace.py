@@ -22,6 +22,12 @@ def test_tactical_failure_trace_reproduces_losses_and_exact_clears(report):
         "5C7469F4",
         "FE32359A",
     ]
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+
+    for item in report["episodes"]:
+        for path in ("production", "exact_clearing_counterfactual"):
+            assert item[path]["steps"][0]["before"]["discards_remaining"] == 3
+        assert pristine_red_white_reset(item["game_seed"]).public.round_reset_discards == 4
     assert [item["production"]["terminal"]["score"] for item in report["episodes"]] == [204, 212]
     assert [
         item["exact_clearing_counterfactual"]["terminal"]["score"]
