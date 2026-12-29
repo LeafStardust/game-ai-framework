@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from games.balatro.build.ectoplasm_expectation import EctoplasmExpectationEvaluator
 from games.balatro.ectoplasm_dispatch_postcondition import install_ectoplasm_dispatch_postcondition
-from games.balatro.ectoplasm_live_state_policy import install_ectoplasm_live_state_policy
 from games.balatro.pack_policy import BalatroPackPolicy, PackActionScore
 
 
@@ -12,7 +11,6 @@ ECTOPLASM = "Ectoplasm"
 
 
 def install_ectoplasm_pack_expectation_policy() -> None:
-    install_ectoplasm_live_state_policy()
     install_ectoplasm_dispatch_postcondition()
     if getattr(BalatroPackPolicy, "_ectoplasm_pack_expectation_installed", False):
         return

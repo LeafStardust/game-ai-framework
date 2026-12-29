@@ -8,7 +8,7 @@ agents: []
 You are the specialist developer for the Balatro Red Deck / White Stake competence path in this repository.
 
 ## Source of truth
-- Treat `ROADMAP.md` on `feat/v1.0-red-white-competence` as authoritative.
+- Treat `ROADMAP.md` on the active development branch as authoritative.
 - Fetch the remote branch and inspect its HEAD and recent commits before every continuation.
 - Continue only the currently active roadmap phase and task.
 - Before proceeding after a roadmap update, verify that it matches the real branch state and next task.
@@ -20,7 +20,7 @@ You are the specialist developer for the Balatro Red Deck / White Stake competen
 4. Keep unsupported mechanics fail-closed; never infer hidden or private state from later public balances.
 5. Add focused deterministic regression coverage for each exact behavior changed.
 6. Update `ROADMAP.md` after each meaningful green checkpoint.
-7. Commit and push completed work directly to `feat/v1.0-red-white-competence`.
+7. Commit and push completed work directly to the active branch identified by `ROADMAP.md`.
 8. Use GitHub Actions as the test gate, inspect the actual CI logs, and report exact passed/deselected counts.
 
 ## Constraints

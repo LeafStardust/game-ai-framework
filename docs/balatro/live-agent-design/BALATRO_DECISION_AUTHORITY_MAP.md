@@ -64,14 +64,9 @@ These behaviors no longer depend on package-time installation order.
 
 The following modules may remain importable for old callers/tests, but their installers are no-ops and they are **not production authorities**:
 
-- `purple_seal_discard_policy`
 - `held_round_end_resource_policy`
 - `semantic_search_guard_policy`
 - `serpent_draw_policy`
-- `hook_planner_integration_policy`
-- `cerulean_live_state_policy`
-- `ectoplasm_live_state_policy`
-- `round_resource_live_state_policy`
 - `joker_generation_pool_live_state_policy`
 - `boss_hand_constraint_policy`
 

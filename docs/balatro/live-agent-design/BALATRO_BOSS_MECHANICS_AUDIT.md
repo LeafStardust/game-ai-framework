@@ -19,7 +19,7 @@ See the [headless Boss checklist](../mechanics-coverage/HEADLESS_BOSS_CHECKLIST.
 
 | Boss | Production authority |
 | --- | --- |
-| The Hook | `live/final_joker_outcomes.py` branches uniformly over the forced random two-card discard before scoring; `hook_planner_integration_policy.py` preserves each branch-specific hand through deeper D1 search. |
+| The Hook | `live/final_joker_outcomes.py` branches uniformly over the forced random two-card discard before scoring; `live/blind_clear_planner.py` preserves each branch-specific hand through deeper D1 search. |
 | The Ox | `boss_trigger.py` resolves the authoritative round-start most-played hand; `live/final_joker_outcomes.py` sets money to $0 before Joker scoring when triggered. Unresolved legacy ties fail closed. |
 | The House | Visibility-only; underlying public process-memory card identity remains usable by project contract. |
 | The Wall | The enlarged blind requirement is already the authoritative live `Blind.requirement`; no score transform is required. |

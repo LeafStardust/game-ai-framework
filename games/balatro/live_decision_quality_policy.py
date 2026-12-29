@@ -22,7 +22,6 @@ from games.balatro.shop_booster_policy import (
     BoosterAcquisitionThresholds,
     BuildAwareShopBoosterPolicy,
 )
-import games.balatro.planet_relevance_policy as planet_relevance
 
 
 # These hands are rare enough that a Planet level by itself must not create its own
@@ -156,11 +155,6 @@ def install_live_decision_quality_policy() -> None:
 
         BuildAwareShopBoosterPolicy.recommend = recommend
         BuildAwareShopBoosterPolicy._free_booster_authority_installed = True
-
-    # Preserve the direct public-evidence exotic-hand guard. The historical D4
-    # relevance wrapper is inert; this assignment remains compatibility-only for
-    # callers that still import its helper symbol during migration cleanup.
-    planet_relevance._planet_hand_relevant = _strict_planet_hand_relevant
 
     if not getattr(BalatroPackPolicy, "_strict_planet_relevance_installed", False):
         original_pack_score = BalatroPackPolicy.score_action

@@ -180,6 +180,10 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
+# These are Balatro source packages, not generated build or virtual environment directories.
+!/games/balatro/build/
+!/games/balatro/env/
+
 # Local runtime logs
 logs/
 

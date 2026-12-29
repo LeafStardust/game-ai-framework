@@ -11,9 +11,9 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from games.balatro.setup.installer import (
-    BalatroSetup,
-    BalatroSetupError,
+from games.balatro.installation import (
+    BalatroInstallation,
+    BalatroInstallationError,
 )
 
 
@@ -416,7 +416,7 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        balatro_dir = BalatroSetup.detect_balatro_dir(args.balatro_dir)
+        balatro_dir = BalatroInstallation.detect_balatro_dir(args.balatro_dir)
         executable = balatro_dir / "Balatro.exe"
         if args.uninstall:
             restored = restore_fused_game(executable)
@@ -426,7 +426,7 @@ def main() -> int:
             return 0
 
         report = patch_fused_game(executable)
-    except (BalatroSetupError, BalatroFusedPatchError, OSError, RuntimeError) as error:
+    except (BalatroInstallationError, BalatroFusedPatchError, OSError, RuntimeError) as error:
         parser.error(str(error))
 
     print(f"Balatro -> {balatro_dir}")

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Mapping
 
 from games.balatro.live.injected.install import BRIDGE_ARCHIVE_NAME
-from games.balatro.setup.installer import BalatroSetup, BalatroSetupError
+from games.balatro.installation import BalatroInstallation, BalatroInstallationError
 
 
 @dataclass(frozen=True)
@@ -154,7 +154,7 @@ def main() -> int:
         parser.error("--max-matches must be positive")
 
     try:
-        balatro_dir = BalatroSetup.detect_balatro_dir(args.balatro_dir)
+        balatro_dir = BalatroInstallation.detect_balatro_dir(args.balatro_dir)
         executable = balatro_dir / "Balatro.exe"
         sources = _lua_sources(executable)
         matches = archive_matches(
@@ -163,7 +163,7 @@ def main() -> int:
             context_lines=args.context_lines,
             max_matches=args.max_matches,
         )
-    except (BalatroSetupError, OSError, RuntimeError, ValueError, zipfile.BadZipFile) as error:
+    except (BalatroInstallationError, OSError, RuntimeError, ValueError, zipfile.BadZipFile) as error:
         print("Live restart contract inspection -> FAIL")
         print(f"Reason -> {error}")
         return 2

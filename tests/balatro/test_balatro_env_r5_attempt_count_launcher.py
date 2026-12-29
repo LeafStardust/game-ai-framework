@@ -7,6 +7,24 @@ from games.balatro.live.runtime import balatro_agent_toggle as base_toggle
 from games.balatro.live.runtime.agent_control import BalatroAgentControl
 
 
+@pytest.mark.parametrize("count", [1, 3, 5, 8])
+def test_env_r5_attempt_supervisor_uses_requested_count(monkeypatch, count):
+    from games.balatro.live.runtime import balatro_agent_attempts_entry as entry
+    from games.balatro.live.runtime.balatro_agent_bounded_supervisor import BoundedBalatroAgentSupervisor
+
+    captured = {}
+    monkeypatch.setattr(BoundedBalatroAgentSupervisor, "__init__", lambda self, **kwargs: captured.update(kwargs))
+    monkeypatch.setenv(entry.ATTEMPTS_ENV, str(count))
+    entry.ConfiguredAttemptBalatroAgentSupervisor()
+    assert captured["max_attempts"] == count
+
+
+@pytest.mark.parametrize("selector", ["--one", "--three", "--five"])
+def test_env_r5_attempt_launcher_rejects_fixed_count_aliases(selector):
+    with pytest.raises(ValueError, match="--attempt is required"):
+        toggle._consume_attempt(["toggle", selector])
+
+
 def test_env_r5_attempt_launcher_consumes_canonical_singular_count():
     argv = ["toggle", "--attempt", "3", "--status"]
 
