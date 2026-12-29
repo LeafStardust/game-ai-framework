@@ -640,8 +640,9 @@ class HeadlessRunState:
             raise HeadlessTransitionError("disabled Boss cannot retain unplayed markers")
         eligible = {id(card) for card in self.public.hand + self.discard_pile}
         if self.public.phase != "SELECTING_HAND":
-            # Round cleanup moves the flagged discard pile back into the deck.
-            eligible.update(id(card) for card in self.draw_pile)
+            # Shop exit drops the private draw order before the next shuffle.
+            # The deck still holds the physical cards returned at cash-out.
+            eligible.update(id(card) for card in self.public.deck)
         seen = set()
         for card in self.wheel_flipped:
             if id(card) in seen or id(card) not in eligible or card.face_down is not True:

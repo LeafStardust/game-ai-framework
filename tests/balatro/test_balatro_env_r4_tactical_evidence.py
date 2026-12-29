@@ -687,6 +687,43 @@ def test_env_r4_unplayed_membership_follows_boss_draw_events(boss, opening, afte
         assert {id(c) for c in restored.wheel_flipped} == {id(c) for c in hidden}
 
 
+def test_env_r4_house_unplayed_flags_survive_cashout_until_the_next_blind():
+    from games.balatro.env.blind_progression import exit_shop_to_selected_blind
+    from games.balatro.env.boss_round_resolution import resolve_supported_boss_round
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.select_blind import select_blind_exact
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = _held_tarot_facing_boss_run("The House", "c_lovers")
+    discarded = apply_supported_tactical_discard(run, (0,))
+    discarded.public.score = 1599
+    assert discarded.public.hand[7].rank == "2" and not discarded.public.hand[7].face_down
+    cleared = apply_supported_ordinary_play(discarded, (7,))
+    assert cleared.public.phase == "ROUND_EVAL"
+    flags = cleared.serialize()["private_zones"]["wheel_flipped"]
+    assert len(flags) == 7
+    shop = resolve_supported_boss_round(
+        cleared,
+        cleared.require_blind_progression_state(),
+        cleared.require_boss_selection_state(),
+        cleared.require_tag_profile_state(),
+    ).run
+    assert shop.public.phase == "SHOP"
+    restored = HeadlessRunState.restore(shop.serialize())
+    assert len(restored.draw_pile) == 52
+    assert restored.serialize()["private_zones"]["wheel_flipped"] == flags
+    assert {id(card) for card in restored.wheel_flipped} <= {id(card) for card in restored.draw_pile}
+    select = exit_shop_to_selected_blind(restored)
+    assert select.public.blind.type is BlindType.SMALL
+    assert select.serialize()["private_zones"]["wheel_flipped"] == flags
+
+    assert not select.draw_pile and len(select.public.deck) == 52
+    next_blind = select_blind_exact(HeadlessRunState.restore(select.serialize()))
+    assert next_blind.wheel_flipped == []
+    assert len(next_blind.require_unplayed_cards()) == len(next_blind.draw_pile) == 44
+    assert len(select.wheel_flipped) == 7
+
+
 def test_env_r4_house_legacy_snapshot_keeps_unplayed_membership_unknown():
     from games.balatro.env.boss_disable import disable_supported_boss
     from games.balatro.env.play_transition import apply_supported_ordinary_play
@@ -851,8 +888,13 @@ def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center
         expose_held_tarot_to_tactical_policy(source, view)
         return getattr(view.consumables[0], "target_groups", ())
 
+    def unplayed_slots(run):
+        members = {id(card) for card in run.require_unplayed_cards()}
+        return [i for i, card in enumerate(run.require_playing_card_order()) if id(card) in members]
+
     def assert_same_view(left, right):
         frames = [EnvStateFrame(state=run.public) for run in (left, right)]
+        assert unplayed_slots(left) == unplayed_slots(right)
         assert frames[0].encoded_observation() == frames[1].encoded_observation()
         a, b = [frame.observation() for frame in frames]
         assert a.hand == b.hand
