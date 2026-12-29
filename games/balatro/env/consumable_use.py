@@ -29,7 +29,11 @@ from games.balatro.env.joker_removal import (
     INVENTORY_ONLY_JOKER_REMOVAL_TYPES,
     destroy_inventory_only_joker_exact,
 )
-from games.balatro.env.deal import _card_original_suit_nominal, retain_original_suit_nominals
+from games.balatro.env.deal import (
+    _card_original_suit_nominal,
+    require_original_suit_nominals_for_bounded_base,
+    retain_original_suit_nominals,
+)
 from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_playing_card_copy
 from games.balatro.env.round_zones import require_exact_selecting_hand_zones, require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
@@ -878,6 +882,7 @@ def use_held_pack_targeted_tarot_exact(
     return _restore_consumed_center(next_run, consumed)
 
 
+_HELD_FACE_EDITS = ARCANA_THREE_TARGET_TAROTS | {"c_strength"}
 _HELD_TWO_TARGET_TAROTS = frozenset({"c_death", "c_empress", "c_hanged_man", "c_heirophant", "c_magician", "c_strength"})
 _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
     "c_chariot", "c_devil", "c_justice", "c_lovers", "c_tower",
@@ -933,14 +938,23 @@ def _require_held_tarot_context(run: HeadlessRunState, index: int) -> GeneratedS
         require_supported_play_context(run)
     require_exact_selecting_hand_zones(run)
     _require_tarot_enhancement_deck(run, item.center_key)
+    if supported_boss and state.boss_name in FACING_BOSS_NAMES and item.center_key in _HELD_FACE_EDITS:
+        # Strength and the suit edits keep every rank/suit inside the base
+        # catalogue. Require an order that can record any original or copy
+        # change, even if this particular selection would be a no-op.
+        order = run.require_playing_card_order()
+        if run.pillar_debuff_snapshot is not None or any(card.live_id is not None for card in order):
+            raise HeadlessTransitionError("held base edits require retained headless creation order")
+        require_original_suit_nominals_for_bounded_base(order, run.removed_original_cards)
     return item
 
 
-def _supports_concealed_enhancement(run: HeadlessRunState, key: str) -> bool:
-    # The facing Boss Play guard admits only collections in which every
-    # card can receive an enhancement. Never probe a particular back.
+def _supports_concealed_tarot(run: HeadlessRunState, key: str) -> bool:
+    # The context guard proves coverage for the entire collection.
+    # Never probe a particular back to determine what can be offered.
     return (
-        key in _ENHANCEMENT_TAROTS and getattr(run.public.blind, "type", None) is BlindType.BOSS
+        (key in _ENHANCEMENT_TAROTS or key in _HELD_FACE_EDITS)
+        and getattr(run.public.blind, "type", None) is BlindType.BOSS
         and run.public.boss_name in FACING_BOSS_NAMES and run.wheel_flipped is not None
     )
 
@@ -962,12 +976,12 @@ def _require_held_tarot_targets(
     ):
         raise HeadlessTransitionError("Held Tarot requires distinct targets in hand order")
     if (
-        _supports_concealed_enhancement(run, item.center_key)
+        _supports_concealed_tarot(run, item.center_key)
         and all(0 <= i < len(state.hand) for i in target_indices)
         and any(state.hand[i].face_down for i in target_indices)
     ):
         run.validate_unplayed_markers()
-        return _ENHANCEMENT_TAROTS[item.center_key]()
+        return ARCANA_TARGETED_TAROTS[item.center_key]()
     for target in target_indices:
         _require_visible_hand_target(run, target, "Held Tarot")
     cards = [state.hand[target] for target in target_indices]
@@ -1159,10 +1173,11 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         if item.center_key not in _HELD_TARGETED_TAROTS:
             continue
         effect = ARCANA_TARGETED_TAROTS[item.center_key]()
-        enhancement = item.center_key in _ENHANCEMENT_TAROTS
-        selectable = _face_up_tarot_target if enhancement else _visible_tarot_target
+        supports_backs = _supports_concealed_tarot(run, item.center_key)
+        validate_without_trial = item.center_key in _ENHANCEMENT_TAROTS or supports_backs
+        selectable = _face_up_tarot_target if validate_without_trial else _visible_tarot_target
         concealed = ()
-        if observation.unplayed_cards is not None and _supports_concealed_enhancement(run, item.center_key):
+        if observation.unplayed_cards is not None and supports_backs:
             concealed = tuple(i for i, card in enumerate(observation.hand) if card.face_down)
         candidates = [
             tuple(positions[id(card)] for card in group) for group in effect.get_target_cards(observation)
@@ -1170,9 +1185,8 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         ]
         if not candidates:
             continue
-        if enhancement:
-            # These effects replace an ability in place. Neither the resulting
-            # card nor a trial execution is needed to establish availability.
+        if validate_without_trial:
+            # The context checks prove in-place edits without applying one.
             try:
                 _require_held_tarot_context(run, index)
                 if concealed:
@@ -1192,10 +1206,10 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
                 unscored.append(indices)
                 continue
             try:
-                if enhancement:
+                if validate_without_trial:
                     _require_held_tarot_targets(run, item, indices)
                 else:
-                    # Base edits and removals still need the post-use deck check.
+                    # Other edits and removals still need the post-use deck check.
                     use_held_targeted_tarot_exact(run, index, indices)
             except HeadlessTransitionError:
                 if len(indices) == 1:

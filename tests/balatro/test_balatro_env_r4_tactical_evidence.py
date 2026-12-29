@@ -605,9 +605,12 @@ def test_env_r4_mixed_tarot_groups_stay_out_of_private_simulation(monkeypatch, c
     mixed = tuple(sorted([hidden, *visible[:count - 1]]))
     before = serialize_headless_run_state(run)
     execute = consumable_use.use_held_targeted_tarot_exact
-    if center == "c_empress":
+    if center in {"c_empress", "c_sun"}:
         converted = execute(run, 0, mixed)
-        assert all(converted.public.hand[i].enhancement == "Mult" for i in mixed)
+        if center == "c_empress":
+            assert all(converted.public.hand[i].enhancement == "Mult" for i in mixed)
+        else:
+            assert all(converted.public.hand[i].suit == "Hearts" for i in mixed)
         assert converted.public.hand[hidden].face_down
     else:
         with pytest.raises(HeadlessTransitionError, match="visible hand target"):
@@ -1038,6 +1041,11 @@ def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center
             committed = use_held_targeted_tarot_exact(source, 0, invalid)
             assert committed.public.hand[0].face_down
             assert committed.public.hand[0].enhancement == enhancements[center]
+        elif center in {"c_strength", "c_moon", "c_sun", "c_star", "c_world"}:
+            committed = use_held_targeted_tarot_exact(source, 0, (0,))
+            assert committed.public.hand[0].face_down
+            assert committed.consumable_usage_counts == {center: 1}
+            assert len(committed.require_unplayed_cards()) == 49
         else:
             with pytest.raises(HeadlessTransitionError, match="visible hand target"):
                 use_held_targeted_tarot_exact(source, 0, invalid)
@@ -1557,7 +1565,8 @@ def test_env_r4_concealed_duplicate_faces_do_not_reveal_original_suit_on_change(
     from games.balatro.env.public_observation import public_tactical_observation
     from games.balatro.env.state import EnvStateFrame
 
-    original = _held_tarot_facing_boss_run("The House", "c_lovers")
+    center = "c_lovers" if change == "Wild" else "c_strength"
+    original = _held_tarot_facing_boss_run("The House", center)
     retain_original_suit_nominals(original.require_playing_card_order(), original.removed_original_cards)
     sevens = original.public.hand[2:4]
     assert [(c.rank, c.suit, c.face_down) for c in sevens] == [("7", "Spades", True), ("7", "Hearts", True)]
@@ -1579,17 +1588,99 @@ def test_env_r4_concealed_duplicate_faces_do_not_reveal_original_suit_on_change(
     compare(original, swapped)
     branches = []
     for source in (original, swapped):
-        if change == "Wild":
-            result = use_held_targeted_tarot_exact(source, 0, (2,))
-        else:
-            # Synthetic settled rank change. Strength is still blocked on backs.
-            result = source.copy()
-            result.public.hand[2].rank = "8"
-            result.record_original_card_changes()
-            result.wheel_flipped = [c for c in result.wheel_flipped if c is not result.public.hand[2]]
+        result = use_held_targeted_tarot_exact(source, 0, (2,))
+        assert result.public.hand[2].rank == ("7" if change == "Wild" else "8")
         branches.append(HeadlessRunState.restore(result.serialize()))
     assert [r.public.hand[2].original_suit_nominal for r in branches] == [0.004, 0.003]
     compare(*branches)
+
+
+@pytest.mark.parametrize("center,suit,maximum", [
+    ("c_strength", None, 2), ("c_sun", "Hearts", 3), ("c_moon", "Clubs", 3),
+    ("c_star", "Diamonds", 3), ("c_world", "Spades", 3),
+])
+def test_env_r4_house_base_edits_offer_back_groups_without_trial_use(monkeypatch, center, suit, maximum):
+    from itertools import combinations
+
+    from games.balatro.env import consumable_use
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_tactical_observation
+
+    run = _held_tarot_facing_boss_run("The House", center)
+    before = run.serialize()
+    view = public_tactical_observation(run)
+    with monkeypatch.context() as guard:
+        def no_trial(*args):
+            pytest.fail("base selection executed an effect")
+        guard.setattr(consumable_use.ARCANA_TARGETED_TAROTS[center], "use", no_trial)
+        consumable_use.expose_held_tarot_to_tactical_policy(run, view)
+    held = view.consumables[0]
+    assert held.target_groups == ((7,),)
+    positions = {id(card): i for i, card in enumerate(view.hand)}
+    choices = held.get_unscored_target_cards(view)
+    groups = {tuple(positions[id(c)] for c in group) for group in choices}
+    expected = {group for size in range(1, maximum + 1) for group in combinations(range(8), size)}
+    assert groups == expected - {(7,)}
+    indices = (0, 7) if maximum == 2 else (0, 1, 7)
+
+    def decide(state):
+        item = state.consumables[0]
+        return SimpleNamespace(action=BalatroAction(
+            USE_CONSUMABLE, target=item, cards=[state.hand[i] for i in indices],
+        ))
+
+    result, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert evidence.selected_hand_indices == indices
+    assert len(evidence.after.unplayed_cards) == 50 - (maximum - 1)
+    assert result.rng_snapshot() == run.rng_snapshot()
+    assert result.consumable_usage_counts == {center: 1}
+    replay = HeadlessRunState.restore(result.serialize())
+    for i, (old, card) in enumerate(zip(run.public.hand, replay.public.hand, strict=True)):
+        assert old.face_down == card.face_down
+        expected_rank = {"10": "J", "2": "3"}[old.rank] if not suit and i in indices else old.rank
+        assert (card.rank, card.suit) == (expected_rank, suit if suit and i in indices else old.suit)
+        if old.face_down:
+            assert evidence.after.hand[i].rank == evidence.after.hand[i].suit == "?"
+    assert replay.public.hand[0].original_suit_nominal == 0.002
+    assert replay.public.hand[7].original_suit_nominal == 0.002
+    played = apply_supported_ordinary_play(replay, (0,))
+    assert played.public.score - run.public.score == 15
+    assert played.public.discard_pile[-1].suit == (suit or "Clubs")
+    assert played.serialize() == apply_supported_ordinary_play(result, (0,)).serialize()
+    assert run.serialize() == before
+
+
+def test_env_r4_fish_concealed_strength_wraps_ace_without_a_second_draw():
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+
+    run = apply_supported_ordinary_play(
+        _held_tarot_facing_boss_run("The Fish", "c_strength", opening=True), (0, 1),
+    )
+    assert [(run.public.hand[i].rank, run.public.hand[i].face_down) for i in (0, 7)] == [("A", True), ("2", True)]
+    result = use_held_targeted_tarot_exact(run, 0, (0, 7))
+    restored = HeadlessRunState.restore(result.serialize())
+    assert [(restored.public.hand[i].rank, restored.public.hand[i].face_down) for i in (0, 7)] == [
+        ("2", True), ("3", True),
+    ]
+    assert len(restored.require_unplayed_cards()) == len(run.draw_pile)
+    assert restored.rng_snapshot() == run.rng_snapshot()
+
+
+@pytest.mark.parametrize("center", ["c_strength", "c_sun"])
+def test_env_r4_concealed_base_edits_require_complete_original_suits(center):
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.public_observation import public_tactical_observation
+
+    run = _held_tarot_facing_boss_run("The House", center)
+    run.public.hand[0].original_suit_nominal = 0.002
+    view = public_tactical_observation(run)
+    item = view.consumables[0]
+    expose_held_tarot_to_tactical_policy(run, view)
+    assert view.consumables[0] is item
+    with pytest.raises(HeadlessTransitionError):
+        use_held_targeted_tarot_exact(run, 0, (0,))
+    assert not run.consumable_usage_counts
 
 
 def test_env_r4_house_committed_lovers_distinguishes_collection_from_hidden_positions():
