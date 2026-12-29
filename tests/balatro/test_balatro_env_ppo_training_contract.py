@@ -3079,6 +3079,8 @@ def episode_413_with_house_play_facing():
             EnvAction.from_alias("SELECT_BLIND"),
             EnvAction.from_alias("END_SHOP"),
             EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
         )),
     )
 
@@ -3089,11 +3091,15 @@ def test_env_ppo_rollout_crosses_exact_house_play_facing(
     episode = episode_413_with_house_play_facing
 
     assert episode.game_seed == "DDE9AB93"
-    assert episode.action_count == 13
+    assert episode.action_count == 15
+    # The two Discards remove all eight concealed positions. The revealed
+    # spade and diamond flushes score 300 and 276, then a pair adds 36.
+    after_house = episode.boundaries[13]
+    assert (after_house.phase, after_house.ante, after_house.score) == ("SHOP", 2, 612)
     assert episode.rewards[-1] == -1.0
     assert episode.boundaries[-1].status is RunStatus.LOSS
-    assert episode.boundaries[-1].ante == 1
-    assert episode.boundaries[-1].score == 132
+    assert episode.boundaries[-1].ante == 2
+    assert episode.boundaries[-1].score == 660
     assert [decision.action.alias for decision in episode.decisions] == [
         "SELECT_BLIND",
         "END_SHOP",
@@ -3102,6 +3108,8 @@ def test_env_ppo_rollout_crosses_exact_house_play_facing(
         "SELECT_BLIND",
         "BUY_CONSUMABLE",
         "BUY_VOUCHER",
+        "END_SHOP",
+        "SELECT_BLIND",
         "END_SHOP",
         "SELECT_BLIND",
         "END_SHOP",
