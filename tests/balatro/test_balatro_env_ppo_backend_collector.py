@@ -159,9 +159,11 @@ def test_env_ppo_red_deck_fresh_reset_and_saved_allowances_survive_rounds(allowa
     backend.reset(0)
     state = backend.run.public
     assert (state.round_reset_hands, state.round_reset_discards) == (4, 4)
+    assert (state.hands_remaining, state.discards_remaining) == (4, 4)
     # Model the persistent field in a historical backend snapshot. The
     # current round's remaining resources have their own saved values.
     state.round_reset_discards = allowance
+    state.discards_remaining = allowance
     saved = backend.serialize()
     restored = PPOHeadlessBackend(_OneCardTacticalPolicy())
     restored.restore(saved)
@@ -183,6 +185,7 @@ def test_env_ppo_red_deck_fresh_reset_and_saved_allowances_survive_rounds(allowa
     assert (second.public.hands_remaining, second.public.discards_remaining) == (4, allowance)
     restored.reset(0)
     assert restored.run.public.round_reset_discards == 4
+    assert restored.run.public.discards_remaining == 4
 
 
 def test_env_ppo_backend_composes_select_and_tactical_owners_to_exact_loss():

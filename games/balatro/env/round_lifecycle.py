@@ -47,6 +47,7 @@ from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.hallucination import HallucinationJoker
 from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.troubadour import TroubadourJoker
+from games.balatro.state import BalatroState
 
 
 # Vanilla starts with three discards. Red Deck adds one before round
@@ -84,6 +85,16 @@ _BLIND_START_INERT_JOKER_TYPES = (
     TroubadourJoker,
     MerryAndyJoker,
 )
+
+
+def initialize_red_white_resources(state: BalatroState) -> None:
+    """Initialize both counters on a new game only (game.lua 2380-2382)."""
+    state.round_reset_hands_observed = True
+    state.round_reset_hands = 4
+    state.round_reset_discards_observed = True
+    state.round_reset_discards = PRISTINE_RED_WHITE_DISCARDS
+    state.hands_remaining = state.round_reset_hands
+    state.discards_remaining = state.round_reset_discards
 
 
 def apply_round_resource_baseline(run: HeadlessRunState) -> HeadlessRunState:

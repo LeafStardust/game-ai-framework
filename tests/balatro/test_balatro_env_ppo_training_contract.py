@@ -122,6 +122,7 @@ def test_env_ppo_rollout_collects_paid_arcana_open_and_targeted_pick(three_targe
     )
     assert episode.game_seed == "7258FFDA"
     assert _observation_feature(episode.boundaries[0].observation, "state.round_reset_discards") == 4
+    assert _observation_feature(episode.boundaries[0].observation, "state.discards_remaining") == 4
     assert tuple(decision.action for decision in episode.decisions[:len(scripted)]) == scripted
     assert [boundary.phase for boundary in episode.boundaries[:len(scripted) + 1]] == [
         "BLIND_SELECT", "SHOP", *["TAROT_PACK"] * len(picks), "SHOP", "BLIND_SELECT",
@@ -210,6 +211,7 @@ def _restore_three_discard_start(environment, *, seed):
     public = snapshot["run"]["public"]
     assert public["round_reset_discards"] == 4
     public["round_reset_discards"] = PPO_THREE_DISCARD_TRAINING_CONTRACT.initial_discards
+    public["discards_remaining"] = public["round_reset_discards"]
     environment.restore(snapshot)
 
 
@@ -256,6 +258,7 @@ def test_env_ppo_rollout_crosses_exact_overstock_boss_cashout(
 
     assert episode.game_seed == "B19790C4"
     assert _observation_feature(episode.boundaries[0].observation, "state.round_reset_discards") == 3
+    assert _observation_feature(episode.boundaries[0].observation, "state.discards_remaining") == 3
     assert episode.action_count == 9
     assert episode.rewards[-1] == -1.0
     assert episode.boundaries[-1].status is RunStatus.LOSS

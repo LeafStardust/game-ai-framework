@@ -170,6 +170,7 @@ def start_historical_tactical_blind(seed: str):
     """Reproduce the initial allowance in both frozen v1 tactical traces."""
     run = pristine_red_white_reset(seed)
     run.public.round_reset_discards = PPO_THREE_DISCARD_TRAINING_CONTRACT.initial_discards
+    run.public.discards_remaining = run.public.round_reset_discards
     return select_blind_exact(activate_selected_blind_progression(run))
 
 
