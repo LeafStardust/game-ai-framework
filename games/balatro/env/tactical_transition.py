@@ -22,7 +22,7 @@ from games.balatro.env.boss_resources import require_active_manacle_state
 from games.balatro.env.boss_selection import BOSS_KEY_BY_NAME
 from games.balatro.env.deal import draw_one_supported_card_to_hand
 from games.balatro.env.play_transition import apply_supported_ordinary_play
-from games.balatro.env.public_observation import public_observation_state
+from games.balatro.env.public_observation import public_tactical_observation
 from games.balatro.env.round_zones import (
     normalize_visible_card_indices,
     require_exact_selecting_hand_zones,
@@ -376,7 +376,7 @@ def _planned_tactical_decision(run: HeadlessRunState, decision_engine):
 
     from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy
 
-    observation = public_observation_state(run.public)
+    observation = public_tactical_observation(run)
     expose_held_tarot_to_tactical_policy(run, observation)
     decision = decide_method(observation)
     action = getattr(decision, "action", None)
@@ -440,6 +440,6 @@ def apply_planned_tactical_step_with_evidence(
     evidence = build_public_tactical_transition_evidence(
         observation,
         action,
-        result.public,
+        public_tactical_observation(result),
     )
     return result, evidence

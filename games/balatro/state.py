@@ -49,6 +49,8 @@ class BalatroState(GameState):
         self.stake_name: str = "WHITE"
         self.deck: list[BalatroCard] = self._create_deck()
         self.owned_deck: list[BalatroCard] | None = None
+        # Derived Remaining menu view. Never a draw source or physical zone.
+        self.unplayed_cards: tuple[BalatroCard, ...] | None = None
         self.hand: list[BalatroCard] = []
         self.hand_size: int = 8
         self.temporary_tag_hand_size: int = 0
@@ -161,6 +163,7 @@ class BalatroState(GameState):
         new_state.stake_name = self.stake_name
         new_state.deck = self.deck.copy()
         new_state.owned_deck = self.owned_deck.copy() if self.owned_deck is not None else None
+        new_state.unplayed_cards = self.unplayed_cards
         new_state.hand = self.hand.copy()
         new_state.hand_size = self.hand_size
         new_state.temporary_tag_hand_size = self.temporary_tag_hand_size

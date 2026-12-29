@@ -10,10 +10,13 @@ from __future__ import annotations
 from copy import copy
 from dataclasses import replace
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from games.balatro.card import BalatroCard
 from games.balatro.state import BalatroState
+
+if TYPE_CHECKING:
+    from games.balatro.env.transition import HeadlessRunState
 
 
 _UNKNOWN_CARD_VALUE = "?"
@@ -142,6 +145,28 @@ def _public_position_card(card: BalatroCard) -> BalatroCard:
     )
 
 
+def public_tactical_observation(run: HeadlessRunState) -> BalatroState:
+    """Add the Remaining menu only when the run owns its exact membership."""
+    observation = public_observation_state(run.public)
+    observation.unplayed_cards = None
+    if run.public.phase == "SELECTING_HAND" and run.wheel_flipped is not None:
+        # The menu shows faces and modifiers, never physical IDs, creation
+        # order, hand positions, or the difference between backs and draws.
+        cards = [
+            mask_stone_base_identity(BalatroCard(
+                rank=card.rank, suit=card.suit, enhancement=card.enhancement,
+                edition=card.edition, seal=card.seal, debuffed=card.debuffed,
+                permanent_bonus=card.permanent_bonus,
+            ))
+            for card in run.require_unplayed_cards()
+        ]
+        observation.unplayed_cards = tuple(sorted(cards, key=lambda card: (
+            card.suit, card.rank, card.enhancement or "", card.edition or "",
+            card.seal or "", card.debuffed, card.permanent_bonus,
+        )))
+    return observation
+
+
 def public_observation_state(state: BalatroState) -> BalatroState:
     """Return an isolated policy observation with hidden identities/orders masked.
 
@@ -153,7 +178,7 @@ def public_observation_state(state: BalatroState) -> BalatroState:
 
     The full collection remains visible. When a hand or discard position
     is hidden, the unplayed viewer can include cards outside the draw pile.
-    Publish only the physical draw count until that membership is observable.
+    Keep the physical draw count separate from the run's Remaining view.
     Neither deck view may identify which cards were dealt face down.
 
     During active Amber Acorn, the Joker multiset remains visible but its hidden

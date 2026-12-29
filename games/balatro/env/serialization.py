@@ -411,6 +411,10 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
 
     public_payload: dict[str, Any] = {}
     for name, value in vars(run.public).items():
+        if name == "unplayed_cards":
+            if value is not None:
+                raise HeadlessTransitionError("a derived Remaining view cannot be a snapshot zone")
+            continue
         if name == "temporary_tag_hand_size" and value == 0:
             continue
         if name in _CARD_ZONE_FIELDS:
@@ -537,7 +541,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
 
     public_payload = payload["public"]
     optional_public = {"temporary_tag_hand_size"}
-    expected_public = set(vars(BalatroState())) - optional_public
+    expected_public = set(vars(BalatroState())) - optional_public - {"unplayed_cards"}
     if not isinstance(public_payload, Mapping) or set(public_payload) - optional_public != expected_public:
         raise HeadlessTransitionError("headless public snapshot fields are incomplete")
     temporary_hand_size = public_payload.get("temporary_tag_hand_size", 0)

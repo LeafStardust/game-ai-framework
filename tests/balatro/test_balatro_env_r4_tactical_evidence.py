@@ -623,7 +623,7 @@ def test_env_r4_house_tracks_unplayed_membership_across_reveal_discard_and_disab
     from games.balatro.env.boss_disable import disable_supported_boss
     from games.balatro.env.round_lifecycle import apply_round_resource_baseline
     from games.balatro.env.play_transition import apply_supported_ordinary_play
-    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.public_observation import public_tactical_observation
     from games.balatro.env.tactical_transition import apply_supported_tactical_discard
 
     def check(source, draws, unplayed):
@@ -636,7 +636,9 @@ def test_env_r4_house_tracks_unplayed_membership_across_reveal_discard_and_disab
         assert len(run.draw_pile) == draws
         assert len(members) == unplayed
         assert {id(c) for c in members} == {id(c) for c in run.draw_pile + run.wheel_flipped}
-        assert not hasattr(public_observation_state(run.public), "wheel_flipped")
+        view = public_tactical_observation(run)
+        assert len(view.unplayed_cards) == unplayed and len(view.deck) == draws
+        assert not hasattr(view, "wheel_flipped")
         return run
 
     run = check(_held_tarot_facing_boss_run("The House", "c_lovers"), 43, 50)
@@ -759,6 +761,7 @@ def test_env_r4_house_unplayed_history_is_independent_of_facing_and_private():
 
 
 def test_env_r4_house_legacy_snapshot_keeps_unplayed_membership_unknown():
+    from games.balatro.env.public_observation import public_tactical_observation
     from games.balatro.env.boss_disable import disable_supported_boss
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.tactical_transition import apply_supported_tactical_discard
@@ -769,6 +772,11 @@ def test_env_r4_house_legacy_snapshot_keeps_unplayed_membership_unknown():
     legacy = HeadlessRunState.restore(payload)
     for result in (legacy, apply_supported_ordinary_play(legacy, (0,)), apply_supported_tactical_discard(legacy, (0,))):
         restored = HeadlessRunState.restore(result.serialize())
+        assert public_tactical_observation(restored).unplayed_cards is None
+        restored.public.unplayed_cards = tuple(restored.draw_pile)
+        assert public_tactical_observation(restored).unplayed_cards is None
+        with pytest.raises(HeadlessTransitionError, match="derived Remaining"):
+            restored.serialize()
         with pytest.raises(HeadlessTransitionError, match="membership history"):
             restored.require_unplayed_cards()
     assert disable_supported_boss(legacy).wheel_flipped == []
@@ -1242,7 +1250,54 @@ def test_env_r4_plant_lovers_cannot_commit_to_stone_with_unknown_face_check():
     assert run.rng_snapshot() == before
 
 
+def test_env_r4_house_remaining_is_a_public_collection_not_a_draw_or_position_map():
+    from games.balatro.env.public_observation import public_tactical_observation
+
+    original = _held_tarot_facing_boss_run("The House", "c_lovers")
+    original.public.hand[0].enhancement = "Stone"
+    original.public.hand[0].edition = "Foil"
+    original.public.hand[0].seal = "Blue"
+    alternate = _exchange_house_ten_and_undrawn_nine(original)
+    alternate.draw_pile.reverse()
+    left, right = [public_tactical_observation(run) for run in (original, alternate)]
+    assert left.unplayed_cards == right.unplayed_cards
+    assert len(left.unplayed_cards) == 50 and len(left.deck) == 43
+    assert left.hand == right.hand and left.deck == right.deck
+    assert all(card.rank == "?" for card in left.deck)
+    assert all(not c.facing_observed and not c.face_down and c.live_id is None for c in left.unplayed_cards)
+    assert all(c.original_suit_nominal is None and not c.played_this_ante_observed for c in left.unplayed_cards)
+    stone, = (c for c in left.unplayed_cards if c.is_stone)
+    assert (stone.rank, stone.suit, stone.edition, stone.seal) == ("?", "?", "Foil", "Blue")
+    stone.edition = None
+    assert original.public.hand[0].edition == "Foil"
+    payload = original.serialize()
+    assert "unplayed_cards" not in payload["public"]
+    payload["public"]["unplayed_cards"] = []
+    with pytest.raises(HeadlessTransitionError, match="public snapshot fields"):
+        HeadlessRunState.restore(payload)
+
+
+@pytest.mark.parametrize("action,remaining", [(DISCARD_CARDS, 49), (PLAY_CARDS, 48)])
+def test_env_r4_house_remaining_survives_decision_evidence_and_restore(action, remaining):
+    from games.balatro.env.public_observation import public_tactical_observation
+
+    run = _held_tarot_facing_boss_run("The House", "c_lovers")
+
+    def decide(view):
+        assert len(view.unplayed_cards) == 50 and len(view.deck) == 43
+        return SimpleNamespace(action=BalatroAction(action, cards=[view.hand[0]]))
+
+    result, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert len(evidence.before.unplayed_cards) == 50
+    assert len(evidence.after.unplayed_cards) == remaining
+    assert len(evidence.after.deck) == 42
+    replay = HeadlessRunState.restore(result.serialize())
+    assert public_tactical_observation(replay).unplayed_cards == evidence.after.unplayed_cards
+    assert evidence.before.hand[0].rank == "?"
+
+
 def test_env_r4_house_synthetic_wild_distinguishes_collection_from_hidden_positions():
+    from games.balatro.env.public_observation import public_tactical_observation
     from games.balatro.env.boss_disable import disable_supported_boss
     from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA
     from games.balatro.env.play_transition import apply_supported_ordinary_play
@@ -1257,7 +1312,7 @@ def test_env_r4_house_synthetic_wild_distinguishes_collection_from_hidden_positi
         assert left.rng_snapshot() == right.rng_snapshot()
         for branch, view, target_rank in zip((left, right), views, ("10", "8"), strict=True):
             assert [c.rank for c in view.owned_deck if c.enhancement == "Wild"] == [target_rank]
-            remaining = branch.require_unplayed_cards()
+            remaining = public_tactical_observation(branch).unplayed_cards
             assert len(remaining) == count
             assert all(c.enhancement != "Wild" for c in remaining)
             assert all(c.rank == "?" for c in view.deck)
