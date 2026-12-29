@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52528674310](https://github.com/LeafStardust/game-ai-framework/actions/runs/52528674310)
-verified implementation `2c6ea1db` with 4,857 passed and 1,618 deselected.
+GitHub Actions [run 52529584842](https://github.com/LeafStardust/game-ai-framework/actions/runs/52529584842)
+verified implementation `32e7aa52` with 4,862 passed and 1,618 deselected.
 
 ## Objective
 
@@ -338,13 +338,23 @@ previews. A first use, The Fool and a second Lovers on the same back leave
 Both production planners still selected Discard in these two test hands.
 This is mechanics coverage. It does not show a strategy improvement.
 
-Next, verify the [concealed enhancement checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
-against CI, including 32e7aa52 for The Mark, The Wheel and The Fish.
-Check the mixed and two-back groups, marker removal, Lucky and Glass
-rolls, Stone identity and held payouts before counting the remaining
-enhancement Tarots. Keep base changes and destruction unavailable on backs
-pending separate proofs across every possible target. Do not use private
-outcome simulations to populate a menu or score an unknown card.
+The Mark, The Fish and The Wheel share the verified Lovers rule with
+The House (CI 52529584842). The Fish has no hidden opening targets at
+seed 0. A replacement after Play is concealed. Other Boss draw rules and
+the RNG stream were unchanged by the committed use.
+
+Next, check CI for db36db8c against the
+[concealed enhancement checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Local coverage includes mixed pairs, marker removal, Lucky and Glass rolls,
+Stone identity, held payouts and duplicate faces with different original suits.
+Do not count the other enhancement Tarots until the log passes.
+
+While CI runs, audit Strength and the four suit Tarots as a group. Prove
+that every possible face is supported without trial use on a private slot.
+Retain the original suit for ordering, and verify that the collection
+cannot link two identical current faces to their original suits. Keep
+Death and The Hanged Man on visible targets while their separate history
+and removal checks are outstanding.
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
