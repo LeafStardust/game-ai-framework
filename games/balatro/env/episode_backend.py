@@ -42,6 +42,7 @@ from games.balatro.env.shop_inventory_generation import (
 from games.balatro.env.state import BackendStep, EnvStateFrame, RunStatus, TurnOwner
 from games.balatro.env.tactical_transition import apply_planned_tactical_step
 from games.balatro.env.terminal_win import require_ante_8_win_boundary
+from games.balatro.env.round_lifecycle import PRISTINE_RED_WHITE_DISCARDS
 from games.balatro.env.transition import (
     HeadlessRunState,
     HeadlessTransitionError,
@@ -132,7 +133,7 @@ def pristine_red_white_reset(seed: str | int) -> HeadlessRunState:
     state.round_reset_hands_observed = True
     state.round_reset_hands = 4
     state.round_reset_discards_observed = True
-    state.round_reset_discards = 3
+    state.round_reset_discards = PRISTINE_RED_WHITE_DISCARDS
     run = HeadlessRunState(
         public=state,
         seed=seed,

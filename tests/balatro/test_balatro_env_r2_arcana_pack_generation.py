@@ -1769,7 +1769,6 @@ def test_hanged_man_shatters_glass_with_exact_scorer(source, key, rarity, cost, 
     run.public.shop_inflation_observed = True
     run.public.shop_discount_percent_observed = True
     if source == "hand":
-        run.public.round_reset_discards = 4
         run = start_supported_nonboss_blind(run)
     else:
         run.draw_pile = run.require_playing_card_order()

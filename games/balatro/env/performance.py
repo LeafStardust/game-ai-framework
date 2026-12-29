@@ -18,6 +18,7 @@ from games.balatro.env.blind_start import start_pristine_first_small_blind
 from games.balatro.env.parity import canonical_public_state_signature
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.tactical_transition import apply_planned_tactical_step
+from games.balatro.env.round_lifecycle import PRISTINE_RED_WHITE_DISCARDS
 from games.balatro.env.transition import HeadlessRunState
 from games.balatro.state import BalatroState
 
@@ -175,7 +176,7 @@ def _pristine_small_blind_template() -> HeadlessRunState:
     state.round_reset_hands_observed = True
     state.round_reset_hands = 4
     state.round_reset_discards_observed = True
-    state.round_reset_discards = 3
+    state.round_reset_discards = PRISTINE_RED_WHITE_DISCARDS
     return HeadlessRunState(public=state, seed="R6-HEADLESS-STEPS")
 
 

@@ -89,15 +89,18 @@ def test_env_r2_resource_boss_setting_blind_order_composes_burglar_after_boss_mu
     assert needle_result.public.discards_remaining == 0
 
 
-def test_env_r2_water_disable_restores_exact_stored_discards_and_clears_private_state():
-    started = prepare_supported_resource_boss_start(_run(boss_name="The Water"))
+@pytest.mark.parametrize("allowance", [3, 4])
+def test_env_r2_water_disable_restores_exact_stored_discards_and_clears_private_state(allowance):
+    run = _run(boss_name="The Water")
+    run.public.round_reset_discards = allowance
+    started = prepare_supported_resource_boss_start(run)
 
     restored = disable_resource_boss(started)
 
-    assert restored.public.discards_remaining == 3
+    assert restored.public.discards_remaining == allowance
     assert restored.boss_discards_sub is None
     assert started.public.discards_remaining == 0
-    assert started.boss_discards_sub == 3
+    assert started.boss_discards_sub == allowance
 
 
 def test_env_r2_needle_disable_restores_relative_to_current_hands_and_clears_private_state():

@@ -28,7 +28,7 @@ def _run(seed: str = "TESTSEED") -> HeadlessRunState:
     state.round_reset_hands_observed = True
     state.round_reset_hands = 4
     state.round_reset_discards_observed = True
-    state.round_reset_discards = 3
+    state.round_reset_discards = 4
     return HeadlessRunState(public=state, seed=seed)
 
 
@@ -46,7 +46,7 @@ def test_env_r2_first_blind_prepare_resets_round_state_before_draw():
     assert result.public.score == 0
     assert result.public.blind_score == 300
     assert result.public.hands_remaining == 4
-    assert result.public.discards_remaining == 3
+    assert result.public.discards_remaining == 4
     assert result.public.discards_used == 0
     assert result.public.last_played_hand is None
     assert all(value == 0 for value in result.public.round_hand_play_counts.values())
@@ -60,7 +60,7 @@ def test_env_r2_first_blind_start_composes_lifecycle_shuffle_and_initial_draw():
     assert result.public.round == 1
     assert result.public.blind_score == 300
     assert result.public.hands_remaining == 4
-    assert result.public.discards_remaining == 3
+    assert result.public.discards_remaining == 4
     assert len(result.public.hand) == 8
     assert len(result.draw_pile) == 44
     assert result.rng.nodes["nr1"] == 0.8232194488594
@@ -81,12 +81,12 @@ def test_env_r2_first_blind_start_fails_closed_without_authoritative_allowances(
 def test_env_r2_first_blind_start_fails_closed_on_nonvanilla_reset_allowances():
     run = _run()
     run.public.round_reset_hands = 5
-    with pytest.raises(HeadlessTransitionError, match="4-hand/3-discard"):
+    with pytest.raises(HeadlessTransitionError, match="4-hand/4-discard"):
         prepare_pristine_first_small_blind(run)
 
     run = _run()
-    run.public.round_reset_discards = 4
-    with pytest.raises(HeadlessTransitionError, match="4-hand/3-discard"):
+    run.public.round_reset_discards = 3
+    with pytest.raises(HeadlessTransitionError, match="4-hand/4-discard"):
         prepare_pristine_first_small_blind(run)
 
 

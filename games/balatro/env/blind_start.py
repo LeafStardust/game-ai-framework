@@ -25,6 +25,7 @@ from games.balatro.env.deal import (
 )
 from games.balatro.env.joker_sale import apply_verdant_leaf_debuff
 from games.balatro.env.round_lifecycle import (
+    PRISTINE_RED_WHITE_DISCARDS,
     apply_round_resource_baseline,
     apply_supported_setting_blind_effects,
     consume_round_bonuses,
@@ -383,9 +384,9 @@ def prepare_pristine_first_small_blind(run: HeadlessRunState) -> HeadlessRunStat
         raise HeadlessTransitionError(
             "first blind start requires authoritative round-reset allowances"
         )
-    if state.round_reset_hands != 4 or state.round_reset_discards != 3:
+    if state.round_reset_hands != 4 or state.round_reset_discards != PRISTINE_RED_WHITE_DISCARDS:
         raise HeadlessTransitionError(
-            "pristine Red/White first blind requires vanilla 4-hand/3-discard reset"
+            "pristine Red/White first blind requires vanilla 4-hand/4-discard reset"
         )
     if run.round_bonus_hands != 0 or run.round_bonus_discards != 0:
         raise HeadlessTransitionError(

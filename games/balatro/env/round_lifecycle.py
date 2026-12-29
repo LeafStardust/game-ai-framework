@@ -49,6 +49,11 @@ from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.troubadour import TroubadourJoker
 
 
+# Vanilla starts with three discards. Red Deck adds one before round
+# resets are initialized (game.lua 628, 2061, 2152 and back.lua 209-210).
+PRISTINE_RED_WHITE_DISCARDS = 3 + 1
+
+
 _BLIND_START_INERT_JOKER_TYPES = (
     *_EXACT_R1_JOKER_ACQUISITION_TYPES,
     *_OWNED_DECK_SCORING_TYPES,

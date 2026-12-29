@@ -149,6 +149,42 @@ def test_env_ppo_backend_reset_is_exact_pristine_red_white_boundary():
     assert run.generated_center_discovered("j_joker") is True
 
 
+@pytest.mark.parametrize("allowance", [3, 4])
+def test_env_ppo_red_deck_fresh_reset_and_saved_allowances_survive_rounds(allowance):
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+    from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    backend.reset(0)
+    state = backend.run.public
+    assert (state.round_reset_hands, state.round_reset_discards) == (4, 4)
+    # Model the persistent field in a historical backend snapshot. The
+    # current round's remaining resources have their own saved values.
+    state.round_reset_discards = allowance
+    saved = backend.serialize()
+    restored = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    restored.restore(saved)
+    assert restored.serialize() == saved
+    run = start_supported_nonboss_blind(restored.run)
+    assert (run.public.hands_remaining, run.public.discards_remaining) == (4, allowance)
+    for used in range(1, allowance + 1):
+        run = apply_supported_tactical_discard(run, (0,))
+        run = HeadlessRunState.restore(run.serialize())
+        assert (run.public.discards_used, run.public.discards_remaining) == (used, allowance - used)
+        assert run.public.round_reset_discards == allowance
+    with pytest.raises(HeadlessTransitionError, match="remaining discard"):
+        apply_supported_tactical_discard(run, (0,))
+
+    restored.run.public.hand_levels["HIGH_CARD"] = 1000
+    restored.step(EnvAction.from_alias("SELECT_BLIND"))
+    restored.step(EnvAction.from_alias("END_SHOP"))
+    second = start_supported_nonboss_blind(restored.run)
+    assert (second.public.hands_remaining, second.public.discards_remaining) == (4, allowance)
+    restored.reset(0)
+    assert restored.run.public.round_reset_discards == 4
+
+
 def test_env_ppo_backend_composes_select_and_tactical_owners_to_exact_loss():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     environment = BalatroHeadlessEnvironment(backend)
@@ -2948,7 +2984,8 @@ def test_env_ppo_hook_forced_discards_create_purple_seal_tarots():
     assert len(env.frame.state.consumables) == 2
     assert all(item.card_type == "Tarot" for item in env.frame.state.consumables)
     assert "Tarot8ba1" in backend.run.rng.nodes
-    assert backend.run.unused_discards == 9
+    # Three rounds with no voluntary discards. The Hook does not spend any.
+    assert backend.run.unused_discards == 12
 
 
 def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():

@@ -79,7 +79,7 @@ def test_env_ppo_ordinary_round_resolution_composes_progression_then_cashout():
     assert result.run.public.money == 10
     assert result.run.public.score == 0
     assert result.run.public.hands_remaining == 4
-    assert result.run.public.discards_remaining == 3
+    assert result.run.public.discards_remaining == 4
     assert len(result.run.draw_pile) == 52
     assert result.run.rng_snapshot() != before_rng
     assert "cashout1" in result.run.rng_snapshot()["nodes"]
