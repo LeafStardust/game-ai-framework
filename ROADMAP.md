@@ -7,7 +7,7 @@ in `LeafStardust/game-ai-framework`, branch
 coverage is complete and its verified changes are integrated back.
 
 Last synchronized implementation HEAD:
-`50627cac`.
+`a15bc5f0`.
 
 ## Objective
 
@@ -297,14 +297,31 @@ CI 52512987160 verified 50627cac (4,829 passed, 1,618 deselected).
 A local audit checked 60 Tarot/Boss combinations and restored all 1,224
 visible target groups without changing the concealed member identities or RNG.
 
-Next, audit the public result of a held Lovers on a concealed card under
-The House. Use the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Keep targeting blocked. At seed 0 compare a hidden ten and eight exchanged
-between slots. The two histories must give identical choices before use.
-A synthetic change at one slot produces different permanent collections.
-Verify which differences the player can observe through Full Deck after
-use. Do not expose the hand position of the changed card or let the planner
-preview a private result. Cover restore, Discard, Play and Boss disable.
+The seed 0 Lovers audit compared a hidden ten and eight exchanged between
+positions. The initial observation and legal targets matched. Synthetic
+Wild replacements changed only two enhancement fields in the full collection.
+Neither hand position was revealed. Both unplayed sets had 49 cards and
+excluded the Wild. After Discard the sets had 48 and the discard was still
+masked. Playing the card instead revealed its face and reached 30 or 28.
+Disabling The House revealed the hand and left 43 unplayed. These checks
+use hypothetical final states. Hidden use is still unavailable.
+
+Planner previews now recheck a target's visibility against the current hand.
+Swapping a hidden card into a formerly visible position, or losing facing
+evidence, withdraws that group before it can mutate a preview. Other
+visible groups stay available. CI 52515891090 verified a15bc5f0 (4,834 passed,
+1,618 deselected).
+
+Next, audit whether held Lovers eligibility can be decided entirely from
+public information in The House. Start with the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Compare the two seed 0 hidden permutations, first with ordinary cards and
+then with a +1 permanent bonus on the ten. The latter have the same encoded
+observation but different private per-card eligibility at slot 0. Both are
+currently blocked by the Play guard. Never use a trial transition on a
+hidden slot to publish its availability. Check the public eligibility
+conditions and committed action boundary before considering a new target.
+Keep hidden use blocked while the planner cannot separate an unscored
+commitment from a target preview.
 
 The pinned source allows hand selection by count and hides the hand preview
 when a back is highlighted (cardarea.lua 113-180, card.lua 1564-1567).
@@ -312,8 +329,8 @@ During hand selection the deck menu offers Remaining and Full Deck
 (functions/button_callbacks.lua 1408-1419, functions/UI_definitions.lua
 3105-3125). Both views copy the card base and enhancement, with different
 greying and count rules (functions/common_events.lua 2156-2180,
-functions/UI_definitions.lua 3264-3296). Confirm the final observation
-against these views separately from transient animation.
+functions/UI_definitions.lua 3264-3296). Use these settled views
+independently of any transient animation.
 
 Do not assume the player saw the front during the flips. Event delays use
 game speed while width changes use capped frame time (game.lua 2495-2509,
