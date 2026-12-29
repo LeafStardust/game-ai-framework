@@ -45,6 +45,9 @@ For every Tag, check first-eligible Ante, seeded generation, visible choice, ski
 
 See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
 
+- [ ] Correct the Red Deck / White Stake discard allowance before comparing strategies. Both R5 captures have four. Fresh headless runs start with three.
+  - Start seed 0 from the episode reset and first Small Blind fixture. Check four hands and four discards before drawing, after dealing, after restore and on the next normal blind. A discard spends one. The Water still suppresses discards and removal of its effect restores the owned allowance.
+  - With Banner, use The Hanged Man on the Glass Ace of Hearts and play the King. Expect 135 with four discards and 105 with three. Keep a saved three-discard state unchanged on restore. Recheck seeded episode expectations and isolate historical training evidence before comparing results.
 - [ ] Audit remaining Boss modifier combinations, disable paths, and resource changes through play and cash-out.
 - [ ] Verify progression and return phases for unsupported Tag and pack paths.
   - Check Small, Big and Boss select or skip legality, loss versus clear, cash-out to shop, end-shop to blind selection, Ante changes and resource reset, Ante 8 win, and restore at each exposed boundary.

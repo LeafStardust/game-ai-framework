@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52533327820](https://github.com/LeafStardust/game-ai-framework/actions/runs/52533327820)
-verified implementation `4e4fb2ac` with 4,886 passed and 1,618 deselected.
+GitHub Actions [run 52537121085](https://github.com/LeafStardust/game-ai-framework/actions/runs/52537121085)
+verified implementation `a5150673` with 4,909 passed and 1,618 deselected.
 
 ## Objective
 
@@ -81,6 +81,15 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
   legacy attempt flags.
 
 ## Current baseline
+
+**Red Deck reset discrepancy.** The pinned source starts with three
+discards and grants Red Deck one extra at White Stake
+(functions/misc_functions.lua 1868-1872, game.lua 628, 2056, 2061 and
+2152, back.lua 209-210). Both retained R5 JSONL captures record four.
+The headless fresh reset gives three, and the dedicated pristine first
+blind guard rejects four. This changes legal actions and Banner scores.
+Earlier results belong to the old environment. Keep their saved state,
+profile identifiers and evidence intact.
 
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
@@ -358,13 +367,25 @@ another draw. The paired duplicate-sevens test now commits Strength.
 Neither the original suits nor the physical order distinguish the encoded
 results. The original suits are retained internally for hand sorting.
 
-Next, verify Death and The Hanged Man against the [held Tarot checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
-and the implementation CI log. Both need a legal outcome for every possible
-back. The public test subtracts visible hand and discard counts from
-the whole collection. It does not check the private placement of a card
-to decide which choices a policy sees. Keep ambiguous choices unavailable.
-Verify two-target selection, prior-play history, Glass removal, callbacks,
-the last-card guard and continued Play.
+Death and The Hanged Man passed CI 52535743067 (4,897 passed and 1,618
+deselected). Death copies right to left only when prior-play history is
+known and clear for every possible target. The Hanged Man checks Glass
+removal and callbacks for every possible target. Moving a card between a
+back and the draw pile cannot change the public choices on its own.
+
+All 15 targeted Tarots have verified choices under The House, The Fish,
+The Wheel and The Mark. The local audit counted 2,602 visible groups and
+replayed 2,326 unscored commitments across 120 scenarios.
+
+The [held Tarot checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
+now cover the 23 Boss names admitted by Play. Individual restrictions
+still apply. On active Joker-free Verdant Leaf the local audit used 616
+groups across all 15 Tarots. Debuffs persisted through restore and Play
+and cleared at Boss defeat. CI 52537121085 verified a5150673.
+
+Next, verify Glass removal with Banner, Abstract Joker, Blue Joker and
+Bull in hand and Arcana. Include concealed choices, restore and next Play.
+Keep Glass Joker and Canio unavailable.
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
