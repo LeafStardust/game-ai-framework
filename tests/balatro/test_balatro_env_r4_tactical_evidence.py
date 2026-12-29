@@ -5,6 +5,7 @@ import pytest
 from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, USE_CONSUMABLE, BalatroAction
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.deal import deal_supported_round_start
+from games.balatro.env.shop_items import REBUILDABLE_JOKER_CENTERS
 from games.balatro.env.tactical_evidence import PublicTacticalTransitionEvidence
 from games.balatro.env.tactical_transition import apply_planned_tactical_step_with_evidence
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -1843,23 +1844,84 @@ def test_env_r4_house_hanged_man_shatters_concealed_glass_without_a_roll(indices
     assert run.serialize() == before
 
 
-@pytest.mark.parametrize("key,slots,discards", [("j_drunkard", 8, 5), ("j_juggler", 9, 4)])
-def test_env_r4_hanged_man_preserves_generated_resource_joker_through_refill(key, slots, discards):
+def _deal_hanged_man_with_joker(key):
     from games.balatro.env.blind_start import start_supported_nonboss_blind
-    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
     from games.balatro.env.episode_backend import pristine_red_white_reset
-    from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
     from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
-    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
 
     start = pristine_red_white_reset(0)
     start.public.shop_inflation_observed = True
     assert (start.public.hand_size, start.public.round_reset_discards) == (8, 4)
+    item, = (
+        entry for pool in start.public.joker_generation_pools.values()
+        for entry in pool if entry["key"] == key
+    )
     owned = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
-        run=start, center_key=key, rarity=1, base_cost=4, edition=None, resamples=0,
+        run=start, center_key=key, rarity=item["rarity"], base_cost=item["cost"], edition=None, resamples=0,
     ))
     run = generate_forced_held_consumables(start_supported_nonboss_blind(owned), "c_hanged_man")
+    assert (run.public.hand[0].rank, run.public.hand[0].suit) == ("A", "Hearts")
+    return run
+
+
+@pytest.mark.parametrize("key", sorted(REBUILDABLE_JOKER_CENTERS))
+def test_env_r4_hanged_man_glass_differs_from_ordinary_removal_only_by_shatter_count(key):
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_tactical_observation
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    ordinary = _deal_hanged_man_with_joker(key)
+    glass = ordinary.copy()
+    glass.public.hand[0].enhancement = "Glass"
+
+    def remove(run):
+        view = public_tactical_observation(run)
+        expose_held_tarot_to_tactical_policy(run, view)
+        assert (0,) in view.consumables[0].target_groups
+        result = use_held_targeted_tarot_exact(run, 0, (0,))
+        assert result.rng_snapshot() == run.rng_snapshot()
+        return HeadlessRunState.restore(result.serialize())
+
+    def compare(actual, control):
+        expected = control.serialize()
+        assert expected["public"]["glass_cards_destroyed"] == 0
+        expected["public"]["glass_cards_destroyed"] = 1
+        assert actual.serialize() == expected
+
+    shattered, removed = remove(glass), remove(ordinary)
+    compare(shattered, removed)
+    for action in (apply_supported_ordinary_play, apply_supported_tactical_discard):
+        compare(action(shattered, (0,)), action(removed, (0,)))
+
+
+@pytest.mark.parametrize("key", [
+    "j_campfire", "j_castle", "j_egg", "j_flash", "j_green_joker", "j_gros_michel",
+    "j_madness", "j_mail", "j_rocket", "j_runner", "j_vampire",
+])
+def test_env_r4_hanged_man_blocks_glass_for_unrecorded_joker_state(key):
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.public_observation import public_tactical_observation
+
+    run = _deal_hanged_man_with_joker(key)
+    run.public.hand[0].enhancement = "Glass"
+    view = public_tactical_observation(run)
+    expose_held_tarot_to_tactical_policy(run, view)
+    assert all(0 not in group for group in view.consumables[0].target_groups)
+    with pytest.raises(HeadlessTransitionError, match="destruction callbacks"):
+        use_held_targeted_tarot_exact(run, 0, (0,))
+    assert not run.removed_original_cards
+    assert not run.consumable_usage_counts
+
+
+@pytest.mark.parametrize("key,slots,discards", [("j_drunkard", 8, 5), ("j_juggler", 9, 4)])
+def test_env_r4_hanged_man_preserves_generated_resource_joker_through_refill(key, slots, discards):
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = _deal_hanged_man_with_joker(key)
     assert (len(run.public.hand), run.public.discards_remaining) == (slots, discards)
     run.public.hand[0].enhancement = "Glass"
     after = HeadlessRunState.restore(use_held_targeted_tarot_exact(run, 0, (0,)).serialize())
