@@ -891,10 +891,6 @@ class LiveHandActionDecisionEngine:
         )
 
     def _search_schedule(self, state) -> tuple[AdaptiveBlindSearchConfig, ...]:
-        # Only rank immediate actions when a public position is unknown.
-        # A count-only pile cannot supply a distribution of card identities.
-        if has_masked_cards(getattr(state, "hand", ())) or has_masked_cards(getattr(state, "deck", ())):
-            return ()
         schedule = adaptive_blind_search_schedule(
             hands_remaining=int(getattr(state, "hands_remaining", 0)),
             discards_remaining=int(getattr(state, "discards_remaining", 0)),
@@ -927,6 +923,10 @@ class LiveHandActionDecisionEngine:
         hand = getattr(state, "hand", ())
         if hand and all(is_masked_card(card) for card in hand):
             return self._concealed_hand_decision(state)
+        # Visibility constrains every search schedule. A count-only pile
+        # cannot supply draw outcomes, so rank only immediate actions.
+        if has_masked_cards(hand) or has_masked_cards(getattr(state, "deck", ())):
+            return self._decide_schedule(state, ())
         schedule = self._search_schedule(state)
         if self.search_schedule_mode == SEARCH_SCHEDULE_SELECTIVE and schedule:
             shallow = self._decide_schedule(state, schedule[:1])

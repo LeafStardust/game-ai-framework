@@ -619,16 +619,51 @@ def test_env_r4_mixed_tarot_groups_stay_out_of_private_simulation(monkeypatch, c
     assert serialize_headless_run_state(run) == before
 
 
-def test_env_r4_house_lovers_planner_never_projects_masked_plays_or_draws(monkeypatch):
-    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy
+def _facing_planner(path_aware):
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.live.path_aware_hand_action_engine import PathAwareLiveHandActionDecisionEngine
+
+    if path_aware:
+        return PathAwareLiveHandActionDecisionEngine(max_search_seconds=None, max_horizon=2)
+    return make_ppo_tactical_decision_engine()
+
+
+@pytest.mark.parametrize("path_aware", [False, True], ids=["training", "path-aware"])
+def test_env_r4_concealed_discard_blocks_draw_search_until_revealed(monkeypatch, path_aware):
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = _dealt_run(seed="R4-EVIDENCE-MASK")
+    run.public.hand[0].face_down = True
+    run = apply_supported_tactical_discard(run, (0,))
+    assert run.public.discard_pile[-1].face_down
+    assert all(not card.face_down for card in run.public.hand)
+    engine = _facing_planner(path_aware)
+    scheduled = []
+
+    def record_schedule(state):
+        scheduled.append(state)
+        return ()
+
+    monkeypatch.setattr(engine, "_search_schedule", record_schedule)
+    engine.decide(public_observation_state(run.public))
+    assert not scheduled
+    run.public.discard_pile[-1].face_down = False
+    visible = public_observation_state(run.public)
+    engine.decide(visible)
+    assert scheduled == [visible]
+
+
+@pytest.mark.parametrize("path_aware", [False, True], ids=["training", "path-aware"])
+def test_env_r4_house_lovers_planner_never_projects_masked_plays_or_draws(monkeypatch, path_aware):
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy
     from games.balatro.env.public_observation import public_observation_state
     from games.balatro.live.draw_outcomes import PublicDrawOutcomeModel
 
     run = _held_tarot_facing_boss_run("The House", "c_lovers")
     observation = public_observation_state(run.public)
     expose_held_tarot_to_tactical_policy(run, observation)
-    engine = make_ppo_tactical_decision_engine()
+    engine = _facing_planner(path_aware)
 
     def reject_draw(*args, **kwargs):
         pytest.fail("masked draw slots cannot be sampled as identical cards")
@@ -648,14 +683,14 @@ def test_env_r4_house_lovers_planner_never_projects_masked_plays_or_draws(monkey
     assert engine.decide(stone_view).best_play_immediate_score == 55
 
 
+@pytest.mark.parametrize("path_aware", [False, True], ids=["training", "path-aware"])
 @pytest.mark.parametrize("discards,expected", [(3, DISCARD_CARDS), (0, PLAY_CARDS)])
-def test_env_r4_house_lovers_opening_decision_has_no_score_projection(monkeypatch, discards, expected):
-    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+def test_env_r4_house_lovers_opening_decision_has_no_score_projection(monkeypatch, discards, expected, path_aware):
     from games.balatro.env.public_observation import public_observation_state
 
     run = _held_tarot_facing_boss_run("The House", "c_lovers", opening=True)
     run.public.discards_remaining = discards
-    engine = make_ppo_tactical_decision_engine()
+    engine = _facing_planner(path_aware)
 
     def reject_projection(*args, **kwargs):
         pytest.fail("a fully concealed hand has no known score")
