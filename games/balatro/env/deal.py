@@ -201,7 +201,7 @@ def _require_round_start_zones(run: HeadlessRunState, *, allow_retained_deck: bo
         require_full_retained_preblind_deck(run)
 
 
-def _mark_drawn_card_face_up(card: BalatroCard) -> None:
+def _mark_drawn_card_face_up(run: HeadlessRunState, card: BalatroCard) -> None:
     """Mirror ordinary deck-to-hand ``CardArea:emplace`` facing.
 
     Vanilla keeps cards back-facing while they are in the deck, then flips each
@@ -209,8 +209,7 @@ def _mark_drawn_card_face_up(card: BalatroCard) -> None:
     to stay flipped. Boss-specific facing owners apply that exception after the
     common physical draw.
     """
-    card.face_down = False
-    card.facing_observed = True
+    run.set_draw_facing(card, stay_flipped=False)
 
 
 def _require_complete_owned_deck(
@@ -289,7 +288,7 @@ def deal_supported_round_start(run: HeadlessRunState) -> HeadlessRunState:
     next_run.opening_draw_capacity = None
     dealt = [draw_pile.pop() for _ in range(deal_count)]
     for card in dealt:
-        _mark_drawn_card_face_up(card)
+        _mark_drawn_card_face_up(next_run, card)
 
     creation_index = {id(card): index for index, card in enumerate(next_order)}
     next_run.draw_pile = draw_pile
@@ -350,7 +349,7 @@ def draw_one_supported_card_to_hand(run: HeadlessRunState) -> HeadlessRunState:
     creation_index = {id(card): index for index, card in enumerate(next_order)}
 
     card = next_run.draw_pile.pop()
-    _mark_drawn_card_face_up(card)
+    _mark_drawn_card_face_up(next_run, card)
     next_state.hand.append(card)
     next_state.hand.sort(
         key=lambda value: _hand_sort_key(

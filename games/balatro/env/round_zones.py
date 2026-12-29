@@ -248,7 +248,7 @@ def draw_retained_spectral_pack_hand(run: HeadlessRunState) -> HeadlessRunState:
     count = min(len(next_run.draw_pile), next_state.hand_size)
     for _ in range(count):
         card = next_run.draw_pile.pop()
-        _mark_drawn_card_face_up(card)
+        _mark_drawn_card_face_up(next_run, card)
         next_state.hand.append(card)
     next_state.hand.sort(
         key=lambda card: _hand_sort_key(

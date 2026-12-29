@@ -52,24 +52,6 @@ def _mark_disabled(run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
-def _clear_facing_boss_hand(run: HeadlessRunState) -> HeadlessRunState:
-    """Mirror Blind:disable flipping every current hand card face up.
-
-    ``wheel_flipped`` itself is UI/bookkeeping-only in vanilla and is cleared by
-    the same disable path. Headless does not persist that marker, so the exact
-    mechanical inverse is the authoritative face-up hand state retained here.
-    Keeping this tiny cleanup local avoids a dependency cycle through
-    ``boss_facing -> blind_start -> round_lifecycle -> boss_disable``.
-    """
-    if run.public.boss_name not in _FACING_BOSSES:
-        raise HeadlessTransitionError("facing cleanup requires a facing Boss")
-    next_run = run.copy()
-    for card in next_run.public.hand:
-        card.face_down = False
-        card.facing_observed = True
-    return next_run
-
-
 def _disable_requirement_boss(run: HeadlessRunState, divisor: int) -> HeadlessRunState:
     """Mirror Wall/Violet ``self.chips = self.chips / divisor`` exactly.
 
@@ -160,7 +142,10 @@ def disable_supported_boss(
         return clear_verdant_leaf_debuff(run)
 
     if name in _FACING_BOSSES:
-        cleared = _clear_facing_boss_hand(run)
+        # Lazy import avoids the blind-start / round-lifecycle dependency cycle.
+        from games.balatro.env.boss_facing import clear_facing_boss_hand
+
+        cleared = clear_facing_boss_hand(run)
         return _mark_disabled(cleared)
 
     if name == "Cerulean Bell":

@@ -74,6 +74,7 @@ def deterministic_card_stays_face_down(state, card: BalatroCard) -> bool:
 
 def _mark_current_hand_face_up(run: HeadlessRunState) -> HeadlessRunState:
     next_run = run.copy()
+    next_run.wheel_flipped = []
     for card in next_run.public.hand:
         card.face_down = False
         card.facing_observed = True
@@ -102,8 +103,7 @@ def apply_deterministic_facing_to_current_hand(run: HeadlessRunState) -> Headles
 
     next_run = run.copy()
     for card, face_down in zip(next_run.public.hand, decisions, strict=True):
-        card.face_down = bool(face_down)
-        card.facing_observed = True
+        next_run.set_draw_facing(card, stay_flipped=bool(face_down))
     return next_run
 
 
@@ -175,8 +175,7 @@ def start_supported_wheel(run: HeadlessRunState) -> HeadlessRunState:
             raise HeadlessTransitionError(
                 "Wheel physical draw sequence does not match the dealt hand"
             )
-        card.face_down = next_run.rng.random(_WHEEL_KEY) < _WHEEL_NORMAL_PROBABILITY
-        card.facing_observed = True
+        next_run.set_draw_facing(card, stay_flipped=next_run.rng.random(_WHEEL_KEY) < _WHEEL_NORMAL_PROBABILITY)
 
     return next_run
 
@@ -254,8 +253,7 @@ def _draw_fish_replenishment(
     next_order = next_run.require_playing_card_order()
     for creation_index in draw_indices:
         card = next_order[creation_index]
-        card.face_down = face_down
-        card.facing_observed = True
+        next_run.set_draw_facing(card, stay_flipped=face_down)
     return next_run
 
 
@@ -300,12 +298,12 @@ def _draw_wheel_replenishment(run: HeadlessRunState) -> HeadlessRunState:
             raise HeadlessTransitionError(
                 "Wheel physical draw index is invalid"
             ) from exc
-        card.face_down = (
+        stay_flipped = (
             False
             if disabled
             else next_run.rng.random(_WHEEL_KEY) < _WHEEL_NORMAL_PROBABILITY
         )
-        card.facing_observed = True
+        next_run.set_draw_facing(card, stay_flipped=stay_flipped)
     return next_run
 
 
@@ -354,12 +352,12 @@ def _draw_mark_replenishment(run: HeadlessRunState) -> HeadlessRunState:
             raise HeadlessTransitionError(
                 "Mark physical draw index is invalid"
             ) from exc
-        card.face_down = (
+        stay_flipped = (
             False
             if disabled
             else deterministic_card_stays_face_down(next_run.public, card)
         )
-        card.facing_observed = True
+        next_run.set_draw_facing(card, stay_flipped=stay_flipped)
     return next_run
 
 
@@ -387,7 +385,7 @@ def draw_mark_post_discard_cards(run: HeadlessRunState) -> HeadlessRunState:
 
 
 def clear_facing_boss_hand(run: HeadlessRunState) -> HeadlessRunState:
-    """Mirror facing cleanup performed by ``Blind:disable``/Boss defeat."""
+    """Clear all membership flags on disable, revealing only the current hand."""
     if run.public.boss_name not in _FACING_BOSS_NAMES:
         raise HeadlessTransitionError("facing cleanup requires a facing Boss")
 

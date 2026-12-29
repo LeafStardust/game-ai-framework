@@ -144,6 +144,8 @@ def remove_retained_hand_cards(
         retain_original_suit_nominals(order, run.removed_original_cards)
     survivors = [card for card in order if id(card) not in removed]
     run.playing_card_order[:] = survivors
+    if run.wheel_flipped:
+        run.wheel_flipped[:] = [card for card in run.wheel_flipped if id(card) not in removed]
     state.owned_deck[:] = [card for card in state.owned_deck if id(card) not in removed]
     state.hand[:] = [card for card in state.hand if id(card) not in removed]
     # Hanged Man shatters selected Glass directly, without a scoring roll.

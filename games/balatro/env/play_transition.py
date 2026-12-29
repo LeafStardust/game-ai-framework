@@ -506,6 +506,10 @@ def apply_supported_ordinary_play(
         or _is_wheel_context(next_state)
         or _is_mark_context(next_state)
     ):
+        if next_run.wheel_flipped:
+            next_run.wheel_flipped[:] = [
+                card for card in next_run.wheel_flipped if id(card) not in selected_ids
+            ]
         for card in selected:
             card.face_down = False
             card.facing_observed = True

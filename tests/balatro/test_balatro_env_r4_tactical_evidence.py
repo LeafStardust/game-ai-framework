@@ -619,6 +619,109 @@ def test_env_r4_mixed_tarot_groups_stay_out_of_private_simulation(monkeypatch, c
     assert serialize_headless_run_state(run) == before
 
 
+def test_env_r4_house_tracks_unplayed_membership_across_reveal_discard_and_disable():
+    from games.balatro.env.boss_disable import disable_supported_boss
+    from games.balatro.env.round_lifecycle import apply_round_resource_baseline
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    def check(source, draws, unplayed):
+        payload = source.serialize()
+        run = HeadlessRunState.restore(payload)
+        assert run.serialize() == payload
+        assert run.rng_snapshot() == source.rng_snapshot()
+        members = run.require_unplayed_cards()
+        assert len(run.public.owned_deck) == 52
+        assert len(run.draw_pile) == draws
+        assert len(members) == unplayed
+        assert {id(c) for c in members} == {id(c) for c in run.draw_pile + run.wheel_flipped}
+        assert not hasattr(public_observation_state(run.public), "wheel_flipped")
+        return run
+
+    run = check(_held_tarot_facing_boss_run("The House", "c_lovers"), 43, 50)
+    assert run.public.hand[0].rank == "10"
+    assert any(c is run.public.hand[0] for c in run.wheel_flipped)
+
+    discarded = check(apply_supported_tactical_discard(run, (0,)), 42, 49)
+    ten = discarded.public.discard_pile[-1]
+    assert ten.face_down and ten is discarded.discard_pile[-1]
+    assert any(c is ten for c in discarded.wheel_flipped)
+
+    played = check(apply_supported_ordinary_play(run, (0,)), 42, 48)
+    revealed = played.public.discard_pile[-1]
+    assert revealed.rank == "10" and not revealed.face_down
+    assert all(c is not revealed for c in played.require_unplayed_cards())
+
+    disabled = check(disable_supported_boss(discarded), 42, 42)
+    assert disabled.public.discard_pile[-1].face_down
+    assert not any(c.face_down for c in disabled.public.hand)
+    assert disabled.wheel_flipped == []
+    disabled.wheel_flipped.append(disabled.discard_pile[-1])
+    with pytest.raises(HeadlessTransitionError, match="disabled Boss"):
+        disabled.serialize()
+    assert apply_round_resource_baseline(discarded).wheel_flipped == []
+    assert len(discarded.wheel_flipped) == 7
+
+
+@pytest.mark.parametrize("boss,opening,after_play,after_discard", [
+    ("The House", 52, 50, 51),
+    ("The Mark", 45, 43, 44),
+    ("The Wheel", 46, 45, 45),
+    ("The Fish", 44, 44, 43),
+])
+def test_env_r4_unplayed_membership_follows_boss_draw_events(boss, opening, after_play, after_discard):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = _held_tarot_facing_boss_run(boss, "c_lovers", opening=True)
+    for source, expected in (
+        (run, opening),
+        (apply_supported_ordinary_play(run, (0,)), after_play),
+        (apply_supported_tactical_discard(run, (0,)), after_discard),
+    ):
+        restored = HeadlessRunState.restore(source.serialize())
+        assert len(restored.require_unplayed_cards()) == expected
+        assert restored.rng_snapshot() == source.rng_snapshot()
+        hidden = [c for c in restored.public.hand + restored.discard_pile if c.face_down]
+        assert {id(c) for c in restored.wheel_flipped} == {id(c) for c in hidden}
+
+
+def test_env_r4_house_legacy_snapshot_keeps_unplayed_membership_unknown():
+    from games.balatro.env.boss_disable import disable_supported_boss
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    payload = _held_tarot_facing_boss_run("The House", "c_lovers").serialize()
+    payload["schema"] = "balatro-headless-run-state-v4"
+    del payload["private_zones"]["wheel_flipped"]
+    legacy = HeadlessRunState.restore(payload)
+    for result in (legacy, apply_supported_ordinary_play(legacy, (0,)), apply_supported_tactical_discard(legacy, (0,))):
+        restored = HeadlessRunState.restore(result.serialize())
+        with pytest.raises(HeadlessTransitionError, match="membership history"):
+            restored.require_unplayed_cards()
+    assert disable_supported_boss(legacy).wheel_flipped == []
+
+
+@pytest.mark.parametrize("bad", ["missing", "duplicate", "outside", "visible", "draw_pile"])
+def test_env_r4_house_snapshot_rejects_invalid_unplayed_markers(bad):
+    data = _held_tarot_facing_boss_run("The House", "c_lovers").serialize()
+    zones = data["private_zones"]
+    flags = zones["wheel_flipped"]
+    if bad == "missing":
+        del zones["wheel_flipped"]
+    elif bad == "duplicate":
+        flags.append(flags[0])
+    elif bad == "outside":
+        flags.append(len(data["cards"]))
+    elif bad == "visible":
+        flags.append(data["public"]["hand"][7])
+    else:
+        flags.append(zones["draw_pile"][0])
+    with pytest.raises(HeadlessTransitionError):
+        HeadlessRunState.restore(data)
+
+
 def test_env_r4_house_lovers_masks_retained_structure_and_clear_candidates():
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
     from games.balatro.env.public_observation import public_observation_state
@@ -769,6 +872,7 @@ def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center
     index = next(i for i, card in enumerate(alternate.draw_pile) if (card.rank, card.suit) == ("9", "Clubs"))
     nine = alternate.draw_pile[index]
     state.hand[0], alternate.draw_pile[index] = nine, ten
+    alternate.wheel_flipped = [nine if card is ten else card for card in alternate.wheel_flipped]
     nine.face_down, ten.face_down = ten.face_down, nine.face_down
     nine.facing_observed, ten.facing_observed = ten.facing_observed, nine.facing_observed
     state.deck = sorted(alternate.draw_pile, key=_public_card_sort_key)

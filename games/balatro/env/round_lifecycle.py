@@ -101,6 +101,7 @@ def apply_round_resource_baseline(run: HeadlessRunState) -> HeadlessRunState:
     next_run = run.copy()
     next_state = next_run.public
 
+    next_run.wheel_flipped = []
     next_state.discards_remaining = max(
         0,
         next_state.round_reset_discards + next_run.round_bonus_discards,

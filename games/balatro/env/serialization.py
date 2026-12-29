@@ -29,7 +29,8 @@ from games.balatro.planets import PLANET_CARDS
 from games.balatro.state import BalatroState
 
 
-HEADLESS_RUN_STATE_SCHEMA = "balatro-headless-run-state-v4"
+HEADLESS_RUN_STATE_SCHEMA = "balatro-headless-run-state-v5"
+_PRE_MARKER_SCHEMA = "balatro-headless-run-state-v4"
 _CARD_ZONE_FIELDS = frozenset({"deck", "owned_deck", "hand", "discard_pile"})
 _OPTIONAL_PROGRESSION_FIELDS = frozenset({"small_orbital_hand", "big_orbital_hand"})
 _PLANET_PROTOTYPES = {f"c_{name.lower()}": card for name, card in PLANET_CARDS.items()}
@@ -395,6 +396,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         validate_skip_pack_exact(run)
     validate_arcana_target_selection(run)
     _validate_snapshot_consumable_capacity(run.public)
+    run.validate_unplayed_markers()
 
     cards = run.require_playing_card_order()
     indices = {id(card): index for index, card in enumerate(cards)}
@@ -488,6 +490,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
             "draw_pile": refs(run.draw_pile),
             "discard_pile": refs(run.discard_pile),
             "played_pile": refs(run.played_pile),
+            "wheel_flipped": refs(run.wheel_flipped),
         },
         "blind_progression": progression,
         "boss_selection": _boss_selection_payload(run.boss_selection_state),
@@ -503,7 +506,9 @@ def _restore_card(record: Any, card_fields: set[str]) -> BalatroCard:
 
 
 def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
-    if not isinstance(payload, Mapping) or payload.get("schema") != HEADLESS_RUN_STATE_SCHEMA:
+    if not isinstance(payload, Mapping) or payload.get("schema") not in (
+        HEADLESS_RUN_STATE_SCHEMA, _PRE_MARKER_SCHEMA,
+    ):
         raise HeadlessTransitionError("unsupported headless run-state snapshot schema")
     expected_keys = {
         "schema", "seed", "rng", "cards", "public", "private_zones",
@@ -581,9 +586,10 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
 
     _validate_snapshot_consumable_capacity(state)
     zones = payload["private_zones"]
-    if not isinstance(zones, Mapping) or set(zones) != {
-        "draw_pile", "discard_pile", "played_pile"
-    }:
+    zone_keys = {"draw_pile", "discard_pile", "played_pile"}
+    if payload["schema"] == HEADLESS_RUN_STATE_SCHEMA:
+        zone_keys.add("wheel_flipped")
+    if not isinstance(zones, Mapping) or set(zones) != zone_keys:
         raise HeadlessTransitionError("invalid private zones in headless snapshot")
     private = payload["private"]
     optional_fields = {
@@ -650,6 +656,8 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
             draw_pile=card_refs(zones["draw_pile"]) or [],
             discard_pile=card_refs(zones["discard_pile"]) or [],
             played_pile=card_refs(zones["played_pile"]) or [],
+            # A legacy snapshot carries no history. Facing cannot reconstruct it.
+            wheel_flipped=card_refs(zones.get("wheel_flipped")),
             pack_choices=[
                 _restore_card(item, card_fields) if state.phase == "STANDARD_PACK"
                 else item if state.phase in {"SPECTRAL_PACK", "TAROT_PACK"}
@@ -660,6 +668,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         )
     except (TypeError, ValueError) as exc:
         raise HeadlessTransitionError("invalid headless run-state snapshot") from exc
+    restored.validate_unplayed_markers()
     _validate_snapshot_consumable_discovery(restored)
     if state.phase == "TAROT_PACK":
         validate_skip_pack_exact(restored)

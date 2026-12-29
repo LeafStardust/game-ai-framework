@@ -249,6 +249,8 @@ class HeadlessRunState:
     original_card_changes: tuple[tuple[tuple[str, str], tuple[str, str]], ...] = ()
     gros_michel_extinct: bool = False
     staged_shop_jokers: tuple[Any, ...] = ()
+    # Private physical references. None means the round's history is unknown.
+    wheel_flipped: list[BalatroCard] | None = None
 
     def __post_init__(self) -> None:
         if type(self.gros_michel_extinct) is not bool:
@@ -617,6 +619,46 @@ class HeadlessRunState:
                 "generated center is outside retained discovery authority"
             )
         return self.generation_discovery[center_key]
+
+    def set_draw_facing(self, card: BalatroCard, *, stay_flipped: bool) -> None:
+        """Record the hand-entry event independently of later changes in facing."""
+        card.face_down = stay_flipped
+        card.facing_observed = True
+        if self.wheel_flipped is not None:
+            self.wheel_flipped[:] = [other for other in self.wheel_flipped if other is not card]
+            if stay_flipped:
+                self.wheel_flipped.append(card)
+
+    def validate_unplayed_markers(self) -> None:
+        if self.wheel_flipped is None:
+            return
+        if not isinstance(self.wheel_flipped, list):
+            raise HeadlessTransitionError("invalid unplayed markers")
+        if not self.wheel_flipped:
+            return
+        if getattr(self.public.blind, "disabled", False):
+            raise HeadlessTransitionError("disabled Boss cannot retain unplayed markers")
+        eligible = {id(card) for card in self.public.hand + self.discard_pile}
+        if self.public.phase != "SELECTING_HAND":
+            # Round cleanup moves the flagged discard pile back into the deck.
+            eligible.update(id(card) for card in self.draw_pile)
+        seen = set()
+        for card in self.wheel_flipped:
+            if id(card) in seen or id(card) not in eligible or card.face_down is not True:
+                raise HeadlessTransitionError("invalid unplayed marker reference")
+            seen.add(id(card))
+
+    def require_unplayed_cards(self) -> list[BalatroCard]:
+        """Private membership in permanent order, never the physical draw order."""
+        if self.wheel_flipped is None:
+            raise HeadlessTransitionError("unplayed membership history is unavailable")
+        from games.balatro.env.round_zones import require_exact_selecting_hand_zones
+
+        require_exact_selecting_hand_zones(self)
+        self.validate_unplayed_markers()
+        members = {id(card) for card in self.draw_pile}
+        members.update(id(card) for card in self.wheel_flipped)
+        return [card for card in self.require_playing_card_order() if id(card) in members]
 
     def copy(self) -> "HeadlessRunState":
         return deepcopy(self)
