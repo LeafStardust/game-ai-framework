@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52515891090](https://github.com/LeafStardust/game-ai-framework/actions/runs/52515891090)
-verified implementation `a15bc5f0` with 4,834 passed and 1,618 deselected.
+GitHub Actions [run 52523831875](https://github.com/LeafStardust/game-ai-framework/actions/runs/52523831875)
+verified implementation `d754440f` with 4,844 passed and 1,618 deselected.
 
 ## Objective
 
@@ -253,7 +253,7 @@ The House, seed 0. The public observation now hides physical draw membership
 and deal history while a hand or discard position is concealed. It exposes
 the draw count and permanent collection. A hidden ten versus undrawn nine
 cannot be distinguished before or after a visible Tarot, including restore.
-This is a conservative limit. The exact unplayed deck view is still open.
+The separate Remaining view requires the history described below.
 
 The production and path-aware planners rank immediate visible Plays
 without sampling unknown slots. A visible two scores 7 and a visible Stone
@@ -288,8 +288,8 @@ members in permanent order. Snapshot v5 stores references in private zones.
 The reader accepts v4 snapshots and keeps missing history unknown until
 a reset or disable. Snapshots from 6c56a0a6 for all four facing Bosses
 retained their encoded observations and RNG when loaded by the new reader.
-The policy still sees only the draw count while cards are hidden.
-The public observation schema has not changed.
+The fixed PPO observation still sees only the physical draw count while
+cards are hidden. Its schema has not changed.
 
 CI 52512987160 verified 50627cac (4,829 passed, 1,618 deselected).
 A local audit checked 60 Tarot/Boss combinations and restored all 1,224
@@ -309,16 +309,25 @@ Swapping a hidden card into a formerly visible position, or losing facing
 evidence, withdraws that group before it can mutate a preview. Other
 visible groups stay available.
 
-Next, audit whether held Lovers eligibility can be decided entirely from
-public information in The House. Start with the [card checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Compare the two seed 0 hidden permutations, first with ordinary cards and
-then with a +1 permanent bonus on the ten. The latter have the same encoded
-observation but different private per-card eligibility at slot 0. Both are
-currently blocked by the Play guard. Never use a trial transition on a
-hidden slot to publish its availability. Check the public eligibility
-conditions and committed action boundary before considering a new target.
-Keep hidden use blocked while the planner cannot separate an unscored
-commitment from a target preview.
+All eight enhancement Tarots now share the committed action's checks when
+listing visible targets. A single legality pass checks the active blind
+and generation pool without copying a run or applying the Tarot. In the
+seed 0 House hand, moving a +1 permanent bonus between concealed positions
+cannot change the choices. Play rejects the entire unsupported collection
+before target inspection. CI 52523831875 verified d754440f.
+
+Next, finish the [Lovers eligibility audit](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
+in The House. Verify the unscored face-up Stone route in ce93e1f7, the
+hidden slot versus draw-pile comparison in 83af1cd4 and the tactical
+Remaining view in 86ce0c58 against their CI logs. The tactical view is
+derived from known history. It leaves the PPO encoding and snapshots
+unchanged. Never use a trial transition on a hidden slot to publish its
+availability. Keep face-down targets blocked during this audit.
+
+Check the actual order of a held Lovers use. Compare the physical hand
+order, the public selection and the permanent collection after replacing
+a concealed card. Verify a second use, replay, Play, Discard and Boss
+disable before exposing any new choice. Do not infer missing marker history.
 
 The pinned source allows hand selection by count and hides the hand preview
 when a back is highlighted (cardarea.lua 113-180, card.lua 1564-1567).
