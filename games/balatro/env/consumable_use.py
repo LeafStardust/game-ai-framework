@@ -937,6 +937,15 @@ def _require_held_tarot_context(run: HeadlessRunState, index: int) -> GeneratedS
     return item
 
 
+def _supports_concealed_lovers(run: HeadlessRunState, key: str) -> bool:
+    # The House Play guard admits only a collection in which every card is
+    # an exact Lovers target. No individual back may decide availability.
+    return (
+        key == "c_lovers" and getattr(run.public.blind, "type", None) is BlindType.BOSS
+        and run.public.boss_name == "The House" and run.wheel_flipped is not None
+    )
+
+
 def _require_held_tarot_targets(
     run: HeadlessRunState, item: GeneratedShopConsumableItem, target_indices: tuple[int, ...],
 ) -> TarotCard:
@@ -953,6 +962,11 @@ def _require_held_tarot_targets(
         or tuple(sorted(set(target_indices))) != target_indices
     ):
         raise HeadlessTransitionError("Held Tarot requires distinct targets in hand order")
+    if _supports_concealed_lovers(run, item.center_key):
+        target = target_indices[0]
+        if 0 <= target < len(state.hand) and state.hand[target].face_down:
+            run.validate_unplayed_markers()
+            return Lovers()
     for target in target_indices:
         _require_visible_hand_target(run, target, "Held Tarot")
     cards = [state.hand[target] for target in target_indices]
@@ -994,6 +1008,11 @@ def use_held_targeted_tarot_exact(
     if converts_base:
         retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
     copied_targets = [next_state.hand[target] for target in target_indices]
+    if isinstance(effect, Lovers) and copied_targets[0].face_down:
+        # The first flip clears wheel_flipped. The second restores the back
+        # without restoring membership, even on repeated use at the same slot.
+        target = copied_targets[0]
+        next_run.wheel_flipped[:] = [card for card in next_run.wheel_flipped if card is not target]
     if destroys_cards:
         remove_retained_hand_cards(next_run, copied_targets, track_original_removals=True)
     else:
@@ -1024,6 +1043,7 @@ class _ObservedHeldTarot(Consumable):
     discovered: bool | None = None
     fool_copy: GeneratedShopConsumableItem | PlanetCard | None = None
     unscored_groups: tuple[tuple[int, ...], ...] = ()
+    concealed_positions: tuple[int, ...] = ()
 
     @property
     def name(self) -> str:
@@ -1073,8 +1093,11 @@ class _ObservedHeldTarot(Consumable):
 
 
     def get_unscored_target_cards(self, state) -> list[list[BalatroCard]]:
-        """Return choices for a committed action only. Stone hides its underlying face."""
-        choices = []
+        """Return commitments only. Neither a back nor a Stone can be previewed."""
+        choices = [
+            [state.hand[i]] for i in self.concealed_positions
+            if i < len(state.hand) and state.hand[i].face_down and state.unplayed_cards is not None
+        ]
         for group in self.unscored_groups:
             if any(index >= len(state.hand) for index in group):
                 continue
@@ -1138,13 +1161,18 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
             tuple(positions[id(card)] for card in group) for group in effect.get_target_cards(observation)
             if all(selectable(card) for card in group)
         ]
-        if not candidates:
+        concealed = ()
+        if observation.unplayed_cards is not None and _supports_concealed_lovers(run, item.center_key):
+            concealed = tuple(i for i, card in enumerate(observation.hand) if card.face_down)
+        if not candidates and not concealed:
             continue
         if enhancement:
             # These effects replace an ability in place. Neither the resulting
             # card nor a trial execution is needed to establish availability.
             try:
                 _require_held_tarot_context(run, index)
+                if concealed:
+                    run.validate_unplayed_markers()
                 if run.public.consumable_generation_pool_observed:
                     held = run.public.consumables
                     restored_consumable_generation_pools(run, held[:index] + held[index + 1:], (item,))
@@ -1170,9 +1198,10 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
                 unscored.append(indices)
             else:
                 groups.append(indices)
-        if groups or unscored:
+        if groups or unscored or concealed:
             observation.consumables[index] = _ObservedHeldTarot(
-                effect, tuple(groups), item.price, item.discovered, unscored_groups=tuple(unscored),
+                effect, tuple(groups), item.price, item.discovered,
+                unscored_groups=tuple(unscored), concealed_positions=concealed,
             )
 
 

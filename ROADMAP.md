@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52523831875](https://github.com/LeafStardust/game-ai-framework/actions/runs/52523831875)
-verified implementation `d754440f` with 4,844 passed and 1,618 deselected.
+GitHub Actions [run 52526150829](https://github.com/LeafStardust/game-ai-framework/actions/runs/52526150829)
+verified implementation `86ce0c58` with 4,855 passed and 1,618 deselected.
 
 ## Objective
 
@@ -245,8 +245,8 @@ force. Local planner and deadline suites passed 256 tests. CI 50244754454 logged
 
 The House and The Lovers, seed 0. Exchanging the hidden ten and eight
 preserves the encoded observation through visible use, restore and Play.
-Only index 7 is offered. Direct use at hidden index 0 fails without
-mutation. A synthetic Wild edit at that slot changes two permanent-deck
+Only index 7 is previewable. At this earlier checkpoint, direct use at
+hidden index 0 failed without mutation. A synthetic Wild edit at that slot changes two permanent-deck
 fields. CI 52500550907 verified e393c593 (4,792 passed, 1,618 deselected).
 
 The House, seed 0. The public observation now hides physical draw membership
@@ -302,7 +302,7 @@ Neither hand position was revealed. Both unplayed sets had 49 cards and
 excluded the Wild. After Discard the sets had 48 and the discard was still
 masked. Playing the card instead revealed its face and reached 30 or 28.
 Disabling The House revealed the hand and left 43 unplayed. These checks
-use hypothetical final states. Hidden use is still unavailable.
+use hypothetical final states. They did not exercise a committed action.
 
 Planner previews now recheck a target's visibility against the current hand.
 Swapping a hidden card into a formerly visible position, or losing facing
@@ -316,18 +316,28 @@ seed 0 House hand, moving a +1 permanent bonus between concealed positions
 cannot change the choices. Play rejects the entire unsupported collection
 before target inspection. CI 52523831875 verified d754440f.
 
-Next, finish the [Lovers eligibility audit](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
-in The House. Verify the unscored face-up Stone route in ce93e1f7, the
-hidden slot versus draw-pile comparison in 83af1cd4 and the tactical
-Remaining view in 86ce0c58 against their CI logs. The tactical view is
-derived from known history. It leaves the PPO encoding and snapshots
-unchanged. Never use a trial transition on a hidden slot to publish its
-availability. Keep face-down targets blocked during this audit.
+The planner separates scored previews from unscored commitments on a
+face-up Stone. Its base remains masked before selection. CI 52524681960
+verified ce93e1f7 (4,848 passed, 1,618 deselected). In The House, moving
+a Stone with Foil and a Red Seal between the hand and draw pile cannot
+change the offered visible groups. A debuff, a permanent bonus or forced
+selection blocks the entire unsupported Play context. CI 52525273240
+verified 83af1cd4 (4,852 passed, 1,618 deselected).
 
-Check the actual order of a held Lovers use. Compare the physical hand
-order, the public selection and the permanent collection after replacing
-a concealed card. Verify a second use, replay, Play, Discard and Boss
-disable before exposing any new choice. Do not infer missing marker history.
+The tactical observation and evidence now carry Remaining separately from
+the physical draw count. It is a sorted public collection without private
+IDs, positions, history or Stone faces. Unknown v4 history supplies no
+collection. The view is derived on observation and never saved in a
+snapshot. The PPO input remains unchanged. CI 52526150829 verified 86ce0c58.
+
+Next, verify the committed [Lovers checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
+in The House against the implementation CI log. Check one selected back,
+The Fool and a second Lovers use on that same back. The source selects
+one card by count, replaces its ability in place and clears the selection
+(game.lua 539, card.lua 1097-1150 and 1564-1567). Keep other hidden Tarot
+targets unavailable. Never simulate a private outcome to list a choice or
+assign a score to a back. Check action availability separately from whether
+either planner actually chooses a commitment.
 
 The pinned source allows hand selection by count and hides the hand preview
 when a back is highlighted (cardarea.lua 113-180, card.lua 1564-1567).
@@ -346,7 +356,7 @@ each frame, three blocking delays can take 21 + 11 + 16 frames. Closing
 a full-width card takes 50 frames. This timing example follows engine/event.lua 49-56 and 171-191.
 It has not been observed live.
 
-Keep hidden Tarot targets unavailable. At the pinned source,
+For the two-flip enhancement sequence at the pinned source,
 cardarea.lua 38-42 sets wheel_flipped on a concealed hand draw. The first
 flip reveals the card and clears that flag. The second hides it again
 without restoring the flag (card.lua 1108, 1143-1148, 4113-4122).

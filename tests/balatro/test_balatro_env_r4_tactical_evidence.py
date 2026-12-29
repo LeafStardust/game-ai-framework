@@ -943,6 +943,7 @@ def test_env_r4_house_lovers_checks_the_collection_independently_of_hidden_place
     modifier, allowed, monkeypatch,
 ):
     from games.balatro.env import consumable_use
+    from games.balatro.env.public_observation import public_tactical_observation
     from games.balatro.env.state import EnvStateFrame
 
     original = _held_tarot_facing_boss_run("The House", "c_lovers")
@@ -965,12 +966,13 @@ def test_env_r4_house_lovers_checks_the_collection_independently_of_hidden_place
         return exact(card, **kwargs)
 
     monkeypatch.setattr(consumable_use, "_is_exact_tarot_target", check_visible)
-    for run, view in ((original, left), (alternate, right)):
+    for run in (original, alternate):
+        view = public_tactical_observation(run)
         item = view.consumables[0]
         consumable_use.expose_held_tarot_to_tactical_policy(run, view)
         if allowed:
             assert view.consumables[0].target_groups == ((7,),)
-            assert not view.consumables[0].get_unscored_target_cards(view)
+            assert view.consumables[0].concealed_positions == tuple(range(7))
         else:
             assert view.consumables[0] is item
 
@@ -1023,8 +1025,12 @@ def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center
     nine = alternate.public.hand[0]
     for source in pair:
         invalid = (0, 7) if center == "c_death" else (0,)
-        with pytest.raises(HeadlessTransitionError, match="visible hand target"):
-            use_held_targeted_tarot_exact(source, 0, invalid)
+        if center == "c_lovers":
+            committed = use_held_targeted_tarot_exact(source, 0, invalid)
+            assert committed.public.hand[0].face_down and committed.public.hand[0].enhancement == "Wild"
+        else:
+            with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+                use_held_targeted_tarot_exact(source, 0, invalid)
     if center == "c_death":
         assert targets(original) == targets(alternate) == ()
         pair = tuple(apply_supported_tactical_discard(run, (6,)) for run in pair)
@@ -1110,9 +1116,14 @@ def test_env_r4_house_lovers_never_checks_a_hidden_target_to_offer_or_commit(mon
                 USE_CONSUMABLE, target=state.consumables[0], cards=[state.hand[0]],
             ))
 
-        message = "modified/debuffed" if bonus else "visible hand target"
-        with pytest.raises(HeadlessTransitionError, match=message):
-            apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+        engine = SimpleNamespace(decide=decide)
+        if bonus:
+            with pytest.raises(HeadlessTransitionError, match="modified/debuffed"):
+                apply_planned_tactical_step_with_evidence(run, engine)
+        else:
+            committed, evidence = apply_planned_tactical_step_with_evidence(run, engine)
+            assert committed.public.hand[0].enhancement == "Wild"
+            assert evidence.after.hand[0].rank == "?"
         assert run.rng_snapshot() == before
         assert not run.consumable_usage_counts
         assert run.public.hand[0].enhancement is None
@@ -1183,7 +1194,9 @@ def test_env_r4_house_lovers_can_commit_to_stone_without_previewing_its_base():
     def decide(state):
         offer = state.consumables[0]
         assert offer.get_target_cards(state) == []
-        options = offer.get_unscored_target_cards(state)
+        choices = offer.get_unscored_target_cards(state)
+        assert len(choices) == len(state.hand)
+        options = [group for group in choices if group[0].is_stone]
         assert len(options) == 2
         for group, position in zip(options, (0, 7), strict=True):
             assert len(group) == 1 and group[0] is state.hand[position]
@@ -1296,13 +1309,55 @@ def test_env_r4_house_remaining_survives_decision_evidence_and_restore(action, r
     assert evidence.before.hand[0].rank == "?"
 
 
-def test_env_r4_house_synthetic_wild_distinguishes_collection_from_hidden_positions():
+@pytest.mark.parametrize("opening", [True, False])
+def test_env_r4_house_lovers_backs_require_public_history_and_cannot_be_previewed(monkeypatch, opening):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env import consumable_use
+    from games.balatro.env.public_observation import public_tactical_observation
+
+    run = _held_tarot_facing_boss_run("The House", "c_lovers", opening=opening)
+    before = run.serialize()
+    monkeypatch.setattr(
+        consumable_use.Lovers, "use", lambda *_: pytest.fail("Lovers ran before commitment"),
+    )
+    view = public_tactical_observation(run)
+    consumable_use.expose_held_tarot_to_tactical_policy(run, view)
+    offer = view.consumables[0]
+    groups = offer.get_unscored_target_cards(view)
+    assert len(groups) == (8 if opening else 7)
+    assert offer.target_groups == (() if opening else ((7,),))
+    for index, group in enumerate(groups):
+        assert group[0] is view.hand[index] and group[0].rank == "?"
+        context = ConsumableContext(view, cards=group)
+        assert not offer.can_use(context)
+        with pytest.raises(HeadlessTransitionError, match="visible Tarot targets"):
+            offer.use(context)
+    if not opening:
+        view.hand[0], view.hand[7] = view.hand[7], view.hand[0]
+        assert len(offer.get_unscored_target_cards(view)) == 6
+        assert not offer.get_target_cards(view)
+    view.unplayed_cards = None
+    assert not offer.get_unscored_target_cards(view)
+    assert run.serialize() == before
+
+    legacy = run.copy()
+    legacy.wheel_flipped = None
+    masked = public_tactical_observation(legacy)
+    consumable_use.expose_held_tarot_to_tactical_policy(legacy, masked)
+    assert not getattr(masked.consumables[0], "concealed_positions", ())
+    with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+        consumable_use.use_held_targeted_tarot_exact(legacy, 0, (0,))
+
+
+def test_env_r4_house_committed_lovers_distinguishes_collection_from_hidden_positions():
     from games.balatro.env.public_observation import public_tactical_observation
     from games.balatro.env.boss_disable import disable_supported_boss
     from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.state import EnvStateFrame
     from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 
     def compare_concealed(left, right, count):
         frames = [EnvStateFrame(state=r.public) for r in (left, right)]
@@ -1327,18 +1382,45 @@ def test_env_r4_house_synthetic_wild_distinguishes_collection_from_hidden_positi
         assert len(changed) == 2
         assert all(name.startswith("owned_deck.") and name.endswith(".enhancement") for name in changed)
 
-    # Only construct hypothetical final states. No hidden use or preview is
-    # admitted, and no transient animation is assumed to have been observed.
-    original = _held_tarot_facing_boss_run("The House", "c_lovers")
+    def choose_lovers(view):
+        offer = view.consumables[0]
+        assert offer.target_groups == ((7,),)
+        options = offer.get_unscored_target_cards(view)
+        assert len(options) == 7
+        assert all(len(group) == 1 and group[0] is view.hand[i] for i, group in enumerate(options))
+        context = ConsumableContext(view, cards=options[0])
+        assert not offer.can_use(context)
+        with pytest.raises(HeadlessTransitionError, match="visible Tarot targets"):
+            offer.use(context)
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=offer, cards=options[0]))
+
+    def choose_fool(view):
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=view.consumables[0]))
+
+    original = generate_forced_held_consumables(_held_tarot_facing_boss_run("The House", "c_lovers"), "c_fool")
     swapped = original.copy()
     hand = swapped.public.hand
     hand[0], hand[1] = hand[1], hand[0]
     branches = []
-    for run in (original, swapped):
-        target = run.public.hand[0]
-        target.enhancement = "Wild"
-        run.wheel_flipped = [card for card in run.wheel_flipped if card is not target]
-        branches.append(HeadlessRunState.restore(run.serialize()))
+    for source in (original, swapped):
+        before = source.serialize()
+        run = source
+        positions = [(card.rank, card.suit, card.face_down) for card in source.public.hand]
+        for decision in (choose_lovers, choose_fool, choose_lovers):
+            result, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decision))
+            assert evidence.selected_hand_indices == (() if decision is choose_fool else (0,))
+            assert evidence.before.hand[0].rank == evidence.after.hand[0].rank == "?"
+            assert len(evidence.after.unplayed_cards) == 49
+            assert result.public.hand[0].enhancement == "Wild"
+            assert [(c.rank, c.suit, c.face_down) for c in result.public.hand] == positions
+            assert result.rng_snapshot() == source.rng_snapshot()
+            run = HeadlessRunState.restore(result.serialize())
+        assert source.serialize() == before
+        assert run.consumable_usage_counts == {"c_lovers": 2, "c_fool": 1}
+        assert run.public.last_tarot_planet == "c_lovers"
+        assert not run.public.consumables
+        branches.append(run)
+
     compare_concealed(*branches, 49)
 
     discarded = [apply_supported_tactical_discard(run, (0,)) for run in branches]
@@ -1387,8 +1469,10 @@ def test_env_r4_house_lovers_hides_swapped_targets_through_restore_and_play():
         observation = public_observation_state(run.public)
         expose_held_tarot_to_tactical_policy(run, observation)
         assert observation.consumables[0].target_groups == ((7,),)
+        unknown = run.copy()
+        unknown.wheel_flipped = None
         with pytest.raises(HeadlessTransitionError, match="visible hand target"):
-            use_held_targeted_tarot_exact(run, 0, (0,))
+            use_held_targeted_tarot_exact(unknown, 0, (0,))
         assert serialize_headless_run_state(run) == before
 
         result = use_held_targeted_tarot_exact(run, 0, (7,))
@@ -1406,7 +1490,7 @@ def test_env_r4_house_lovers_hides_swapped_targets_through_restore_and_play():
 
 
 @pytest.mark.parametrize("boss", ["The Mark", "The Fish", "The Wheel", "The House"])
-def test_env_r4_held_lovers_targets_only_visible_cards_in_facing_bosses(boss):
+def test_env_r4_held_lovers_previews_only_visible_cards_in_facing_bosses(boss):
     from games.balatro.env.consumable_use import (
         expose_held_tarot_to_tactical_policy,
         use_held_targeted_tarot_exact,
@@ -1421,8 +1505,13 @@ def test_env_r4_held_lovers_targets_only_visible_cards_in_facing_bosses(boss):
     hidden = facing.index(True)
     before = serialize_headless_run_state(run)
 
-    with pytest.raises(HeadlessTransitionError, match="visible hand target"):
-        use_held_targeted_tarot_exact(run, 0, (hidden,))
+    if boss == "The House":
+        hidden_result = use_held_targeted_tarot_exact(run, 0, (hidden,))
+        assert hidden_result.public.hand[hidden].face_down
+        assert all(card is not hidden_result.public.hand[hidden] for card in hidden_result.require_unplayed_cards())
+    else:
+        with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+            use_held_targeted_tarot_exact(run, 0, (hidden,))
     observation = public_observation_state(run.public)
     expose_held_tarot_to_tactical_policy(run, observation)
     assert observation.consumables[0].target_groups == tuple((index,) for index in visible)
