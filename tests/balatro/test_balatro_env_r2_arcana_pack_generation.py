@@ -1741,11 +1741,18 @@ def test_arcana_death_copies_right_card_onto_left_without_replacing_either_ident
 
 
 @pytest.mark.parametrize("source", ["hand", "inventory", "offer"])
-@pytest.mark.parametrize("edition,price,score", [
-    (None, 2, 75), ("Foil", 4, 325), ("Holographic", 5, 225),
-    ("Polychrome", 7, 112), ("Negative", 7, 75),
+@pytest.mark.parametrize("key,rarity,cost,edition,price,score", [
+    ("j_joker", 1, 2, None, 2, 75),
+    ("j_joker", 1, 2, "Foil", 4, 325),
+    ("j_joker", 1, 2, "Holographic", 5, 225),
+    ("j_joker", 1, 2, "Polychrome", 7, 112),
+    ("j_joker", 1, 2, "Negative", 7, 75),
+    ("j_abstract", 1, 4, None, 4, 60),
+    ("j_banner", 1, 5, None, 5, 135),
+    ("j_blue_joker", 1, 5, None, 5, 103),
+    ("j_bull", 2, 6, None, 6, 23),
 ])
-def test_hanged_man_shatters_glass_with_base_joker(source, edition, price, score):
+def test_hanged_man_shatters_glass_with_exact_scorer(source, key, rarity, cost, edition, price, score):
     from games.balatro.env.action_encoding import action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.blind_start import start_supported_nonboss_blind
@@ -1762,6 +1769,7 @@ def test_hanged_man_shatters_glass_with_base_joker(source, edition, price, score
     run.public.shop_inflation_observed = True
     run.public.shop_discount_percent_observed = True
     if source == "hand":
+        run.public.round_reset_discards = 4
         run = start_supported_nonboss_blind(run)
     else:
         run.draw_pile = run.require_playing_card_order()
@@ -1773,7 +1781,7 @@ def test_hanged_man_shatters_glass_with_base_joker(source, edition, price, score
     if source != "offer":
         run = generate_forced_held_consumables(run, "c_hanged_man")
     joker = materialize_generated_shop_joker_for_acquisition(
-        GeneratedShopJokerItem("j_joker", 1, 2, edition, price, True)
+        GeneratedShopJokerItem(key, rarity, cost, edition, price, True)
     )
     run.require_joker_order_state().acquire(joker, run.public.jokers)
     run.public.jokers.append(joker)
@@ -1808,7 +1816,10 @@ def test_hanged_man_shatters_glass_with_base_joker(source, edition, price, score
     assert restored.removed_original_cards == ((target.rank, target.suit),)
     assert restored.consumable_usage_counts == {"c_hanged_man": 1}
     assert restored.rng_snapshot() == run.rng_snapshot()
-    assert [(j.center, j.mult, j.edition) for j in restored.public.jokers] == [("j_joker", 4, edition)]
+    survivor, = restored.public.jokers
+    assert type(survivor) is type(joker)
+    assert vars(survivor) == {**vars(joker), "debuffed": False}
+    assert restored.require_joker_order_state().physical_order[0] is survivor
     if source == "hand":
         assert restored.public.hand[0].rank == "K"
         assert apply_supported_ordinary_play(restored, (0,)).public.score == score

@@ -18,13 +18,15 @@ from games.balatro.env.pack import generated_pack_shape_is_exact, validate_arcan
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_items import (
+    REBUILDABLE_SCORER_CENTERS,
     GeneratedShopJokerItem,
     materialize_generated_shop_joker_for_acquisition,
+    owned_scorer_metadata,
 )
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import TagProfileState
-from games.balatro.jokers.flat_mult import FlatMultJoker
+from games.balatro.joker import Joker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.state import BalatroState
 
@@ -327,28 +329,18 @@ def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
 
 
 def _owned_joker_payload(joker: Any) -> dict[str, Any]:
-    if type(joker) is not FlatMultJoker or getattr(joker, "center", None) != "j_joker":
-        raise HeadlessTransitionError("headless snapshot does not yet support nonempty jokers of this type")
-    metadata = GeneratedShopJokerItem(
-        "j_joker", getattr(joker, "rarity", None), getattr(joker, "base_cost", None),
-        getattr(joker, "edition", None), getattr(joker, "cost", None), getattr(joker, "discovered", None),
-    )
-    rebuilt = materialize_generated_shop_joker_for_acquisition(metadata)
-    debuffed = getattr(joker, "debuffed", False)
-    runtime = {key: value for key, value in vars(joker).items() if key != "debuffed"}
-    for key in ("live_id", "area_index"):
-        if runtime.get(key) is None:
-            runtime.pop(key, None)
-    if type(debuffed) is not bool or type(joker.mult) is not int or runtime != vars(rebuilt):
-        raise HeadlessTransitionError("headless snapshot does not yet support nonempty jokers with these fields")
-    return {"item": _shop_item_payload(metadata, "JOKER"), "debuffed": debuffed}
+    metadata = owned_scorer_metadata(joker)
+    return {"item": _shop_item_payload(metadata, "JOKER"), "debuffed": getattr(joker, "debuffed", False)}
 
 
-def _restore_owned_joker(payload: Any) -> FlatMultJoker:
+def _restore_owned_joker(payload: Any) -> Joker:
     if not isinstance(payload, Mapping) or set(payload) != {"item", "debuffed"} or type(payload["debuffed"]) is not bool:
         raise HeadlessTransitionError("invalid owned Joker snapshot")
     metadata = _restore_shop_item(payload["item"], "JOKER")
-    if metadata.center_key != "j_joker" or metadata.discovered is not True or metadata.coupon_original_price is not None:
+    if (
+        metadata.center_key not in REBUILDABLE_SCORER_CENTERS
+        or metadata.discovered is not True or metadata.coupon_original_price is not None
+    ):
         raise HeadlessTransitionError("unsupported owned Joker snapshot")
     joker = materialize_generated_shop_joker_for_acquisition(metadata)
     joker.debuffed = payload["debuffed"]

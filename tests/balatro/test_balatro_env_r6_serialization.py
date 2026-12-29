@@ -193,3 +193,26 @@ def test_env_r6_edited_base_jokers_restore_edition_capacity_and_both_orders():
     snapshot["private"]["joker_order"]["creation"] = [0, 0]
     with pytest.raises(HeadlessTransitionError, match="order is not a permutation"):
         HeadlessRunState.restore(snapshot)
+
+
+def test_env_r6_scorer_snapshot_rejects_unowned_runtime_state_and_forged_metadata():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_items import materialize_generated_shop_joker_for_acquisition
+
+    run = pristine_red_white_reset(41)
+    banner = materialize_generated_shop_joker_for_acquisition(GeneratedShopJokerItem("j_banner", 1, 5, None, 5, True))
+    run.require_joker_order_state().acquire(banner, run.public.jokers)
+    run.public.jokers.append(banner)
+    banner.debuffed = True
+    snapshot = run.serialize()
+    assert HeadlessRunState.restore(snapshot).serialize() == snapshot
+    for field, value in (("sell_cost", 2.0), ("mult", 0), ("center", "j_blue_joker"), ("debuffed", 1)):
+        invalid = run.copy()
+        setattr(invalid.public.jokers[0], field, value)
+        with pytest.raises(HeadlessTransitionError):
+            invalid.serialize()
+    for field, value in (("edition", "Foil"), ("center_key", "j_runner"), ("base_cost", 4), ("discovered", False)):
+        invalid = run.serialize()
+        invalid["public"]["jokers"][0]["item"]["fields"][field] = value
+        with pytest.raises(HeadlessTransitionError):
+            HeadlessRunState.restore(invalid)

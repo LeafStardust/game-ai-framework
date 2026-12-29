@@ -1733,11 +1733,11 @@ def test_env_r4_house_unavailable_history_or_callbacks_cannot_identify_a_back(ce
     run = _held_tarot_facing_boss_run("The House", center)
     if issue == "glass":
         run.public.hand[0].enhancement = "Glass"
-        banner = materialize_generated_shop_joker_for_acquisition(
-            GeneratedShopJokerItem("j_banner", 1, 5, None, 5, True)
+        runner = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_runner", 1, 5, None, 5, True)
         )
-        run.require_joker_order_state().acquire(banner, run.public.jokers)
-        run.public.jokers.append(banner)
+        run.require_joker_order_state().acquire(runner, run.public.jokers)
+        run.public.jokers.append(runner)
     elif issue == "played":
         run.public.hand[0].played_this_ante = True
     else:
@@ -1756,12 +1756,17 @@ def test_env_r4_house_unavailable_history_or_callbacks_cannot_identify_a_back(ce
 
 
 @pytest.mark.parametrize("indices", [(0,), (0, 1), (0, 7)])
-def test_env_r4_house_hanged_man_shatters_concealed_glass_without_a_roll(indices):
+@pytest.mark.parametrize("key,rarity,cost,score", [
+    ("j_joker", 1, 2, 80), ("j_abstract", 1, 4, 67), ("j_banner", 1, 5, 118),
+    ("j_blue_joker", 1, 5, 114), ("j_bull", 2, 6, 36),
+])
+def test_env_r4_house_hanged_man_shatters_concealed_glass_without_a_roll(indices, key, rarity, cost, score):
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
 
     run = _held_tarot_facing_boss_run("The House", "c_hanged_man")
-    joker = materialize_generated_shop_joker_for_acquisition(GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True))
+    run.public.discards_remaining = 3
+    joker = materialize_generated_shop_joker_for_acquisition(GeneratedShopJokerItem(key, rarity, cost, None, cost, True))
     run.require_joker_order_state().acquire(joker, run.public.jokers)
     run.public.jokers.append(joker)
     run.public.hand[0].enhancement = "Glass"
@@ -1787,8 +1792,47 @@ def test_env_r4_house_hanged_man_shatters_concealed_glass_without_a_roll(indices
     assert len(replay.public.owned_deck) == 52 - len(indices)
     assert len(replay.draw_pile) == 43
     assert replay.consumable_usage_counts == {"c_hanged_man": 1}
-    assert apply_supported_ordinary_play(replay, (0,)).public.score > replay.public.score
+    assert replay.public.jokers[0].center == key
+    # Removing the eight as well leaves a seven. Only the base and
+    # Abstract Jokers multiply the missing chip.
+    multiplier = {"j_joker": 5, "j_abstract": 4}.get(key, 1)
+    assert apply_supported_ordinary_play(replay, (0,)).public.score == score - multiplier * (1 in indices)
     assert run.serialize() == before
+
+
+def test_env_r4_house_glass_location_does_not_change_hanged_man_choices_with_four_scorers():
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_tactical_observation
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = _held_tarot_facing_boss_run("The House", "c_hanged_man")
+    run.public.discards_remaining = 3
+    order = run.require_joker_order_state()
+    for key, rarity, price in (("j_banner", 1, 5), ("j_abstract", 1, 4), ("j_blue_joker", 1, 5), ("j_bull", 2, 6)):
+        joker = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem(key, rarity, price, None, price, True)
+        )
+        order.acquire(joker, run.public.jokers)
+        run.public.jokers.append(joker)
+    order.set_physical_order(run.public.jokers[::-1], run.public.jokers)
+    run.public.hand[0].enhancement = "Glass"
+    for state, removed, shattered in ((run, "10", 1), (_exchange_house_ten_and_undrawn_nine(run), "9", 0)):
+        view = public_tactical_observation(state)
+        expose_held_tarot_to_tactical_policy(state, view)
+        offer = view.consumables[0]
+        assert offer.target_groups == ((7,),)
+        assert len(offer.get_unscored_target_cards(view)) == 35
+        after = use_held_targeted_tarot_exact(state, 0, (0,))
+        replay = HeadlessRunState.restore(after.serialize())
+        assert replay.public.glass_cards_destroyed == shattered
+        assert replay.removed_original_cards == ((removed, "Clubs"),)
+        assert replay.rng_snapshot() == state.rng_snapshot()
+        restored = replay.require_joker_order_state()
+        assert restored.creation_order == replay.public.jokers
+        assert restored.physical_order == replay.public.jokers[::-1]
+        # Eight high, three discards, 43 undrawn cards, $4 and four Jokers.
+        assert apply_supported_ordinary_play(replay, (0,)).public.score == 15 + (13 + 90 + 86 + 8) * 13
 
 
 def test_env_r4_concealed_death_and_hanged_man_respect_card_count_limits():
@@ -1831,11 +1875,11 @@ def test_env_r4_house_rejects_only_groups_affected_by_known_or_possible_unsuppor
         run.public.hand[1].played_this_ante = True
     else:
         run.public.hand[7].enhancement = "Glass"
-        banner = materialize_generated_shop_joker_for_acquisition(
-            GeneratedShopJokerItem("j_banner", 1, 5, None, 5, True)
+        runner = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_runner", 1, 5, None, 5, True)
         )
-        run.require_joker_order_state().acquire(banner, run.public.jokers)
-        run.public.jokers.append(banner)
+        run.require_joker_order_state().acquire(runner, run.public.jokers)
+        run.public.jokers.append(runner)
     view = public_tactical_observation(run)
     expose_held_tarot_to_tactical_policy(run, view)
     offer = view.consumables[0]

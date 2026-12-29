@@ -101,6 +101,33 @@ class GeneratedShopJokerItem:
         return self.center_key
 
 
+# These scorers have no mutable ability data beyond the generated item.
+# Their debuff and order are stored separately by the snapshot owner.
+REBUILDABLE_SCORER_CENTERS = frozenset({"j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull"})
+
+
+def owned_scorer_metadata(joker: Joker) -> GeneratedShopJokerItem:
+    """Return metadata only when acquisition reconstructs the exact runtime scorer."""
+    center = getattr(joker, "center", None)
+    if type(center) is not str or center not in REBUILDABLE_SCORER_CENTERS:
+        raise HeadlessTransitionError("headless snapshot does not yet support nonempty jokers of this type")
+    metadata = GeneratedShopJokerItem(
+        center, getattr(joker, "rarity", None), getattr(joker, "base_cost", None),
+        getattr(joker, "edition", None), getattr(joker, "cost", None), getattr(joker, "discovered", None),
+    )
+    rebuilt = materialize_generated_shop_joker_for_acquisition(metadata)
+    if type(joker) is not type(rebuilt) or type(getattr(joker, "debuffed", False)) is not bool:
+        raise HeadlessTransitionError("headless snapshot requires an exact scorer and debuff")
+    runtime = {key: value for key, value in vars(joker).items() if key != "debuffed"}
+    for key in ("live_id", "area_index"):
+        if runtime.get(key) is None:
+            runtime.pop(key, None)
+    expected = vars(rebuilt)
+    if runtime != expected or any(type(runtime[key]) is not type(value) for key, value in expected.items()):
+        raise HeadlessTransitionError("headless snapshot does not yet support nonempty jokers with these fields")
+    return metadata
+
+
 def materialize_generated_shop_joker_for_acquisition(
     item: GeneratedShopJokerItem,
     *,
