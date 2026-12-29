@@ -712,11 +712,25 @@ def test_env_r4_house_lovers_opening_decision_has_no_score_projection(monkeypatc
     assert result.public.hands_remaining == run.public.hands_remaining - (expected == PLAY_CARDS)
 
 
-def test_env_r4_house_lovers_cannot_distinguish_hidden_hand_from_draw_pile():
-    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+@pytest.mark.parametrize("center", [
+    "c_chariot", "c_death", "c_devil", "c_empress", "c_hanged_man",
+    "c_heirophant", "c_justice", "c_lovers", "c_magician", "c_moon",
+    "c_star", "c_strength", "c_sun", "c_tower", "c_world",
+])
+def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center):
+    from games.balatro.env.consumable_use import (
+        expose_held_tarot_to_tactical_policy,
+        use_held_targeted_tarot_exact,
+    )
     from games.balatro.env.deal import _public_card_sort_key
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
     from games.balatro.env.state import EnvStateFrame
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    def targets(source):
+        view = EnvStateFrame(state=source.public).observation()
+        expose_held_tarot_to_tactical_policy(source, view)
+        return getattr(view.consumables[0], "target_groups", ())
 
     def assert_same_view(left, right):
         frames = [EnvStateFrame(state=run.public) for run in (left, right)]
@@ -725,11 +739,13 @@ def test_env_r4_house_lovers_cannot_distinguish_hidden_hand_from_draw_pile():
         assert a.hand == b.hand
         assert a.owned_deck == b.owned_deck
         assert a.deck == b.deck
-        assert len(a.owned_deck) == 52
-        assert len(a.deck) == 43
+        assert a.discard_pile == b.discard_pile
+        assert left.rng_snapshot() == right.rng_snapshot()
+        assert len(a.owned_deck) == len(left.require_playing_card_order())
+        assert len(a.deck) == len(left.draw_pile)
         assert all(card.rank == card.suit == "?" for card in a.deck)
 
-    original = _held_tarot_facing_boss_run("The House", "c_lovers")
+    original = _held_tarot_facing_boss_run("The House", center)
     alternate = original.copy()
     state = alternate.public
     ten = state.hand[0]
@@ -741,12 +757,26 @@ def test_env_r4_house_lovers_cannot_distinguish_hidden_hand_from_draw_pile():
     nine.facing_observed, ten.facing_observed = ten.facing_observed, nine.facing_observed
     state.deck = sorted(alternate.draw_pile, key=_public_card_sort_key)
 
-    before = serialize_headless_run_state(alternate)
-    assert_same_view(original, alternate)
-    left, right = (use_held_targeted_tarot_exact(run, 0, (7,)) for run in (original, alternate))
+    pair = (original, alternate)
+    before = [serialize_headless_run_state(source) for source in pair]
+    assert_same_view(*pair)
+    assert len(state.deck) == 43
+    for source in pair:
+        invalid = (0, 7) if center == "c_death" else (0,)
+        with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+            use_held_targeted_tarot_exact(source, 0, invalid)
+    if center == "c_death":
+        assert targets(original) == targets(alternate) == ()
+        pair = tuple(apply_supported_tactical_discard(run, (6,)) for run in pair)
+        assert_same_view(*pair)
+        indices = (0, 7)
+    else:
+        indices = (7,)
+    assert targets(pair[0]) == targets(pair[1]) == (indices,)
+    left, right = (use_held_targeted_tarot_exact(run, 0, indices) for run in pair)
     assert_same_view(left, right)
     assert_same_view(*(restore_headless_run_state(serialize_headless_run_state(run)) for run in (left, right)))
-    assert serialize_headless_run_state(alternate) == before
+    assert [serialize_headless_run_state(source) for source in (original, alternate)] == before
     assert alternate.draw_pile[index] is ten and state.hand[0] is nine
 
 
