@@ -9,4 +9,4 @@
 | --- | --- |
 | [Live agent design](live-agent-design/) | Runtime contracts, decision ownership, and Bond-era design references. The [live Boss authority audit](live-agent-design/BALATRO_BOSS_MECHANICS_AUDIT.md) identifies the code that owns each live Boss rule. |
 | [Strategy books](strategy-books/) | Strategy catalogue and contributions used for strategy evaluation. |
-| [PPO training and evaluation](ppo-training-and-evaluation/) | Saved reports, traces, and regression fixtures. |
+| [PPO training and evaluation](ppo-training-and-evaluation/) | Seven regression fixtures and three reports checked by SHA-256 for Boss analysis. Historical reports are available in Git history before this cleanup at `f48c5dad`. |

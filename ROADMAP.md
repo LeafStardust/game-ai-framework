@@ -950,4 +950,6 @@ seeded lifecycle fixtures were kept on their original decision paths.
 - Training remains paused. If training is explicitly resumed for a short
   comparison, use eight batches per setup.
 - The old Ante 8 promotion and PPO study records are available in Git history.
-  The repository's evidence fixtures are retained.
+  The [PPO evidence fixtures](docs/balatro/ppo-training-and-evaluation/)
+  include the inputs used by regression tests and the reports whose hashes
+  are required by Boss analysis. Older study outputs remain at `f48c5dad`.
