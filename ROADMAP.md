@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52537121085](https://github.com/LeafStardust/game-ai-framework/actions/runs/52537121085)
-verified implementation `a5150673` with 4,909 passed and 1,618 deselected.
+GitHub Actions [run 52539566481](https://github.com/LeafStardust/game-ai-framework/actions/runs/52539566481)
+verified implementation `b7c2718a` with 4,935 passed and 1,618 deselected.
 
 ## Objective
 
@@ -90,6 +90,19 @@ The headless fresh reset gives three, and the dedicated pristine first
 blind guard rejects four. This changes legal actions and Banner scores.
 Earlier results belong to the old environment. Keep their saved state,
 profile identifiers and evidence intact.
+
+In a local comparison on seeds 0 through 15, the same three single-card
+discards left identical hands and RNG state. After snapshot restore,
+the fourth discard failed on all 16 current resets and succeeded on all
+16 with an explicit four-discard allowance. At seed 0, The Hanged Man
+removed a Glass Ace of Hearts and the surviving King scored 105 with
+three discards or 135 with four under Banner.
+
+Check `episode_backend.pristine_red_white_reset`, the pristine guard in
+`blind_start.py` and the template in `performance.py`. Keep saved round
+allowances authoritative on restore. Review the PPO training contract
+before resuming any checkpoint. Its digest identifies the observation
+and action versions but does not explicitly record the initial allowance.
 
 - Saved v8 control: the local checkpoint at
   `$env:TEMP/balatro-ppo-v8-pilot-459830ec/checkpoint.json`.
@@ -383,9 +396,19 @@ still apply. On active Joker-free Verdant Leaf the local audit used 616
 groups across all 15 Tarots. Debuffs persisted through restore and Play
 and cleared at Boss defeat. CI 52537121085 verified a5150673.
 
-Next, verify Glass removal with Banner, Abstract Joker, Blue Joker and
-Bull in hand and Arcana. Include concealed choices, restore and next Play.
-Keep Glass Joker and Canio unavailable.
+The Hanged Man now supports Glass removal with the base Joker, Banner,
+Abstract Joker, Blue Joker and Bull. The last four require their base
+edition. Acquisition metadata must reproduce the scorer exactly. The
+checks cover held, staged and offered use, paired hidden locations,
+shatters, physical order, restore and subsequent Play. See CI 52539566481.
+Keep Glass Joker, Canio and unverified stateful scorers guarded.
+
+Next, resolve the [Red Deck reset discrepancy](#current-baseline)
+before using the Banner result as a fresh-run baseline. The correction
+is a prerequisite for comparing strategies. See the [existing reset
+checks](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression).
+Section 4 stays active. After the reset, resume the remaining Hanged Man
+deck, history and callback checks. Training stays paused.
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
