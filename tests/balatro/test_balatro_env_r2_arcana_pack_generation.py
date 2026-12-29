@@ -1789,7 +1789,100 @@ def test_hanged_man_preserves_hand_pattern_scorers(
     assert played.public.glass_cards_destroyed == 1
 
 
-def _shatter_glass_with_scorer(seed, source, key, rarity, cost, edition, price):
+@pytest.mark.parametrize("source", ["hand", "offer"])
+@pytest.mark.parametrize("key,rarity,cost,rank,suit,expected", [
+    ("j_lusty_joker", 1, 5, "4", "Hearts", 9 * 4),
+    ("j_gluttenous_joker", 1, 5, "8", "Clubs", 13 * 4),
+    ("j_wrathful_joker", 1, 5, "10", "Spades", 15 * 4),
+    ("j_greedy_joker", 1, 5, "K", "Diamonds", 15 * 4),
+    ("j_even_steven", 1, 4, "10", "Spades", 15 * 5),
+    ("j_odd_todd", 1, 4, "A", "Clubs", 16 + 31),
+    ("j_fibonacci", 2, 8, "8", "Clubs", 13 * 9),
+    ("j_scholar", 1, 4, "A", "Clubs", (16 + 20) * 5),
+    ("j_walkie_talkie", 1, 4, "4", "Hearts", (9 + 10) * 5),
+    ("j_scary_face", 1, 4, "K", "Diamonds", 15 + 30),
+    ("j_smiley", 1, 4, "K", "Diamonds", 15 * 6),
+    ("j_photograph", 1, 5, "K", "Diamonds", 15 * 2),
+])
+def test_hanged_man_preserves_rank_and_suit_scorers(source, key, rarity, cost, rank, suit, expected):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+
+    # Seed 0 has the same five control cards in both hands. Use two
+    # additional deals to retain an Ace of Clubs after destroying Glass.
+    seed = (14 if source == "hand" else 5) if rank == "A" else 0
+    ready = _shatter_glass_with_scorer(seed, source, key, rarity, cost, None, cost)
+
+    def play_one(identity):
+        index = next(i for i, c in enumerate(ready.public.hand) if (c.rank, c.suit) == identity)
+        played = apply_supported_ordinary_play(ready, (index,))
+        assert played.public.glass_cards_destroyed == 1
+        assert played.public.discards_remaining == 4
+        return played.public.score
+
+    assert play_one((rank, suit)) == expected
+    if rank == "K":
+        assert play_one(("4", "Hearts")) == 9
+    elif rank == "A":
+        assert play_one(("10", "Clubs")) == 15
+    else:
+        assert play_one(("K", "Diamonds")) == 15
+
+
+@pytest.mark.parametrize("source", ["hand", "offer"])
+@pytest.mark.parametrize("key", ["j_half", "j_mystic_summit", "j_supernova"])
+def test_hanged_man_preserves_play_and_discard_conditions(source, key):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    ready = _shatter_glass_with_scorer(0, source, key, 1, 5, None, 5)
+    base = 15 if source == "hand" else 16
+    assert ready.public.discards_remaining == 4
+    if key == "j_half":
+        assert apply_supported_ordinary_play(ready, (0, 1, 2)).public.score == base * 21
+        assert apply_supported_ordinary_play(ready, (0, 1, 2, 3)).public.score == base
+    elif key == "j_mystic_summit":
+        assert apply_supported_ordinary_play(ready, (0,)).public.score == base
+        for _ in range(4):
+            ready = apply_supported_tactical_discard(ready, (len(ready.public.hand) - 1,))
+        assert ready.public.discards_remaining == 0
+        assert apply_supported_ordinary_play(ready, (0,)).public.score == base * 16
+    else:
+        first = apply_supported_ordinary_play(ready, (0,))
+        assert first.public.score == base * 2
+        queen = next(i for i, c in enumerate(first.public.hand) if c.rank == "Q")
+        second = apply_supported_ordinary_play(first, (queen,))
+        assert second.public.score == first.public.score + 15 * 3
+
+
+@pytest.mark.parametrize("source", ["hand", "offer"])
+@pytest.mark.parametrize("key,rarity,cost,indices,held_score,offered_score", [
+    ("j_raised_fist", 1, 5, (0,), 16 * 11, 16 * 9),
+    ("j_mime", 2, 5, (0,), 33, 36),
+    ("j_splash", 1, 3, (0, 1), 25, 26),
+    ("j_shortcut", 2, 7, (0, 1, 2, 3, 4), 62 * 4, 79 * 4),
+])
+def test_hanged_man_preserves_held_effects_and_hand_rules(
+    source, key, rarity, cost, indices, held_score, offered_score,
+):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.transition import HeadlessRunState
+
+    seed = 1 if key == "j_shortcut" and source == "hand" else 0
+    ready = _shatter_glass_with_scorer(
+        seed, source, key, rarity, cost, None, cost, target_index=7 if key == "j_raised_fist" else 0,
+    )
+    if key == "j_raised_fist":
+        assert ready.public.hand[-1].rank == ("5" if source == "hand" else "4")
+    if key == "j_mime":
+        ready.public.hand[-1].enhancement = "Steel"
+        ready = HeadlessRunState.restore(ready.serialize())
+    played = apply_supported_ordinary_play(ready, indices)
+    assert played.public.score == (held_score if source == "hand" else offered_score)
+    assert played.public.glass_cards_destroyed == 1
+    assert played.public.discards_remaining == 4
+
+
+def _shatter_glass_with_scorer(seed, source, key, rarity, cost, edition, price, *, target_index=0):
     from games.balatro.env.action_encoding import action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.blind_start import start_supported_nonboss_blind
@@ -1820,20 +1913,20 @@ def _shatter_glass_with_scorer(seed, source, key, rarity, cost, edition, price):
     )
     run.require_joker_order_state().acquire(joker, run.public.jokers)
     run.public.jokers.append(joker)
-    target = run.public.hand[0]
+    target = run.public.hand[target_index]
     target.enhancement = "Glass"
     before = serialize_headless_run_state(run)
     if source == "hand":
         projected = public_observation_state(run.public)
         expose_held_tarot_to_tactical_policy(run, projected)
-        assert (0,) in projected.consumables[0].target_groups
-        result = use_held_targeted_tarot_exact(run, 0, (0,))
+        assert (target_index,) in projected.consumables[0].target_groups
+        result = use_held_targeted_tarot_exact(run, 0, (target_index,))
     else:
         engine = PackTransitionEngine()
         if source == "offer":
-            action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": 0})
+            action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": target_index})
         else:
-            action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 0})
+            action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": target_index})
         assert legal_action_mask(engine.legal_actions(run)).values[action_index(action)]
         if edition is None:
             for field, value in (

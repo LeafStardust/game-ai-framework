@@ -107,6 +107,10 @@ REBUILDABLE_SCORER_CENTERS = frozenset({
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad",
     "j_devious", "j_crazy", "j_crafty", "j_droll",
+    "j_lusty_joker", "j_gluttenous_joker", "j_wrathful_joker", "j_greedy_joker",
+    "j_even_steven", "j_odd_todd", "j_fibonacci", "j_scholar", "j_walkie_talkie",
+    "j_scary_face", "j_smiley", "j_photograph",
+    "j_half", "j_mystic_summit", "j_supernova", "j_raised_fist", "j_mime", "j_splash", "j_shortcut",
 })
 
 
