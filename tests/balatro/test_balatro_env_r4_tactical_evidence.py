@@ -613,8 +613,10 @@ def test_env_r4_mixed_tarot_groups_stay_out_of_private_simulation(monkeypatch, c
             assert all(converted.public.hand[i].suit == "Hearts" for i in mixed)
         assert converted.public.hand[hidden].face_down
     else:
-        with pytest.raises(HeadlessTransitionError, match="visible hand target"):
-            execute(run, 0, mixed)
+        converted = execute(run, 0, mixed)
+        left, right = (converted.public.hand[i] for i in mixed)
+        assert (left.rank, left.suit) == (right.rank, right.suit)
+        assert converted.public.hand[hidden].face_down
 
     def check_visible_targets(source, index, indices):
         assert all(i in visible for i in indices)
@@ -1029,26 +1031,30 @@ def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center
     before = [serialize_headless_run_state(source) for source in pair]
     assert_same_view(*pair)
     assert len(alternate.public.deck) == 43
+    enhancements = {
+        "c_lovers": "Wild", "c_magician": "Lucky", "c_empress": "Mult", "c_heirophant": "Bonus",
+        "c_chariot": "Steel", "c_justice": "Glass", "c_devil": "Gold", "c_tower": "Stone",
+    }
     draw_ids = tuple(map(id, alternate.draw_pile))
     nine = alternate.public.hand[0]
     for source in pair:
-        invalid = (0, 7) if center == "c_death" else (0,)
-        enhancements = {
-            "c_lovers": "Wild", "c_magician": "Lucky", "c_empress": "Mult", "c_heirophant": "Bonus",
-            "c_chariot": "Steel", "c_justice": "Glass", "c_devil": "Gold", "c_tower": "Stone",
-        }
-        if center in enhancements:
-            committed = use_held_targeted_tarot_exact(source, 0, invalid)
-            assert committed.public.hand[0].face_down
-            assert committed.public.hand[0].enhancement == enhancements[center]
-        elif center in {"c_strength", "c_moon", "c_sun", "c_star", "c_world"}:
-            committed = use_held_targeted_tarot_exact(source, 0, (0,))
-            assert committed.public.hand[0].face_down
-            assert committed.consumable_usage_counts == {center: 1}
-            assert len(committed.require_unplayed_cards()) == 49
+        selection = (0, 7) if center == "c_death" else (0,)
+        legacy = source.copy()
+        legacy.wheel_flipped = None
+        with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+            use_held_targeted_tarot_exact(legacy, 0, selection)
+        committed = use_held_targeted_tarot_exact(source, 0, selection)
+        assert committed.consumable_usage_counts == {center: 1}
+        assert len(committed.require_unplayed_cards()) == 49
+        if center == "c_hanged_man":
+            assert len(committed.public.hand) == 7
         else:
-            with pytest.raises(HeadlessTransitionError, match="visible hand target"):
-                use_held_targeted_tarot_exact(source, 0, invalid)
+            assert committed.public.hand[0].face_down
+            if center in enhancements:
+                assert committed.public.hand[0].enhancement == enhancements[center]
+            if center == "c_death":
+                assert committed.public.hand[0].rank == source.public.hand[7].rank
+
     if center == "c_death":
         assert targets(original) == targets(alternate) == ()
         pair = tuple(apply_supported_tactical_discard(run, (6,)) for run in pair)
@@ -1683,6 +1689,170 @@ def test_env_r4_concealed_base_edits_require_complete_original_suits(center):
     assert not run.consumable_usage_counts
 
 
+@pytest.mark.parametrize("indices", [(0, 1), (0, 7)])
+def test_env_r4_house_death_copies_the_right_card_and_removes_only_selected_markers(indices):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+
+    run = _held_tarot_facing_boss_run("The House", "c_death")
+    right = run.public.hand[indices[1]]
+    right.enhancement, right.edition, right.seal = "Bonus", "Foil", "Gold"
+    before = run.serialize()
+
+    def decide(state):
+        item = state.consumables[0]
+        assert not item.get_target_cards(state)
+        assert len(item.get_unscored_target_cards(state)) == 28
+        return SimpleNamespace(action=BalatroAction(
+            USE_CONSUMABLE, target=item, cards=[state.hand[i] for i in reversed(indices)],
+        ))
+
+    result, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert evidence.selected_hand_indices == indices
+    assert evidence.after.hand[0].rank == "?"
+    assert len(evidence.after.unplayed_cards) == (48 if indices[1] == 1 else 49)
+    replay = HeadlessRunState.restore(result.serialize())
+    for i in indices:
+        card = replay.public.hand[i]
+        assert (card.rank, card.suit) == (right.rank, right.suit)
+        assert (card.enhancement, card.edition, card.seal) == ("Bonus", "Foil", "Gold")
+        assert card.face_down == run.public.hand[i].face_down
+    assert replay.consumable_usage_counts == {"c_death": 1}
+    played = apply_supported_ordinary_play(replay, (0,))
+    assert played.public.score - replay.public.score == (93 if indices[1] == 1 else 87)
+    assert run.serialize() == before and replay.rng_snapshot() == run.rng_snapshot()
+
+
+@pytest.mark.parametrize("center,issue", [
+    ("c_death", "played"), ("c_death", "unknown"), ("c_hanged_man", "glass"),
+])
+def test_env_r4_house_unavailable_history_or_callbacks_cannot_identify_a_back(center, issue):
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.public_observation import public_tactical_observation
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = _held_tarot_facing_boss_run("The House", center)
+    if issue == "glass":
+        run.public.hand[0].enhancement = "Glass"
+        banner = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_banner", 1, 5, None, 5, True)
+        )
+        run.require_joker_order_state().acquire(banner, run.public.jokers)
+        run.public.jokers.append(banner)
+    elif issue == "played":
+        run.public.hand[0].played_this_ante = True
+    else:
+        run.public.hand[0].played_this_ante_observed = False
+    for source in (run, _exchange_house_ten_and_undrawn_nine(run)):
+        view = public_tactical_observation(source)
+        expose_held_tarot_to_tactical_policy(source, view)
+        offer = view.consumables[0]
+        assert not getattr(offer, "concealed_positions", ())
+        if issue == "glass":
+            assert offer.target_groups == ((7,),)
+        for group in ([(0,), (1,)] if issue == "glass" else [(0, 7), (1, 7)]):
+            with pytest.raises(HeadlessTransitionError):
+                use_held_targeted_tarot_exact(source, 0, group)
+        assert not source.consumable_usage_counts
+
+
+@pytest.mark.parametrize("indices", [(0,), (0, 1), (0, 7)])
+def test_env_r4_house_hanged_man_shatters_concealed_glass_without_a_roll(indices):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = _held_tarot_facing_boss_run("The House", "c_hanged_man")
+    joker = materialize_generated_shop_joker_for_acquisition(GeneratedShopJokerItem("j_joker", 1, 2, None, 2, True))
+    run.require_joker_order_state().acquire(joker, run.public.jokers)
+    run.public.jokers.append(joker)
+    run.public.hand[0].enhancement = "Glass"
+    before = run.serialize()
+
+    def decide(state):
+        item = state.consumables[0]
+        assert item.target_groups == ((7,),)
+        assert len(item.get_unscored_target_cards(state)) == 35
+        return SimpleNamespace(action=BalatroAction(
+            USE_CONSUMABLE, target=item, cards=[state.hand[i] for i in indices],
+        ))
+
+    result, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert evidence.selected_hand_indices == indices
+    assert evidence.before.hand[0].rank == "?"
+    assert len(evidence.after.unplayed_cards) == 50 - sum(i < 7 for i in indices)
+    replay = HeadlessRunState.restore(result.serialize())
+    assert replay.rng_snapshot() == run.rng_snapshot()
+    assert replay.public.glass_cards_destroyed == 1
+    assert len(replay.public.hand) == 8 - len(indices)
+    assert len(replay.require_playing_card_order()) == 52 - len(indices)
+    assert len(replay.public.owned_deck) == 52 - len(indices)
+    assert len(replay.draw_pile) == 43
+    assert replay.consumable_usage_counts == {"c_hanged_man": 1}
+    assert apply_supported_ordinary_play(replay, (0,)).public.score > replay.public.score
+    assert run.serialize() == before
+
+
+def test_env_r4_concealed_death_and_hanged_man_respect_card_count_limits():
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.public_observation import public_tactical_observation
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    death = _held_tarot_facing_boss_run("The House", "c_death")
+    with pytest.raises(HeadlessTransitionError):
+        use_held_targeted_tarot_exact(death, 0, (0,))
+    assert not death.consumable_usage_counts
+
+    run = _held_tarot_facing_boss_run("The House", "c_hanged_man", opening=True)
+    for _ in range(3):
+        run = generate_forced_held_consumables(use_held_targeted_tarot_exact(run, 0, (0, 1)), "c_hanged_man")
+    assert len(run.public.hand) == 2
+    view = public_tactical_observation(run)
+    expose_held_tarot_to_tactical_policy(run, view)
+    options = view.consumables[0].get_unscored_target_cards(view)
+    assert [len(group) for group in options] == [1, 1]
+    with pytest.raises(HeadlessTransitionError, match="card remaining"):
+        use_held_targeted_tarot_exact(run, 0, (0, 1))
+    last = use_held_targeted_tarot_exact(run, 0, (0,))
+    final = generate_forced_held_consumables(last, "c_hanged_man")
+    final_view = public_tactical_observation(final)
+    held = final_view.consumables[0]
+    expose_held_tarot_to_tactical_policy(final, final_view)
+    assert final_view.consumables[0] is held
+
+
+@pytest.mark.parametrize("center", ["c_death", "c_hanged_man"])
+def test_env_r4_house_rejects_only_groups_affected_by_known_or_possible_unsupported_cards(center):
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.public_observation import public_tactical_observation
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = apply_supported_tactical_discard(_held_tarot_facing_boss_run("The House", center), (6,))
+    if center == "c_death":
+        run.public.hand[1].played_this_ante = True
+    else:
+        run.public.hand[7].enhancement = "Glass"
+        banner = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_banner", 1, 5, None, 5, True)
+        )
+        run.require_joker_order_state().acquire(banner, run.public.jokers)
+        run.public.jokers.append(banner)
+    view = public_tactical_observation(run)
+    expose_held_tarot_to_tactical_policy(run, view)
+    offer = view.consumables[0]
+    if center == "c_death":
+        assert offer.target_groups == ((0, 7),)
+        assert not offer.get_unscored_target_cards(view)
+        assert use_held_targeted_tarot_exact(run, 0, (0, 7)).public.hand[0].rank == "2"
+    else:
+        assert offer.target_groups == ((0,),)
+        choices = offer.get_unscored_target_cards(view)
+        assert len(choices) == 27
+        assert all(card is not view.hand[7] for group in choices for card in group)
+        assert len(use_held_targeted_tarot_exact(run, 0, (1, 2)).public.hand) == 6
+        with pytest.raises(HeadlessTransitionError, match="destruction callbacks"):
+            use_held_targeted_tarot_exact(run, 0, (1, 7))
+
+
 def test_env_r4_house_committed_lovers_distinguishes_collection_from_hidden_positions():
     from games.balatro.env.public_observation import public_tactical_observation
     from games.balatro.env.boss_disable import disable_supported_boss
@@ -1886,8 +2056,9 @@ def test_env_r4_held_hanged_man_preserves_boss_continuation_after_original_remov
     identity = (run.public.hand[target].rank, run.public.hand[target].suit)
     if boss == "The Mark":
         hidden = next(i for i, card in enumerate(run.public.hand) if card.face_down)
-        with pytest.raises(HeadlessTransitionError, match="visible hand target"):
-            use_held_targeted_tarot_exact(run, 0, (hidden,))
+        hidden_result = use_held_targeted_tarot_exact(run, 0, (hidden,))
+        assert len(hidden_result.public.hand) == len(run.public.hand) - 1
+        assert len(hidden_result.require_unplayed_cards()) == len(run.require_unplayed_cards()) - 1
     else:
         short = run.copy()
         short.discard_pile.extend(short.public.hand[1:])

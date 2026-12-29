@@ -742,6 +742,10 @@ def _require_tarot_enhancement_deck(run: HeadlessRunState, key: str) -> None:
         raise HeadlessTransitionError(f"{ARCANA_TARGETED_TAROTS[key]().name} requires a supported physical deck")
 
 
+def _death_history_unknown_or_played(card: BalatroCard) -> bool:
+    return card.played_this_ante_observed is not True or card.played_this_ante is not False
+
+
 def _require_tarot_base_conversion(
     run: HeadlessRunState, key: str, cards: list[BalatroCard], *, allow_active_pillar: bool = False,
 ) -> None:
@@ -749,16 +753,15 @@ def _require_tarot_base_conversion(
         card.rank not in _OUIJA_RANKS or card.suit not in _SPECTRAL_CREATION_SUITS for card in cards
     ):
         raise HeadlessTransitionError("Tarot base conversion target is not exact")
-    if key == "c_death" and any(
-        card.played_this_ante_observed is not True or card.played_this_ante is not False for card in cards
-    ):
+    if key == "c_death" and any(_death_history_unknown_or_played(card) for card in cards):
         raise HeadlessTransitionError("Death requires authoritative unplayed target history")
 
 
 def _require_hanged_man_targets(
     run: HeadlessRunState, cards: list[BalatroCard], *, allow_active_pillar: bool = False,
+    possible_hidden_glass: bool = False,
 ) -> None:
-    shatters = any(card.enhancement == "Glass" for card in cards)
+    shatters = possible_hidden_glass or any(card.enhancement == "Glass" for card in cards)
     if shatters:
         from games.balatro.env.joker_tactical_capabilities import generated_joker_tactical_callbacks_are_exact
 
@@ -938,25 +941,46 @@ def _require_held_tarot_context(run: HeadlessRunState, index: int) -> GeneratedS
         require_supported_play_context(run)
     require_exact_selecting_hand_zones(run)
     _require_tarot_enhancement_deck(run, item.center_key)
-    if supported_boss and state.boss_name in FACING_BOSS_NAMES and item.center_key in _HELD_FACE_EDITS:
-        # Strength and the suit edits keep every rank/suit inside the base
-        # catalogue. Require an order that can record any original or copy
-        # change, even if this particular selection would be a no-op.
-        order = run.require_playing_card_order()
-        if run.pillar_debuff_snapshot is not None or any(card.live_id is not None for card in order):
-            raise HeadlessTransitionError("held base edits require retained headless creation order")
-        require_original_suit_nominals_for_bounded_base(order, run.removed_original_cards)
     return item
 
 
 def _supports_concealed_tarot(run: HeadlessRunState, key: str) -> bool:
-    # The context guard proves coverage for the entire collection.
-    # Never probe a particular back to determine what can be offered.
-    return (
-        (key in _ENHANCEMENT_TAROTS or key in _HELD_FACE_EDITS)
-        and getattr(run.public.blind, "type", None) is BlindType.BOSS
-        and run.public.boss_name in FACING_BOSS_NAMES and run.wheel_flipped is not None
-    )
+    state = run.public
+    if (
+        getattr(state.blind, "type", None) is not BlindType.BOSS
+        or state.boss_name not in FACING_BOSS_NAMES or run.wheel_flipped is None
+    ):
+        return False
+
+    if key not in _ENHANCEMENT_TAROTS:
+        # A back can be any original or copy. Missing creation history
+        # rules out this commitment without suppressing exact visible uses.
+        order = run.require_playing_card_order()
+        if run.pillar_debuff_snapshot is not None or any(card.live_id is not None for card in order):
+            return False
+        try:
+            require_original_suit_nominals_for_bounded_base(order, run.removed_original_cards)
+        except HeadlessTransitionError:
+            return False
+
+    def possible_on_back(predicate):
+        # All cards are accounted for by the zone guard. Subtract only
+        # publicly identified positions, never a private draw or hand slot.
+        total = sum(predicate(card) for card in state.owned_deck)
+        visible = sum(predicate(card) for card in state.hand + state.discard_pile if not card.face_down)
+        return total != visible
+
+    if key == "c_death":
+        return not possible_on_back(_death_history_unknown_or_played)
+    if key == "c_hanged_man":
+        try:
+            _require_hanged_man_targets(
+                run, [], possible_hidden_glass=possible_on_back(lambda card: card.enhancement == "Glass"),
+            )
+        except HeadlessTransitionError:
+            return False
+        return True
+    return key in _ENHANCEMENT_TAROTS or key in _HELD_FACE_EDITS
 
 
 def _require_held_tarot_targets(
@@ -975,10 +999,12 @@ def _require_held_tarot_targets(
         or tuple(sorted(set(target_indices))) != target_indices
     ):
         raise HeadlessTransitionError("Held Tarot requires distinct targets in hand order")
+    if item.center_key == "c_death" and len(target_indices) != 2:
+        raise HeadlessTransitionError("Held Tarot target is not exact: Death requires two cards")
     if (
-        _supports_concealed_tarot(run, item.center_key)
-        and all(0 <= i < len(state.hand) for i in target_indices)
+        all(0 <= i < len(state.hand) for i in target_indices)
         and any(state.hand[i].face_down for i in target_indices)
+        and _supports_concealed_tarot(run, item.center_key)
     ):
         run.validate_unplayed_markers()
         return ARCANA_TARGETED_TAROTS[item.center_key]()
@@ -1023,7 +1049,7 @@ def use_held_targeted_tarot_exact(
     if converts_base:
         retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
     copied_targets = [next_state.hand[target] for target in target_indices]
-    if any(card.face_down for card in copied_targets):
+    if not destroys_cards and any(card.face_down for card in copied_targets):
         # The first flip clears wheel_flipped. The second restores the back
         # without restoring membership, even on repeated use at the same slot.
         selected = {id(card) for card in copied_targets}
@@ -1173,6 +1199,15 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         if item.center_key not in _HELD_TARGETED_TAROTS:
             continue
         effect = ARCANA_TARGETED_TAROTS[item.center_key]()
+        try:
+            _require_held_tarot_context(run, index)
+            if run.public.consumable_generation_pool_observed:
+                held = run.public.consumables
+                restored_consumable_generation_pools(run, held[:index] + held[index + 1:], (item,))
+            if observation.unplayed_cards is not None:
+                run.validate_unplayed_markers()
+        except HeadlessTransitionError:
+            continue
         supports_backs = _supports_concealed_tarot(run, item.center_key)
         validate_without_trial = item.center_key in _ENHANCEMENT_TAROTS or supports_backs
         selectable = _face_up_tarot_target if validate_without_trial else _visible_tarot_target
@@ -1185,27 +1220,25 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         ]
         if not candidates:
             continue
-        if validate_without_trial:
-            # The context checks prove in-place edits without applying one.
-            try:
-                _require_held_tarot_context(run, index)
-                if concealed:
-                    run.validate_unplayed_markers()
-                if run.public.consumable_generation_pool_observed:
-                    held = run.public.consumables
-                    restored_consumable_generation_pools(run, held[:index] + held[index + 1:], (item,))
-            except HeadlessTransitionError:
-                continue
         groups: list[tuple[int, ...]] = []
         unscored: list[tuple[int, ...]] = []
         rejected_targets: set[int] = set()
         for indices in candidates:
             if any(target in rejected_targets for target in indices):
                 continue
-            if any(i in concealed for i in indices):
-                unscored.append(indices)
-                continue
             try:
+                if supports_backs and item.center_key in {"c_death", "c_hanged_man"}:
+                    visible = [observation.hand[i] for i in indices if i not in concealed]
+                    if item.center_key == "c_death":
+                        if any(_death_history_unknown_or_played(card) for card in visible):
+                            continue
+                    else:
+                        if len(indices) == len(observation.hand):
+                            continue
+                        _require_hanged_man_targets(run, visible)
+                if any(i in concealed for i in indices):
+                    unscored.append(indices)
+                    continue
                 if validate_without_trial:
                     _require_held_tarot_targets(run, item, indices)
                 else:
