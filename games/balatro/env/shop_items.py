@@ -112,6 +112,8 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_scary_face", "j_smiley", "j_photograph",
     "j_half", "j_mystic_summit", "j_supernova", "j_raised_fist", "j_mime", "j_splash", "j_shortcut",
     "j_cloud_9", "j_golden", "j_to_the_moon", "j_drunkard", "j_juggler",
+    "j_dna", "j_midas_mask", "j_faceless", "j_8_ball",
+    "j_diet_cola", "j_hallucination",
 })
 
 

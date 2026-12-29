@@ -1912,6 +1912,138 @@ def test_hanged_man_preserves_cashout_and_cloud_nine_survivors(source, removed, 
     assert len(shop.require_playing_card_order()) == 51
 
 
+@pytest.mark.parametrize("key,seed,indices", [
+    ("j_sixth_sense", 4, (4,)), ("j_seance", 1004, (2, 3, 4, 5, 6)),
+])
+def test_hanged_man_withholds_glass_when_spectral_rewards_cannot_restore(key, seed, indices):
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.public_observation import public_tactical_observation
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+    from games.balatro.env.transition import HeadlessTransitionError
+
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    held = generate_forced_held_consumables(start_supported_nonboss_blind(run), "c_hanged_man")
+    joker = materialize_generated_shop_joker_for_acquisition(GeneratedShopJokerItem(key, 2, 6, None, 6, True))
+    held.require_joker_order_state().acquire(joker, held.public.jokers)
+    held.public.jokers.append(joker)
+    held.public.hand[0].enhancement = "Glass"
+    survivors = held.public.hand[1:]
+    assert [survivors[i].rank for i in indices] == list("65432" if key == "j_seance" else "6")
+    view = public_tactical_observation(held)
+    expose_held_tarot_to_tactical_policy(held, view)
+    assert all(0 not in group for group in view.consumables[0].target_groups)
+    before = held.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="destruction callbacks"):
+        use_held_targeted_tarot_exact(held, 0, (0,))
+    assert held.rng_snapshot() == before and not held.removed_original_cards
+
+
+def _glass_removal_with_generated_joker(key, seed):
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.select_blind import select_blind_exact
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+    from games.balatro.env.transition import HeadlessRunState
+
+    rarity, price = {
+        "j_faceless": (1, 4), "j_dna": (3, 8), "j_midas_mask": (2, 7),
+        "j_8_ball": (1, 5), "j_diet_cola": (2, 6), "j_hallucination": (1, 4),
+    }[key]
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    owned = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=run, center_key=key, rarity=rarity, base_cost=price, edition=None, resamples=0,
+    ))
+    started = select_blind_exact(activate_selected_blind_progression(owned))
+    held = generate_forced_held_consumables(started, "c_hanged_man")
+    held.public.hand[0].enhancement = "Glass"
+    result = use_held_targeted_tarot_exact(held, 0, (0,))
+    restored = HeadlessRunState.restore(result.serialize())
+    assert restored.public.glass_cards_destroyed == 1
+    assert len(restored.require_playing_card_order()) == 51
+    assert not restored.tags and not restored.public.consumables
+    assert restored.public.money == 4
+    assert restored.public.jokers[0].center == key
+    assert restored.rng_snapshot() == held.rng_snapshot()
+    return restored
+
+
+@pytest.mark.parametrize("key", ["j_dna", "j_midas_mask"])
+def test_hanged_man_leaves_the_first_face_play_for_its_joker(key):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _glass_removal_with_generated_joker(key, 0)
+    assert run.public.hand[0].rank == "K"
+    played = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+    assert played.removed_original_cards == (("A", "Hearts"),)
+    assert played.public.score == 15
+    assert played.public.glass_cards_destroyed == 1
+    king = played.discard_pile[0]
+    order = played.require_playing_card_order()
+    if key == "j_dna":
+        assert len(order) == 52
+        assert order[-1] == king and order[-1] is not king
+        assert any(c is order[-1] for c in played.public.hand)
+    else:
+        assert len(order) == 51
+        assert king.enhancement == "Gold"
+
+
+def test_hanged_man_does_not_trigger_faceless_or_eight_ball():
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+    from games.balatro.env.transition import HeadlessRunState
+
+    faces = _glass_removal_with_generated_joker("j_faceless", 9)
+    assert [c.rank for c in faces.public.hand[:3]] == ["K", "Q", "Q"]
+    assert apply_supported_tactical_discard(faces, (0, 1)).public.money == 4
+    assert apply_supported_tactical_discard(faces, (0, 1, 2)).public.money == 9
+
+    eight = _glass_removal_with_generated_joker("j_8_ball", 5)
+    assert eight.public.hand[2].rank == "8"
+    played = HeadlessRunState.restore(apply_supported_ordinary_play(eight, (2,)).serialize())
+    assert [c.center_key for c in played.public.consumables] == ["c_wheel_of_fortune"]
+    assert set(played.rng.nodes) - set(eight.rng.nodes) == {"8ball", "Tarot8ba1"}
+
+
+@pytest.mark.parametrize("key,seed", [("j_diet_cola", 0), ("j_hallucination", 4)])
+def test_hanged_man_keeps_sale_and_pack_jokers_for_their_own_events(key, seed):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.ordinary_round_resolution import resolve_supported_ordinary_round
+    from games.balatro.env.pack import open_paid_buffoon_pack_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.ppo_training_profile import PPO_TRAINING_PROFILE
+    from games.balatro.env.shop_inventory_generation import generate_progression_normal_shop_inventory
+    from games.balatro.env.transition import ShopTransitionEngine
+
+    run = _glass_removal_with_generated_joker(key, seed)
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    cleared = apply_supported_ordinary_play(run, (0,))
+    ended = resolve_supported_ordinary_round(cleared, cleared.require_blind_progression_state()).run
+    shop = generate_progression_normal_shop_inventory(
+        ended, first_buffoon_variant=PPO_TRAINING_PROFILE.first_shop_buffoon_variant,
+        banned_booster_keys=PPO_TRAINING_PROFILE.banned_center_keys,
+    ).run
+    assert not shop.tags and not shop.public.consumables
+    if key == "j_diet_cola":
+        sold = ShopTransitionEngine().step(shop, EnvAction.from_alias("SELL_JOKER", {"joker_index": 0}))
+        assert sold.public.money == shop.public.money + 3
+        assert sold.tags == ["tag_double"]
+    else:
+        opened = open_paid_buffoon_pack_exact(shop, 0)
+        assert [c.center_key for c in opened.public.consumables] == ["c_high_priestess"]
+        assert "halu1" in opened.rng.nodes and "halu1" not in shop.rng.nodes
+    cost = 6 if key == "j_diet_cola" else 4
+    offered = _shatter_glass_with_scorer(seed, "offer", key, 2 if key == "j_diet_cola" else 1, cost, None, cost)
+    assert not offered.tags and not offered.public.consumables
+
+
 def _shatter_glass_with_scorer(seed, source, key, rarity, cost, edition, price, *, target_index=0):
     from games.balatro.env.action_encoding import action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
