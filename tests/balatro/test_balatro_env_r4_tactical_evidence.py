@@ -619,6 +619,22 @@ def test_env_r4_mixed_tarot_groups_stay_out_of_private_simulation(monkeypatch, c
     assert serialize_headless_run_state(run) == before
 
 
+def test_env_r4_house_lovers_masks_retained_structure_and_clear_candidates():
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.public_observation import public_observation_state
+
+    run = _held_tarot_facing_boss_run("The House", "c_lovers")
+    view = public_observation_state(run.public)
+    view.blind.requirement = view.blind_score = 200
+    evaluator = make_ppo_tactical_decision_engine().planner.evaluator
+    assert evaluator._retained_structure_value(view.hand[:3]) == 0
+    assert evaluator._retained_structure_value(view.hand) == evaluator._retained_structure_value(view.hand[7:])
+    assert evaluator._context(view).best_play_score == 7
+    assert not evaluator._has_guaranteed_clearing_play(view)
+    with pytest.raises(ValueError, match="masked"):
+        evaluator.project_play(view, BalatroAction(PLAY_CARDS, cards=[view.hand[0]]))
+
+
 def _facing_planner(path_aware):
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
     from games.balatro.live.path_aware_hand_action_engine import PathAwareLiveHandActionDecisionEngine

@@ -18,6 +18,22 @@ from games.balatro.live.final_joker_outcomes import (
 from games.balatro.live.score_outcomes import ScoreOutcome
 
 
+def is_masked_card(card) -> bool:
+    # A visible Stone also has a concealed base rank. It is still playable.
+    return getattr(card, "face_down", False) and card.rank == "?"
+
+
+def has_masked_cards(cards) -> bool:
+    return any(is_masked_card(card) for card in cards)
+
+
+def visible_play_candidates(generator, state):
+    plays = generator.generate_play_actions(state)
+    if not has_masked_cards(state.hand):
+        return plays
+    return [play for play in plays if not has_masked_cards(play.cards)]
+
+
 @dataclass(frozen=True)
 class LivePlayProjection:
     hand: PokerHand
@@ -166,6 +182,8 @@ class LiveHandDecisionEvaluator(Evaluator):
             raise ValueError("live play projection requires PLAY_CARDS")
         if not action.cards:
             raise ValueError("live play projection requires at least one played card")
+        if has_masked_cards(action.cards):
+            raise ValueError("cannot project a Play with masked cards")
 
         self._ensure_outer_d1_cache(state)
         key = self._action_key(action)
@@ -233,7 +251,7 @@ class LiveHandDecisionEvaluator(Evaluator):
 
         best_score = 0.0
         best_hand = PokerHand.HIGH_CARD
-        for play in self.action_generator.generate_play_actions(state):
+        for play in visible_play_candidates(self.action_generator, state):
             estimate = self._estimate_play(state, play)
             if estimate > best_score:
                 best_score = estimate
@@ -367,7 +385,7 @@ class LiveHandDecisionEvaluator(Evaluator):
             result = True
         else:
             result = False
-            for play in self.action_generator.generate_play_actions(state):
+            for play in visible_play_candidates(self.action_generator, state):
                 hand = self._hand_for_cards(state, play.cards)
                 distribution = self.score_outcomes.project(
                     hand,
@@ -401,7 +419,7 @@ class LiveHandDecisionEvaluator(Evaluator):
         regular = [
             card
             for card in cards
-            if getattr(card, "enhancement", None) != "Stone"
+            if not is_masked_card(card) and getattr(card, "enhancement", None) != "Stone"
         ]
         if not regular:
             return 0.0

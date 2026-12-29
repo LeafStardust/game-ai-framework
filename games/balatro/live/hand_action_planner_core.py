@@ -19,15 +19,7 @@ from games.balatro.live.boss_blind_integration import (
     boss_play_action_is_legal,
 )
 from games.balatro.live.consumable_escape import SunConsumableEscapePlanner
-
-
-def is_masked_card(card) -> bool:
-    # A visible Stone also has a concealed base rank. It is still playable.
-    return getattr(card, "face_down", False) and card.rank == "?"
-
-
-def has_masked_cards(cards) -> bool:
-    return any(is_masked_card(card) for card in cards)
+from games.balatro.live.hand_decision import has_masked_cards, visible_play_candidates
 
 
 def _open_consumable_slots(state) -> int:
@@ -256,16 +248,15 @@ class D1LiveBlindClearPlanner(LiveBlindClearPlanner):
         """Cheaply pre-beam exhaustive visible root plays before full projection."""
         plays = [
             action
-            for action in self.action_generator.generate_play_actions(state)
+            for action in visible_play_candidates(self.action_generator, state)
             if boss_play_action_is_legal(state, action)
         ]
         if has_masked_cards(state.hand):
             # Filter before pre-ranking. Child hand construction assumes known
             # ranks and could otherwise reintroduce a fictitious matching set.
-            visible = [action for action in plays if not has_masked_cards(action.cards)]
-            if not visible:
+            if not plays:
                 raise ValueError("no visible Play is available for score projection")
-            return visible
+            return plays
         if len(plays) <= self._MAX_ROOT_PROJECTED_PLAYS:
             return plays
 
