@@ -553,6 +553,8 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
 
 
 def _held_tarot_facing_boss_run(boss, center):
+    from games.balatro.env.blind_progression import BlindProgressionState
+    from games.balatro.env.boss_selection import BOSS_KEY_BY_NAME
     from games.balatro.env.boss_facing import (
         start_supported_deterministic_facing_boss,
         start_supported_fish,
@@ -571,6 +573,11 @@ def _held_tarot_facing_boss_run(boss, center):
     run.public.shop_inflation_observed = True
     run.public.shop_discount_percent = 0
     run.public.shop_discount_percent_observed = True
+    run.blind_progression_state = BlindProgressionState(
+        small_status="Defeated", big_status="Defeated", boss_status="Current",
+        blind_on_deck="Boss", blind_ante=2, boss_name=boss,
+    )
+    run.boss_selection_state.usage_counts[BOSS_KEY_BY_NAME[boss]] += 1
     start = {
         "The Mark": start_supported_deterministic_facing_boss,
         "The House": start_supported_deterministic_facing_boss,
@@ -610,6 +617,73 @@ def test_env_r4_mixed_tarot_groups_stay_out_of_private_simulation(monkeypatch, c
     groups = observation.consumables[0].target_groups
     assert {group for group in groups if len(group) == count} == set(combinations(visible, count))
     assert serialize_headless_run_state(run) == before
+
+
+def test_env_r4_house_lovers_hides_swapped_targets_through_restore_and_play():
+    from games.balatro.env.consumable_use import (
+        expose_held_tarot_to_tactical_policy,
+        use_held_targeted_tarot_exact,
+    )
+    from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA, encode_public_observation
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_observation_state
+    from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
+    from games.balatro.env.state import EnvStateFrame
+
+    def encode(run):
+        return encode_public_observation(EnvStateFrame(state=run.public))
+
+    def restore(run):
+        return restore_headless_run_state(serialize_headless_run_state(run))
+
+    original = _held_tarot_facing_boss_run("The House", "c_lovers")
+    swapped = original.copy()
+    hand = swapped.public.hand
+    assert [(c.rank, c.face_down) for c in hand[:2]] == [("10", True), ("8", True)]
+    hand[0], hand[1] = hand[1], hand[0]
+    assert encode(original) == encode(swapped)
+
+    # A synthetic edit to the same hidden slot would identify the target in
+    # the permanent collection even though the hand itself remains masked.
+    def synthetic_wild(run):
+        probe = run.copy()
+        probe.public.hand[0].enhancement = "Wild"
+        return encode(probe).values
+
+    changed = [
+        name for name, a, b in zip(
+            PUBLIC_OBSERVATION_SCHEMA.feature_names, synthetic_wild(original), synthetic_wild(swapped),
+            strict=True,
+        ) if a != b
+    ]
+    assert len(changed) == 2
+    assert all(name.startswith("owned_deck.") and name.endswith(".enhancement") for name in changed)
+
+    converted = []
+    for source, rank in ((original, "10"), (swapped, "8")):
+        run = restore(source)
+        assert run.public.hand[0].rank == rank
+        assert encode(run) == encode(source)
+        before = serialize_headless_run_state(run)
+        observation = public_observation_state(run.public)
+        expose_held_tarot_to_tactical_policy(run, observation)
+        assert observation.consumables[0].target_groups == ((7,),)
+        with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+            use_held_targeted_tarot_exact(run, 0, (0,))
+        assert serialize_headless_run_state(run) == before
+
+        result = use_held_targeted_tarot_exact(run, 0, (7,))
+        replay = restore(result)
+        assert replay.public.hand[7].enhancement == "Wild"
+        assert replay.public.hand[0].rank == rank
+        assert encode(replay) == encode(result)
+        converted.append(replay)
+
+    assert encode(converted[0]) == encode(converted[1])
+    left, right = (apply_supported_ordinary_play(run, (7,)) for run in converted)
+    assert left.public.score == right.public.score == 22
+    assert left.rng_snapshot() == right.rng_snapshot()
+    assert encode(left) == encode(right)
 
 
 @pytest.mark.parametrize("boss", ["The Mark", "The Fish", "The Wheel", "The House"])
