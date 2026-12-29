@@ -892,7 +892,7 @@ _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
 }
 _HELD_TAROT_BOSSES = REQUIREMENT_ONLY_BOSS_NAMES | {
     "The Manacle", "The Needle", "The Water", "The Flint", "The Tooth", "The Psychic",
-    "The Eye", "The Mouth", "The Arm", "The Hook", "The Plant", *FACING_BOSS_NAMES,
+    "The Eye", "The Mouth", "The Arm", "The Hook", "The Plant", "Verdant Leaf", *FACING_BOSS_NAMES,
 }
 
 
@@ -1014,7 +1014,7 @@ def _require_held_tarot_targets(
     effect = ARCANA_TARGETED_TAROTS[item.center_key]()
     if boss == "The Plant" and any(card.is_stone for card in cards):
         raise HeadlessTransitionError("Plant held Tarot does not own Stone's face-check RNG")
-    allow_debuffed = boss in STATIC_SUIT_DEBUFF_BOSS_NAMES or boss in {"The Pillar", "The Plant"}
+    allow_debuffed = boss in STATIC_SUIT_DEBUFF_BOSS_NAMES or boss in {"The Pillar", "The Plant", "Verdant Leaf"}
     if not all(
         _is_exact_tarot_target(card, allow_debuffed=allow_debuffed) for card in cards
     ) or not effect.can_use(
