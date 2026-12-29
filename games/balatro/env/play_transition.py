@@ -42,6 +42,7 @@ from games.balatro.env.boss_resources import (
     require_active_water_state,
 )
 from games.balatro.env.boss_selection import (
+    FACING_BOSS_NAMES,
     REQUIREMENT_ONLY_BOSS_NAMES,
     require_active_requirement_only_boss_state,
 )
@@ -179,8 +180,8 @@ def _require_plain_base_cards(
         or _boss_name(run.public) == "The Plant"
         or _boss_name(run.public) in {
             "The Psychic", "The Flint", "The Needle", "The Water", "The Eye", "The Mouth",
-            "The Arm", "The Tooth", "The Mark", "The House", "The Fish",
-            "The Wheel", "The Hook", "The Manacle", "The Pillar", "Verdant Leaf",
+            "The Arm", "The Tooth", *FACING_BOSS_NAMES,
+            "The Hook", "The Manacle", "The Pillar", "Verdant Leaf",
         }
     )
     for card in order:
@@ -326,10 +327,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         "The Hook",
         "The Pillar",
         "The Arm",
-        "The House",
-        "The Fish",
-        "The Wheel",
-        "The Mark",
+        *FACING_BOSS_NAMES,
         "The Eye",
         "The Mouth",
         "The Water",
@@ -442,7 +440,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         ),
         allow_facing_boss=(
             blind_type is BlindType.BOSS
-            and boss_name in {"The House", "The Fish", "The Wheel", "The Mark"}
+            and boss_name in FACING_BOSS_NAMES
         ),
         allow_static_suit_debuffs=(
             blind_type is BlindType.BOSS

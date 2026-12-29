@@ -20,13 +20,13 @@ from games.balatro.env.boss_debuffs import (
 )
 from games.balatro.env.boss_draw import clear_cerulean_bell_forced_selection
 from games.balatro.env.boss_resources import disable_resource_boss
+from games.balatro.env.boss_selection import FACING_BOSS_NAMES
 from games.balatro.env.crimson_heart import disable_crimson_heart
 from games.balatro.env.joker_sale import clear_verdant_leaf_debuff
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
 _STATIC_SUIT_BOSSES = frozenset({"The Goad", "The Window", "The Head", "The Club"})
-_FACING_BOSSES = frozenset({"The House", "The Wheel", "The Mark", "The Fish"})
 _REQUIREMENT_DISABLE_DIVISORS = {
     "The Wall": 2,
     "Violet Vessel": 3,
@@ -141,7 +141,7 @@ def disable_supported_boss(
     if name == "Verdant Leaf":
         return clear_verdant_leaf_debuff(run)
 
-    if name in _FACING_BOSSES:
+    if name in FACING_BOSS_NAMES:
         # Lazy import avoids the blind-start / round-lifecycle dependency cycle.
         from games.balatro.env.boss_facing import clear_facing_boss_hand
 

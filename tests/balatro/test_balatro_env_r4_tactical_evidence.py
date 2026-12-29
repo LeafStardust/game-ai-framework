@@ -1349,6 +1349,62 @@ def test_env_r4_house_lovers_backs_require_public_history_and_cannot_be_previewe
         consumable_use.use_held_targeted_tarot_exact(legacy, 0, (0,))
 
 
+@pytest.mark.parametrize("boss,opening,hidden", [
+    ("The Mark", True, (0,)), ("The Wheel", True, (1, 6)),
+    ("The Wheel", False, (0, 5)), ("The Fish", True, ()), ("The Fish", False, (7,)),
+])
+def test_env_r4_lovers_back_commit_does_not_repeat_boss_draw_rules(boss, opening, hidden):
+    from games.balatro.env.boss_disable import disable_supported_boss
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_tactical_observation
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = _held_tarot_facing_boss_run(boss, "c_lovers", opening=opening)
+    view = public_tactical_observation(run)
+    expose_held_tarot_to_tactical_policy(run, view)
+    offer = view.consumables[0]
+    assert tuple(i for i, c in enumerate(view.hand) if c.face_down) == hidden
+    assert offer.concealed_positions == hidden
+    assert all(not c.face_down for group in offer.get_target_cards(view) for c in group)
+    choices = offer.get_unscored_target_cards(view)
+    assert len(choices) == len(hidden)
+
+    def faces(source):
+        return [(c.rank, c.suit, c.face_down) for c in source.public.hand]
+
+    for index, position in enumerate(hidden):
+        assert choices[index][0] is view.hand[position]
+
+        def decide(state):
+            item = state.consumables[0]
+            cards = item.get_unscored_target_cards(state)[index]
+            return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=item, cards=cards))
+
+        result, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+        assert evidence.selected_hand_indices == (position,)
+        assert evidence.after.hand[position].rank == "?"
+        assert len(evidence.after.unplayed_cards) == len(view.unplayed_cards) - 1
+        replay = HeadlessRunState.restore(result.serialize())
+        assert faces(replay) == faces(run)
+        assert replay.rng_snapshot() == run.rng_snapshot()
+        assert replay.public.hand[position].enhancement == "Wild"
+        assert all(c is not replay.public.hand[position] for c in replay.require_unplayed_cards())
+        for action in (apply_supported_ordinary_play, apply_supported_tactical_discard):
+            control = action(run, (position,))
+            after = action(replay, (position,))
+            assert after.rng_snapshot() == control.rng_snapshot()
+            assert faces(after) == faces(control)
+            assert after.public.discard_pile[-1].enhancement == "Wild"
+        disabled = disable_supported_boss(replay)
+        assert not disabled.public.hand[position].face_down
+        assert not disabled.wheel_flipped
+        legacy = run.copy()
+        legacy.wheel_flipped = None
+        with pytest.raises(HeadlessTransitionError, match="visible hand target"):
+            use_held_targeted_tarot_exact(legacy, 0, (position,))
+
+
 def test_env_r4_house_committed_lovers_distinguishes_collection_from_hidden_positions():
     from games.balatro.env.public_observation import public_tactical_observation
     from games.balatro.env.boss_disable import disable_supported_boss
@@ -1505,13 +1561,9 @@ def test_env_r4_held_lovers_previews_only_visible_cards_in_facing_bosses(boss):
     hidden = facing.index(True)
     before = serialize_headless_run_state(run)
 
-    if boss == "The House":
-        hidden_result = use_held_targeted_tarot_exact(run, 0, (hidden,))
-        assert hidden_result.public.hand[hidden].face_down
-        assert all(card is not hidden_result.public.hand[hidden] for card in hidden_result.require_unplayed_cards())
-    else:
-        with pytest.raises(HeadlessTransitionError, match="visible hand target"):
-            use_held_targeted_tarot_exact(run, 0, (hidden,))
+    hidden_result = use_held_targeted_tarot_exact(run, 0, (hidden,))
+    assert hidden_result.public.hand[hidden].face_down
+    assert all(card is not hidden_result.public.hand[hidden] for card in hidden_result.require_unplayed_cards())
     observation = public_observation_state(run.public)
     expose_held_tarot_to_tactical_policy(run, observation)
     assert observation.consumables[0].target_groups == tuple((index,) for index in visible)

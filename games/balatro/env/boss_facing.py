@@ -13,6 +13,7 @@ from games.balatro.env.blind_start import (
     _apply_common_predeal_lifecycle,
     _require_boss_blind,
 )
+from games.balatro.env.boss_selection import FACING_BOSS_NAMES
 from games.balatro.env.deal import (
     deal_supported_round_start,
     draw_one_supported_card_to_hand,
@@ -22,7 +23,6 @@ from games.balatro.hand_rules import card_is_face, hand_rules_for_state
 
 
 _DETERMINISTIC_FACING_BOSS_NAMES = frozenset({"The House", "The Mark"})
-_FACING_BOSS_NAMES = frozenset({"The House", "The Wheel", "The Mark", "The Fish"})
 _WHEEL_KEY = "wheel"
 _WHEEL_NORMAL_PROBABILITY = 1.0 / 7.0
 
@@ -386,7 +386,7 @@ def draw_mark_post_discard_cards(run: HeadlessRunState) -> HeadlessRunState:
 
 def clear_facing_boss_hand(run: HeadlessRunState) -> HeadlessRunState:
     """Clear all membership flags on disable, revealing only the current hand."""
-    if run.public.boss_name not in _FACING_BOSS_NAMES:
+    if run.public.boss_name not in FACING_BOSS_NAMES:
         raise HeadlessTransitionError("facing cleanup requires a facing Boss")
 
     return _mark_current_hand_face_up(run)

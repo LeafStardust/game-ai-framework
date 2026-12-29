@@ -15,7 +15,7 @@ from games.balatro.env.boss_debuffs import (
     refresh_plant_face_debuffs,
     refresh_static_suit_boss_card_debuffs,
 )
-from games.balatro.env.boss_selection import REQUIREMENT_ONLY_BOSS_NAMES
+from games.balatro.env.boss_selection import FACING_BOSS_NAMES, REQUIREMENT_ONLY_BOSS_NAMES
 from games.balatro.env.card_removal import remove_retained_hand_cards
 from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
@@ -884,8 +884,7 @@ _HELD_TARGETED_TAROTS = _HELD_TWO_TARGET_TAROTS | ARCANA_THREE_TARGET_TAROTS | {
 }
 _HELD_TAROT_BOSSES = REQUIREMENT_ONLY_BOSS_NAMES | {
     "The Manacle", "The Needle", "The Water", "The Flint", "The Tooth", "The Psychic",
-    "The Eye", "The Mouth", "The Arm", "The Hook", "The Mark",
-    "The Fish", "The Wheel", "The House", "The Plant",
+    "The Eye", "The Mouth", "The Arm", "The Hook", "The Plant", *FACING_BOSS_NAMES,
 }
 
 
@@ -938,11 +937,11 @@ def _require_held_tarot_context(run: HeadlessRunState, index: int) -> GeneratedS
 
 
 def _supports_concealed_lovers(run: HeadlessRunState, key: str) -> bool:
-    # The House Play guard admits only a collection in which every card is
+    # The facing Boss Play guard admits a collection only when every card is
     # an exact Lovers target. No individual back may decide availability.
     return (
         key == "c_lovers" and getattr(run.public.blind, "type", None) is BlindType.BOSS
-        and run.public.boss_name == "The House" and run.wheel_flipped is not None
+        and run.public.boss_name in FACING_BOSS_NAMES and run.wheel_flipped is not None
     )
 
 
