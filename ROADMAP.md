@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52529584842](https://github.com/LeafStardust/game-ai-framework/actions/runs/52529584842)
-verified implementation `32e7aa52` with 4,862 passed and 1,618 deselected.
+GitHub Actions [run 52531552056](https://github.com/LeafStardust/game-ai-framework/actions/runs/52531552056)
+verified implementation `db36db8c` with 4,878 passed and 1,618 deselected.
 
 ## Objective
 
@@ -343,18 +343,25 @@ The House (CI 52529584842). The Fish has no hidden opening targets at
 seed 0. A replacement after Play is concealed. Other Boss draw rules and
 the RNG stream were unchanged by the committed use.
 
-Next, check CI for db36db8c against the
-[concealed enhancement checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Local coverage includes mixed pairs, marker removal, Lucky and Glass rolls,
-Stone identity, held payouts and duplicate faces with different original suits.
-Do not count the other enhancement Tarots until the log passes.
+All eight enhancement Tarots passed the concealed group checks under the
+four facing Bosses. When there are backs, the public collection omits
+original suit tie-breakers and physical IDs and is sorted after masking.
+The internal order is retained for redraw. The duplicate-sevens regression
+covers both Wild and a rank change. CI 52531552056 verified db36db8c.
+A local audit checked 699 preview groups and 485 unscored commitments.
+The latter included 153 two-back pairs and 156 mixed pairs.
 
-While CI runs, audit Strength and the four suit Tarots as a group. Prove
-that every possible face is supported without trial use on a private slot.
-Retain the original suit for ordering, and verify that the collection
-cannot link two identical current faces to their original suits. Keep
-Death and The Hanged Man on visible targets while their separate history
-and removal checks are outstanding.
+Next, check CI for 4e4fb2ac and update the
+[held Tarot checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Strength and the four suit Tarots require retained headless creation order
+and exact or inferable original suits across the whole collection. A local
+audit checked 1,613 unscored choices across the four Bosses. Verify the
+log before counting them.
+
+Continue the same held target audit with Death and The Hanged Man. Keep a
+back unavailable unless all possible targets have supported history or
+removal callbacks. Never identify one hidden card to decide whether to
+offer it. Preserve visible choices even if a back is unavailable.
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
