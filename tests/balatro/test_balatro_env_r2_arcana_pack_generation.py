@@ -1753,19 +1753,55 @@ def test_arcana_death_copies_right_card_onto_left_without_replacing_either_ident
     ("j_bull", 2, 6, None, 6, 23),
 ])
 def test_hanged_man_shatters_glass_with_exact_scorer(source, key, rarity, cost, edition, price, score):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+
+    ready = _shatter_glass_with_scorer(0, source, key, rarity, cost, edition, price)
+    if source == "hand":
+        assert ready.removed_original_cards == (("A", "Hearts"),)
+        assert ready.public.hand[0].rank == "K"
+        assert apply_supported_ordinary_play(ready, (0,)).public.score == score
+
+
+@pytest.mark.parametrize("source", ["hand", "offer"])
+@pytest.mark.parametrize("chips_joker,mult_joker,bonus_chips,bonus_mult,mult,held,offered", [
+    # Seed, surviving card indices, base Chips including cards, High Card score.
+    ("sly", "jolly", 50, 8, 2, (0, (3, 4), 26, 15), (0, (6, 7), 18, 16)),
+    ("wily", "zany", 100, 12, 3, (11, (4, 5, 6), 36, 15), (30, (1, 2, 3), 60, 15)),
+    ("clever", "mad", 80, 10, 2, (4, (0, 1, 2, 3), 54, 15), (5, (4, 5, 6, 7), 34, 16)),
+    ("devious", "crazy", 100, 12, 4, (3, (0, 1, 2, 3, 4), 74, 15), (4, (3, 4, 5, 6, 7), 55, 16)),
+    ("crafty", "droll", 80, 10, 4, (9, (0, 1, 3, 4, 6), 82, 15), (9, (0, 1, 3, 4, 7), 81, 15)),
+])
+@pytest.mark.parametrize("boost_chips", [True, False])
+def test_hanged_man_preserves_hand_pattern_scorers(
+    source, chips_joker, mult_joker, bonus_chips, bonus_mult, mult, held, offered, boost_chips,
+):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+
+    seed, indices, chips, high_card = held if source == "hand" else offered
+    key = "j_" + (chips_joker if boost_chips else mult_joker)
+    cost = 3 if chips_joker == "sly" else 4
+    ready = _shatter_glass_with_scorer(seed, source, key, 1, cost, None, cost)
+    assert ready.public.discards_remaining == 4
+    assert apply_supported_ordinary_play(ready, (0,)).public.score == high_card
+    played = apply_supported_ordinary_play(ready, indices)
+    expected = (chips + bonus_chips) * mult if boost_chips else chips * (mult + bonus_mult)
+    assert played.public.score == expected
+    assert played.public.glass_cards_destroyed == 1
+
+
+def _shatter_glass_with_scorer(seed, source, key, rarity, cost, edition, price):
     from games.balatro.env.action_encoding import action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.blind_start import start_supported_nonboss_blind
     from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
     from games.balatro.env.pack import PackTransitionEngine
-    from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.public_observation import public_observation_state
     from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
     from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
 
-    run = pristine_red_white_reset(0)
+    run = pristine_red_white_reset(seed)
     run.public.shop_inflation_observed = True
     run.public.shop_discount_percent_observed = True
     if source == "hand":
@@ -1788,7 +1824,6 @@ def test_hanged_man_shatters_glass_with_exact_scorer(source, key, rarity, cost, 
     target.enhancement = "Glass"
     before = serialize_headless_run_state(run)
     if source == "hand":
-        assert (target.rank, target.suit) == ("A", "Hearts")
         projected = public_observation_state(run.public)
         expose_held_tarot_to_tactical_policy(run, projected)
         assert (0,) in projected.consumables[0].target_groups
@@ -1802,7 +1837,9 @@ def test_hanged_man_shatters_glass_with_exact_scorer(source, key, rarity, cost, 
         assert legal_action_mask(engine.legal_actions(run)).values[action_index(action)]
         if edition is None:
             for field, value in (
-                ("mult", 5), ("mult", 4.0), ("edition", "Unknown"), ("debuffed", True), ("center", "j_jolly"),
+                ("mult", 5), ("mult", 4.0), ("debuffed", True),
+                ("center", "j_jolly" if key != "j_jolly" else "j_sly"),
+                ("edition", "Foil" if key != "j_joker" else "Unknown"),
             ):
                 blocked = run.copy()
                 setattr(blocked.public.jokers[0], field, value)
@@ -1820,15 +1857,14 @@ def test_hanged_man_shatters_glass_with_exact_scorer(source, key, rarity, cost, 
     assert vars(survivor) == {**vars(joker), "debuffed": False}
     assert restored.require_joker_order_state().physical_order[0] is survivor
     if source == "hand":
-        assert restored.public.hand[0].rank == "K"
-        assert apply_supported_ordinary_play(restored, (0,)).public.score == score
-    else:
-        if source == "inventory":
-            restored = engine.step(restored, EnvAction.from_alias("SKIP_PACK"))
-        dealt = start_supported_nonboss_blind(restored)
-        assert len(dealt.require_playing_card_order()) == 51
-        assert dealt.public.glass_cards_destroyed == 1
-        assert not any(c.enhancement == "Glass" for c in dealt.require_playing_card_order())
+        return restored
+    if source == "inventory":
+        restored = engine.step(restored, EnvAction.from_alias("SKIP_PACK"))
+    dealt = start_supported_nonboss_blind(restored)
+    assert len(dealt.require_playing_card_order()) == 51
+    assert dealt.public.glass_cards_destroyed == 1
+    assert not any(c.enhancement == "Glass" for c in dealt.require_playing_card_order())
+    return dealt
 
 
 @pytest.mark.parametrize("count,glass_count", [(1, 0), (2, 0), (1, 1), (2, 1), (2, 2)])

@@ -103,7 +103,11 @@ class GeneratedShopJokerItem:
 
 # These scorers have no mutable ability data beyond the generated item.
 # Their debuff and order are stored separately by the snapshot owner.
-REBUILDABLE_SCORER_CENTERS = frozenset({"j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull"})
+REBUILDABLE_SCORER_CENTERS = frozenset({
+    "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
+    "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad",
+    "j_devious", "j_crazy", "j_crafty", "j_droll",
+})
 
 
 def owned_scorer_metadata(joker: Joker) -> GeneratedShopJokerItem:

@@ -1722,6 +1722,49 @@ def test_env_r4_house_death_copies_the_right_card_and_removes_only_selected_mark
     assert run.serialize() == before and replay.rng_snapshot() == run.rng_snapshot()
 
 
+@pytest.mark.parametrize("donor,remove,score", [
+    (1, (0,), 41), (1, (1,), 41), (1, (0, 1), 27),
+    (7, (0,), 28), (7, (7,), 29), (7, (0, 7), 28),
+])
+def test_env_r4_house_hanged_man_after_death_tracks_physical_glass(donor, remove, score):
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_tactical_observation
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = _held_tarot_facing_boss_run("The House", "c_death")
+    run.public.hand[donor].enhancement = "Glass"
+    identities = {0: ("10", "Clubs"), donor: ("8", "Diamonds") if donor == 1 else ("2", "Clubs")}
+    copied = use_held_targeted_tarot_exact(run, 0, (0, donor))
+    change = (identities[0], identities[donor])
+    assert copied.original_card_changes == (change,)
+    held = generate_forced_held_consumables(HeadlessRunState.restore(copied.serialize()), "c_hanged_man")
+    view = public_tactical_observation(held)
+    expose_held_tarot_to_tactical_policy(held, view)
+    offer = view.consumables[0]
+    assert offer.target_groups == ((7,),)
+    assert len(offer.get_unscored_target_cards(view)) == 35
+    # Death already removed the flipped backs from Remaining. Shattering
+    # either physical card must not subtract that card a second time.
+    assert len(view.unplayed_cards) == (48 if donor == 1 else 49)
+    result = use_held_targeted_tarot_exact(held, 0, remove)
+    replay = HeadlessRunState.restore(result.serialize())
+    assert public_tactical_observation(replay).unplayed_cards == view.unplayed_cards
+    assert replay.removed_original_cards == tuple(sorted(identities[i] for i in remove))
+    assert replay.original_card_changes == (() if 0 in remove else (change,))
+    assert replay.public.glass_cards_destroyed == len(remove)
+    assert sum(c.is_glass for c in replay.require_playing_card_order()) == 2 - len(remove)
+    assert replay.rng_snapshot() == run.rng_snapshot()
+    assert replay.consumable_usage_counts == {"c_death": 1, "c_hanged_man": 1}
+    played = apply_supported_ordinary_play(replay, (0,))
+    discarded = apply_supported_tactical_discard(replay, (0,))
+    assert played.public.score == score
+    assert discarded.public.discards_remaining == 3
+    assert discarded.discard_pile[-1] == replay.public.hand[0]
+    assert len(played.draw_pile) == len(discarded.draw_pile) == 42 - len(remove)
+
+
 @pytest.mark.parametrize("center,issue", [
     ("c_death", "played"), ("c_death", "unknown"), ("c_hanged_man", "glass"),
 ])
