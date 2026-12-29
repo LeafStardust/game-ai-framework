@@ -18,10 +18,12 @@ from games.balatro.env.pack import generated_pack_shape_is_exact, validate_arcan
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_items import (
+    JOKER_GROWTH_FIELDS,
     REBUILDABLE_JOKER_CENTERS,
     GeneratedShopJokerItem,
     materialize_generated_shop_joker_for_acquisition,
     owned_joker_metadata,
+    restore_joker_growth,
 )
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -330,11 +332,15 @@ def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
 
 def _owned_joker_payload(joker: Any) -> dict[str, Any]:
     metadata = owned_joker_metadata(joker)
-    return {"item": _shop_item_payload(metadata, "JOKER"), "debuffed": getattr(joker, "debuffed", False)}
+    payload = {"item": _shop_item_payload(metadata, "JOKER"), "debuffed": getattr(joker, "debuffed", False)}
+    field = JOKER_GROWTH_FIELDS.get(metadata.center_key)
+    if field is not None:
+        payload[field] = getattr(joker, field)
+    return payload
 
 
 def _restore_owned_joker(payload: Any) -> Joker:
-    if not isinstance(payload, Mapping) or set(payload) != {"item", "debuffed"} or type(payload["debuffed"]) is not bool:
+    if not isinstance(payload, Mapping) or "item" not in payload or type(payload.get("debuffed")) is not bool:
         raise HeadlessTransitionError("invalid owned Joker snapshot")
     metadata = _restore_shop_item(payload["item"], "JOKER")
     if (
@@ -342,7 +348,15 @@ def _restore_owned_joker(payload: Any) -> Joker:
         or metadata.discovered is not True or metadata.coupon_original_price is not None
     ):
         raise HeadlessTransitionError("unsupported owned Joker snapshot")
+    field = JOKER_GROWTH_FIELDS.get(metadata.center_key)
+    expected = {"item", "debuffed"}
+    if field is not None:
+        expected.add(field)
+    if set(payload) != expected:
+        raise HeadlessTransitionError("invalid owned Joker snapshot fields")
     joker = materialize_generated_shop_joker_for_acquisition(metadata)
+    if field is not None:
+        restore_joker_growth(joker, payload[field])
     joker.debuffed = payload["debuffed"]
     return joker
 

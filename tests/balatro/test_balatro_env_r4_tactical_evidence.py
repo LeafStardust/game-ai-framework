@@ -1777,11 +1777,11 @@ def test_env_r4_house_unavailable_history_or_callbacks_cannot_identify_a_back(ce
     run = _held_tarot_facing_boss_run("The House", center)
     if issue == "glass":
         run.public.hand[0].enhancement = "Glass"
-        runner = materialize_generated_shop_joker_for_acquisition(
-            GeneratedShopJokerItem("j_runner", 1, 5, None, 5, True)
+        egg = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_egg", 1, 4, None, 4, True)
         )
-        run.require_joker_order_state().acquire(runner, run.public.jokers)
-        run.public.jokers.append(runner)
+        run.require_joker_order_state().acquire(egg, run.public.jokers)
+        run.public.jokers.append(egg)
     elif issue == "played":
         run.public.hand[0].played_this_ante = True
     else:
@@ -1897,8 +1897,8 @@ def test_env_r4_hanged_man_glass_differs_from_ordinary_removal_only_by_shatter_c
 
 
 @pytest.mark.parametrize("key", [
-    "j_campfire", "j_castle", "j_egg", "j_flash", "j_green_joker", "j_gros_michel",
-    "j_madness", "j_mail", "j_rocket", "j_runner", "j_vampire",
+    "j_campfire", "j_castle", "j_egg", "j_gros_michel",
+    "j_madness", "j_mail", "j_rocket", "j_vampire",
 ])
 def test_env_r4_hanged_man_blocks_glass_for_unrecorded_joker_state(key):
     from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
@@ -2013,11 +2013,11 @@ def test_env_r4_house_rejects_only_groups_affected_by_known_or_possible_unsuppor
         run.public.hand[1].played_this_ante = True
     else:
         run.public.hand[7].enhancement = "Glass"
-        runner = materialize_generated_shop_joker_for_acquisition(
-            GeneratedShopJokerItem("j_runner", 1, 5, None, 5, True)
+        egg = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_egg", 1, 4, None, 4, True)
         )
-        run.require_joker_order_state().acquire(runner, run.public.jokers)
-        run.public.jokers.append(runner)
+        run.require_joker_order_state().acquire(egg, run.public.jokers)
+        run.public.jokers.append(egg)
     view = public_tactical_observation(run)
     expose_held_tarot_to_tactical_policy(run, view)
     offer = view.consumables[0]

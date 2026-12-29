@@ -10,7 +10,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
+from games.balatro.env.joker_tactical_capabilities import (
+    generated_joker_tactical_callbacks_are_exact,
+    joker_edition_lifecycle_is_exact,
+)
 from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor
 from games.balatro.env.shop_pricing import (
     price_base_shop_joker_descriptor,
@@ -101,8 +104,9 @@ class GeneratedShopJokerItem:
         return self.center_key
 
 
-# These Jokers have no mutable ability data beyond the generated item.
-# Their debuff and order are stored separately by the snapshot owner.
+# Only these three centers need a saved scoring counter in addition to
+# the generated item. Other admitted centers keep their original payload.
+JOKER_GROWTH_FIELDS = {"j_green_joker": "mult", "j_flash": "mult", "j_runner": "chips"}
 REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad",
@@ -114,11 +118,20 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_cloud_9", "j_golden", "j_to_the_moon", "j_drunkard", "j_juggler",
     "j_dna", "j_midas_mask", "j_faceless", "j_8_ball",
     "j_diet_cola", "j_hallucination",
+    *JOKER_GROWTH_FIELDS,
 })
 
 
+def restore_joker_growth(joker: Joker, value: object) -> None:
+    """Apply the saved counter to a freshly materialized Joker using Play's validation."""
+    field = JOKER_GROWTH_FIELDS[joker.center]
+    setattr(joker, field, value)
+    if not generated_joker_tactical_callbacks_are_exact([joker]):
+        raise HeadlessTransitionError("invalid owned Joker growth")
+
+
 def owned_joker_metadata(joker: Joker) -> GeneratedShopJokerItem:
-    """Return metadata only when acquisition reconstructs the exact owned Joker."""
+    """Require exact reconstruction from the item and any verified growth."""
     center = getattr(joker, "center", None)
     if type(center) is not str or center not in REBUILDABLE_JOKER_CENTERS:
         raise HeadlessTransitionError("headless snapshot does not yet support nonempty jokers of this type")
@@ -129,6 +142,8 @@ def owned_joker_metadata(joker: Joker) -> GeneratedShopJokerItem:
     rebuilt = materialize_generated_shop_joker_for_acquisition(metadata)
     if type(joker) is not type(rebuilt) or type(getattr(joker, "debuffed", False)) is not bool:
         raise HeadlessTransitionError("headless snapshot requires an exact Joker and debuff")
+    if center in JOKER_GROWTH_FIELDS:
+        restore_joker_growth(rebuilt, getattr(joker, JOKER_GROWTH_FIELDS[center], None))
     runtime = {key: value for key, value in vars(joker).items() if key != "debuffed"}
     for key in ("live_id", "area_index"):
         if runtime.get(key) is None:
