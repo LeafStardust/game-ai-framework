@@ -908,6 +908,65 @@ def test_env_r4_house_lovers_opening_decision_has_no_score_projection(monkeypatc
     assert result.public.hands_remaining == run.public.hands_remaining - (expected == PLAY_CARDS)
 
 
+def _exchange_house_ten_and_undrawn_nine(original):
+    from games.balatro.env.deal import _public_card_sort_key
+
+    alternate = original.copy()
+    state = alternate.public
+    ten = state.hand[0]
+    assert (ten.rank, ten.suit) == ("10", "Clubs")
+    index = next(i for i, card in enumerate(alternate.draw_pile) if (card.rank, card.suit) == ("9", "Clubs"))
+    nine = alternate.draw_pile[index]
+    state.hand[0], alternate.draw_pile[index] = nine, ten
+    alternate.wheel_flipped = [nine if card is ten else card for card in alternate.wheel_flipped]
+    nine.face_down, ten.face_down = ten.face_down, nine.face_down
+    nine.facing_observed, ten.facing_observed = ten.facing_observed, nine.facing_observed
+    state.deck = sorted(alternate.draw_pile, key=_public_card_sort_key)
+    return alternate
+
+
+@pytest.mark.parametrize("modifier,allowed", [
+    (dict(enhancement="Stone", edition="Foil", seal="Red"), True),
+    (dict(permanent_bonus=1), False),
+    (dict(debuffed=True), False),
+    (dict(forced_selection=True), False),
+])
+def test_env_r4_house_lovers_checks_the_collection_independently_of_hidden_placement(
+    modifier, allowed, monkeypatch,
+):
+    from games.balatro.env import consumable_use
+    from games.balatro.env.state import EnvStateFrame
+
+    original = _held_tarot_facing_boss_run("The House", "c_lovers")
+    for field, value in modifier.items():
+        setattr(original.public.hand[0], field, value)
+    alternate = _exchange_house_ten_and_undrawn_nine(original)
+    frames = [EnvStateFrame(state=run.public) for run in (original, alternate)]
+    left, right = [frame.observation() for frame in frames]
+    assert left.owned_deck == right.owned_deck
+    assert left.deck == right.deck
+    # Forced selection is visible even on the back of a card.
+    same = "forced_selection" not in modifier
+    assert (left.hand == right.hand) is same
+    assert (frames[0].encoded_observation() == frames[1].encoded_observation()) is same
+    exact = consumable_use._is_exact_tarot_target
+    assert all(exact(card) for card in left.owned_deck) is allowed
+
+    def check_visible(card, **kwargs):
+        assert allowed and not card.face_down
+        return exact(card, **kwargs)
+
+    monkeypatch.setattr(consumable_use, "_is_exact_tarot_target", check_visible)
+    for run, view in ((original, left), (alternate, right)):
+        item = view.consumables[0]
+        consumable_use.expose_held_tarot_to_tactical_policy(run, view)
+        if allowed:
+            assert view.consumables[0].target_groups == ((7,),)
+            assert not view.consumables[0].get_unscored_target_cards(view)
+        else:
+            assert view.consumables[0] is item
+
+
 @pytest.mark.parametrize("center", [
     "c_chariot", "c_death", "c_devil", "c_empress", "c_hanged_man",
     "c_heirophant", "c_justice", "c_lovers", "c_magician", "c_moon",
@@ -918,7 +977,6 @@ def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center
         expose_held_tarot_to_tactical_policy,
         use_held_targeted_tarot_exact,
     )
-    from games.balatro.env.deal import _public_card_sort_key
     from games.balatro.env.serialization import restore_headless_run_state, serialize_headless_run_state
     from games.balatro.env.state import EnvStateFrame
     from games.balatro.env.tactical_transition import apply_supported_tactical_discard
@@ -947,22 +1005,14 @@ def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center
         assert all(card.rank == card.suit == "?" for card in a.deck)
 
     original = _held_tarot_facing_boss_run("The House", center)
-    alternate = original.copy()
-    state = alternate.public
-    ten = state.hand[0]
-    assert (ten.rank, ten.suit) == ("10", "Clubs")
-    index = next(i for i, card in enumerate(alternate.draw_pile) if (card.rank, card.suit) == ("9", "Clubs"))
-    nine = alternate.draw_pile[index]
-    state.hand[0], alternate.draw_pile[index] = nine, ten
-    alternate.wheel_flipped = [nine if card is ten else card for card in alternate.wheel_flipped]
-    nine.face_down, ten.face_down = ten.face_down, nine.face_down
-    nine.facing_observed, ten.facing_observed = ten.facing_observed, nine.facing_observed
-    state.deck = sorted(alternate.draw_pile, key=_public_card_sort_key)
+    alternate = _exchange_house_ten_and_undrawn_nine(original)
 
     pair = (original, alternate)
     before = [serialize_headless_run_state(source) for source in pair]
     assert_same_view(*pair)
-    assert len(state.deck) == 43
+    assert len(alternate.public.deck) == 43
+    draw_ids = tuple(map(id, alternate.draw_pile))
+    nine = alternate.public.hand[0]
     for source in pair:
         invalid = (0, 7) if center == "c_death" else (0,)
         with pytest.raises(HeadlessTransitionError, match="visible hand target"):
@@ -979,7 +1029,7 @@ def test_env_r4_house_tarot_cannot_distinguish_hidden_hand_from_draw_pile(center
     assert_same_view(left, right)
     assert_same_view(*(restore_headless_run_state(serialize_headless_run_state(run)) for run in (left, right)))
     assert [serialize_headless_run_state(source) for source in (original, alternate)] == before
-    assert alternate.draw_pile[index] is ten and state.hand[0] is nine
+    assert tuple(map(id, alternate.draw_pile)) == draw_ids and alternate.public.hand[0] is nine
 
 
 @pytest.mark.parametrize("center,targets", [("c_lovers", (7,)), ("c_empress", (0, 7))])
