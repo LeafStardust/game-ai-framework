@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52554599428](https://github.com/LeafStardust/game-ai-framework/actions/runs/52554599428)
-verified implementation `4bc9585d` with 5,082 passed and 1,618 deselected.
+GitHub Actions [run 52558089885](https://github.com/LeafStardust/game-ai-framework/actions/runs/52558089885)
+verified implementation `27273cc8` with 5,089 passed and 1,618 deselected.
 
 ## Objective
 
@@ -180,8 +180,8 @@ The enhancements survive cleanup (CI 50035403978, 4,646 passed and
 
 After repeated Empress use, The Fool copies Empress after restore. Fortune
 Teller gains one Mult per use in a separate run without restore (CI
-50037890530, 4,648 passed and 1,622 deselected). Snapshots currently admit
-only the base Joker. Keep Fortune Teller restore with the Joker lifecycle.
+50037890530, 4,648 passed and 1,622 deselected). Fortune Teller snapshots remain unsupported.
+Keep their verification with the Joker lifecycle.
 
 With two Empress copies, the generation pool restores Empress exactly once
 when the final copy leaves inventory (CI 50038351040, 4,649 passed and
@@ -439,20 +439,29 @@ Cloud 9, Golden Joker and To the Moon. CI 52551456958 verified 25865cc3 (5,019 p
 DNA, Midas Mask, Faceless Joker, 8 Ball, Diet Cola and Hallucination
 trigger only on their own events. CI 52552738542 verified a19b1981 (5,026 passed and 1,618 deselected).
 
-The Hanged Man can remove Glass with 45 of the 58 Joker centers admitted
-by ordinary Play. This is a count of individual Joker types. It does not
-certify arbitrary combinations or the complete Joker collection.
-Eleven require saved runtime fields. Sixth Sense (seed 4, Trance) and
-Seance (seed 1004, Medium) remain blocked because their generated
-Spectral rewards cannot be restored. Canio and Glass Joker remain
-outside this Play roster.
-CI 52554599428 verified 4bc9585d (5,082 passed and 1,618 deselected).
+The Hanged Man can remove Glass with 48 of the 58 Joker centers admitted
+by ordinary Play. The count covers individual Joker types. CI
+52554599428 verified the first 45 (5,082 passed and 1,618 deselected).
 
-Next, continue Section 4 in the existing Hanged Man entry of the
-[Tarot checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Start with Green Joker, Flash Card and Runner. Save their exact nonzero
-growth, verify the subsequent trigger and preserve older snapshots.
-Keep any unverified states unavailable. Training remains paused.
+Green Joker, Flash Card and Runner now retain their exact Mult or Chips
+through removal and restore. Their counters are mandatory for these
+centers only. Earlier item-only Joker records retain their format.
+Green Joker with 3 Mult reaches 4 on Play or 2 on Discard. A paid
+reroll takes Flash Card from 6 to 8 Mult. A Straight takes Runner
+from 30 to 45 Chips before scoring.
+CI 52558089885 verified 27273cc8 (5,089 passed and 1,618 deselected).
+
+Eight more Jokers require checks of their runtime state. Sixth Sense
+(seed 4, Trance) and Seance (seed 1004, Medium) remain blocked because
+their generated Spectral rewards cannot be restored. Canio and Glass
+Joker remain outside the Play roster.
+
+Next, continue Section 4 in the [Hanged Man checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
+Check the CI log for 46187401 before counting the eight candidates.
+It covers Egg and Rocket cash-out values, both Gros Michel outcomes,
+Campfire, Madness and Vampire growth, and the round targets for Mail-In
+Rebate and Castle. The local checks passed (395 passed and 449 deselected).
+Training stays paused.
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
