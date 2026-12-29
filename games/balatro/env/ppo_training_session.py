@@ -12,6 +12,7 @@ from games.balatro.env.ppo_contract import (
     PPOContractError,
     PPORolloutEpisode,
     PPOTrainingRun,
+    require_current_rollout_contract,
 )
 from games.balatro.env.ppo_learner import PPOLearner
 from games.balatro.env.ppo_rollout import collect_complete_ppo_episode
@@ -230,6 +231,7 @@ class PPOTrainingSession:
 
     def advance(self, *, maximum_episodes: int) -> PPOTrainingAdvance:
         limit = _exact_positive_int(maximum_episodes, "maximum episodes")
+        require_current_rollout_contract(self.training_run)
         self._validate_learner()
         episodes_collected = 0
         batches_before = self.learner.completed_batch_count
@@ -275,6 +277,7 @@ class PPOTrainingSession:
     ) -> PPOTrainingAdvance:
         limit = _exact_positive_int(maximum_episodes, "maximum episodes")
         batch_limit = _exact_positive_int(maximum_batches, "maximum batches")
+        require_current_rollout_contract(self.training_run)
         if not callable(wave_collector):
             raise TypeError("wave_collector must be callable")
         if on_episode_committed is not None and not callable(on_episode_committed):

@@ -120,6 +120,7 @@ def test_env_ppo_rollout_collects_paid_arcana_open_and_targeted_pick(three_targe
         make_ppo_training_environment(0), run, episode_index=0, policy=policy,
     )
     assert episode.game_seed == "7258FFDA"
+    assert _observation_feature(episode.boundaries[0].observation, "state.round_reset_discards") == 4
     assert tuple(decision.action for decision in episode.decisions[:len(scripted)]) == scripted
     assert [boundary.phase for boundary in episode.boundaries[:len(scripted) + 1]] == [
         "BLIND_SELECT", "SHOP", *["TAROT_PACK"] * len(picks), "SHOP", "BLIND_SELECT",
@@ -201,10 +202,48 @@ def _observation_feature(observation, name):
     return observation.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index(name)]
 
 
+def _restore_three_discard_start(environment, *, seed):
+    """Replay a recorded mechanics scenario from its original round allowance."""
+    environment.reset(seed=seed)
+    snapshot = environment.serialize()
+    public = snapshot["run"]["public"]
+    assert public["round_reset_discards"] == 4
+    public["round_reset_discards"] = 3
+    environment.restore(snapshot)
+
+
+def _three_discard_run():
+    from games.balatro.env.ppo_contract import ppo_training_contract_for_digest
+
+    contract = ppo_training_contract_for_digest("4c528eb9cd464a370e7bd33ef8fc053247e324cd10702b625d3fc50a15369f4a")
+    return PPOTrainingRun.from_seed("RED-WHITE-PPO-V1", contract=contract)
+
+
+def _replay_three_discard_episode(environment, run, *, episode_index, policy):
+    from games.balatro.env.ppo_rollout import _episode_from_initial_frame
+
+    _restore_three_discard_start(environment, seed=run.game_seed(episode_index))
+    return _episode_from_initial_frame(environment, run, episode_index=episode_index, policy=policy)
+
+
+def test_env_ppo_replay_requires_the_recorded_initial_discard_allowance():
+    from games.balatro.env.ppo_rollout import _episode_from_initial_frame
+
+    env = make_ppo_training_environment(0)
+    current = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
+    historical = _three_discard_run()
+    env.reset(seed=historical.game_seed(0))
+    with pytest.raises(PPOContractError, match="discard allowance"):
+        _episode_from_initial_frame(env, historical, episode_index=0, policy=pytest.fail)
+    _restore_three_discard_start(env, seed=current.game_seed(0))
+    with pytest.raises(PPOContractError, match="discard allowance"):
+        _episode_from_initial_frame(env, current, episode_index=0, policy=pytest.fail)
+
+
 @pytest.fixture(scope="module")
 def episode_39_with_overstock():
-    run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
-    return collect_complete_ppo_episode(
+    run = _three_discard_run()
+    return _replay_three_discard_episode(
         make_ppo_training_environment(7),
         run,
         episode_index=39,
@@ -218,6 +257,7 @@ def test_env_ppo_rollout_crosses_exact_overstock_boss_cashout(
     episode = episode_39_with_overstock
 
     assert episode.game_seed == "B19790C4"
+    assert _observation_feature(episode.boundaries[0].observation, "state.round_reset_discards") == 3
     assert episode.action_count == 9
     assert episode.rewards[-1] == -1.0
     assert episode.boundaries[-1].status is RunStatus.LOSS
@@ -249,8 +289,8 @@ def test_env_ppo_rollout_crosses_exact_overstock_boss_cashout(
 
 @pytest.fixture(scope="module")
 def episode_41_with_tarot_merchant():
-    run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
-    return collect_complete_ppo_episode(
+    run = _three_discard_run()
+    return _replay_three_discard_episode(
         make_ppo_training_environment(1),
         run,
         episode_index=41,
@@ -345,8 +385,8 @@ def _legacy_lifecycle_inference(run):
 
 @pytest.fixture(scope="module")
 def episode_45_with_generated_joker_lifecycles():
-    run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
-    return collect_complete_ppo_episode(
+    run = _three_discard_run()
+    return _replay_three_discard_episode(
         make_ppo_training_environment(5),
         run,
         episode_index=45,
@@ -413,8 +453,8 @@ def test_env_ppo_rollout_crosses_exact_generated_droll_and_odd_todd_lifecycles(
 
 @pytest.fixture(scope="module")
 def episode_12_with_walkie_talkie_and_even_steven_lifecycles():
-    run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
-    return collect_complete_ppo_episode(
+    run = _three_discard_run()
+    return _replay_three_discard_episode(
         make_ppo_training_environment(4),
         run,
         episode_index=12,
@@ -1415,9 +1455,9 @@ def test_env_ppo_rollout_crosses_exact_generated_crafty_joker_lifecycle(
 
 @pytest.fixture(scope="module")
 def episode_12_with_crazy_joker_lifecycle():
-    return collect_complete_ppo_episode(
+    return _replay_three_discard_episode(
         make_ppo_training_environment(0),
-        PPOTrainingRun.from_seed("RED-WHITE-PPO-V1"),
+        _three_discard_run(),
         episode_index=12,
         policy=_generated_joker_lifecycle_policy,
     )
@@ -1586,9 +1626,9 @@ def episode_41_with_wrathful_joker_lifecycle():
         EnvAction.from_alias("END_SHOP"),
         EnvAction.from_alias("SELECT_BLIND"),
     )
-    return collect_complete_ppo_episode(
+    return _replay_three_discard_episode(
         make_ppo_training_environment(1),
-        PPOTrainingRun.from_seed("RED-WHITE-PPO-V1"),
+        _three_discard_run(),
         episode_index=41,
         policy=_fixed_action_policy(actions),
     )
@@ -1772,9 +1812,9 @@ def test_env_ppo_rollout_crosses_exact_generated_juggler_lifecycle(
 
 @pytest.fixture(scope="module")
 def episode_54_with_drunkard_lifecycle():
-    return collect_complete_ppo_episode(
+    return _replay_three_discard_episode(
         make_ppo_training_environment(6),
-        PPOTrainingRun.from_seed("RED-WHITE-PPO-V1"),
+        _three_discard_run(),
         episode_index=54,
         policy=_generated_joker_lifecycle_policy,
     )
@@ -1926,9 +1966,9 @@ def test_env_ppo_rollout_crosses_exact_generated_golden_lifecycle(
 
 @pytest.fixture(scope="module")
 def episode_78_with_bull_lifecycle():
-    return collect_complete_ppo_episode(
+    return _replay_three_discard_episode(
         make_ppo_training_environment(6),
-        PPOTrainingRun.from_seed("RED-WHITE-PPO-V1"),
+        _three_discard_run(),
         episode_index=78,
         policy=_generated_joker_lifecycle_policy,
     )
@@ -2110,7 +2150,7 @@ def test_env_ppo_trace_seed_completes_mail_purchase_payout_and_sale():
 
     policy = MatchingDiscard()
     environment = BalatroHeadlessEnvironment(PPOHeadlessBackend(policy))
-    environment.reset(seed="FADDC372")
+    _restore_three_discard_start(environment, seed="FADDC372")
     replay = (
         ("SELECT_BLIND", {}, 9, "7", False),
         ("BUY_JOKER", {"slot": 0}, 5, "7", True),
@@ -2249,7 +2289,7 @@ def test_env_ppo_trace_seed_completes_supernova_purchase_scoring_and_sale():
 
     policy = RecordingPolicy()
     environment = BalatroHeadlessEnvironment(PPOHeadlessBackend(policy))
-    environment.reset(seed="EB851E5F")
+    _restore_three_discard_start(environment, seed="EB851E5F")
     replay = (
         ("SELECT_BLIND", {}, 7, False),
         ("END_SHOP", {}, 7, False),
@@ -2414,7 +2454,7 @@ def test_env_ppo_roadmap_seed_completes_dna_purchase_copy_and_sale():
             return self.tactical.decide(state)
 
     environment = BalatroHeadlessEnvironment(PPOHeadlessBackend(FirstBigBlindSingleCard()))
-    environment.reset(seed="64FD54A0")
+    _restore_three_discard_start(environment, seed="64FD54A0")
     replay = (
         ("SELECT_BLIND", {}, 8, False, 52),
         ("BUY_JOKER", {"slot": 0}, 0, True, 52),
@@ -2482,7 +2522,7 @@ def test_env_ppo_roadmap_seed_completes_midas_purchase_conversion_and_sale():
 
 def test_env_ppo_roadmap_seed_completes_madness_purchase_growth_and_sale():
     environment = make_ppo_training_environment(0)
-    environment.reset(seed="382C0AB9")
+    _restore_three_discard_start(environment, seed="382C0AB9")
     replay = (
         ("SELECT_BLIND", {}, 8, ()),
         ("BUY_JOKER", {"slot": 0}, 1, (1.0,)),
@@ -2564,7 +2604,7 @@ def test_env_ppo_fixed_seed_completes_seance_purchase_round_win_and_sale():
 
 def test_env_ppo_fixed_seed_completes_cloud9_purchase_payouts_and_sale():
     environment = make_ppo_training_environment(0)
-    environment.reset(seed=48)
+    _restore_three_discard_start(environment, seed=48)
     replay = (
         ("SELECT_BLIND", {}, 7, 0),
         ("BUY_JOKER", {"slot": 1}, 0, 1),
@@ -2594,7 +2634,7 @@ def test_env_ppo_fixed_seed_completes_cloud9_purchase_payouts_and_sale():
 
 def test_env_ppo_fixed_seed_completes_castle_purchase_round_win_and_sale():
     environment = make_ppo_training_environment(0)
-    environment.reset(seed=51)
+    _restore_three_discard_start(environment, seed=51)
     replay = (
         ("SELECT_BLIND", {}, 9, "Spades", ()),
         ("BUY_JOKER", {"slot": 0}, 3, "Spades", (("j_castle", "Spades", 0),)),
@@ -2617,7 +2657,7 @@ def test_env_ppo_fixed_seed_completes_castle_purchase_round_win_and_sale():
 
 def test_env_ppo_fixed_seed_completes_exact_generated_vampire_lifecycle():
     environment = make_ppo_training_environment(0)
-    environment.reset(seed=69)
+    _restore_three_discard_start(environment, seed=69)
     actions = []
     money = [environment.frame.state.money]
 
@@ -2748,8 +2788,8 @@ def test_env_ppo_rollout_crosses_exact_generated_photograph_lifecycle(
 
 @pytest.fixture(scope="module")
 def episode_65_with_half_lifecycles():
-    run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
-    return collect_complete_ppo_episode(
+    run = _three_discard_run()
+    return _replay_three_discard_episode(
         make_ppo_training_environment(0),
         run,
         episode_index=65,
@@ -3005,8 +3045,8 @@ def test_env_ppo_rollout_crosses_exact_paint_brush_boss_tactics(
 
 @pytest.fixture(scope="module")
 def episode_313_with_wheel_redraws():
-    run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
-    return collect_complete_ppo_episode(
+    run = _three_discard_run()
+    return _replay_three_discard_episode(
         make_ppo_training_environment(1),
         run,
         episode_index=313,
@@ -3060,8 +3100,8 @@ def test_env_ppo_rollout_crosses_exact_devious_purchase_and_wheel_redraws(
 
 @pytest.fixture(scope="module")
 def episode_413_with_house_play_facing():
-    run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
-    return collect_complete_ppo_episode(
+    run = _three_discard_run()
+    return _replay_three_discard_episode(
         make_ppo_training_environment(5),
         run,
         episode_index=413,
@@ -3121,8 +3161,8 @@ def test_env_ppo_rollout_crosses_exact_house_play_facing(
 
 @pytest.fixture(scope="module")
 def episode_50_with_hieroglyph():
-    run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
-    return collect_complete_ppo_episode(
+    run = _three_discard_run()
+    return _replay_three_discard_episode(
         make_ppo_training_environment(2),
         run,
         episode_index=50,
@@ -3216,8 +3256,8 @@ def test_env_ppo_rollout_crosses_exact_hieroglyph_boss_cashout(
 
 @pytest.fixture(scope="module")
 def episode_86_with_flint():
-    run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
-    return collect_complete_ppo_episode(
+    run = _three_discard_run()
+    return _replay_three_discard_episode(
         make_ppo_training_environment(6),
         run,
         episode_index=86,
@@ -3368,7 +3408,7 @@ def test_env_ppo_rollout_crosses_exact_rerolls_and_blue_joker_lifecycle(
 
 @pytest.fixture(scope="module")
 def episode_102_with_first_shop_reroll():
-    run = PPOTrainingRun.from_seed("RED-WHITE-PPO-V1")
+    run = _three_discard_run()
     actions = (
         EnvAction.from_alias("SELECT_BLIND"),
         EnvAction.from_alias("REROLL_SHOP"),
@@ -3379,7 +3419,7 @@ def episode_102_with_first_shop_reroll():
         EnvAction.from_alias("END_SHOP"),
         EnvAction.from_alias("SELECT_BLIND"),
     )
-    return collect_complete_ppo_episode(
+    return _replay_three_discard_episode(
         make_ppo_training_environment(6),
         run,
         episode_index=102,
@@ -3710,7 +3750,7 @@ def test_env_ppo_terminal_diagnostic_authority_fails_closed_on_contradiction():
 
 def test_env_ppo_trace_seed_buys_and_sells_exact_egg():
     environment = make_ppo_training_environment(0)
-    environment.reset(seed="062DA0EA")
+    _restore_three_discard_start(environment, seed="062DA0EA")
     for alias in ("SELECT_BLIND", "END_SHOP") * 3 + ("SELECT_BLIND",):
         environment.step(EnvAction.from_alias(alias))
 
@@ -3725,7 +3765,7 @@ def test_env_ppo_trace_seed_buys_and_sells_exact_egg():
 
 def test_env_ppo_trace_seed_buys_and_sells_exact_shortcut():
     environment = make_ppo_training_environment(0)
-    environment.reset(seed="062DA0EA")
+    _restore_three_discard_start(environment, seed="062DA0EA")
     for alias in ("SELECT_BLIND", "END_SHOP") * 3 + ("SELECT_BLIND",):
         environment.step(EnvAction.from_alias(alias))
 
@@ -3754,7 +3794,7 @@ def test_env_ppo_trace_seed_buys_and_sells_exact_shortcut():
 
 def test_env_ppo_trace_seed_buys_and_sells_exact_eight_ball():
     environment = make_ppo_training_environment(0)
-    environment.reset(seed="61B2716E")
+    _restore_three_discard_start(environment, seed="61B2716E")
     for alias in ("SELECT_BLIND", "END_SHOP") * 4 + ("SELECT_BLIND",):
         environment.step(EnvAction.from_alias(alias))
 
@@ -3801,7 +3841,7 @@ def test_env_ppo_trace_seed_buys_grows_and_sells_exact_flash_card():
 
 def test_env_ppo_trace_seed_buys_and_sells_gros_michel_without_extinction():
     environment = make_ppo_training_environment(0)
-    environment.reset(seed="3B8B6C3F")
+    _restore_three_discard_start(environment, seed="3B8B6C3F")
     for alias in ("SELECT_BLIND", "END_SHOP") * 2 + ("SELECT_BLIND",):
         environment.step(EnvAction.from_alias(alias))
 
@@ -3824,7 +3864,7 @@ def test_env_ppo_trace_seed_buys_and_sells_gros_michel_without_extinction():
 
 def test_env_ppo_trace_seed_buys_and_sells_exact_campfire():
     environment = make_ppo_training_environment(0)
-    environment.reset(seed="3B8B6C3F")
+    _restore_three_discard_start(environment, seed="3B8B6C3F")
     for alias in (
         "SELECT_BLIND", "END_SHOP", "SELECT_BLIND", "BUY_VOUCHER", "END_SHOP",
         "SELECT_BLIND", "BUY_VOUCHER", "END_SHOP", "SELECT_BLIND", "END_SHOP",
@@ -3848,7 +3888,7 @@ def test_env_ppo_trace_seed_buys_and_sells_exact_campfire():
 
 def test_env_ppo_trace_seed_buys_and_sells_exact_hallucination():
     environment = make_ppo_training_environment(0)
-    environment.reset(seed="3B8B6C3F")
+    _restore_three_discard_start(environment, seed="3B8B6C3F")
     for alias in (
         "SELECT_BLIND", "END_SHOP", "SELECT_BLIND", "BUY_VOUCHER", "END_SHOP",
         "SELECT_BLIND", "BUY_VOUCHER", "END_SHOP", "SELECT_BLIND",

@@ -18,6 +18,7 @@ from games.balatro.env.ppo_contract import (
     PPORolloutEpisode,
     PPOTrainingRun,
     ppo_training_contract_for_run,
+    require_current_rollout_contract,
     select_ppo_action,
 )
 from games.balatro.env.state import RunStatus
@@ -57,11 +58,25 @@ def collect_complete_ppo_episode(
     if not callable(policy):
         raise TypeError("policy must be callable")
 
+    require_current_rollout_contract(training_run)
+    environment.reset(seed=training_run.game_seed(episode_index))
+    return _episode_from_initial_frame(environment, training_run, episode_index=episode_index, policy=policy)
+
+
+def _episode_from_initial_frame(
+    environment: BalatroHeadlessEnvironment,
+    training_run: PPOTrainingRun,
+    *,
+    episode_index: int,
+    policy: PPOPolicy,
+) -> PPORolloutEpisode:
+    """Follow a fresh or restored starting frame through the canonical rollout."""
     contract = ppo_training_contract_for_run(training_run)
-    game_seed = training_run.game_seed(episode_index)
-    _, reset_info = environment.reset(seed=game_seed)
-    if reset_info.get("reward_contract") != contract.reward_contract:
+    frame = environment.frame
+    if frame.info.get("reward_contract") != contract.reward_contract:
         raise PPOContractError("PPO rollout reset reward contract mismatch")
+    if frame.state.round_reset_discards_observed and frame.state.round_reset_discards != contract.initial_discards:
+        raise PPOContractError("PPO rollout reset discard allowance mismatch")
     frames = [deepcopy(environment.frame)]
     decisions = []
     rewards = []

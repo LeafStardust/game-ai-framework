@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 import json
 import math
@@ -25,6 +25,7 @@ from games.balatro.env.observation_encoding import (
     EncodedPublicObservation,
 )
 from games.balatro.env.promotion_contract import B0_PROMOTION_CONTRACT_VERSION
+from games.balatro.env.round_lifecycle import PRISTINE_RED_WHITE_DISCARDS
 from games.balatro.env.seeded_evaluation import (
     EVALUATION_DECK,
     EVALUATION_MODE,
@@ -34,9 +35,11 @@ from games.balatro.env.seeded_evaluation import (
 from games.balatro.env.state import EnvStateFrame, RunStatus, TurnOwner
 
 
-PPO_TRAINING_CONTRACT_VERSION = "balatro-red-white-ppo-training-v7"
+_THREE_DISCARD_VERSION = "balatro-red-white-ppo-training-v7"
+_THREE_DISCARD_PROGRESS_VERSION = "balatro-red-white-ppo-progress-reward-training-v8"
+PPO_TRAINING_CONTRACT_VERSION = "balatro-red-white-ppo-training-v9"
 PPO_PROGRESS_TRAINING_CONTRACT_VERSION = (
-    "balatro-red-white-ppo-progress-reward-training-v8"
+    "balatro-red-white-ppo-progress-reward-training-v10"
 )
 PPO_TRAINING_RUN_SCHEMA = "balatro-red-white-ppo-run-v3"
 PPO_POLICY_OUTPUT_SCHEMA = "balatro-red-white-ppo-policy-output-v3"
@@ -112,7 +115,7 @@ class PPOTrainingContract:
     maximum_episode_actions: int = 4096
 
     def __post_init__(self) -> None:
-        # Keep both registered contracts immutable. Further changes require a new version.
+        # Keep registered contracts immutable. Further changes require a new version.
         shared = {
             "algorithm": PPO_ALGORITHM,
             "observation_version": PUBLIC_OBSERVATION_VERSION,
@@ -153,11 +156,21 @@ class PPOTrainingContract:
                 "reward_contract": PPO_PROGRESS_REWARD_CONTRACT,
             },
         )
-        if asdict(self) not in registered:
+        historical = (
+            {**registered[0], "version": _THREE_DISCARD_VERSION},
+            {**registered[1], "version": _THREE_DISCARD_PROGRESS_VERSION},
+        )
+        if asdict(self) not in registered + historical:
             raise PPOContractError("PPO training contract has drifted")
         batch_size = self.parallel_environments * self.rollout_steps_per_environment
         if batch_size % self.minibatch_size or self.total_environment_steps % batch_size:
             raise PPOContractError("PPO batch schedule must divide exactly")
+
+    @property
+    def initial_discards(self) -> int:
+        if self.version in (_THREE_DISCARD_VERSION, _THREE_DISCARD_PROGRESS_VERSION):
+            return 3
+        return PRISTINE_RED_WHITE_DISCARDS
 
     @property
     def rollout_batch_size(self) -> int:
@@ -167,6 +180,9 @@ class PPOTrainingContract:
         value = asdict(self)
         value["policy_hidden_sizes"] = list(self.policy_hidden_sizes)
         value["rollout_batch_size"] = self.rollout_batch_size
+        # v7/v8 did not encode the reset. Keep their exact checkpoint digests.
+        if self.version in (PPO_TRAINING_CONTRACT_VERSION, PPO_PROGRESS_TRAINING_CONTRACT_VERSION):
+            value["initial_discards"] = self.initial_discards
         return value
 
     def to_json(self) -> str:
@@ -185,10 +201,16 @@ PPO_PROGRESS_TRAINING_CONTRACT = PPOTrainingContract(
 )
 
 
+_CURRENT_TRAINING_CONTRACTS = (PPO_TRAINING_CONTRACT, PPO_PROGRESS_TRAINING_CONTRACT)
+_HISTORICAL_TRAINING_CONTRACTS = (
+    replace(PPO_TRAINING_CONTRACT, version=_THREE_DISCARD_VERSION),
+    replace(PPO_PROGRESS_TRAINING_CONTRACT, version=_THREE_DISCARD_PROGRESS_VERSION),
+)
+
+
 def ppo_training_contract_for_digest(contract_sha256: str) -> PPOTrainingContract:
     """Resolve one registered immutable contract by its exact digest."""
-    contracts = (PPO_TRAINING_CONTRACT, PPO_PROGRESS_TRAINING_CONTRACT)
-    for contract in contracts:
+    for contract in _CURRENT_TRAINING_CONTRACTS + _HISTORICAL_TRAINING_CONTRACTS:
         if contract_sha256 == contract.sha256:
             return contract
     raise PPOContractError("PPO training contract digest mismatch")
@@ -274,6 +296,14 @@ def ppo_training_contract_for_run(training_run: PPOTrainingRun) -> PPOTrainingCo
     if not isinstance(training_run, PPOTrainingRun):
         raise TypeError("training_run must be PPOTrainingRun")
     return ppo_training_contract_for_digest(training_run.contract_sha256)
+
+
+def require_current_rollout_contract(training_run: PPOTrainingRun) -> PPOTrainingContract:
+    """Historical runs can be read, but cannot collect under different reset rules."""
+    contract = ppo_training_contract_for_run(training_run)
+    if contract not in _CURRENT_TRAINING_CONTRACTS:
+        raise PPOContractError("historical three-discard contract cannot collect four-discard episodes")
+    return contract
 
 
 @dataclass(frozen=True)

@@ -501,6 +501,36 @@ def test_env_ppo_training_session_rejects_incomplete_or_drifted_collection():
         PPOTrainingSession(run, _factory(), learner=bad_counter)
 
 
+@pytest.mark.parametrize("progress,old_digest", [
+    (False, "4c528eb9cd464a370e7bd33ef8fc053247e324cd10702b625d3fc50a15369f4a"),
+    (True, "81cbd271f67079c53fc9923f99beec537cecefebdad0796369d80f0544f689e1"),
+])
+def test_env_ppo_three_discard_checkpoint_is_readable_but_cannot_mix_new_rollouts(progress, old_digest):
+    from games.balatro.env.ppo_contract import PPO_PROGRESS_TRAINING_CONTRACT, ppo_training_contract_for_digest
+    from games.balatro.env.ppo_rollout import collect_complete_ppo_episode
+
+    old = ppo_training_contract_for_digest(old_digest)
+    current = PPO_PROGRESS_TRAINING_CONTRACT if progress else PPO_TRAINING_CONTRACT
+    assert "initial_discards" not in old.as_dict()
+    assert current.as_dict()["initial_discards"] == 4
+    assert old.reward_contract == current.reward_contract
+    historical = PPOTrainingRun.from_seed("SAVED", contract=old)
+    fresh = PPOTrainingRun.from_seed("SAVED", contract=current)
+    assert historical.game_seed(0) == fresh.game_seed(0)
+    assert historical.sha256 != fresh.sha256
+    saved = PPOTrainingSession(historical, _factory()).serialize()
+    restored = PPOTrainingSession.restore(historical, _factory(), saved)
+    with pytest.raises(PPOContractError, match="run provenance"):
+        PPOTrainingSession.restore(fresh, _factory(), saved)
+    with pytest.raises(PPOContractError, match="three-discard"):
+        restored.advance(maximum_episodes=1)
+    with pytest.raises(PPOContractError, match="three-discard"):
+        restored.advance_parallel(maximum_episodes=1, maximum_batches=1, wave_collector=pytest.fail)
+    with pytest.raises(PPOContractError, match="three-discard"):
+        collect_complete_ppo_episode(_factory()(0), historical, episode_index=0, policy=pytest.fail)
+    assert restored.serialize() == saved
+
+
 def test_env_ppo_training_session_restore_rejects_schema_and_run_drift():
     run = PPOTrainingRun.from_seed("SESSION-SCHEMA")
     checkpoint = PPOTrainingSession(run, _factory()).serialize()
