@@ -936,11 +936,11 @@ def _require_held_tarot_context(run: HeadlessRunState, index: int) -> GeneratedS
     return item
 
 
-def _supports_concealed_lovers(run: HeadlessRunState, key: str) -> bool:
-    # The facing Boss Play guard admits a collection only when every card is
-    # an exact Lovers target. No individual back may decide availability.
+def _supports_concealed_enhancement(run: HeadlessRunState, key: str) -> bool:
+    # The facing Boss Play guard admits only collections in which every
+    # card can receive an enhancement. Never probe a particular back.
     return (
-        key == "c_lovers" and getattr(run.public.blind, "type", None) is BlindType.BOSS
+        key in _ENHANCEMENT_TAROTS and getattr(run.public.blind, "type", None) is BlindType.BOSS
         and run.public.boss_name in FACING_BOSS_NAMES and run.wheel_flipped is not None
     )
 
@@ -961,11 +961,13 @@ def _require_held_tarot_targets(
         or tuple(sorted(set(target_indices))) != target_indices
     ):
         raise HeadlessTransitionError("Held Tarot requires distinct targets in hand order")
-    if _supports_concealed_lovers(run, item.center_key):
-        target = target_indices[0]
-        if 0 <= target < len(state.hand) and state.hand[target].face_down:
-            run.validate_unplayed_markers()
-            return Lovers()
+    if (
+        _supports_concealed_enhancement(run, item.center_key)
+        and all(0 <= i < len(state.hand) for i in target_indices)
+        and any(state.hand[i].face_down for i in target_indices)
+    ):
+        run.validate_unplayed_markers()
+        return _ENHANCEMENT_TAROTS[item.center_key]()
     for target in target_indices:
         _require_visible_hand_target(run, target, "Held Tarot")
     cards = [state.hand[target] for target in target_indices]
@@ -1007,11 +1009,11 @@ def use_held_targeted_tarot_exact(
     if converts_base:
         retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
     copied_targets = [next_state.hand[target] for target in target_indices]
-    if isinstance(effect, Lovers) and copied_targets[0].face_down:
+    if any(card.face_down for card in copied_targets):
         # The first flip clears wheel_flipped. The second restores the back
         # without restoring membership, even on repeated use at the same slot.
-        target = copied_targets[0]
-        next_run.wheel_flipped[:] = [card for card in next_run.wheel_flipped if card is not target]
+        selected = {id(card) for card in copied_targets}
+        next_run.wheel_flipped[:] = [card for card in next_run.wheel_flipped if id(card) not in selected]
     if destroys_cards:
         remove_retained_hand_cards(next_run, copied_targets, track_original_removals=True)
     else:
@@ -1093,15 +1095,18 @@ class _ObservedHeldTarot(Consumable):
 
     def get_unscored_target_cards(self, state) -> list[list[BalatroCard]]:
         """Return commitments only. Neither a back nor a Stone can be previewed."""
-        choices = [
-            [state.hand[i]] for i in self.concealed_positions
-            if i < len(state.hand) and state.hand[i].face_down and state.unplayed_cards is not None
-        ]
+        choices = []
         for group in self.unscored_groups:
             if any(index >= len(state.hand) for index in group):
                 continue
             cards = [state.hand[index] for index in group]
-            if all(_face_up_tarot_target(card) for card in cards) and any(card.is_stone for card in cards):
+            if not all(
+                (card.face_down and state.unplayed_cards is not None)
+                if i in self.concealed_positions else _face_up_tarot_target(card)
+                for i, card in zip(group, cards, strict=True)
+            ):
+                continue
+            if any(card.face_down or card.is_stone for card in cards):
                 choices.append(cards)
         return choices
 
@@ -1156,14 +1161,14 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         effect = ARCANA_TARGETED_TAROTS[item.center_key]()
         enhancement = item.center_key in _ENHANCEMENT_TAROTS
         selectable = _face_up_tarot_target if enhancement else _visible_tarot_target
+        concealed = ()
+        if observation.unplayed_cards is not None and _supports_concealed_enhancement(run, item.center_key):
+            concealed = tuple(i for i, card in enumerate(observation.hand) if card.face_down)
         candidates = [
             tuple(positions[id(card)] for card in group) for group in effect.get_target_cards(observation)
-            if all(selectable(card) for card in group)
+            if all(positions[id(card)] in concealed or selectable(card) for card in group)
         ]
-        concealed = ()
-        if observation.unplayed_cards is not None and _supports_concealed_lovers(run, item.center_key):
-            concealed = tuple(i for i, card in enumerate(observation.hand) if card.face_down)
-        if not candidates and not concealed:
+        if not candidates:
             continue
         if enhancement:
             # These effects replace an ability in place. Neither the resulting
@@ -1183,6 +1188,9 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         for indices in candidates:
             if any(target in rejected_targets for target in indices):
                 continue
+            if any(i in concealed for i in indices):
+                unscored.append(indices)
+                continue
             try:
                 if enhancement:
                     _require_held_tarot_targets(run, item, indices)
@@ -1197,7 +1205,7 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
                 unscored.append(indices)
             else:
                 groups.append(indices)
-        if groups or unscored or concealed:
+        if groups or unscored:
             observation.consumables[index] = _ObservedHeldTarot(
                 effect, tuple(groups), item.price, item.discovered,
                 unscored_groups=tuple(unscored), concealed_positions=concealed,

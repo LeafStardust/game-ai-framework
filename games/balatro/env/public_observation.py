@@ -108,20 +108,36 @@ def mask_stone_base_identity(card: BalatroCard) -> BalatroCard:
     )
 
 
+def _public_collection_key(card: BalatroCard) -> tuple:
+    if not isinstance(card, BalatroCard):
+        return ()
+    return (
+        card.suit, card.rank, card.enhancement or "", card.edition or "", card.seal or "",
+        card.debuffed, card.permanent_bonus, card.forced_selection,
+        card.played_this_ante, card.played_this_ante_observed,
+    )
+
+
 def _public_deck_cards(cards: list, *, hide_deal_history: bool = False) -> list:
     """Mask concealed card data before publishing deck composition."""
     public = []
     for card in cards:
-        if isinstance(card, BalatroCard) and (card.face_down or (hide_deal_history and card.facing_observed)):
+        if isinstance(card, BalatroCard) and (card.face_down or hide_deal_history):
             clone = copy(card)
             clone.face_down = False
             # Being observed on deal also distinguishes hidden cards from
             # undrawn ones, even after the physical orientation is removed.
             if hide_deal_history:
                 clone.facing_observed = False
+                clone.original_suit_nominal = None
+                clone.live_id = None
             public.append(mask_stone_base_identity(clone))
         else:
             public.append(mask_stone_base_identity(card) if isinstance(card, BalatroCard) else card)
+    if hide_deal_history:
+        # Even without an ID, retaining creation order identifies which of
+        # two identical faces changed. Sort only after hiding private fields.
+        return sorted(public, key=_public_collection_key)
     # Stone slots in the internal deck can be ordered by concealed base values.
     # Preserve other cards' order and sort Stones only by the visible fields.
     return sorted(
@@ -160,10 +176,7 @@ def public_tactical_observation(run: HeadlessRunState) -> BalatroState:
             ))
             for card in run.require_unplayed_cards()
         ]
-        observation.unplayed_cards = tuple(sorted(cards, key=lambda card: (
-            card.suit, card.rank, card.enhancement or "", card.edition or "",
-            card.seal or "", card.debuffed, card.permanent_bonus,
-        )))
+        observation.unplayed_cards = tuple(sorted(cards, key=_public_collection_key))
     return observation
 
 

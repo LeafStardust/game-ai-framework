@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52526150829](https://github.com/LeafStardust/game-ai-framework/actions/runs/52526150829)
-verified implementation `86ce0c58` with 4,855 passed and 1,618 deselected.
+GitHub Actions [run 52528674310](https://github.com/LeafStardust/game-ai-framework/actions/runs/52528674310)
+verified implementation `2c6ea1db` with 4,857 passed and 1,618 deselected.
 
 ## Objective
 
@@ -330,14 +330,26 @@ IDs, positions, history or Stone faces. Unknown v4 history supplies no
 collection. The view is derived on observation and never saved in a
 snapshot. The PPO input remains unchanged. CI 52526150829 verified 86ce0c58.
 
-Next, verify the committed [Lovers checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
-in The House against the implementation CI log. Check one selected back,
-The Fool and a second Lovers use on that same back. The source selects
-one card by count, replaces its ability in place and clears the selection
-(game.lua 539, card.lua 1097-1150 and 1564-1567). Keep other hidden Tarot
-targets unavailable. Never simulate a private outcome to list a choice or
-assign a score to a back. Check action availability separately from whether
-either planner actually chooses a commitment.
+Lovers now accepts a committed face-down selection in The House with known
+Remaining history. At seed 0 the opening hand offers eight unscored slots.
+After one Play it offers seven and allows only the visible two in score
+previews. A first use, The Fool and a second Lovers on the same back leave
+49 cards in Remaining. The hand order, facing and RNG stay unchanged.
+Both production planners still selected Discard in these two test hands.
+This is mechanics coverage. It does not show a strategy improvement.
+
+Next, verify the [concealed enhancement checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md)
+against CI, including 32e7aa52 for The Mark, The Wheel and The Fish.
+Check the mixed and two-back groups, marker removal, Lucky and Glass
+rolls, Stone identity and held payouts before counting the remaining
+enhancement Tarots. Keep base changes and destruction unavailable on backs
+pending separate proofs across every possible target. Do not use private
+outcome simulations to populate a menu or score an unknown card.
+
+The source selects a group by count, replaces abilities in place and
+clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
+The four facing Bosses check new cards on draw. Replacing an ability calls
+the debuff check, without another draw (blind.lua 605-648, card.lua 365).
 
 The pinned source allows hand selection by count and hides the hand preview
 when a back is highlighted (cardarea.lua 113-180, card.lua 1564-1567).
