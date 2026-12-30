@@ -164,19 +164,19 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. At seed 45 compare three and four Aces. Verify X4 on four with and without a kicker and on a five-card group. Check copied scoring.
 - `j_fibonacci`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Scored A, 2, 3, 5 and 8, including Stone exclusion and retriggers.
+  - [ ] Effects. Buy at seed 122. Score A, 2, 3, 5 and 8 for +8 Mult per trigger. Compare Stone, a non-scoring card and a Red Seal.
 - `j_flash`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Growth for each shop reroll, including free rerolls and state across shops.
+  - [ ] Effects. Buy at seed 82. Check +2 Mult after paid and free rerolls, restore and scoring in the next round.
 - `j_flower_pot`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Distinct scoring cards cover four suits, including Wild assignment and debuffs.
+  - [ ] Verify fresh lock, [price and rarity](https://teemo.dev/game-design/balatro/wiki/jokers/flower-pot/), unlocked seed 171 purchase for $6, discovery, restore and sale.
+  - [ ] Effects. Use seed 45 four Aces. Require four distinct scoring cards. Check X3, missing suits, Wild assignment, debuffed printed suits, Stone and kickers.
 - `j_fortune_teller`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Tarot use counter, including uses before acquisition, and excluding Planet and Spectral uses.
+  - [ ] Buy at seed 59 for $6. Verify discovery, pool return, save, sale and rejection of missing or conflicting usage counts.
+  - [ ] Effects. Use a Tarot before purchase and one afterward. Verify +1 Mult each, restored scoring, and no growth from Planets or Spectrals.
 - `j_four_fingers`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Four-card Straight and Flush eligibility, including Straight Flush with overlapping subsets.
+  - [ ] Buy seed 92 for $7. Verify discovery, pool exclusion, sale and restore.
+  - [ ] Effects. Check four-card Straight and Flush, overlapping Straight Flush subsets, invalid hands and ordinary rules after removal.
 - `j_gift`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Round-end sell value for owned Jokers and consumables, including sell and Temperance.

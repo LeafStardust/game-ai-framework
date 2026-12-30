@@ -353,6 +353,7 @@ def _validate_snapshot_inventory(run: HeadlessRunState) -> None:
         getattr(joker, "center", None) == "j_cavendish" for joker in state.jokers
     ):
         raise HeadlessTransitionError("owned Cavendish requires Gros Michel extinction")
+    run.validate_fortune_teller()
     run.validate_chaos_rerolls()
     require_valid_held_spectrals(run)
     if any(

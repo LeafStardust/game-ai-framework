@@ -1934,6 +1934,7 @@ def _deal_hanged_man_with_joker(key):
         "j_astronomer": (2, 8), "j_bloodstone": (2, 7), "j_bootstraps": (2, 7),
         "j_cartomancer": (2, 6), "j_certificate": (2, 6),
         "j_drivers_license": (3, 7), "j_duo": (3, 8), "j_family": (3, 8),
+        "j_flower_pot": (2, 6),
         "j_burnt": (3, 8),
         "j_blueprint": (3, 10), "j_brainstorm": (3, 10),
     }

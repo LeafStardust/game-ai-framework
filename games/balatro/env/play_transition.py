@@ -113,6 +113,9 @@ from games.balatro.jokers.the_duo import TheDuoJoker
 from games.balatro.jokers.dusk import DuskJoker
 from games.balatro.jokers.erosion import ErosionJoker
 from games.balatro.jokers.the_family import TheFamilyJoker
+from games.balatro.jokers.flower_pot import FlowerPotJoker
+from games.balatro.jokers.fortune_teller import FortuneTellerJoker
+from games.balatro.jokers.four_fingers import FourFingersJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -358,6 +361,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
     if state.blind is None:
         raise HeadlessTransitionError("R4 baseline Play requires an active blind")
 
+    run.validate_fortune_teller()
     if any(type(joker) is ErosionJoker for joker in state.jokers):
         if ErosionJoker.missing_card_count(state) is None:
             raise HeadlessTransitionError("Erosion needs the permanent deck and its starting size")
@@ -401,6 +405,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 ChicotJoker,
                 CreditCardJoker,
                 DelayedGratificationJoker, DriversLicenseJoker, TheDuoJoker, DuskJoker, ErosionJoker, TheFamilyJoker,
+                FlowerPotJoker, FortuneTellerJoker, FourFingersJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,

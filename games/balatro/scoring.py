@@ -602,6 +602,8 @@ class BalatroScorer:
             if isinstance(jokers, (list, tuple)) and not jokers:
                 return _score_held_planets(score, hand, state)
 
+            # Flower Pot counts printed suits on debuffed scoring cards.
+            context_data["pre_score_scoring_cards"] = scoring_cards
             context_data["scoring_cards"] = [
                 card
                 for card in scoring_cards

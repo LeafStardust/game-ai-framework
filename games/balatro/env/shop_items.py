@@ -97,6 +97,9 @@ from games.balatro.jokers.the_duo import TheDuoJoker
 from games.balatro.jokers.dusk import DuskJoker
 from games.balatro.jokers.erosion import ErosionJoker
 from games.balatro.jokers.the_family import TheFamilyJoker
+from games.balatro.jokers.flower_pot import FlowerPotJoker
+from games.balatro.jokers.fortune_teller import FortuneTellerJoker
+from games.balatro.jokers.four_fingers import FourFingersJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -144,6 +147,7 @@ JOKER_GROWTH_FIELDS = {
     "j_green_joker": "mult", "j_flash": "mult", "j_runner": "chips",
     "j_egg": "sell_value", "j_rocket": "dollars", "j_castle": "chips",
     "j_campfire": "x_mult", "j_madness": "x_mult", "j_vampire": "x_mult",
+    "j_fortune_teller": "mult",
     "j_constellation": "x_mult",
     "j_glass": "x_mult", "j_caino": "x_mult",
 }
@@ -157,6 +161,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_chicot",
     "j_credit_card",
     "j_delayed_grat", "j_drivers_license", "j_duo", "j_dusk", "j_erosion", "j_family",
+    "j_flower_pot", "j_four_fingers",
     "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
@@ -566,6 +571,21 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 3
         expected_base_cost = 8
         label = "The Family"
+    elif item.center_key == "j_flower_pot":
+        joker_type = FlowerPotJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Flower Pot"
+    elif item.center_key == "j_fortune_teller":
+        joker_type = FortuneTellerJoker
+        expected_rarity = 1
+        expected_base_cost = 6
+        label = "Fortune Teller"
+    elif item.center_key == "j_four_fingers":
+        joker_type = FourFingersJoker
+        expected_rarity = 2
+        expected_base_cost = 7
+        label = "Four Fingers"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

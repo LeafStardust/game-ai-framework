@@ -1195,3 +1195,105 @@ def test_family_purchase_through_scoring_and_sale():
     blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
     copied = _active(blueprint + owned.public.jokers, 45)
     assert apply_supported_ordinary_play(copied, (0, 1, 2, 3)).public.score == (60 + 44) * 7 * 16
+
+
+def test_fibonacci_scoring_ranks_stone_and_retriggers():
+    owned = _buy(_shop(122)).public.jokers
+    run = _active(owned, 1)
+    for index, chips in ((0, 11), (2, 8), (4, 5), (5, 3), (6, 2)):
+        assert apply_supported_ordinary_play(run, (index,)).public.score == (5 + chips) * 9
+    assert apply_supported_ordinary_play(run, (1, 2)).public.score == 14
+    run.public.hand[6].seal = "Red"
+    assert apply_supported_ordinary_play(run, (6, 7)).public.score == (10 + 6) * 26
+    run.public.hand[7].enhancement = "Stone"
+    assert apply_supported_ordinary_play(run, (1, 7)).public.score == 64
+
+
+def test_flash_paid_reroll_persists_into_scoring():
+    run = _buy(_shop(82))
+    rerolled = reroll_base_main_shop(run)
+    assert rerolled.previous_cost == 5 and rerolled.run.public.money == 2
+    restored = HeadlessRunState.restore(rerolled.run.serialize())
+    assert restored.public.jokers[0].mult == 2 and run.public.jokers[0].mult == 0
+    assert apply_supported_ordinary_play(_active(restored.public.jokers), (0, 1)).public.score == 128
+
+
+@pytest.mark.parametrize(("seed", "slot", "key", "cost", "rarity"), [
+    (171, 0, "j_flower_pot", 6, 2), (59, 1, "j_fortune_teller", 6, 1),
+    (92, 1, "j_four_fingers", 7, 2),
+])
+def test_flower_pot_through_four_fingers_purchases(seed, slot, key, cost, rarity):
+    shop = _unlocked_shop(seed, key, cost) if key == "j_flower_pot" else _shop(seed)
+    assert shop.public.shop_jokers[slot].center_key == key
+    owned = _buy(shop, slot)
+    assert owned.public.money == 12 - cost and owned.generated_center_discovered(key)
+    assert key not in eligible_joker_keys_from_state(owned, rarity)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 12 - cost + cost // 2
+    assert key in eligible_joker_keys_from_state(sold, rarity)
+
+
+def test_flower_pot_keeps_printed_suits_only_for_debuffed_scoring_cards():
+    pot = _buy(_unlocked_shop(171, "j_flower_pot", 6)).public.jokers
+    run = _active(pot, 45)
+    assert apply_supported_ordinary_play(run, (0, 1, 2, 3)).public.score == (60 + 44) * 7 * 3
+    assert apply_supported_ordinary_play(run, (0, 1, 2, 4)).public.score == (30 + 33) * 3
+    cards = run.public.hand[:4]
+
+    def score():
+        return BalatroScorer().score(
+            PokerHand.FOUR_OF_A_KIND, run.public, cards, include_card_chips=True,
+        ).total
+
+    cards[0].debuffed = True
+    assert score() == (60 + 33) * 7 * 3
+    cards[0].suit = "Hearts"
+    cards[0].enhancement = "Wild"
+    assert score() == (60 + 33) * 7
+    cards[0].debuffed = False
+    assert score() == (60 + 44) * 7 * 3
+    cards[0].enhancement = "Stone"
+    assert not pot[0]._covers_required_suits(cards, {})
+
+
+def test_fortune_teller_inherits_and_updates_only_tarot_history():
+    def use_tarot(run):
+        held = generate_forced_held_consumables(run, "c_temperance")
+        action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+        return ShopTransitionEngine().step(held, action)
+
+    owned = _buy(use_tarot(_shop(59)), 1)
+    assert owned.public.jokers[0].mult == 1
+    used = use_tarot(owned)
+    planet = use_planet_exact(generate_forced_held_consumables(used, "c_mercury"), 0)
+    restored = HeadlessRunState.restore(use_celestial_offer_exact(planet, "c_black_hole").serialize())
+    assert restored.public.jokers[0].mult == restored.require_tarot_count() == 2
+    observation = encode_public_observation(EnvStateFrame(restored.public))
+    assert observation.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.0.mult")] == 2
+    assert BalatroScorer().score(PokerHand.HIGH_CARD, restored.public).total == 15 * 4
+    snapshot = restored.serialize()
+    snapshot["private"]["consumable_usage_totals"]["tarot"] = 1
+    with pytest.raises(HeadlessTransitionError, match="Tarot usage"):
+        HeadlessRunState.restore(snapshot)
+
+
+def test_fortune_teller_requires_authoritative_tarot_count():
+    shop = _shop(59)
+    action = EnvAction.from_alias("BUY_JOKER", {"slot": 1})
+    shop.consumable_usage_observed = False
+    assert action not in ShopTransitionEngine().legal_actions(shop)
+    shop.consumable_usage_observed = True
+    shop.consumable_usage_totals["tarot"] = 1
+    assert action not in ShopTransitionEngine().legal_actions(shop)
+
+
+def test_four_fingers_overlapping_straight_flush_and_removal():
+    owned = _buy(_shop(92), 1)
+    run = _active(owned.public.jokers, 9)
+    # A K J 7 of Spades plus an off-suit Queen. Each subset needs four cards.
+    assert apply_supported_ordinary_play(run, (0, 1, 3, 4)).public.score == (30 + 41) * 4
+    assert apply_supported_ordinary_play(run, (0, 1, 4, 7)).public.score == (35 + 38) * 4
+    assert apply_supported_ordinary_play(run, (0, 1, 3, 4, 7)).public.score == (100 + 48) * 8
+    assert apply_supported_ordinary_play(run, (0, 1, 3, 7)).public.score == 16
+    sold = _active(sell_joker_exact(owned, 0).public.jokers, 9)
+    assert apply_supported_ordinary_play(sold, (0, 1, 3, 4, 7)).public.score == 16

@@ -65,6 +65,7 @@ from games.balatro.jokers.erosion import ErosionJoker
 from games.balatro.jokers.even_steven import EvenStevenJoker
 from games.balatro.jokers.fibonacci import FibonacciJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
+from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.flower_pot import FlowerPotJoker
 from games.balatro.jokers.four_fingers import FourFingersJoker
 from games.balatro.jokers.gluttonous_joker import GluttonousJoker
@@ -283,6 +284,24 @@ class HeadlessRunState:
         self.reroll_cost = self.base_reroll_cost
         count = sum(type(joker) is ChaosTheClownJoker for joker in self.public.jokers)
         self.chaos_rerolls = count or None
+
+    def require_tarot_count(self) -> int:
+        from games.balatro.env.consumable_centers import VANILLA_TAROT_CENTER_ORDER
+
+        count = self.consumable_usage_totals.get("tarot", 0)
+        uses = [self.consumable_usage_counts.get(key, 0) for key in VANILLA_TAROT_CENTER_ORDER]
+        if (
+            self.consumable_usage_observed is not True or type(count) is not int
+            or any(type(value) is not int or value < 0 for value in uses)
+            or count != sum(uses)
+        ):
+            raise HeadlessTransitionError("Fortune Teller requires exact Tarot usage")
+        return count
+
+    def validate_fortune_teller(self) -> None:
+        for joker in self.public.jokers:
+            if type(joker) is FortuneTellerJoker and joker.mult != self.require_tarot_count():
+                raise HeadlessTransitionError("Fortune Teller disagrees with Tarot usage")
 
     def validate_chaos_rerolls(self) -> None:
         count = sum(type(joker) is ChaosTheClownJoker for joker in self.public.jokers)
@@ -929,6 +948,8 @@ class ShopTransitionEngine:
             item, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
             mail_rebate_rank=run.mail_rebate_rank,
         )
+        if type(joker) is FortuneTellerJoker:
+            joker.mult = run.require_tarot_count()
         if not item.discovered:
             profile = run.require_tag_profile_state()
             run.generation_discovery[item.center_key] = True
@@ -972,6 +993,8 @@ class ShopTransitionEngine:
                 run.validate_chaos_rerolls()
                 if not copy_roster_is_exact(state.jokers, item.center_key):
                     return False
+                if item.center_key == "j_fortune_teller":
+                    run.require_tarot_count()
                 if item.center_key == "j_astronomer":
                     from games.balatro.env.shop_repricing import reprice_astronomer_items
 

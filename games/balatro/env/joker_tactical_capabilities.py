@@ -52,6 +52,9 @@ from games.balatro.jokers.the_duo import TheDuoJoker
 from games.balatro.jokers.dusk import DuskJoker
 from games.balatro.jokers.erosion import ErosionJoker
 from games.balatro.jokers.the_family import TheFamilyJoker
+from games.balatro.jokers.flower_pot import FlowerPotJoker
+from games.balatro.jokers.fortune_teller import FortuneTellerJoker
+from games.balatro.jokers.four_fingers import FourFingersJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -118,7 +121,7 @@ _CENTER_RARITIES = {center.key: center.rarity for center in VANILLA_JOKER_CENTER
 _COPIERS = frozenset({"j_blueprint", "j_brainstorm"})
 # game.lua blueprint_compat=false. The original still acts in its own slot.
 INCOMPATIBLE_COPY_CENTERS = frozenset({
-    "j_chicot", "j_credit_card", "j_delayed_grat",
+    "j_chicot", "j_credit_card", "j_delayed_grat", "j_four_fingers",
     "j_astronomer", "j_chaos", "j_cloud_9", "j_drunkard", "j_egg", "j_golden", "j_juggler",
     "j_midas_mask", "j_rocket", "j_shortcut", "j_sixth_sense", "j_splash", "j_to_the_moon",
 })
@@ -128,6 +131,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_8_ball", "j_abstract", "j_acrobat", "j_ancient", "j_arrowhead", "j_banner",
     "j_baron", "j_baseball", "j_blackboard", "j_bloodstone", "j_blue_joker", "j_bootstraps",
     "j_drivers_license", "j_duo", "j_dusk", "j_erosion", "j_family",
+    "j_flower_pot", "j_fortune_teller",
     "j_business", "j_card_sharp", "j_cavendish",
     "j_bull", "j_caino", "j_constellation", "j_glass", "j_joker",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad", "j_devious", "j_crazy",
@@ -231,6 +235,14 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_erosion"
         elif type(joker) is TheFamilyJoker:
             expected_center = "j_family"
+        elif type(joker) is FlowerPotJoker:
+            expected_center = "j_flower_pot"
+        elif type(joker) is FortuneTellerJoker:
+            if type(joker.mult) is not int or joker.mult < 0:
+                return False
+            expected_center = "j_fortune_teller"
+        elif type(joker) is FourFingersJoker:
+            expected_center = "j_four_fingers"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:

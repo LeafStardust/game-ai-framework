@@ -69,6 +69,7 @@ from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.credit_card import CreditCardJoker
 from games.balatro.jokers.the_duo import TheDuoJoker
+from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -123,6 +124,7 @@ _ROUND_END_INERT_JOKER_TYPES = (
     ChaosTheClownJoker,
     ChicotJoker,
     CreditCardJoker,
+    FortuneTellerJoker,
     TheDuoJoker,
     CanioJoker,
     GlassJoker,

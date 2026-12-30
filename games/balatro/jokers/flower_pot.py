@@ -1,4 +1,4 @@
-from games.balatro.hand_rules import card_matches_suit
+from games.balatro.hand_evaluator import HandEvaluator
 from games.balatro.joker import Joker, JokerContext
 
 
@@ -16,7 +16,7 @@ class FlowerPotJoker(Joker):
             return context
 
         scoring_cards = list(
-            context.data.get("scoring_cards", context.cards)
+            context.data.get("pre_score_scoring_cards", context.data.get("scoring_cards", context.cards))
             or []
         )
         if len(scoring_cards) < len(self.REQUIRED_SUITS):
@@ -41,7 +41,9 @@ class FlowerPotJoker(Joker):
             for index, card in enumerate(cards):
                 if index in used:
                     continue
-                if not card_matches_suit(card, suit, rules):
+                # Flush suit rules preserve the base suit of a debuffed
+                # card and suppress the Wild enhancement while debuffed.
+                if not HandEvaluator._matches_suit(card, suit, rules, flush_calc=True):
                     continue
                 used.add(index)
                 if assign(suit_index + 1):
