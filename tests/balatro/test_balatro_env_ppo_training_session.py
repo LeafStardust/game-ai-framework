@@ -581,7 +581,28 @@ def test_env_ppo_v17_four_discard_session_is_read_only_after_gift_card(digest):
     assert not np.any(fresh.parameters["w1"][3462:])
 
 
-def test_env_ppo_v17_carryover_uses_saved_width_and_rejects_mixed_transitions():
+def test_saved_policy_evaluation_uses_its_original_action_columns(monkeypatch):
+    import numpy as np
+
+    from games.balatro.env import ppo_model
+    from games.balatro.env.ppo_contract import ppo_training_contract_for_digest
+
+    old = ppo_training_contract_for_digest(
+        "9d3340812333b5c3bc0e0db1ba5175269885228c34b5d0870d8ff47539b6028a"
+    )
+    model = ppo_model.PPOActorCritic(PPOTrainingRun.from_seed("SAVED", contract=old))
+    wider = SimpleNamespace(**{**vars(PPO_TRAINING_CONTRACT), "action_size": old.action_size + 1})
+    monkeypatch.setattr(ppo_model, "PPO_TRAINING_CONTRACT", wider)
+    inputs = np.zeros((1, old.observation_size))
+    mask = np.ones((1, old.action_size), dtype=bool)
+    probabilities, _, _ = model.evaluate_batch(inputs, mask)
+    assert probabilities.shape == mask.shape
+    with pytest.raises(PPOContractError, match="action-mask shape"):
+        model.evaluate_batch(inputs, np.ones((1, wider.action_size), dtype=bool))
+
+
+def test_env_ppo_v17_carryover_uses_saved_width_and_rejects_mixed_transitions(monkeypatch):
+    from games.balatro.env import ppo_batch
     from games.balatro.env.ppo_batch import PPOBatchAssembler
     from games.balatro.env.ppo_contract import ppo_training_contract_for_digest
 
@@ -600,6 +621,14 @@ def test_env_ppo_v17_carryover_uses_saved_width_and_rejects_mixed_transitions():
         )
         for i in range(3)
     ]
+    # A future inventory action must not change the shape of a saved rollout.
+    wider = SimpleNamespace(**{**vars(PPO_TRAINING_CONTRACT), "action_size": old.action_size + 1})
+    monkeypatch.setattr(ppo_batch, "PPO_TRAINING_CONTRACT", wider)
+    mask = payload["streams"][0][1]["action_mask"]
+    mask.append(False)
+    with pytest.raises(PPOContractError, match="carryover action mask"):
+        PPOBatchAssembler.restore(run, payload)
+    mask.pop()
     assert PPOBatchAssembler.restore(run, payload).serialize() == payload
     payload["streams"][0][1]["observation"].extend([0.0] * 3)
     with pytest.raises(PPOContractError, match="carryover observation"):

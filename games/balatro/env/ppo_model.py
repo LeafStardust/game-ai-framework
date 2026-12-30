@@ -263,7 +263,7 @@ class PPOActorCritic:
     ) -> tuple[np.ndarray, np.ndarray, tuple[np.ndarray, ...]]:
         values = _finite_array(observations, "observations", ndim=2)
         masks = np.asarray(action_masks)
-        expected = (values.shape[0], PPO_TRAINING_CONTRACT.action_size)
+        expected = (values.shape[0], self.parameters["policy_w"].shape[1])
         if values.shape[1] != self.parameters["w1"].shape[0]:
             raise PPOContractError("PPO model observation shape mismatch")
         if masks.shape != expected or masks.dtype != np.bool_:
