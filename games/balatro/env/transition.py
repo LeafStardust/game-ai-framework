@@ -932,6 +932,10 @@ class ShopTransitionEngine:
                     from games.balatro.env.shop_repricing import reprice_astronomer_items
 
                     reprice_astronomer_items(state, validate_only=True)
+                if item.center_key == "j_cavendish" and (
+                    run.gros_michel_extinct is not True or not state.joker_generation_pool_observed
+                ):
+                    return False
                 if item.center_key == "j_gros_michel" and (
                     run.gros_michel_extinct
                     or not state.joker_generation_pool_observed
@@ -952,7 +956,7 @@ class ShopTransitionEngine:
                     from games.balatro.env.spectral_inventory import require_held_spectral_authority
 
                     require_held_spectral_authority(run)
-                if item.center_key in ("j_8_ball", "j_hallucination"):
+                if item.center_key in ("j_8_ball", "j_hallucination", "j_cartomancer"):
                     from games.balatro.env.shop_consumable_generation_state import (
                         require_held_tarot_authority,
                     )

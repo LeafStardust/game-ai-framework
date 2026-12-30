@@ -60,6 +60,9 @@ from games.balatro.jokers.brainstorm import BrainstormJoker
 from games.balatro.jokers.burglar import BurglarJoker
 from games.balatro.jokers.burnt_joker import BurntJoker
 from games.balatro.jokers.business_card import BusinessCardJoker
+from games.balatro.jokers.card_sharp import CardSharpJoker
+from games.balatro.jokers.cartomancer import CartomancerJoker
+from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -106,6 +109,9 @@ _ROUND_END_INERT_JOKER_TYPES = (
     BurglarJoker,
     BurntJoker,
     BusinessCardJoker,
+    CardSharpJoker,
+    CartomancerJoker,
+    CavendishJoker,
     CanioJoker,
     GlassJoker,
     GrosMichelJoker,
@@ -214,12 +220,24 @@ def apply_round_end_egg_growth(run: HeadlessRunState) -> None:
         reprice_held_egg(joker, inflation=state.shop_inflation, discount_percent=state.shop_discount_percent)
 
 
-def apply_round_end_gros_michel_extinction(run: HeadlessRunState) -> HeadlessRunState:
+def apply_round_end_joker_extinction(run: HeadlessRunState) -> HeadlessRunState:
     from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
     from games.balatro.env.shop_generation_state import record_gros_michel_extinction
 
+    gros_michel_extinct = False
     extinct_indices = []
     for index, joker in enumerate(run.public.jokers):
+        if type(joker) is CavendishJoker:
+            if (
+                run.gros_michel_extinct is not True or getattr(joker, "center", None) != "j_cavendish"
+                or joker.active is not True or type(joker.debuffed) is not bool
+                or getattr(joker, "edition", None) is not None
+                or getattr(joker, "eternal", False) is not False
+            ):
+                raise HeadlessTransitionError("round end requires exact Cavendish state")
+            if not joker.debuffed and run.rng.random("cavendish") < 1 / 1000:
+                extinct_indices.append(index)
+            continue
         if type(joker) is not GrosMichelJoker:
             continue
         if (
@@ -234,10 +252,11 @@ def apply_round_end_gros_michel_extinction(run: HeadlessRunState) -> HeadlessRun
             raise HeadlessTransitionError("round end requires exact Gros Michel state")
         if not joker.debuffed and run.rng.random("gros_michel") < 1 / 6:
             extinct_indices.append(index)
-    if extinct_indices:
+            gros_michel_extinct = True
+    if gros_michel_extinct:
         run = record_gros_michel_extinction(run)
-        for index in reversed(extinct_indices):
-            run = destroy_inventory_only_joker_exact(run, index)
+    for index in reversed(extinct_indices):
+        run = destroy_inventory_only_joker_exact(run, index)
     return run
 
 
@@ -406,7 +425,7 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
     interest = _round_end_interest_dollars(run, money, interest_cap)
     round_end_run = apply_round_end_blue_seals(run.copy())
     apply_round_end_egg_growth(round_end_run)
-    round_end_run = apply_round_end_gros_michel_extinction(round_end_run)
+    round_end_run = apply_round_end_joker_extinction(round_end_run)
     joker_dollars = _round_end_joker_dollars(round_end_run)
     payout = blind_reward + hands_remaining + joker_dollars + interest
 

@@ -16,6 +16,8 @@ from games.balatro.env.joker_sale import sell_joker_exact
 from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA, encode_public_observation
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.rng import BalatroRNG
+from games.balatro.env.round_end import apply_round_end_joker_extinction
+from games.balatro.env.round_lifecycle import apply_round_resource_baseline
 from games.balatro.env.shop_booster_generation import VANILLA_BOOSTER_CENTERS, materialize_normal_shop_booster
 from games.balatro.env.shop_consumable_generation_state import (
     generate_forced_held_consumables,
@@ -26,7 +28,7 @@ from games.balatro.env.shop_consumable_items import (
     materialize_base_shop_consumable_descriptor,
 )
 from games.balatro.env.shop_repricing import reprice_exact_generated_shop
-from games.balatro.env.shop_generation_state import eligible_joker_keys_from_state
+from games.balatro.env.shop_generation_state import eligible_joker_keys_from_state, record_gros_michel_extinction
 from games.balatro.env.shop_main_generation import generate_base_main_shop
 from games.balatro.env.state import EnvStateFrame
 from games.balatro.env.tactical_transition import apply_supported_tactical_discard
@@ -618,3 +620,98 @@ def test_business_card_reserves_money_per_scored_face_and_retrigger():
         joker_data={"business_roll": lambda key: rolls.append(key) or 0.0},
     )
     assert not rolls
+
+
+def test_card_sharp_uses_inclusive_round_count_and_resets():
+    owned = _buy(_shop(277), 1)
+    assert owned.generated_center_discovered("j_card_sharp") and owned.public.money == 6
+    assert sell_joker_exact(owned, 0).public.money == 9
+    run = _active(owned.public.jokers)
+    run.public.blind_score = 5000
+    first = apply_supported_ordinary_play(run, (0, 1))
+    assert first.public.score == 64
+    second = apply_supported_ordinary_play(HeadlessRunState.restore(first.serialize()), (0, 1))
+    assert second.public.score == 64 + 60 * 3
+    third = apply_supported_ordinary_play(second, (0, 1))
+    assert third.public.score == 64 + 2 * 60 * 3
+    assert apply_supported_ordinary_play(second, (0,)).public.score == second.public.score + 15
+    reset = apply_round_resource_baseline(second)
+    assert reset.public.round_hand_play_counts["PAIR"] == 0
+    assert reset.public.score == 0
+    assert apply_supported_ordinary_play(reset, (0, 1)).public.score == 60
+
+
+def test_cartomancer_generates_once_on_selection_and_respects_full_inventory():
+    owned = _buy(_unlocked_shop(337, "j_cartomancer", 6))
+    assert owned.generated_center_discovered("j_cartomancer") and owned.public.money == 6
+    assert sell_joker_exact(owned, 0).public.money == 9
+    run = _active(owned.public.jokers)
+    assert [item.center_key for item in run.public.consumables] == ["c_heirophant"]
+    assert "c_heirophant" not in {item["key"] for item in run.public.consumable_generation_pools["Tarot"]}
+    played = apply_supported_ordinary_play(HeadlessRunState.restore(run.serialize()), (0, 1))
+    assert played.rng.nodes["Tarotcar1"] == run.rng.nodes["Tarotcar1"]
+    assert len(played.public.consumables) == 1
+    full = pristine_red_white_reset(48)
+    full.public.shop_inflation_observed = True
+    full = generate_forced_held_consumables(full, "c_mercury", 2)
+    full.public.jokers = owned.public.jokers
+    full.joker_order_state = JokerOrderState.from_public(full.public.jokers)
+    result = start_supported_nonboss_blind(full)
+    assert "Tarotcar1" not in result.rng.nodes and len(result.public.consumables) == 2
+
+
+def test_castle_retains_matching_discard_chips_and_ignores_stone():
+    run = _active(_buy(_shop(51)).public.jokers, 51)
+    assert run.castle_suit == "Hearts"
+    run.public.hand[4].enhancement = "Wild"
+    run.public.hand[5].enhancement = "Stone"
+    run.public.hand[6].enhancement = "Wild"
+    first = apply_supported_tactical_discard(run, (3, 5, 6, 7))
+    assert first.public.jokers[0].chips == 6
+    index = next(i for i, card in enumerate(first.public.hand) if card.enhancement == "Wild")
+    second = apply_supported_tactical_discard(first, (index,))
+    assert second.public.jokers[0].chips == 9
+    saved = HeadlessRunState.restore(second.serialize())
+    assert apply_supported_ordinary_play(saved, (0, 1)).public.score == (32 + 9) * 2
+
+
+def _cavendish_shop():
+    fresh = pristine_red_white_reset(40)
+    assert "j_cavendish" not in eligible_joker_keys_from_state(fresh, 1)
+    shop = record_gros_michel_extinction(fresh)
+    shop.public.phase = "SHOP"
+    shop.public.shop_active = shop.public.shop_inflation_observed = True
+    shop.public.money = 12
+    return generate_base_main_shop(shop).run
+
+
+def test_cavendish_requires_extinction_before_purchase_and_after_restore():
+    run = _cavendish_shop()
+    assert run.public.shop_jokers[0].center_key == "j_cavendish"
+    invalid = run.copy()
+    invalid.gros_michel_extinct = False
+    assert EnvAction.from_alias("BUY_JOKER", {"slot": 0}) not in ShopTransitionEngine().legal_actions(invalid)
+    owned = _buy(run)
+    assert owned.public.money == 8 and owned.generated_center_discovered("j_cavendish")
+    payload = owned.serialize()
+    del payload["private"]["gros_michel_extinct"]
+    with pytest.raises(HeadlessTransitionError, match="extinction"):
+        HeadlessRunState.restore(payload)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 10 and "j_cavendish" in eligible_joker_keys_from_state(sold, 1)
+    active = record_gros_michel_extinction(_active(owned.public.jokers))
+    assert apply_supported_ordinary_play(active, (0, 1)).public.score == 192
+
+
+@pytest.mark.parametrize(("seed", "debuffed", "remaining"), [(400, False, 0), (48, False, 1), (400, True, 1)])
+def test_cavendish_extinction_is_independent_of_gros_michel(seed, debuffed, remaining):
+    owned = _buy(_cavendish_shop())
+    run = record_gros_michel_extinction(_active(owned.public.jokers, seed))
+    run.public.jokers[0].debuffed = debuffed
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    if not debuffed:
+        assert (expected.random("cavendish") < 0.001) == (remaining == 0)
+    result = apply_round_end_joker_extinction(run)
+    assert len(result.public.jokers) == remaining and result.gros_michel_extinct
+    assert "j_gros_michel" not in eligible_joker_keys_from_state(result, 1)
+    assert result.rng_snapshot() == expected.snapshot()

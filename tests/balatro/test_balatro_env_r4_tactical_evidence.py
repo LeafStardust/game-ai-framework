@@ -1932,9 +1932,14 @@ def _deal_hanged_man_with_joker(key):
     unlocked = {
         "j_glass": (2, 6), "j_acrobat": (2, 6), "j_arrowhead": (2, 7),
         "j_astronomer": (2, 8), "j_bloodstone": (2, 7), "j_bootstraps": (2, 7),
+        "j_cartomancer": (2, 6),
         "j_burnt": (3, 8),
         "j_blueprint": (3, 10), "j_brainstorm": (3, 10),
     }
+    if key == "j_cavendish":
+        from games.balatro.env.shop_generation_state import record_gros_michel_extinction
+
+        start = record_gros_michel_extinction(start)
     if key == "j_glass":
         start.require_playing_card_order()[0].enhancement = "Glass"
     if key in unlocked:
@@ -1969,8 +1974,11 @@ def test_env_r4_hanged_man_glass_differs_from_ordinary_removal_only_by_shatter_c
     def remove(run):
         view = public_tactical_observation(run)
         expose_held_tarot_to_tactical_policy(run, view)
-        assert (0,) in view.consumables[0].target_groups
-        result = use_held_targeted_tarot_exact(run, 0, (0,))
+        # Cartomancer can fill the first slot during blind selection.
+        slot = len(run.public.consumables) - 1
+        assert run.public.consumables[slot].center_key == "c_hanged_man"
+        assert (0,) in view.consumables[slot].target_groups
+        result = use_held_targeted_tarot_exact(run, slot, (0,))
         assert result.rng_snapshot() == run.rng_snapshot()
         return HeadlessRunState.restore(result.serialize())
 

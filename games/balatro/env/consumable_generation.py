@@ -31,10 +31,10 @@ def poll_held_tarot_center(
     *,
     key_append: str,
 ) -> tuple[str, int]:
-    """Poll a non-soulable Tarot after a successful Joker roll."""
+    """Poll a non-soulable Tarot for the specified creation event."""
     if type(ante) is not int:
         raise TypeError("held Tarot generation requires an exact integer Ante")
-    if key_append not in ("8ba", "hal", "emp"):
+    if key_append not in ("8ba", "hal", "emp", "car"):
         raise ValueError("unsupported held Tarot RNG domain")
     pool = current_consumable_pool_from_eligible_keys("Tarot", eligible_keys)
     return poll_consumable_center(rng, pool, f"Tarot{key_append}{ante}")

@@ -1,7 +1,7 @@
 import pytest
 
 from games.balatro.env.episode_backend import pristine_red_white_reset
-from games.balatro.env.round_end import apply_round_end_gros_michel_extinction
+from games.balatro.env.round_end import apply_round_end_joker_extinction
 from games.balatro.env.serialization import restore_headless_run_state
 from games.balatro.env.shop_generation_state import (
     record_gros_michel_extinction,
@@ -47,7 +47,7 @@ def test_round_end_gros_michel_rolls_seeded_extinction(seed, debuffed, extinct):
     if not debuffed:
         expected_rng.random("gros_michel")
 
-    result = apply_round_end_gros_michel_extinction(run)
+    result = apply_round_end_joker_extinction(run)
 
     assert result.gros_michel_extinct is extinct
     assert len(result.public.jokers) == (0 if extinct else 1)

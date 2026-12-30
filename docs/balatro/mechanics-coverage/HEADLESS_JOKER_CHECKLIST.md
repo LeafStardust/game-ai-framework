@@ -76,19 +76,19 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Gain X1 per eligible destroyed face. A Glass face counts once. Ordinary discard and debuffed faces do not count. CI 52686719604.
 - `j_campfire`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Growth on each qualifying sale and reset after Boss defeat. Cover item types and event order.
+  - [ ] Effects. Check Joker sales, debuff, destruction, save and Boss reset. Keep consumable sales open until the agent has that action.
 - `j_card_sharp`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Second and subsequent plays of the same hand in that round and round reset.
+  - [ ] Buy the seed 277 Card Sharp for $6. Verify purchase, restore, discovery and sale.
+  - [ ] Effects. Triple the second and subsequent plays of the same hand in the round. Check a different hand and round reset.
 - `j_cartomancer`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Tarot on blind selection, capacity, pool suppression, and no duplicate event.
+  - [ ] Check fresh lock and seed 337 unlocked offer for $6. Verify discovery, restore and sale.
+  - [ ] Effects. Generate one Tarot on Blind selection. Check suppression, full slots, restore, no duplicate event and guarded removal order.
 - `j_castle`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seeded suit rotation, matching discarded cards, cumulative Chips, and debuffed cards.
+  - [ ] Effects. Verify seeded target rotation, matching, non-matching, Wild, Stone and debuffed discards, cumulative Chips and restored scoring.
 - `j_cavendish`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. XMult, Gros Michel extinction gate, and seeded round-end destruction.
+  - [ ] Check fresh exclusion and seed 40 offer after Gros Michel extinction. Verify $4 purchase, discovery, restore, sale and pool return.
+  - [ ] Effects. Check X3, one in 1000 round-end extinction at seed 400, survival, debuff and preservation of the Gros Michel flag.
 - `j_ceremonial`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Destroy right neighbor on blind selection and add twice its sell value. Cover empty and protected targets.

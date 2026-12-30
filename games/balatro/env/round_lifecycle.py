@@ -52,6 +52,9 @@ from games.balatro.jokers.bootstraps import BootstrapsJoker
 from games.balatro.jokers.brainstorm import BrainstormJoker
 from games.balatro.jokers.burnt_joker import BurntJoker
 from games.balatro.jokers.business_card import BusinessCardJoker
+from games.balatro.jokers.card_sharp import CardSharpJoker
+from games.balatro.jokers.cartomancer import CartomancerJoker
+from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -91,6 +94,8 @@ _BLIND_START_INERT_JOKER_TYPES = (
     BrainstormJoker,
     BurntJoker,
     BusinessCardJoker,
+    CardSharpJoker,
+    CavendishJoker,
     CanioJoker,
     GlassJoker,
     GrosMichelJoker,
@@ -185,6 +190,7 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
     state = run.public
     supported_types = (
         *_BLIND_START_INERT_JOKER_TYPES,
+        CartomancerJoker,
         BurglarJoker,
         ChicotJoker,
         MadnessJoker,
@@ -205,8 +211,18 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
         "boss_disable_requests": 0,
     }
 
+    reserved_tarots = 0
     queued_destructions = []
     for joker in next_state.jokers:
+        if type(joker) is CartomancerJoker:
+            if joker.debuffed is False:
+                if type(next_state.consumable_slots) is not int or next_state.consumable_slots < 0:
+                    raise HeadlessTransitionError("Cartomancer needs exact consumable capacity")
+                if len(next_state.consumables) + reserved_tarots < next_state.consumable_slots:
+                    if any(type(other) is MadnessJoker for other in next_state.jokers) and not is_boss:
+                        raise HeadlessTransitionError("Cartomancer and Madness queue order is unsupported")
+                    reserved_tarots += 1
+            continue
         if type(joker) is MadnessJoker:
             if not is_boss and not getattr(joker, "debuffed", False):
                 if blind_type not in {BlindType.SMALL, BlindType.BIG}:
@@ -278,6 +294,12 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
         # Chicot's event was queued from the setting_blind calculation and runs
         # before new_round's later DRAW_TO_HAND/nr{ante} shuffle event.
         next_run = disable_supported_boss(next_run, pre_deal=True)
+
+    if reserved_tarots:
+        from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
+
+        for _ in range(reserved_tarots):
+            next_run = generate_held_tarot(next_run, key_append="car")
 
     if queued_destructions:
         from games.balatro.env.joker_removal import destroy_joker_at_round_start_exact

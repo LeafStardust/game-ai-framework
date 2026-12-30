@@ -337,7 +337,7 @@ def _validate_snapshot_consumable_capacity(state: BalatroState) -> None:
         raise HeadlessTransitionError("invalid held consumable snapshot capacity")
 
 
-def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
+def _validate_snapshot_inventory(run: HeadlessRunState) -> None:
     from games.balatro.env.shop_pricing import astronomer_active
     from games.balatro.env.shop_repricing import reprice_astronomer_items
 
@@ -349,6 +349,10 @@ def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
         for item in (*state.shop_boosters, *state.shop_consumables)
     ):
         reprice_astronomer_items(state, validate_only=True)
+    if not run.gros_michel_extinct and any(
+        getattr(joker, "center", None) == "j_cavendish" for joker in state.jokers
+    ):
+        raise HeadlessTransitionError("owned Cavendish requires Gros Michel extinction")
     require_valid_held_spectrals(run)
     if any(
         run.generated_center_discovered(item.center_key) is not True
@@ -471,7 +475,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         else:
             public_payload[name] = _plain_value(value)
 
-    _validate_snapshot_consumable_discovery(run)
+    _validate_snapshot_inventory(run)
 
     joker_order = run.require_joker_order_state()
 
@@ -716,7 +720,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     except (TypeError, ValueError) as exc:
         raise HeadlessTransitionError("invalid headless run-state snapshot") from exc
     restored.validate_unplayed_markers()
-    _validate_snapshot_consumable_discovery(restored)
+    _validate_snapshot_inventory(restored)
     if state.phase in {"TAROT_PACK", "PLANET_PACK"}:
         validate_skip_pack_exact(restored)
     validate_arcana_target_selection(restored)

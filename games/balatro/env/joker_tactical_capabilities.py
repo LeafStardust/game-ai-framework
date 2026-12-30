@@ -38,6 +38,9 @@ from games.balatro.jokers.brainstorm import BrainstormJoker
 from games.balatro.jokers.burglar import BurglarJoker
 from games.balatro.jokers.burnt_joker import BurntJoker
 from games.balatro.jokers.business_card import BusinessCardJoker
+from games.balatro.jokers.card_sharp import CardSharpJoker
+from games.balatro.jokers.cartomancer import CartomancerJoker
+from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -112,7 +115,7 @@ INCOMPATIBLE_COPY_CENTERS = frozenset({
 _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_8_ball", "j_abstract", "j_acrobat", "j_ancient", "j_arrowhead", "j_banner",
     "j_baron", "j_baseball", "j_blackboard", "j_bloodstone", "j_blue_joker", "j_bootstraps",
-    "j_business",
+    "j_business", "j_card_sharp", "j_cavendish",
     "j_bull", "j_caino", "j_constellation", "j_glass", "j_joker",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad", "j_devious", "j_crazy",
     "j_crafty", "j_droll", "j_lusty_joker", "j_gluttenous_joker", "j_wrathful_joker",
@@ -183,6 +186,14 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_burnt"
         elif type(joker) is BusinessCardJoker:
             expected_center = "j_business"
+        elif type(joker) is CardSharpJoker:
+            expected_center = "j_card_sharp"
+        elif type(joker) is CartomancerJoker:
+            expected_center = "j_cartomancer"
+        elif type(joker) is CavendishJoker:
+            if joker.active is not True:
+                return False
+            expected_center = "j_cavendish"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:
