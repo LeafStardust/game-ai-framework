@@ -667,7 +667,7 @@ def test_pack_immolate_removes_stone_permanently_without_changing_the_draw():
         assert all((card.rank, card.suit) != identity for card in zone)
 
 
-def _held_seal_pack(seed, arcana=False):
+def _held_spectral_pack(seed, arcana=False):
     run = _targeted_spectral_pack("c_grim", seed)
     run.public.shop_inflation_observed = True
     if arcana:
@@ -689,7 +689,7 @@ def test_held_seal_replaces_one_visible_card_and_preserves_pack(seed, center, ol
     from games.balatro.env.pack import PackTransitionEngine
     from games.balatro.env.transition import HeadlessRunState
 
-    run = _held_seal_pack(seed, arcana)
+    run = _held_spectral_pack(seed, arcana)
     assert run.public.consumables == [GeneratedHeldSpectral(center, 4)]
     run.public.last_tarot_planet = "c_fool"
     target = run.public.hand[1]
@@ -726,7 +726,7 @@ def test_held_seal_rejects_invalid_targets_and_inventory_without_rng(bad):
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.pack import PackTransitionEngine
 
-    run = _held_seal_pack(14)
+    run = _held_spectral_pack(14)
     state = run.public
     if bad == "hidden":
         state.hand[1].face_down = True
@@ -751,6 +751,49 @@ def test_held_seal_rejects_invalid_targets_and_inventory_without_rng(bad):
     assert run.rng_snapshot() == before and state.consumables and state.hand[1].seal is None
 
 
+@pytest.mark.parametrize("arcana", [False, True])
+@pytest.mark.parametrize("seed,edition", [(0, "Holographic"), (48, "Foil"), (78, "Polychrome")])
+def test_held_pack_aura_draws_only_on_commit_and_survives_pack_exit(seed, edition, arcana, monkeypatch):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _held_spectral_pack(seed, arcana)
+    assert run.public.consumables[0].center_key == "c_aura"
+    run.public.hand[0].edition = "Foil"
+    run.public.hand[1].seal = "Blue"
+    run.public.hand[1].enhancement = "Glass"
+    run.public.last_tarot_planet = "c_fool"
+    before = run.serialize()
+    expected = run.copy()
+    expected.rng.random("aura")
+    draws = []
+    original = type(run.rng).random
+
+    def record(rng, key, *args, **kwargs):
+        if key == "aura":
+            draws.append(key)
+        return original(rng, key, *args, **kwargs)
+
+    monkeypatch.setattr(type(run.rng), "random", record)
+    engine = PackTransitionEngine()
+    actions = [a for a in engine.legal_actions(run) if a.alias == "USE_CONSUMABLE"]
+    assert actions == [
+        EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": i})
+        for i in range(1, 8)
+    ]
+    assert not draws
+    result = HeadlessRunState.restore(engine.step(run, actions[0]).serialize())
+    assert draws == ["aura"]
+    assert result.rng_snapshot() == expected.rng_snapshot() and run.serialize() == before
+    assert result.pack_choices == run.pack_choices and result.pack_choices_remaining == 1
+    assert not result.public.consumables and result.consumable_usage_counts == {"c_aura": 1}
+    assert result.public.last_tarot_planet == "c_fool"
+    closed = HeadlessRunState.restore(engine.step(result, EnvAction.from_alias("SKIP_PACK")).serialize())
+    king, = [card for card in closed.require_playing_card_order() if card.seal == "Blue"]
+    assert (king.rank, king.enhancement, king.edition) == ("K", "Glass", edition)
+
+
 def test_held_seal_second_slot_uses_existing_mask_and_keeps_first_tarot():
     from games.balatro.env.action_encoding import action_from_index, action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
@@ -759,7 +802,7 @@ def test_held_seal_second_slot_uses_existing_mask_and_keeps_first_tarot():
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
     from games.balatro.env.transition import HeadlessRunState
 
-    run = generate_forced_held_consumables(_held_seal_pack(14), "c_hanged_man")
+    run = generate_forced_held_consumables(_held_spectral_pack(14), "c_hanged_man")
     run.public.consumables.reverse()
     run = HeadlessRunState.restore(run.serialize())
     engine = PackTransitionEngine()

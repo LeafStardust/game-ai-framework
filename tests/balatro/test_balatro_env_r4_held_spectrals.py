@@ -1,4 +1,4 @@
-"""Held seal Spectrals through the same public action boundary as Play and Discard."""
+"""Held Spectrals through the same public action boundary as Play and Discard."""
 
 from copy import deepcopy
 from types import SimpleNamespace
@@ -195,3 +195,54 @@ def test_frozen_planner_uses_deja_vu_before_the_last_two_pair_to_clear():
     cleared, play = apply_planned_tactical_step_with_evidence(restored, planner)
     assert play.action.name == PLAY_CARDS and play.selected_hand_indices == plain.selected_hand_indices
     assert (cleared.public.score, cleared.public.phase) == (304, "ROUND_EVAL")
+
+
+@pytest.mark.parametrize("seed,edition,score", [
+    (22, "Polychrome", 56), (54, "Holographic", 525), (69, "Foil", 127),
+])
+def test_active_aura_is_commit_only_then_repeats_on_red_seal(seed, edition, score):
+    run = _dealt(seed)
+    assert run.public.consumables[0].center_key == "c_aura"
+    run.public.hand[0].seal = "Red"
+    run.public.hand[1].edition = "Foil"
+    before = run.serialize()
+
+    def decide(view):
+        item, = view.consumables
+        assert item.name == "Aura" and not item.get_target_cards(view)
+        assert item.get_unscored_target_cards(view) == [[c] for i, c in enumerate(view.hand) if i != 1]
+        context = ConsumableContext(state=view, cards=view.hand[:1])
+        assert not item.can_use(context)
+        with pytest.raises(HeadlessTransitionError):
+            item.use(context)
+        return _choose(view)
+
+    expected = run.copy()
+    expected.rng.random("aura")
+    used, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert run.serialize() == before and used.rng_snapshot() == expected.rng_snapshot()
+    assert evidence.before.hand[0].edition is None and evidence.after.hand[0].edition == edition
+    restored = HeadlessRunState.restore(used.serialize())
+    assert restored.public.hand[0].seal == "Red" and restored.public.hand[1].edition == "Foil"
+    assert not restored.public.consumables and restored.consumable_usage_counts == {"c_aura": 1}
+    assert apply_supported_ordinary_play(restored, (0,)).public.score == score
+
+
+@pytest.mark.parametrize("bad", ["edited", "hidden", "multiple"])
+def test_active_aura_illegal_target_never_draws_or_spends(bad):
+    run = _dealt(22)
+    if bad == "edited":
+        run.public.hand[0].edition = "Polychrome"
+    if bad == "hidden":
+        run.public.hand[0].face_down = True
+    before = run.rng_snapshot()
+    indices = (0, 1) if bad == "multiple" else (0,)
+
+    def decide(view):
+        assert indices not in getattr(view.consumables[0], "unscored_groups", ())
+        return _choose(view, indices=indices)
+
+    with pytest.raises(HeadlessTransitionError):
+        apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert run.rng_snapshot() == before
+    assert run.public.consumables and not run.consumable_usage_counts

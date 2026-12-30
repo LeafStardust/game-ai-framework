@@ -775,7 +775,8 @@ class PackTransitionEngine:
         ]
         if run.public.phase in {"SPECTRAL_PACK", "TAROT_PACK"}:
             from games.balatro.env.consumable_use import (
-                ARCANA_TARGETED_TAROTS, ARCANA_TWO_TARGET_TAROTS, SEAL_SPECTRALS,
+                ARCANA_TARGETED_TAROTS, ARCANA_TWO_TARGET_TAROTS, HELD_TARGETED_SPECTRALS,
+                validate_held_pack_aura_target,
             )
 
             for option, center in enumerate(run.pack_choices):
@@ -806,11 +807,15 @@ class PackTransitionEngine:
         if run.public.phase in {"TAROT_PACK", "SPECTRAL_PACK"}:
             for index, item in enumerate(run.public.consumables):
                 key = getattr(item, "center_key", None)
-                if key not in ARCANA_TARGETED_TAROTS and key not in SEAL_SPECTRALS:
+                if key not in ARCANA_TARGETED_TAROTS and key not in HELD_TARGETED_SPECTRALS:
                     continue
                 for target in range(len(run.public.hand)):
                     try:
-                        _use_held_pack_consumable(run, index, (target,))
+                        if key == "c_aura":
+                            validate_held_pack_aura_target(run, index, target)
+                            _require_paid_arcana_deck_composition(run)
+                        else:
+                            _use_held_pack_consumable(run, index, (target,))
                     except HeadlessTransitionError:
                         continue
                     actions.append(EnvAction.from_alias(
