@@ -1,6 +1,6 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 97 of 150 Jokers.**
+**Generated shop acquisition verified for 98 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -17,6 +17,8 @@ CI 52776355490 verified Hiker growth, permanent card identity, redraw after sale
 CI 52777000868 verified Hit the Road, including The Hook and both cash-out paths.
 
 CI 52778889658 verified Hologram and Ice Cream plus the updated later-shop mask.
+
+CI 52780442157 verified The Idol, including initial and round-end targets.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -245,8 +247,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition.
   - [x] Effects. Seed 25 slot 1 costs $5. Play a Pair for +100 Chips, save at 95, then play again. Verify Blueprint uses the same bonus, a discard costs nothing, The Psychic still causes decay and the last +5 removes only Ice Cream. Check pool return, sale, invalid counters and the later PPO shop mask.
 - `j_idol`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Fresh lock, then seed 119 slot 1 for $6 when unlocked. Verify initial target and round resets from permanent non-Stone cards, fallback when none qualify, rank, suit and Wild matches, debuff, Red Seal, copies, hidden deck order, observation and restore.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Fresh lock, then seed 119 slot 1 for $6 when unlocked. Verify initial target and round resets from permanent non-Stone cards, fallback when none qualify, rank, suit and Wild matches, debuff, Red Seal, copies, hidden deck order, observation and restore.
 - `j_invisible`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Fresh lock, then seed 281 slot 0 for $8 when unlocked. Count two active round ends. Compare early and ready sales. Check empty, full and edited rows, original and copied counters, target RNG and duplicate suppression.

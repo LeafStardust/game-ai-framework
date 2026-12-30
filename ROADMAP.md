@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52778889658](https://github.com/LeafStardust/game-ai-framework/actions/runs/52778889658)
-verified implementation `3f783d6c` with 5,579 passed and 1,618 deselected.
+GitHub Actions [run 52780442157](https://github.com/LeafStardust/game-ai-framework/actions/runs/52780442157)
+verified implementation `8c670695` with 5,586 passed and 1,618 deselected.
 
 ## Objective
 
@@ -169,12 +169,21 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 97 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 98 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Review CI for The Idol (8c670695) and Invisible Joker (a2839eaf).
-Verify Joker, Jolly Joker and Juggler, then Loyalty Card. Training stays paused.
+in order. Review CI for Invisible Joker (a2839eaf) and Joker through
+Loyalty Card (b56bf21b). Continue Luchador at the tactical sale owner.
+Check the disabled Boss path through Play, Discard and cash-out before
+enabling the offer. Guard unverified inverses and hidden positions. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52780442157 verified `8c670695` (5,586 passed and 1,618 deselected).
+The Idol uses the permanent non-Stone cards in creation order for
+each seeded draw, with the next Ante on Boss clear. An all-Stone deck
+defaults to the Ace of Spades without consuming RNG. A missing historical
+target cannot be inferred. Tests cover the unlocked offer at seed 119,
+restore, visible owned target, suit matches, debuff, copies and repeats.
 
 CI 52778889658 verified `3f783d6c` (5,579 passed and 1,618 deselected).
 Hologram gains X0.25 per permanent card from DNA, Certificate, each
