@@ -79,6 +79,7 @@ from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.marble_joker import MarbleJoker
 from games.balatro.jokers.matador import MatadorJoker
+from games.balatro.jokers.misprint import MisprintJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.hack import HackJoker
@@ -208,6 +209,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     LoyaltyCardJoker,
     MarbleJoker,
     MatadorJoker,
+    MisprintJoker,
     LuchadorJoker,
     LuckyCatJoker,
     HackJoker,

@@ -197,6 +197,22 @@ def _round_end_interest_dollars(run: HeadlessRunState, money: int, interest_cap:
     return interest * (_BASE_INTEREST_AMOUNT + context.data.get("interest_bonus", 0))
 
 
+def _held_mime_retriggers(state) -> int:
+    """Resolve copies in physical order, as for held cards during scoring."""
+    from games.balatro.live.copy_projection import resolve_copy_target
+
+    if not any(type(joker) is MimeJoker for joker in state.jokers):
+        return 0
+    count = 0
+    for joker in state.jokers:
+        target, resolved = resolve_copy_target(joker, state)
+        if not resolved:
+            raise HeadlessTransitionError("Mime requires exact held-card copy targets")
+        if type(target) is MimeJoker:
+            count += 1
+    return count
+
+
 def _held_gold_dollars(run: HeadlessRunState) -> int:
     """Resolve Gold held effects before vanilla reads the interest balance."""
     state = run.public
@@ -206,10 +222,7 @@ def _held_gold_dollars(run: HeadlessRunState) -> int:
     ]
     if not gold_cards:
         return 0
-    mime_retriggers = sum(
-        type(joker) is MimeJoker and not getattr(joker, "debuffed", False)
-        for joker in state.jokers
-    )
+    mime_retriggers = _held_mime_retriggers(state)
     return 3 * sum(
         BalatroScorer._held_card_trigger_count(card, mime_retriggers)
         for card in gold_cards
@@ -229,10 +242,7 @@ def apply_round_end_blue_seals(run: HeadlessRunState) -> HeadlessRunState:
     room = state.consumable_slots - len(state.consumables)
     if room <= 0:
         return run
-    mime = sum(
-        type(joker) is MimeJoker and not getattr(joker, "debuffed", False)
-        for joker in state.jokers
-    )
+    mime = _held_mime_retriggers(state)
     return generate_held_planets_for_hand(run, state.last_played_hand, min(room, len(seals) * (1 + mime)))
 
 

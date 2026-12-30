@@ -597,7 +597,7 @@ class BalatroScorer:
                     if id(card) not in played_identity
                 ]
 
-            mime_jokers = [joker for joker in jokers if type(joker) is MimeJoker] if jokers else ()
+            mime_jokers = [joker for joker in jokers if type(joker).__name__ == MimeJoker.__name__] if jokers else ()
             if mime_jokers:
                 context = JokerContext(state=state, trigger="HAND_PLAYED", data=context_data)
                 for joker in mime_jokers:

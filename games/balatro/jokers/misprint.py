@@ -15,6 +15,8 @@ class MisprintJoker(Joker):
                 bonus = int(next(projected_results))
             except StopIteration:
                 bonus = 0
+        elif "misprint_roll" in context.data:
+            bonus = context.data["misprint_roll"]("misprint", 0, 23)
         elif bool(context.data.get("resolve_random_effects", True)):
             bonus = random.randint(0, 23)
         else:

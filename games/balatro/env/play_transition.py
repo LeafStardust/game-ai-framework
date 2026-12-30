@@ -129,6 +129,7 @@ from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.marble_joker import MarbleJoker
 from games.balatro.jokers.matador import MatadorJoker
 from games.balatro.jokers.merry_andy import MerryAndyJoker
+from games.balatro.jokers.misprint import MisprintJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -437,6 +438,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 MarbleJoker,
                 MatadorJoker,
                 MerryAndyJoker,
+                MisprintJoker,
                 LuchadorJoker,
                 LuckyCatJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
@@ -730,6 +732,7 @@ def apply_supported_ordinary_play(
         joker_data["scoring_hand_play_count"] = next_state.hand_play_counts[hand_name]
         joker_data["business_roll"] = next_run.rng.random
         joker_data["bloodstone_roll"] = next_run.rng.random
+        joker_data["misprint_roll"] = next_run.rng.randint
         joker_data["lucky_roll"] = next_run.rng.random
         if generated is not None:
             joker_data["created_consumables"] = generated

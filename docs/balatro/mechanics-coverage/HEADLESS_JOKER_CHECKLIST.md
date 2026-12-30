@@ -315,13 +315,14 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Buy an eligible $4 Common Misprint. Verify the exact seeded +0 through +23 Mult, independent copy rolls, save and replay, no roll on rejected hands and no further rolls after sale.
 - `j_mr_bones`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Prevent loss at the score threshold, destroy itself, and resolve win/cash-out once.
+  - [ ] Effects. Unlocked seed 253 slot 0 costs $5. On the last hand check just below, exactly at and just above 25%, plus a normal clear, a debuff and duplicate copies. Only the first active save consumes a Joker.
+  - [ ] Preserve the actual score and requirement. Verify no blind reward on a save, normal interest and held payouts, pool return, save/restore, advancement once, Boss cleanup, Ante 8 outcome and terminal evidence. Keep unsupported end-of-round combinations guarded.
 - `j_mystic_summit`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Zero discards remaining gate, including Boss overrides.
+  - [ ] Effects. Seed 11 slot 0 costs $5. Compare +15 Mult at zero discards with one remaining, including The Water, copies, removal and round reset.
 - `j_obelisk`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Detect non-most-played hand and reset on most-played ties, including counter timing.
+  - [ ] Effects. Seed 220 slot 0 costs $8. Verify the first hand, X0.2 growth before scoring a less-played hand, reset on any most-played tie, copies, rejected hands, sale, restore and stale history.
 - `j_odd_todd`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Scored odd ranks and Ace, excluding concealed Stone rank, with retriggers.
