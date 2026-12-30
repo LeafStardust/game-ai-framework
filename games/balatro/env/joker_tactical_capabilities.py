@@ -70,6 +70,7 @@ from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.misprint import MisprintJoker
 from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.jokers.obelisk import ObeliskJoker
+from games.balatro.jokers.onyx_agate import OnyxAgateJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -167,6 +168,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_matador",
     "j_misprint",
     "j_obelisk",
+    "j_onyx_agate",
     "j_lucky_cat",
     "j_business", "j_card_sharp", "j_cavendish",
     "j_bull", "j_caino", "j_constellation", "j_glass", "j_joker",
@@ -331,6 +333,8 @@ def generated_joker_tactical_callbacks_are_exact(
             if not joker.has_exact_growth(MAX_TACTICAL_ACTIONS):
                 return False
             expected_center = "j_obelisk"
+        elif type(joker) is OnyxAgateJoker:
+            expected_center = "j_onyx_agate"
         elif type(joker) is LuchadorJoker:
             expected_center = "j_luchador"
         elif type(joker) is LuckyCatJoker:

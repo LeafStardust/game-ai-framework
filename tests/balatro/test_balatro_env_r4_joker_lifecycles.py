@@ -2965,3 +2965,49 @@ def test_obelisk_unprovable_history_and_invalid_growth_fail_closed():
         with pytest.raises(HeadlessTransitionError, match="Obelisk"):
             apply_supported_ordinary_play(run, (0,))
         assert run.public.jokers[0].x_mult == 1.0
+
+
+@pytest.mark.parametrize(("rank", "chips"), [
+    ("A", 11), ("9", 9), ("7", 7), ("5", 5), ("3", 3), ("K", 10), ("2", 2),
+])
+def test_odd_todd_rank_gate_and_red_seal(rank, chips):
+    run = _active(_buy(_shop(91), 1).public.jokers)
+    card = run.public.hand[0]
+    card.rank = rank
+    card.seal = "Red"
+    bonus = 0 if rank in ("2", "K") else 31
+    assert BalatroScorer().score(
+        PokerHand.HIGH_CARD, run.public, [card], include_card_chips=True,
+    ).total == 5 + 2 * (chips + bonus)
+
+
+def test_odd_todd_excludes_stone_debuff_and_kicker_and_copies_each_trigger():
+    todd = _buy(_shop(91), 1).public.jokers
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + todd)
+    assert apply_supported_ordinary_play(run, (0, 1, 4)).public.score == (32 + 4 * 31) * 2
+    run.public.hand[0].enhancement = "Stone"
+    assert apply_supported_ordinary_play(run, (0,)).public.score == 55
+    head = _owned_joker_boss(todd, "The Head", seed=48)
+    assert apply_supported_ordinary_play(head, (0, 1)).public.score == (21 + 31) * 2
+
+
+def test_onyx_agate_purchase_club_wild_copy_and_removal():
+    owned = _buy(_unlocked_shop(45, "j_onyx_agate", 7))
+    assert owned.generated_center_discovered("j_onyx_agate") and owned.public.money == 5
+    assert "j_onyx_agate" not in eligible_joker_keys_from_state(owned, 2)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 8 and "j_onyx_agate" in eligible_joker_keys_from_state(sold, 2)
+    run = _active(owned.public.jokers)
+    assert apply_supported_ordinary_play(run, (0, 1, 5)).public.score == 32 * 9
+    run.public.hand[0].enhancement = "Wild"
+    run.public.hand[1].seal = "Red"
+    restored = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0, 1)).serialize())
+    assert restored.public.score == 43 * 23
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    copied = _active(blueprint + owned.public.jokers)
+    assert apply_supported_ordinary_play(copied, (0, 1)).public.score == 32 * 16
+    run.public.hand[1].debuffed = True
+    assert BalatroScorer().score(
+        PokerHand.PAIR, run.public, run.public.hand[:2], include_card_chips=True,
+    ).total == 21 * 9
