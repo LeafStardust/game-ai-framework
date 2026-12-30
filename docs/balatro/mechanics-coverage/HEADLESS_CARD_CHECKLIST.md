@@ -377,10 +377,11 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Talisman**. Gold Seal replacement, Gold payout timing, target legality and held use.
   - [x] Guarded immediate use: Apply or replace Gold Seal.
   - [x] At Ante 2, seed 14 generates Talisman. In both Arcana and Spectral packs, replace the King's Red Seal with Gold. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
-  - [ ] At Ante 1, seed 2 generates Talisman. In the first ordinary blind, target the Queen from the public hand. Check the action, inventory, RNG and restore, then score the card once for $3, with no payout when it does not score.
+  - [x] At Ante 1, seed 2 generates Talisman. In the first ordinary blind, target the Queen from the public hand. Check the action, inventory, RNG and restore, then score the card once for $3, with no payout when it does not score. CI 52706850150 passed.
 - **Aura**. Editionless targets, seeded edition weights, Joker-only edition exclusions and held use.
   - [x] Guarded immediate use: Apply a seeded edition to one editionless card.
-  - [ ] Held targeting and edition interactions.
+  - [ ] Spend held Aura on a visible editionless card in Arcana and Spectral packs at Ante 2. Check Holographic at seed 0, Foil at 48 and Polychrome at 78. Preserve seal, enhancement, pack choices and picks. Verify the permanent card after closing and restoring.
+  - [ ] At Ante 1, use held Aura during a blind with seeds 22, 54 and 69 for Polychrome, Holographic and Foil. Check the same public options before the private roll, one committed aura draw, consumption, restore and scoring. Reject cards with editions, hidden cards or multiple targets without advancing RNG.
 - **Wraith**. Rare pool, zero cash, slot and unsupported roll guards, held and pack use.
   - [x] Guarded immediate use: Generate a supported Rare Joker and set cash to zero.
   - [ ] Unsupported Joker outcomes and editions.
@@ -402,18 +403,18 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Deja Vu**. Red Seal replacement, order with other repeats and held use.
   - [x] Guarded immediate use: Apply or replace Red Seal.
   - [x] At Ante 2, seed 56 generates Deja Vu. In both Arcana and Spectral packs, replace the King's Gold Seal with Red. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
-  - [ ] At Ante 1, seed 32 generates Deja Vu. In the first ordinary blind, give the Jack a Gold Seal and target it from the public hand. Check the action, inventory, RNG and restore, then score the card twice and check that the old Gold Seal pays nothing.
+  - [x] At Ante 1, seed 32 generates Deja Vu. In the first ordinary blind, give the Jack a Gold Seal and target it from the public hand. Check the action, inventory, RNG and restore, then score the card twice and check that the old Gold Seal pays nothing. CI 52706850150 passed.
 - **Hex**. Seeded Polychrome target, selection eligibility, destruction order, and held use.
   - [x] Guarded immediate use: Apply Polychrome and destroy other non-Eternal Jokers.
   - [ ] Edited removals and unsupported lifecycles.
 - **Trance**. Blue Seal replacement, final hand Planet, capacity and held use.
   - [x] Guarded immediate use: Apply or replace Blue Seal.
   - [x] At Ante 2, seed 21 generates Trance. In both Arcana and Spectral packs, replace the King's Purple Seal with Blue. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
-  - [ ] At Ante 1, seed 8 generates Trance. In the first ordinary blind, target the King from the public hand. Check the action, inventory, RNG and restore, then hold the card through a final Pair and check Mercury with room and no reward at capacity.
+  - [x] At Ante 1, seed 8 generates Trance. In the first ordinary blind, target the King from the public hand. Check the action, inventory, RNG and restore, then hold the card through a final Pair and check Mercury with room and no reward at capacity. CI 52706850150 passed.
 - **Medium**. Purple Seal replacement, discard ordering, Tarot capacity and held use.
   - [x] Guarded immediate use: Apply or replace Purple Seal.
   - [x] At Ante 2, seed 68 generates Medium. In both Arcana and Spectral packs, replace the King's Blue Seal with Purple. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
-  - [ ] At Ante 1, seed 0 generates Medium. In the first ordinary blind, target the Ace from the public hand. Check the action, inventory, RNG and restore, then discard the card and check one seeded Tarot with room and no reward at capacity.
+  - [x] At Ante 1, seed 0 generates Medium. In the first ordinary blind, target the Ace from the public hand. Check the action, inventory, RNG and restore, then discard the card and check one seeded Tarot with room and no reward at capacity. CI 52706850150 passed.
 - **Cryptid**. Two distinct physical copies, propagated modifiers, capacity, callbacks and held use.
   - [x] Guarded immediate use: Add two permanent copies of a supported card.
   - [ ] Unsupported sources and acquisition callbacks.
@@ -424,8 +425,8 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] Guarded immediate use: Level all twelve hands.
   - [ ] Audit remaining acquisition paths and interactions.
 - [x] Restore regular Spectral rewards from Sixth Sense and Seance after Glass removal. Require the exact center, observed price, capacity and discovery, including a mixed inventory. Reject missing or extra fields, invalid prices and special centers. Compare enabled actions and RNG after restore and leave unsupported held use unavailable. CI 52689592084 passed.
-- [ ] In an ordinary blind, check that a face-up Stone can receive a seal without exposing its base. Reject multiple or missing targets, unknown facing, invalid price, capacity, usage and discovery. Under The Mark, expose only face-up slots and preserve the other consumable after use.
-- [ ] At Ante 1, seed 48 with 160 of 300 chips, one hand and no discards, compare the frozen planner with and without Deja Vu. Expect a Red Seal on a King, then 304 chips after restore versus 284 without the seal.
+- [x] In an ordinary blind, check that a face-up Stone can receive a seal without exposing its base. Reject multiple or missing targets, unknown facing, invalid price, capacity, usage and discovery. Under The Mark, expose only face-up slots and preserve the other consumable after use. CI 52706850150 passed.
+- [x] At Ante 1, seed 48 with 160 of 300 chips, one hand and no discards, compare the frozen planner with and without Deja Vu. Expect a Red Seal on a King, then 304 chips after restore versus 284 without the seal. CI 52706850150 passed.
 - [ ] Audit held-use parity across the Spectral pool. Wraith already has guarded held use.
 
 ## Planets and poker hands

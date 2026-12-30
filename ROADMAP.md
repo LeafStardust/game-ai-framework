@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52693667322](https://github.com/LeafStardust/game-ai-framework/actions/runs/52693667322)
-verified implementation `09288112` with 5,201 passed and 1,618 deselected.
+GitHub Actions [run 52706850150](https://github.com/LeafStardust/game-ai-framework/actions/runs/52706850150)
+verified implementation `5e848a7e` with 5,217 passed and 1,618 deselected.
 
 ## Objective
 
@@ -185,11 +185,25 @@ card in either open pack hand. Spending the held card preserves the
 pack picks, the last Tarot or Planet and the RNG state.
 CI 52693667322 verified 09288112 (5,201 passed and 1,618 deselected).
 
-Next, verify those four held seals during active play using the
-[Spectral checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals).
-Check the tactical observation, action, restore and the subsequent
-payout, retrigger, Planet or Tarot generation. Keep unsupported targets
-unavailable. Training stays paused.
+During active play, held Talisman, Deja Vu, Trance and Medium now
+target one face-up card. Stone can be selected without revealing its
+base. Hidden cards remain unavailable. Applying a seal consumes the
+held item and preserves RNG and the last Tarot or Planet. The new
+seal survives restore. Gold pays on scoring, Red repeats the card,
+Blue generates the final hand's Planet and Purple generates a Tarot
+on discard when there is room.
+
+At seed 48 with 160 of 300 chips and one hand left, the frozen planner
+uses Deja Vu on a King. After restore, Two Pair clears at 304.
+Without the seal the same play ends at 284. This regression covers
+one deterministic decision.
+CI 52706850150 verified 5e848a7e (5,217 passed and 1,618 deselected).
+
+Next, check held Aura in both open pack types and during active play.
+Use the [Spectral checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals).
+Only expose visible editionless targets. Keep the private edition roll
+out of previews and use the existing Aura effect at commitment.
+Training stays paused.
 
 ### Section 4 evidence and boundaries
 

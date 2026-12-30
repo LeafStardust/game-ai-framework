@@ -19,7 +19,7 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 2. Seals | Verified scoring, retriggers, discard, round-end effects, and reward snapshots within scope. | [Seals](HEADLESS_CARD_CHECKLIST.md#seals) |
 | 3. Editions | Base Joker editions and Negative slot capacity verified within scope. | [Editions](HEADLESS_CARD_CHECKLIST.md#editions) |
 | 4. Tarot | Verified for admitted sources, targets and Boss contexts. Automatic Charm and active-hand Judgement remain guarded. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
-| 5. Spectral | **Active.** All 18 have guarded immediate effects. Regular held rewards now restore. Removal timing and held seal use in both pack types are verified. Held seals during active play are next. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
+| 5. Spectral | **Active.** All 18 have guarded immediate effects. Regular held rewards now restore. Pack removal timing is verified. Held seals work in both pack types and during supported blinds. Held Aura is next. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
 | 6. Planets and poker hands | Immediate Mega Celestial picks verified. Secret-hand and other interactions remain open. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
 | 7. Jokers | 59 of 150 have verified generated shop acquisition for supported variants. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
 | 8. Booster packs | Supported entry, choices, and skip paths are tracked by pack family. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
@@ -60,6 +60,8 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 ### Consumables
 
 **Implemented.** [Generation](../../../games/balatro/env/consumable_generation.py) and shop acquisition own admitted pools. [Strategic use](../../../games/balatro/env/consumable_use.py) supports guarded held Planets, The Hermit, Temperance, The Fool, The Emperor, The High Priestess, Judgement, Wheel of Fortune, and Wraith.
+
+[Tactical use](../../../games/balatro/env/tactical_transition.py) supports Talisman, Deja Vu, Trance and Medium on one face-up card. The frozen planner can apply a Red Seal before playing its final hand. A Stone target is selectable without exposing its base.
 
 **Boundaries and evidence.** Other Tarot and Spectral use and targeting remain outside that action boundary. Generation or purchase does not verify use.
 
