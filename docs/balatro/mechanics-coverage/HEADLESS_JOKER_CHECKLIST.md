@@ -10,6 +10,8 @@ CI 52762387026 verified Egg through Four Fingers for the checked cases below.
 
 CI 52774523322 verified Gift Card through Half Joker and Hanging Chad for the checked cases below.
 
+CI 52775120581 verified Hallucination across supported paid and Tag pack openings.
+
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
 The 58-item shop acquisition baseline is from `be2f431d` for Red Deck / White Stake. The [baseline CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.
@@ -217,8 +219,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Buy seed 12. Compare three and four played cards on the same Pair. Count non-scoring cards and Stone toward the limit.
 - `j_hallucination`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Check opening rolls with an active Joker, vacancy, full slots and debuff on paid and Tag Buffoon packs. Verify Tarot creation order and restore.
-  - [ ] At seed 4 open each supported Tag pack and paid Arcana with space. Keep choices identical to the same opening without Hallucination. Exclude visible Tarot choices from the held draw. Two active effects must reserve only available slots. Reject unverified state before publishing a pack or changing RNG.
+  - [x] Effects. Check opening rolls with an active Joker, vacancy, full slots and debuff on paid and Tag Buffoon packs. Verify Tarot creation order and restore.
+  - [x] At seed 4 open each supported Tag pack and paid Arcana with space. Keep choices identical to the same opening without Hallucination. Exclude visible Tarot choices from the held draw. Two active effects must reserve only available slots. Reject unverified state before publishing a pack or changing RNG.
 - `j_hanging_chad`
   - [x] Check fresh lock, seed 13 unlocked purchase for $4, discovery, save, sale and pool return.
   - [x] Effects. Retrigger the first scoring card twice. Check an earlier non-scoring kicker, a debuffed first card, Red Seal, Hack and copied effects.
