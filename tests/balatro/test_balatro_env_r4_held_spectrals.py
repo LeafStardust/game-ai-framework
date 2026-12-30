@@ -307,3 +307,73 @@ def test_active_cryptid_rejects_inexact_targets_without_partial_copies(bad):
         apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
     assert (len(run.public.owned_deck), run.rng_snapshot()) == before
     assert run.public.consumables and not run.consumable_usage_counts
+
+
+@pytest.mark.parametrize("seed,key,removed,created", [
+    (41, "c_familiar", (("10", "Hearts"),), [
+        ("K", "Spades", "Wild"), ("Q", "Clubs", "Mult"), ("K", "Spades", "Steel"),
+    ]),
+    (23, "c_grim", (("8", "Clubs"),), [("A", "Clubs", "Steel"), ("A", "Hearts", "Mult")]),
+    (11, "c_incantation", (("2", "Spades"),), [
+        ("6", "Diamonds", "Wild"), ("4", "Clubs", "Steel"),
+        ("8", "Diamonds", "Steel"), ("9", "Hearts", "Wild"),
+    ]),
+    (7, "c_immolate", (
+        ("3", "Hearts"), ("7", "Diamonds"), ("8", "Spades"), ("9", "Clubs"), ("9", "Hearts"),
+    ), []),
+])
+def test_active_held_destruction_preserves_order_and_next_play(seed, key, removed, created):
+    run = _dealt(seed)
+    assert run.public.consumables[0].center_key == key
+    before = run.serialize()
+
+    def decide(view):
+        item, = view.consumables
+        assert not item.get_target_cards(view)
+        assert item.get_unscored_target_cards(view) == [[]]
+        with pytest.raises(HeadlessTransitionError):
+            item.use(ConsumableContext(state=view))
+        return _choose(view, indices=())
+
+    used, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert run.serialize() == before and not evidence.selected_hand_indices
+    assert not evidence.after.consumables
+    restored = HeadlessRunState.restore(used.serialize())
+    assert restored.removed_original_cards == removed
+    assert restored.public.money == run.public.money + (20 if not created else 0)
+    assert restored.consumable_usage_counts == {key: 1}
+    order = restored.require_playing_card_order()
+    assert len(order) == 52 + len(created) - len(removed)
+    assert [(c.rank, c.suit, c.enhancement) for c in order[52 - len(removed):]] == created
+    assert len(restored.public.hand) == 8 - len(removed) + len(created)
+    replay, _ = apply_planned_tactical_step_with_evidence(
+        HeadlessRunState.restore(before), SimpleNamespace(decide=decide),
+    )
+    assert replay.serialize() == restored.serialize()
+    played = apply_supported_ordinary_play(restored, (0,))
+    assert played.public.hands_remaining == run.public.hands_remaining - 1
+    assert len(played.public.hand) == max(8, len(restored.public.hand) - 1)
+
+
+@pytest.mark.parametrize("seed,reason", [(7, "empty"), (23, "hologram"), (11, "capacity")])
+def test_active_held_destruction_fails_closed_before_selecting_a_victim(seed, reason):
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.consumable_use import ConsumableTransitionEngine
+    from games.balatro.jokers.hologram import HologramJoker
+
+    run = _dealt(seed)
+    if reason == "empty":
+        run.discard_pile.extend(run.public.hand[5:])
+        del run.public.hand[5:]
+    elif reason == "hologram":
+        run.public.jokers.append(HologramJoker())
+    else:
+        for _ in range(27):
+            append_playing_card_copy(run, run.public.hand[0])
+            run.discard_pile.append(run.public.hand.pop())
+    before = run.rng_snapshot()
+    assert not ConsumableTransitionEngine().legal_actions(run)
+    with pytest.raises(HeadlessTransitionError):
+        apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=lambda v: _choose(v, indices=())))
+    assert run.rng_snapshot() == before and run.public.consumables
+    assert not run.removed_original_cards

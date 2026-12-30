@@ -368,12 +368,15 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Familiar**. Seeded destruction, three enhanced faces, identity, Glass and removal/acquisition callbacks.
   - [x] Guarded immediate use: Destroy one card and create three enhanced face cards.
   - [x] In a pre-blind pack at seed 4, use Familiar with a Glass King and a surviving Glass card. Check the one removed King, 3 created faces, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks. CI 52692946792 passed.
+  - [ ] Use held Familiar at Ante 1 seed 41 during an ordinary blind and Ante 2 seed 1 inside both packs. Check one removal and three new faces, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw.
 - **Grim**. Seeded destruction, two enhanced Aces, identity, Glass and removal/acquisition callbacks.
   - [x] Guarded immediate use: Destroy one card and create two enhanced Aces.
   - [x] In a pre-blind pack at seed 4, use Grim with a Glass King and a surviving Glass card. Check the one removed King, 2 created Aces, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks. CI 52692946792 passed.
+  - [ ] Use held Grim at Ante 1 seed 23 during an ordinary blind and Ante 2 seed 2 inside both packs. Check one removal and two new Aces, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw.
 - **Incantation**. Seeded destruction, four enhanced numbered cards, identity, Glass and callbacks.
   - [x] Guarded immediate use: Destroy one card and create four enhanced numbered cards.
   - [x] In a pre-blind pack at seed 4, use Incantation with a Glass King and a surviving Glass card. Check the one removed King, 4 created number cards, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks. CI 52692946792 passed.
+  - [ ] Use held Incantation at Ante 1 seed 11 during an ordinary blind and Ante 2 seed 8 inside both packs. Check one removal and four new number cards, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw.
 - **Talisman**. Gold Seal replacement, Gold payout timing, target legality and held use.
   - [x] Guarded immediate use: Apply or replace Gold Seal.
   - [x] At Ante 2, seed 14 generates Talisman. In both Arcana and Spectral packs, replace the King's Red Seal with Gold. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
@@ -397,6 +400,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Immolate**. Seeded order and count, Glass and destruction callbacks, money and held use.
   - [x] Guarded immediate use: Destroy up to five seeded hand cards and pay $20.
   - [x] Seed 15 removes the King, Queen, Ten, Nine and Eight. Give the King and Queen Glass, leave another Glass in hand, then check the $20 reward, two shatters, Canio X3, unchanged Glass Joker, restored order, short hands and the next deal. CI 52692946792 passed.
+  - [ ] Use held Immolate at Ante 1 seed 7 during an ordinary blind and Ante 2 seed 28 inside both packs. Check five removals and $20, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw.
 - **Ankh**. Seeded copy target, copied state, edition rules, capacity and destruction order.
   - [x] Guarded immediate use: Copy a supported unedited Joker and destroy other non-Eternal Jokers.
   - [ ] Edition and removal variants and full-area cases.

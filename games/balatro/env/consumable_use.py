@@ -18,6 +18,7 @@ from games.balatro.env.boss_debuffs import (
 from games.balatro.env.boss_selection import FACING_BOSS_NAMES, REQUIREMENT_ONLY_BOSS_NAMES
 from games.balatro.env.card_removal import remove_retained_hand_cards
 from games.balatro.env.card_order import (
+    BASE_DECK_CARD_COUNT,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
@@ -73,7 +74,9 @@ from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
-from games.balatro.spectrals import Aura, BlackHole, Cryptid, DejaVu, Medium, Talisman, Trance
+from games.balatro.spectrals import (
+    Aura, BlackHole, Cryptid, DejaVu, Familiar, Grim, Immolate, Incantation, Medium, Talisman, Trance,
+)
 from games.balatro.tarots import (
     Chariot, Death, Devil, Emperor, Empress, Fool, HangedMan, Hermit, Hierophant, HighPriestess,
     Judgement, Justice, Lovers, Magician, Moon, Star, Strength, Sun, Temperance, Tower,
@@ -140,11 +143,12 @@ def _require_held_consumable(
     if open_pack:
         from games.balatro.env.pack import validate_skip_pack_exact
 
-        if pack_has_hand and targeted_pack_use and type(item) is GeneratedHeldSpectral:
+        if pack_has_hand and type(item) is GeneratedHeldSpectral:
             from games.balatro.env.spectral_inventory import require_valid_held_spectrals
 
+            centers = HELD_TARGETED_SPECTRALS if targeted_pack_use else HELD_HAND_SPECTRALS
             if (
-                item.center_key not in HELD_TARGETED_SPECTRALS
+                item.center_key not in centers
                 or run.arcana_target_selection is not None
                 or run.held_arcana_target_selection is not None
             ):
@@ -389,11 +393,20 @@ def use_pack_immolate_exact(run: HeadlessRunState, option_index: int) -> Headles
     """Destroy up to five seeded hand cards and pay the exact Immolate reward."""
     _require_pack_spectral_offer(run, option_index, "c_immolate", "Immolate")
     require_retained_spectral_pack_zones(run)
+    _require_immolate(run)
+    return _apply_immolate(run)
+
+
+def _require_immolate(run: HeadlessRunState) -> None:
     state = run.public
     if type(state.money) is not int or len(state.hand) < 2:
         raise HeadlessTransitionError("Immolate requires exact cash and at least two hand cards")
     _require_spectral_removal(run, "Immolate")
+    if state.phase == "SELECTING_HAND" and len(state.hand) <= 5:
+        raise HeadlessTransitionError("active Immolate requires a surviving hand card")
 
+
+def _apply_immolate(run: HeadlessRunState) -> HeadlessRunState:
     next_run = run.copy()
     next_state = next_run.public
     hand_ids = {id(card) for card in next_state.hand}
@@ -404,6 +417,11 @@ def use_pack_immolate_exact(run: HeadlessRunState, option_index: int) -> Headles
     next_state.money += 20
     _record_consumable_use(next_run, "c_immolate", "spectral")
     return next_run
+
+
+HELD_HAND_SPECTRALS = {
+    "c_familiar": Familiar, "c_grim": Grim, "c_incantation": Incantation, "c_immolate": Immolate,
+}
 
 
 _SPECTRAL_CARD_CREATION = {
@@ -419,8 +437,6 @@ _SPECTRAL_CREATION_ENHANCEMENTS = tuple(
 
 def use_pack_creation_spectral_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
     """Destroy one random hand card, then create the selected Spectral's cards."""
-    from games.balatro.env.observation_encoding import MAX_HAND_CARDS
-
     if type(option_index) is not int or not 0 <= option_index < len(run.pack_choices):
         raise HeadlessTransitionError("Creation Spectral requires an exact Ethereal pack offer")
     key = run.pack_choices[option_index]
@@ -428,17 +444,35 @@ def use_pack_creation_spectral_exact(run: HeadlessRunState, option_index: int) -
     if key not in _SPECTRAL_CARD_CREATION:
         raise HeadlessTransitionError("Selected Spectral does not replace a hand card")
     require_retained_spectral_pack_zones(run)
+    _require_creation_spectral(run, key)
+    return _apply_creation_spectral(run, key)
+
+
+def _require_creation_spectral(run: HeadlessRunState, key: str) -> None:
+    from games.balatro.env.observation_encoding import MAX_HAND_CARDS
+
     state = run.public
-    stream, count, ranks = _SPECTRAL_CARD_CREATION[key]
+    _, count, _ = _SPECTRAL_CARD_CREATION[key]
+    order = run.require_playing_card_order()
+    # Removing an original does not free a copy slot. Validate the worst
+    # possible victim before a random choice can influence availability.
+    capacity = MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
+    if run.has_bounded_base_copy_order(order):
+        original_ids = {id(card) for card in order[:BASE_DECK_CARD_COUNT - len(run.removed_original_cards)]}
+        if any(id(card) in original_ids for card in state.hand):
+            capacity -= 1
     if (
         len(state.hand) < 2 or len(state.hand) - 1 + count > MAX_HAND_CARDS
-        or len(run.require_playing_card_order()) - 1 + count > MAX_DNA_DECK_CARDS
+        or len(order) - 1 + count > capacity
     ):
         raise HeadlessTransitionError("Creation Spectral exceeds the exact deck or hand boundary")
     if any(isinstance(joker, HologramJoker) for joker in state.jokers):
         raise HeadlessTransitionError("Creation Spectral card callbacks are not owned")
     _require_spectral_removal(run, "Creation Spectral")
 
+
+def _apply_creation_spectral(run: HeadlessRunState, key: str) -> HeadlessRunState:
+    stream, count, ranks = _SPECTRAL_CARD_CREATION[key]
     next_run = run.copy()
     hand = next_run.public.hand
     rng = next_run.rng
@@ -1223,7 +1257,7 @@ class _ObservedHeldConsumable(Consumable):
                 for i, card in zip(group, cards, strict=True)
             ):
                 continue
-            if isinstance(self.effect, Cryptid):
+            if not group or isinstance(self.effect, Cryptid):
                 choices.append(cards)
             elif isinstance(self.effect, Aura):
                 if cards[0].edition is None:
@@ -1233,13 +1267,40 @@ class _ObservedHeldConsumable(Consumable):
         return choices
 
 
+def _require_held_hand_effect(run: HeadlessRunState, item: GeneratedHeldSpectral) -> None:
+    key = item.center_key
+    if key not in HELD_HAND_SPECTRALS:
+        raise HeadlessTransitionError("unsupported held hand effect")
+    if run.public.phase == "SELECTING_HAND":
+        _require_active_spectral(run, item)
+        if run.public.blind.type not in {BlindType.SMALL, BlindType.BIG}:
+            raise HeadlessTransitionError("held destruction requires an ordinary blind")
+    elif run.public.phase in {"TAROT_PACK", "SPECTRAL_PACK"}:
+        require_retained_spectral_pack_zones(run)
+    else:
+        raise HeadlessTransitionError("held Spectral requires a hand")
+    if not run.has_bounded_base_copy_order(run.require_playing_card_order()):
+        raise HeadlessTransitionError("held removal requires retained card order")
+    if key == "c_immolate":
+        _require_immolate(run)
+    else:
+        _require_creation_spectral(run, key)
+
+
+def _spend_hand_spectral(run: HeadlessRunState, index: int, item: GeneratedHeldSpectral) -> HeadlessRunState:
+    _require_held_hand_effect(run, item)
+    key = item.center_key
+    result = _apply_immolate(run) if key == "c_immolate" else _apply_creation_spectral(run, key)
+    result.public.consumables.pop(index)
+    return result
+
+
 def _require_active_spectral(run: HeadlessRunState, item: GeneratedHeldSpectral) -> None:
     from games.balatro.env.play_transition import require_supported_play_context
     from games.balatro.env.spectral_inventory import require_valid_held_spectrals
 
     if (
-        item.center_key not in HELD_TARGETED_SPECTRALS
-        or run.public.deck_name != "RED" or run.public.stake_name != "WHITE"
+        run.public.deck_name != "RED" or run.public.stake_name != "WHITE"
         or run.consumable_usage_observed is not True
     ):
         raise HeadlessTransitionError("active targeting requires a supported held Spectral")
@@ -1250,10 +1311,20 @@ def _require_active_spectral(run: HeadlessRunState, item: GeneratedHeldSpectral)
 def expose_held_spectrals_to_tactical_policy(run: HeadlessRunState, observation) -> None:
     """Use public positions only. Stone can be selected without previewing its base."""
     for index, item in enumerate(run.public.consumables):
-        if type(item) is not GeneratedHeldSpectral or item.center_key not in HELD_TARGETED_SPECTRALS:
+        if type(item) is not GeneratedHeldSpectral:
             continue
         try:
-            _require_active_spectral(run, _require_held_consumable(run, index))
+            _require_held_consumable(run, index)
+            if item.center_key in HELD_HAND_SPECTRALS:
+                _require_held_hand_effect(run, item)
+                observation.consumables[index] = _ObservedHeldConsumable(
+                    HELD_HAND_SPECTRALS[item.center_key](), (), item.price, item.discovered,
+                    unscored_groups=((),),
+                )
+                continue
+            if item.center_key not in HELD_TARGETED_SPECTRALS:
+                continue
+            _require_active_spectral(run, item)
         except HeadlessTransitionError:
             continue
         effect = HELD_TARGETED_SPECTRALS[item.center_key]()
@@ -1302,6 +1373,13 @@ def _require_tactical_no_target_tarot(run: HeadlessRunState, index: int) -> None
     from games.balatro.env.play_transition import require_supported_play_context
 
     require_supported_play_context(run)
+
+
+def use_tactical_no_target_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
+    item = _require_held_consumable(run, index)
+    if type(item) is GeneratedHeldSpectral and run.public.phase == "SELECTING_HAND":
+        return _spend_hand_spectral(run, index, item)
+    return use_tactical_no_target_tarot_exact(run, index)
 
 
 def use_tactical_no_target_tarot_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
@@ -1403,6 +1481,8 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
 def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
     held = _require_held_consumable(run, index)
     if type(held) is GeneratedHeldSpectral:
+        if held.center_key in HELD_HAND_SPECTRALS:
+            return _spend_hand_spectral(run, index, held)
         return _use_wraith_exact(run, index, held)
     if type(held) is PlanetCard:
         return use_planet_exact(run, index)
@@ -1507,7 +1587,10 @@ def _can_use_supported_consumable(run: HeadlessRunState, index: int) -> bool:
         if type(item) is PlanetCard:
             validate_use_planet_exact(run, index)
         elif type(item) is GeneratedHeldSpectral:
-            _use_wraith_exact(run, index, item)
+            if item.center_key in HELD_HAND_SPECTRALS:
+                _require_held_hand_effect(run, item)
+            else:
+                _use_wraith_exact(run, index, item)
         elif run.public.phase in _TAROT_USE_PACK_PHASES or _supported_tarot_key(run, index) == "c_judgement":
             use_supported_consumable_exact(run, index)
     except (TypeError, HeadlessTransitionError):

@@ -816,6 +816,39 @@ def test_held_cryptid_preserves_picks_and_returns_two_copies(arcana):
     assert len(closed.draw_pile) == 54 and len(run.public.owned_deck) == 52
 
 
+@pytest.mark.parametrize("arcana", [False, True])
+@pytest.mark.parametrize("seed,key,count", [
+    (1, "c_familiar", 3), (2, "c_grim", 2), (8, "c_incantation", 4), (28, "c_immolate", 0),
+])
+def test_spending_held_destruction_in_a_pack_matches_the_offer_without_taking_a_pick(seed, key, count, arcana):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _held_spectral_pack(seed, arcana)
+    assert run.public.consumables[0].center_key == key
+    if arcana:
+        run.public.vouchers = ["v_omen_globe"]
+    else:
+        run.pack_choices = ["c_wraith", "c_aura"]
+    control = run.copy()
+    control.public.consumables.clear()
+    control.pack_choices[0] = key
+    use_offer = use_pack_creation_spectral_exact if count else use_pack_immolate_exact
+    expected = use_offer(control, 0)
+    engine = PackTransitionEngine()
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    assert action in engine.legal_actions(run)
+    result = HeadlessRunState.restore(engine.step(run, action).serialize())
+    assert result.pack_choices == run.pack_choices and result.pack_choices_remaining == 1
+    assert not result.public.consumables and result.consumable_usage_counts == {key: 1}
+    assert result.rng_snapshot() == expected.rng_snapshot()
+    assert result.removed_original_cards == expected.removed_original_cards
+    assert result.public.hand == expected.public.hand and result.public.money == expected.public.money
+    closed = HeadlessRunState.restore(engine.step(result, EnvAction.from_alias("SKIP_PACK")).serialize())
+    assert len(closed.draw_pile) == (51 + count if count else 47)
+
+
 def test_held_seal_second_slot_uses_existing_mask_and_keeps_first_tarot():
     from games.balatro.env.action_encoding import action_from_index, action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction
