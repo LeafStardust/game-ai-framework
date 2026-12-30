@@ -70,6 +70,8 @@ from games.balatro.jokers.seance import SeanceJoker
 from games.balatro.jokers.eight_ball import EightBallJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
 from games.balatro.jokers.constellation import ConstellationJoker
+from games.balatro.jokers.ancient_joker import AncientJoker
+from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -120,6 +122,7 @@ JOKER_GROWTH_FIELDS = {
     "j_glass": "x_mult", "j_caino": "x_mult",
 }
 REBUILDABLE_JOKER_CENTERS = frozenset({
+    "j_ancient", "j_arrowhead",
     "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad",
@@ -167,7 +170,8 @@ def owned_joker_metadata(joker: Joker, run: HeadlessRunState) -> GeneratedShopJo
         getattr(joker, "edition", None), getattr(joker, "cost", None), getattr(joker, "discovered", None),
     )
     rebuilt = materialize_generated_shop_joker_for_acquisition(
-        metadata, castle_suit=run.castle_suit, mail_rebate_rank=run.mail_rebate_rank,
+        metadata, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
+        mail_rebate_rank=run.mail_rebate_rank,
     )
     if type(joker) is not type(rebuilt) or type(getattr(joker, "debuffed", False)) is not bool:
         raise HeadlessTransitionError("headless snapshot requires an exact Joker and debuff")
@@ -186,6 +190,7 @@ def owned_joker_metadata(joker: Joker, run: HeadlessRunState) -> GeneratedShopJo
 def materialize_generated_shop_joker_for_acquisition(
     item: GeneratedShopJokerItem,
     *,
+    ancient_suit: str | None = None,
     castle_suit: str | None = None,
     mail_rebate_rank: str | None = None,
 ) -> Joker:
@@ -389,6 +394,18 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 3
         expected_base_cost = 9
         label = "Campfire"
+    elif item.center_key == "j_ancient":
+        if not isinstance(ancient_suit, str) or ancient_suit not in AncientJoker.SUITS:
+            raise HeadlessTransitionError("generated Ancient Joker requires the exact round suit")
+        joker_type = AncientJoker
+        expected_rarity = 3
+        expected_base_cost = 8
+        label = "Ancient Joker"
+    elif item.center_key == "j_arrowhead":
+        joker_type = ArrowheadJoker
+        expected_rarity = 2
+        expected_base_cost = 7
+        label = "Arrowhead"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2
@@ -540,6 +557,8 @@ def materialize_generated_shop_joker_for_acquisition(
         joker = MailInRebateJoker(mail_rebate_rank)
     else:
         joker = joker_type()
+    if type(joker) is AncientJoker:
+        joker.suit = ancient_suit
     if type(joker) is EggJoker:
         joker.sell_value = 0
     joker.center = item.center_key

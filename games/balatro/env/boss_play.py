@@ -125,7 +125,8 @@ def _apply_hook_forced_discards(
             generated_joker_tactical_callbacks_are_exact,
         )
         if not generated_joker_tactical_callbacks_are_exact(
-            state.jokers, castle_suit=run.castle_suit, mail_rebate_rank=run.mail_rebate_rank
+            state.jokers, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
+            mail_rebate_rank=run.mail_rebate_rank
         ):
             raise HeadlessTransitionError(
                 "Hook press-play with Joker discard triggers is not yet owned"

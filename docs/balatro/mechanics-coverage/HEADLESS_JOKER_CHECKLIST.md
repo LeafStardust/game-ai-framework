@@ -22,11 +22,11 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Buy the unlocked seed 29 Acrobat for $6. Check fresh lock, capacity, discovery, unsupported editions, sale and pool return.
   - [ ] Effects. At seed 48, compare two Aces with one or two hands left. Only the last play should triple 64 to 192. Check the next play after consuming a hand, restore and a debuffed copy.
 - `j_ancient`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seeded suit rotation at round end and scored suit matches, including Wild.
+  - [ ] Buy the seed 216 Ancient Joker for $8. Check suit authority, observed target, sale, removal and restore. Reject acquisition from snapshots without a retained target.
+  - [ ] Effects. Draw from Spades, Hearts, Clubs and Diamonds at reset. Exclude the last suit at each win, including after Boss Ante advance. Check matching and off-suit cards, Wild, debuff and Red Seal triggers.
 - `j_arrowhead`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Chips for scoring Spades, including Wild, debuff, and retriggers.
+  - [ ] Keep Arrowhead locked by default. Buy the unlocked seed 32 offer for $7 and check discovery, restore, sale and pool return.
+  - [ ] Effects. Add 50 Chips for each scoring Spade and each retrigger. Check Wild, off-suit, non-scoring and debuffed cards.
 - `j_astronomer`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Free individual Planets and Celestial packs, including repricing and removal.

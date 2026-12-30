@@ -40,6 +40,8 @@ from games.balatro.env.voucher_capabilities import (
     EXACT_SHOP_TYPE_RATE_VOUCHER_KEYS,
 )
 from games.balatro.jokers.abstract_joker import AbstractJoker
+from games.balatro.jokers.ancient_joker import AncientJoker
+from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.acrobat import AcrobatJoker
 from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -113,6 +115,7 @@ from games.balatro.state import BalatroState
 _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     FlatMultJoker,
     AbstractJoker,
+    ArrowheadJoker,
     AcrobatJoker,
     BannerJoker,
     BaronJoker,
@@ -251,6 +254,7 @@ class HeadlessRunState:
     staged_shop_jokers: tuple[Any, ...] = ()
     # Private physical references. None means the round's history is unknown.
     wheel_flipped: list[BalatroCard] | None = None
+    ancient_suit: str | None = None
 
     def __post_init__(self) -> None:
         if type(self.gros_michel_extinct) is not bool:
@@ -268,6 +272,10 @@ class HeadlessRunState:
             type(self.mail_rebate_rank) is not str or self.mail_rebate_rank not in MAIL_REBATE_RANKS
         ):
             raise HeadlessTransitionError("invalid retained Mail-In Rebate rank")
+        if self.ancient_suit is not None and (
+            not isinstance(self.ancient_suit, str) or self.ancient_suit not in AncientJoker.SUITS
+        ):
+            raise HeadlessTransitionError("invalid retained Ancient Joker suit")
         if self.castle_suit is not None and (
             not isinstance(self.castle_suit, str) or self.castle_suit not in CASTLE_SUITS
         ):
@@ -877,7 +885,8 @@ class ShopTransitionEngine:
         if not cls.joker_has_acquisition_capacity(run.public, item) or not cls._joker_acquisition_is_exact(run, item):
             raise HeadlessTransitionError("generated Joker acquisition is not exact")
         joker = materialize_generated_shop_joker_for_acquisition(
-            item, castle_suit=run.castle_suit, mail_rebate_rank=run.mail_rebate_rank,
+            item, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
+            mail_rebate_rank=run.mail_rebate_rank,
         )
         if not item.discovered:
             profile = run.require_tag_profile_state()
@@ -938,7 +947,8 @@ class ShopTransitionEngine:
 
                     require_held_tarot_authority(run)
                 materialize_generated_shop_joker_for_acquisition(
-                    item, castle_suit=run.castle_suit, mail_rebate_rank=run.mail_rebate_rank,
+                    item, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
+                    mail_rebate_rank=run.mail_rebate_rank,
                 )
             except (TypeError, HeadlessTransitionError):
                 return False

@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 
 from games.balatro.env.actions import EnvAction
+from games.balatro.env.blind_progression import BlindProgressionState, finalize_won_round_progression
 from games.balatro.env.blind_start import start_supported_nonboss_blind
 from games.balatro.env.consumable_use import use_celestial_offer_exact, use_planet_exact
 from games.balatro.env.episode_backend import pristine_red_white_reset
@@ -12,6 +13,7 @@ from games.balatro.env.joker_order import JokerOrderState
 from games.balatro.env.joker_sale import sell_joker_exact
 from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA, encode_public_observation
 from games.balatro.env.play_transition import apply_supported_ordinary_play
+from games.balatro.env.rng import BalatroRNG
 from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 from games.balatro.env.shop_generation_state import eligible_joker_keys_from_state
 from games.balatro.env.shop_main_generation import generate_base_main_shop
@@ -195,3 +197,85 @@ def test_generated_acrobat_triples_only_the_hand_that_spends_the_last_play():
     assert apply_supported_ordinary_play(run, (0, 1)).public.score == 192
     run.public.jokers[0].debuffed = True
     assert BalatroScorer().score(PokerHand.PAIR, run.public).total == 20
+
+
+
+@pytest.mark.parametrize(("blind", "ante"), [("Small", 1), ("Big", 1), ("Boss", 2)])
+def test_ancient_target_excludes_the_previous_suit_on_each_win(blind, ante):
+    run = _buy(_shop(216), 1)
+    rng = BalatroRNG(216)
+    suits = ["Spades", "Hearts", "Clubs", "Diamonds"]
+    target = suits.pop(rng.pseudorandom_element_index(4, "anc1"))
+    assert target == run.ancient_suit == run.public.jokers[0].suit == "Diamonds"
+    assert rng.nodes["anc1"] == run.rng.nodes["anc1"]
+    observation = encode_public_observation(EnvStateFrame(run.public))
+    assert observation.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.0.suit")] == 2
+    run.public.phase = "ROUND_EVAL"
+    run.public.score = run.public.blind_score
+    progression = BlindProgressionState(
+        blind_on_deck=blind, **{f"{blind.lower()}_status": "Current"},
+    )
+    run.blind_progression_state = progression
+    key = f"anc{ante}"
+    expected = suits[rng.pseudorandom_element_index(3, key)]
+    result, _ = finalize_won_round_progression(run, progression, blind_type=blind)
+    assert result.ancient_suit == result.public.jokers[0].suit == expected
+    assert result.rng.nodes[key] == rng.nodes[key]
+    assert run.ancient_suit == run.public.jokers[0].suit == target
+
+
+def test_ancient_legacy_snapshot_has_no_invented_target():
+    run = _shop(216)
+    payload = run.serialize()
+    del payload["private"]["ancient_suit"]
+    legacy = HeadlessRunState.restore(payload)
+    assert legacy.serialize() == payload
+    assert EnvAction.from_alias("BUY_JOKER", {"slot": 1}) not in ShopTransitionEngine().legal_actions(legacy)
+    payload["private"]["ancient_suit"] = "unknown"
+    with pytest.raises(HeadlessTransitionError):
+        HeadlessRunState.restore(payload)
+    owned = _buy(run, 1)
+    owned.public.jokers[0].suit = "Clubs"
+    with pytest.raises(HeadlessTransitionError):
+        owned.serialize()
+    with pytest.raises(HeadlessTransitionError):
+        apply_supported_ordinary_play(_active(owned.public.jokers, 216), (0,))
+
+
+@pytest.mark.parametrize(("seed", "center", "slot", "cost", "rarity"), [
+    (216, "j_ancient", 1, 8, 3),
+    (32, "j_arrowhead", 0, 7, 2),
+])
+def test_generated_suit_joker_purchase_restore_and_sale(seed, center, slot, cost, rarity):
+    shop = _shop(seed) if slot else _unlocked_shop(seed, center, cost)
+    assert shop.public.shop_jokers[slot].center_key == center
+    owned = _buy(shop, slot)
+    assert owned.public.money == 12 - cost and owned.generated_center_discovered(center)
+    assert center not in eligible_joker_keys_from_state(owned, rarity)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 12 - cost + cost // 2 and not sold.public.jokers
+    assert center in eligible_joker_keys_from_state(sold, rarity)
+    assert sold.ancient_suit == shop.ancient_suit
+    assert sold.rng_snapshot() == shop.rng_snapshot()
+
+
+@pytest.mark.parametrize(("seed", "match", "other", "single", "repeat", "pair"), [
+    (216, 0, 1, 22, 56, 60),   # Diamond King, Heart Jack, pair of Jacks
+    (32, 1, 0, 65, 125, 160),  # Spade Ten, Club Jack, pair of Tens
+])
+def test_suit_jokers_follow_scoring_cards_and_retriggers(seed, match, other, single, repeat, pair):
+    owned = _buy(_shop(216), 1) if seed == 216 else _buy(_unlocked_shop(32, "j_arrowhead", 7))
+    run = _active(owned.public.jokers, seed)
+    assert apply_supported_ordinary_play(run, (match,)).public.score == single
+    assert apply_supported_ordinary_play(run, (other,)).public.score == 15
+    assert apply_supported_ordinary_play(run, (0, 1, 2)).public.score == pair
+    if seed == 32:
+        assert apply_supported_ordinary_play(run, (0, 4)).public.score == 15
+    run.public.hand[other].enhancement = "Wild"
+    assert apply_supported_ordinary_play(run, (other,)).public.score == single
+    card = run.public.hand[match]
+    card.seal = "Red"
+    assert apply_supported_ordinary_play(run, (match,)).public.score == repeat
+    card.debuffed = True
+    score = BalatroScorer().score(PokerHand.HIGH_CARD, run.public, [card], include_card_chips=True)
+    assert score.total == 5

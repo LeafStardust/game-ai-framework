@@ -85,6 +85,8 @@ from games.balatro.jokers.scholar import ScholarJoker
 from games.balatro.jokers.acrobat import AcrobatJoker
 from games.balatro.jokers.abstract_joker import AbstractJoker
 from games.balatro.jokers.constellation import ConstellationJoker
+from games.balatro.jokers.ancient_joker import AncientJoker
+from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -358,6 +360,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         and boss_name == "The Plant"
         and all(
             type(joker) in (
+                AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
                 ScaryFaceJoker, ScholarJoker, SmileyFaceJoker, SplashJoker, WrathfulJoker,
@@ -392,7 +395,8 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         if (
             boss_name == "Verdant Leaf"
             or not generated_joker_tactical_callbacks_are_exact(
-                state.jokers, castle_suit=run.castle_suit, mail_rebate_rank=run.mail_rebate_rank
+                state.jokers, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
+                mail_rebate_rank=run.mail_rebate_rank
             )
         ):
             raise HeadlessTransitionError(

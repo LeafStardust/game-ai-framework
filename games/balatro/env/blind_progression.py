@@ -179,6 +179,10 @@ def finalize_won_round_progression(
         from games.balatro.env.mail_rebate_round import reset_mail_rebate_rank
 
         reset_mail_rebate_rank(next_run)
+    if next_run.ancient_suit is not None:
+        from games.balatro.env.ancient_round import reset_ancient_round_suit
+
+        reset_ancient_round_suit(next_run)
     if next_run.castle_suit is not None:
         from games.balatro.env.castle_round import reset_castle_round_suit
 

@@ -370,7 +370,8 @@ def _restore_owned_joker(payload: Any, private: Mapping[str, Any]) -> Joker:
     if set(payload) != expected:
         raise HeadlessTransitionError("invalid owned Joker snapshot fields")
     joker = materialize_generated_shop_joker_for_acquisition(
-        metadata, castle_suit=private.get("castle_suit"), mail_rebate_rank=private.get("mail_rebate_rank"),
+        metadata, ancient_suit=private.get("ancient_suit"),
+        castle_suit=private.get("castle_suit"), mail_rebate_rank=private.get("mail_rebate_rank"),
     )
     if field is not None:
         restore_joker_growth(joker, payload[field])
@@ -487,6 +488,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
             private[name] = counter
     if run.mail_rebate_rank is not None:
         private["mail_rebate_rank"] = run.mail_rebate_rank
+    if run.ancient_suit is not None:
+        private["ancient_suit"] = run.ancient_suit
     if run.castle_suit is not None:
         private["castle_suit"] = run.castle_suit
     if run.opening_draw_capacity is not None:
@@ -565,6 +568,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     public_payload = payload["public"]
     private = payload["private"]
     optional_fields = {
+        "ancient_suit",
         "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
         "pack_choices", "joker_order", "arcana_target_selection", "held_arcana_target_selection", "original_card_changes",

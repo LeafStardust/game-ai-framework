@@ -22,6 +22,8 @@ from games.balatro.jokers.fibonacci import FibonacciJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
 from games.balatro.jokers.constellation import ConstellationJoker
+from games.balatro.jokers.ancient_joker import AncientJoker
+from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -83,13 +85,23 @@ def joker_edition_lifecycle_is_exact(joker_type: type, edition: Any, *, center_k
 
 
 def generated_joker_tactical_callbacks_are_exact(
-    jokers: list[Any], *, castle_suit: str | None = None, mail_rebate_rank: str | None = None
+    jokers: list[Any], *, ancient_suit: str | None = None,
+    castle_suit: str | None = None, mail_rebate_rank: str | None = None
 ) -> bool:
     """Return whether every owned Joker has only the currently owned callbacks."""
     dna_seen = False
     for joker in jokers:
         if type(joker) is AbstractJoker:
             expected_center = "j_abstract"
+        elif type(joker) is AncientJoker:
+            if (
+                not isinstance(ancient_suit, str) or ancient_suit not in AncientJoker.SUITS
+                or joker.suit != ancient_suit
+            ):
+                return False
+            expected_center = "j_ancient"
+        elif type(joker) is ArrowheadJoker:
+            expected_center = "j_arrowhead"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:
