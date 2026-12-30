@@ -118,7 +118,7 @@ def _require_held_consumable(
         raise TypeError("run must be HeadlessRunState")
     state = run.public
     pack_has_hand = state.phase in {"TAROT_PACK", "SPECTRAL_PACK"}
-    open_pack = state.phase in _TAROT_USE_PACK_PHASES
+    open_pack = state.phase in _TAROT_USE_PACK_PHASES or state.phase == "PLANET_PACK"
     if state.phase not in _USE_PHASES and not open_pack:
         raise HeadlessTransitionError(
             "exact consumable use requires active SHOP or SELECTING_HAND"
@@ -140,6 +140,13 @@ def _require_held_consumable(
     if open_pack:
         from games.balatro.env.pack import validate_skip_pack_exact
 
+        if type(item) is PlanetCard:
+            if targeted_pack_use or run.arcana_target_selection is not None or run.held_arcana_target_selection is not None:
+                raise HeadlessTransitionError("held Planet requires an idle pack selection")
+            validate_skip_pack_exact(run)
+            return item
+        if state.phase == "PLANET_PACK":
+            raise HeadlessTransitionError("Celestial Pack only supports held Planets")
         if pack_has_hand and type(item) is GeneratedHeldSpectral:
             from games.balatro.env.spectral_inventory import require_valid_held_spectrals
 

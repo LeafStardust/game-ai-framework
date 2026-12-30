@@ -4,7 +4,9 @@ from games.balatro.env.actions import EnvAction
 from games.balatro.env.consumable_centers import VANILLA_PLANET_CENTER_ORDER
 from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA, encode_public_observation
 from games.balatro.env.state import EnvStateFrame
-from games.balatro.env.pack import PackTransitionEngine, skip_pack_exact
+from games.balatro.env.consumable_use import use_planet_exact
+from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact, skip_pack_exact
+from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.env.celestial_pack_generation import generate_mega_celestial_pack
 from games.balatro.env.episode_backend import pristine_red_white_reset
@@ -203,3 +205,49 @@ def test_meteor_snapshot_rejects_wrong_centers_and_pick_count():
     opened.pack_choices_remaining = 1
     with pytest.raises(HeadlessTransitionError):
         opened.serialize()
+
+
+@pytest.mark.parametrize(("tag", "phase", "variant"), [
+    ("tag_charm", "TAROT_PACK", {"charm_variant": 1}),
+    ("tag_meteor", "PLANET_PACK", {"meteor_variant": 2}),
+    ("tag_standard", "STANDARD_PACK", {}),
+    ("tag_buffoon", "BUFFOON_PACK", {}),
+    ("tag_ethereal", "SPECTRAL_PACK", {}),
+])
+def test_held_mercury_never_spends_a_pack_pick(tag, phase, variant):
+    run = _meteor_skip()
+    run.public.shop_inflation_observed = True
+    run = generate_forced_held_consumables(run, "c_mercury")
+    run.tags = [tag]
+    opened = open_pending_tag_pack_exact(run, **variant)
+    before = opened.serialize()
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    engine = PackTransitionEngine()
+    assert action in engine.legal_actions(opened)
+    used = engine.step(HeadlessRunState.restore(before), action)
+    assert opened.serialize() == before
+    assert used.public.phase == phase
+    assert used.public.hand_levels["PAIR"] == 2
+    assert used.public.last_tarot_planet == "c_mercury"
+    assert used.consumable_usage_counts == {"c_mercury": 1}
+    assert not used.public.consumables
+    assert used.rng_snapshot() == opened.rng_snapshot()
+    restored = HeadlessRunState.restore(used.serialize())
+    payload = restored.serialize()
+    assert payload["private"]["pack_choices"] == before["private"]["pack_choices"]
+    assert payload["public"]["hand"] == before["public"]["hand"]
+    assert restored.pack_choices_remaining == opened.pack_choices_remaining
+    assert action not in engine.legal_actions(restored)
+    assert skip_pack_exact(restored).public.phase == "BLIND_SELECT"
+
+
+def test_held_planet_cannot_interrupt_an_arcana_selection():
+    run = _meteor_skip()
+    run.public.shop_inflation_observed = True
+    run = generate_forced_held_consumables(run, "c_mercury")
+    run.tags = ["tag_charm"]
+    opened = open_pending_tag_pack_exact(run, charm_variant=1)
+    opened.arcana_target_selection = (0,)
+    with pytest.raises(HeadlessTransitionError, match="idle pack selection"):
+        use_planet_exact(opened, 0)
+    assert opened.public.hand_levels["PAIR"] == 1
