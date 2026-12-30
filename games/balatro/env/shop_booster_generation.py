@@ -5,11 +5,10 @@ from __future__ import annotations
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from games.balatro.env.shop_pricing import vanilla_card_cost
+from games.balatro.env.shop_pricing import consumable_or_pack_cost
 from games.balatro.env.shop_generation import require_exact_normal_shop_ante
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
-from games.balatro.jokers.astronomer import AstronomerJoker
 
 
 @dataclass(frozen=True)
@@ -258,16 +257,7 @@ def materialize_normal_shop_booster(
     if type(booster_position) is not int or booster_position not in (1, 2):
         raise HeadlessTransitionError("Booster position must be exact slot 1 or 2")
 
-    price = vanilla_card_cost(
-        center.base_cost,
-        edition=None,
-        inflation=run.public.shop_inflation,
-        discount_percent=run.public.shop_discount_percent,
-    )
-    if center.family == "Celestial" and any(
-        type(joker) is AstronomerJoker for joker in run.public.jokers
-    ):
-        price = 0
+    price = consumable_or_pack_cost(run.public, center.family, center.base_cost)
     return GeneratedShopBoosterItem(
         center_key=center.center_key,
         family=center.family,

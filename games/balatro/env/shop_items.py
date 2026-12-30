@@ -72,6 +72,7 @@ from games.balatro.jokers.flash_card import FlashCardJoker
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.ancient_joker import AncientJoker
 from games.balatro.jokers.arrowhead import ArrowheadJoker
+from games.balatro.jokers.astronomer import AstronomerJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -122,7 +123,7 @@ JOKER_GROWTH_FIELDS = {
     "j_glass": "x_mult", "j_caino": "x_mult",
 }
 REBUILDABLE_JOKER_CENTERS = frozenset({
-    "j_ancient", "j_arrowhead",
+    "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad",
@@ -406,6 +407,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 7
         label = "Arrowhead"
+    elif item.center_key == "j_astronomer":
+        joker_type = AstronomerJoker
+        expected_rarity = 2
+        expected_base_cost = 8
+        label = "Astronomer"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

@@ -208,8 +208,12 @@ def _shop_item_payload(item: Any, expected_kind: str, *, owned: bool = False) ->
 
 def _validate_shop_item(item: Any, kind: str, *, owned: bool = False) -> None:
     original_price = getattr(item, "coupon_original_price", None)
+    can_be_free = (
+        (kind == "CONSUMABLE" and item.card_type == "Planet")
+        or (kind == "BOOSTER" and item.family == "Celestial")
+    )
     if original_price is not None and (
-        type(original_price) is not int or original_price < 1 or item.price != 0
+        type(original_price) is not int or original_price < (0 if can_be_free else 1) or item.price != 0
     ):
         raise HeadlessTransitionError("generated Coupon price is invalid")
     if not isinstance(item.center_key, str) or not item.center_key:
@@ -275,7 +279,7 @@ def _restore_shop_item(value: Any, expected_kind: str, *, owned: bool = False) -
 def _validate_held_snapshot_item(item: GeneratedShopConsumableItem) -> None:
     centers = VANILLA_TAROT_CENTER_ORDER if item.card_type == "Tarot" else PLANET_BY_CENTER
     if (
-        item.center_key not in centers or item.base_cost != 3 or item.price < 1
+        item.center_key not in centers or item.base_cost != 3 or (item.card_type == "Tarot" and item.price < 1)
         or item.discovered is not True or item.coupon_original_price is not None
     ):
         raise HeadlessTransitionError("invalid held consumable snapshot metadata")
@@ -334,6 +338,17 @@ def _validate_snapshot_consumable_capacity(state: BalatroState) -> None:
 
 
 def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
+    from games.balatro.env.shop_pricing import astronomer_active
+    from games.balatro.env.shop_repricing import reprice_astronomer_items
+
+    state = run.public
+    if astronomer_active(state) or any(
+        getattr(item, "price", None) == 0 for item in state.consumables
+    ) or any(
+        getattr(item, "coupon_original_price", None) == 0
+        for item in (*state.shop_boosters, *state.shop_consumables)
+    ):
+        reprice_astronomer_items(state, validate_only=True)
     require_valid_held_spectrals(run)
     if any(
         run.generated_center_discovered(item.center_key) is not True

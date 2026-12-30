@@ -900,6 +900,10 @@ class ShopTransitionEngine:
             except JokerOrderError as exc:
                 raise HeadlessTransitionError("cannot retain exact generated Joker order") from exc
         run.public.jokers.append(joker)
+        if item.center_key == "j_astronomer":
+            from games.balatro.env.shop_repricing import reprice_astronomer_items
+
+            reprice_astronomer_items(run.public)
         cls._apply_joker_acquisition_effects(run.public, joker)
 
     @staticmethod
@@ -920,6 +924,10 @@ class ShopTransitionEngine:
 
         if type(item) is GeneratedShopJokerItem:
             try:
+                if item.center_key == "j_astronomer":
+                    from games.balatro.env.shop_repricing import reprice_astronomer_items
+
+                    reprice_astronomer_items(state, validate_only=True)
                 if item.center_key == "j_gros_michel" and (
                     run.gros_michel_extinct
                     or not state.joker_generation_pool_observed

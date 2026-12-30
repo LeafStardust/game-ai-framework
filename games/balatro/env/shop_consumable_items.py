@@ -20,7 +20,7 @@ from games.balatro.env.shop_consumable_generation import (
     ShopConsumableCenterPoll,
     poll_base_shop_consumable_center,
 )
-from games.balatro.env.shop_pricing import vanilla_card_cost
+from games.balatro.env.shop_pricing import consumable_or_pack_cost
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import (
     expected_main_shop_slots_for_vouchers,
@@ -162,12 +162,7 @@ def materialize_base_shop_consumable_descriptor(
     if not run.pending_tags_are_exact():
         raise HeadlessTransitionError("base consumable materialization does not own active Tag effects")
 
-    price = vanilla_card_cost(
-        descriptor.base_cost,
-        edition=None,
-        inflation=state.shop_inflation,
-        discount_percent=state.shop_discount_percent,
-    )
+    price = consumable_or_pack_cost(state, descriptor.card_type, descriptor.base_cost)
     item = GeneratedShopConsumableItem(
         card_type=descriptor.card_type,
         center_key=descriptor.center_key,

@@ -8,13 +8,23 @@ from games.balatro.env.actions import EnvAction
 from games.balatro.env.blind_progression import BlindProgressionState, finalize_won_round_progression
 from games.balatro.env.blind_start import start_supported_nonboss_blind
 from games.balatro.env.consumable_use import use_celestial_offer_exact, use_planet_exact
+from games.balatro.env.crimson_heart import apply_crimson_heart_drawn_to_hand, clear_crimson_heart_joker_debuffs
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.joker_order import JokerOrderState
 from games.balatro.env.joker_sale import sell_joker_exact
 from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA, encode_public_observation
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.rng import BalatroRNG
-from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+from games.balatro.env.shop_booster_generation import VANILLA_BOOSTER_CENTERS, materialize_normal_shop_booster
+from games.balatro.env.shop_consumable_generation_state import (
+    generate_forced_held_consumables,
+    suppress_visible_shop_consumables_from_generation_pool,
+)
+from games.balatro.env.shop_consumable_items import (
+    OrdinaryShopConsumableDescriptor,
+    materialize_base_shop_consumable_descriptor,
+)
+from games.balatro.env.shop_repricing import reprice_exact_generated_shop
 from games.balatro.env.shop_generation_state import eligible_joker_keys_from_state
 from games.balatro.env.shop_main_generation import generate_base_main_shop
 from games.balatro.env.state import EnvStateFrame
@@ -279,3 +289,75 @@ def test_suit_jokers_follow_scoring_cards_and_retriggers(seed, match, other, sin
     card.debuffed = True
     score = BalatroScorer().score(PokerHand.HIGH_CARD, run.public, [card], include_card_chips=True)
     assert score.total == 5
+
+
+def _pack(run, family, position=1):
+    center = next(c for c in VANILLA_BOOSTER_CENTERS if c.family == family)
+    return materialize_normal_shop_booster(run, center, booster_position=position)
+
+
+def _astronomer_shop():
+    run = _unlocked_shop(17, "j_astronomer", 8)
+    assert run.public.shop_jokers[0].center_key == "j_astronomer"
+    run = generate_forced_held_consumables(run, "c_venus")
+    run.public.shop_consumables = _shop(0).public.shop_consumables
+    run.public.shop_boosters = [_pack(run, "Celestial"), _pack(run, "Arcana", 2)]
+    return suppress_visible_shop_consumables_from_generation_pool(run, run.public.shop_consumables)
+
+
+def test_astronomer_reprices_existing_offers_free_purchase_and_sale():
+    def prices(state):
+        return [item.price for item in state.shop_consumables + state.shop_boosters + state.consumables]
+
+    shop = _astronomer_shop()
+    owned = _buy(shop)
+    assert prices(shop.public) == [3, 3, 4, 4, 3]
+    assert prices(owned.public) == [0, 3, 0, 4, 0]
+    assert owned.public.money == 4 and owned.generated_center_discovered("j_astronomer")
+    assert "j_astronomer" not in eligible_joker_keys_from_state(owned, 2)
+    purchased = ShopTransitionEngine().step(owned, EnvAction.from_alias("BUY_CONSUMABLE", {"slot": 0}))
+    assert purchased.public.money == 4
+    assert prices(purchased.public) == [3, 0, 4, 0, 0]
+    sold = HeadlessRunState.restore(sell_joker_exact(purchased, 0).serialize())
+    assert prices(sold.public) == [3, 4, 4, 3, 3]
+    assert "j_astronomer" in eligible_joker_keys_from_state(sold, 2)
+    assert sold.public.money == 8 and sold.rng_snapshot() == shop.rng_snapshot()
+
+
+def test_astronomer_preserves_coupons_and_rejects_stale_metadata():
+    shop = _astronomer_shop()
+    for offers in (shop.public.shop_consumables, shop.public.shop_boosters):
+        offers[0] = replace(offers[0], price=0, coupon_original_price=offers[0].price)
+    owned = _buy(shop)
+    assert owned.public.shop_consumables[0].coupon_original_price == 0
+    assert owned.public.shop_boosters[0].coupon_original_price == 0
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.shop_consumables == shop.public.shop_consumables
+    assert sold.public.shop_boosters == shop.public.shop_boosters
+    shop.public.shop_boosters[0] = replace(shop.public.shop_boosters[0], coupon_original_price=1)
+    assert EnvAction.from_alias("BUY_JOKER", {"slot": 0}) not in ShopTransitionEngine().legal_actions(shop)
+    owned.public.consumables[0].price = 3
+    with pytest.raises(HeadlessTransitionError):
+        owned.serialize()
+
+
+def test_astronomer_generation_discounts_and_crimson_heart():
+    owned = _buy(_unlocked_shop(17, "j_astronomer", 8))
+    assert _pack(owned, "Celestial").price == 0
+    assert _pack(owned, "Arcana").price == 4
+    _, planet = materialize_base_shop_consumable_descriptor(
+        OrdinaryShopConsumableDescriptor(owned, "Planet", "c_venus", 3, 0)
+    )
+    assert planet.price == 0
+    held = generate_forced_held_consumables(owned, "c_venus")
+    held.public.vouchers.append("v_clearance_sale")
+    discounted = reprice_exact_generated_shop(held, discount_percent=25)
+    assert discounted.public.consumables[0].price == 0
+    assert sell_joker_exact(discounted, 0).public.consumables[0].price == 2
+    run = generate_forced_held_consumables(_active(owned.public.jokers), "c_venus")
+    run.public.boss_name = "Crimson Heart"
+    run.public.blind.prepped = True
+    disabled = apply_crimson_heart_drawn_to_hand(run)
+    assert disabled.public.consumables[0].price == 3
+    assert clear_crimson_heart_joker_debuffs(disabled).public.consumables[0].price == 0
+    assert run.public.consumables[0].price == 0

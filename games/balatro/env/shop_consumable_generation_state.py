@@ -28,7 +28,7 @@ from games.balatro.env.shop_consumable_items import (
     OrdinaryShopConsumableDescriptor,
     describe_base_shop_consumable_from_records,
 )
-from games.balatro.env.shop_pricing import shop_inflation_is_exact, vanilla_card_cost
+from games.balatro.env.shop_pricing import consumable_or_pack_cost, shop_inflation_is_exact, vanilla_card_cost
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import expected_shop_discount_percent_for_vouchers
@@ -439,9 +439,7 @@ def forced_held_consumable_price(run: HeadlessRunState, center: str) -> int:
     ):
         raise HeadlessTransitionError("forced held consumable requires exact discovery and pricing authority")
 
-    return vanilla_card_cost(
-        3, edition=None, inflation=state.shop_inflation, discount_percent=state.shop_discount_percent,
-    )
+    return consumable_or_pack_cost(state, "Planet" if center in PLANET_BY_CENTER else "Tarot", 3)
 
 
 def shop_planet_purchase_is_exact(run: HeadlessRunState, item: GeneratedShopConsumableItem) -> bool:

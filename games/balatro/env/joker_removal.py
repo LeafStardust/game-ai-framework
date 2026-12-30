@@ -35,6 +35,7 @@ from games.balatro.jokers.flash_card import FlashCardJoker
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.ancient_joker import AncientJoker
 from games.balatro.jokers.arrowhead import ArrowheadJoker
+from games.balatro.jokers.astronomer import AstronomerJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -70,6 +71,7 @@ INVENTORY_ONLY_JOKER_REMOVAL_TYPES = tuple(
         ConstellationJoker,
         AncientJoker,
         ArrowheadJoker,
+        AstronomerJoker,
         CanioJoker,
         GlassJoker,
         GrosMichelJoker,
@@ -104,6 +106,10 @@ def remove_validated_owned_joker(
         raise HeadlessTransitionError("Negative removal requires exact Joker capacity")
     state.joker_slots -= slot_bonus
     state.jokers.pop(joker_index)
+    if type(removed) is AstronomerJoker:
+        from games.balatro.env.shop_repricing import reprice_astronomer_items
+
+        reprice_astronomer_items(state)
     if state.joker_generation_pool_observed:
         from games.balatro.env.shop_generation_state import (
             restore_removed_shop_jokers_to_generation_pool,

@@ -24,6 +24,14 @@ from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionErr
 _CRIMSON_HEART_KEY = "crimson_heart"
 
 
+def _refresh_astronomer_costs(run: HeadlessRunState) -> None:
+    from games.balatro.env.shop_repricing import reprice_astronomer_items
+    from games.balatro.jokers.astronomer import AstronomerJoker
+
+    if any(type(joker) is AstronomerJoker for joker in run.public.jokers):
+        reprice_astronomer_items(run.public)
+
+
 def _require_crimson(run: HeadlessRunState) -> None:
     state = run.public
     if state.boss_name != "Crimson Heart":
@@ -165,6 +173,7 @@ def apply_crimson_heart_drawn_to_hand(run: HeadlessRunState) -> HeadlessRunState
         _CRIMSON_HEART_KEY,
     )
     candidates[chosen_index].debuffed = True
+    _refresh_astronomer_costs(next_run)
     return next_run
 
 
@@ -175,6 +184,7 @@ def clear_crimson_heart_joker_debuffs(run: HeadlessRunState) -> HeadlessRunState
     next_run = run.copy()
     for joker in next_run.public.jokers:
         joker.debuffed = False
+    _refresh_astronomer_costs(next_run)
     if next_run.public.blind is not None:
         setattr(next_run.public.blind, "prepped", False)
     return next_run

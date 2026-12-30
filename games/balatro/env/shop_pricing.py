@@ -1,9 +1,8 @@
 """Exact Balatro ``Card:set_cost`` pricing for generated shop cards.
 
 Vanilla pricing consumes immutable center base cost plus ordinary ``G.GAME``
-``inflation`` and ``discount_percent`` state.  Planet consumables then apply their
-vanilla post-discount x2 shop-cost rule.  These mechanics-critical values must be
-canonical and authoritative before generated metadata is priced.
+``inflation`` and ``discount_percent`` state.  Astronomer overrides the ordinary
+price for Planets and Celestial packs before coupons.
 
 Active Tag effects remain a separate materialization boundary and therefore stay
 fail-closed until their price/creation consequences are audited end-to-end.
@@ -13,6 +12,7 @@ from __future__ import annotations
 
 import math
 
+from games.balatro.jokers.astronomer import AstronomerJoker
 from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor
 from games.balatro.env.transition import HeadlessTransitionError
 
@@ -46,8 +46,8 @@ def vanilla_card_cost(
     """Return vanilla ``Card:set_cost`` purchase cost for exact integer inputs.
 
     ``post_discount_multiplier`` owns effects that vanilla applies only after the
-    ordinary rounded/discounted card cost.  Ordinary cards use ``1``; Planet
-    consumables use ``2``.  Keeping this operation explicit prevents an
+    ordinary rounded/discounted card cost. Ordinary cards use ``1``.
+    Keeping this operation explicit prevents an
     equivalent-looking but incorrect ``(base * 2) then discount`` shortcut.
     """
     for name, value in (
@@ -75,6 +75,22 @@ def vanilla_card_cost(
         math.floor((base_cost + extra_cost + 0.5) * (100 - discount_percent) / 100),
     )
     return ordinary_cost * post_discount_multiplier
+
+
+def astronomer_active(state) -> bool:
+    return any(
+        type(joker) is AstronomerJoker and getattr(joker, "debuffed", False) is False
+        for joker in state.jokers
+    )
+
+
+def consumable_or_pack_cost(state, kind: str, base_cost: int) -> int:
+    """Card:set_cost checks for an active Astronomer after ordinary discounts."""
+    price = vanilla_card_cost(
+        base_cost, edition=None, inflation=state.shop_inflation,
+        discount_percent=state.shop_discount_percent,
+    )
+    return 0 if kind in ("Planet", "Celestial") and astronomer_active(state) else price
 
 
 def held_egg_sell_cost(joker, cost: int) -> int:

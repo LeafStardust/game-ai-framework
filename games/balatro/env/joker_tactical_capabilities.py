@@ -24,6 +24,7 @@ from games.balatro.jokers.flash_card import FlashCardJoker
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.ancient_joker import AncientJoker
 from games.balatro.jokers.arrowhead import ArrowheadJoker
+from games.balatro.jokers.astronomer import AstronomerJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -102,6 +103,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_ancient"
         elif type(joker) is ArrowheadJoker:
             expected_center = "j_arrowhead"
+        elif type(joker) is AstronomerJoker:
+            expected_center = "j_astronomer"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:
