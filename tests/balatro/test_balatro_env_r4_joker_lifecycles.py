@@ -204,6 +204,8 @@ def test_generated_acrobat_triples_only_the_hand_that_spends_the_last_play():
     final = apply_supported_ordinary_play(restored, (0,))
     assert final.public.score - 64 == 3 * (ordinary.public.score - 64)
     run.public.hands_remaining = 1
+    assert BalatroScorer().score(PokerHand.PAIR, run.public).total == 60
+    assert BalatroScorer().score(PokerHand.PAIR, run.public, joker_data={"final_hand": False}).total == 20
     assert apply_supported_ordinary_play(run, (0, 1)).public.score == 192
     run.public.jokers[0].debuffed = True
     assert BalatroScorer().score(PokerHand.PAIR, run.public).total == 20

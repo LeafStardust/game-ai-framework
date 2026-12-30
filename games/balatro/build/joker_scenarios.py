@@ -551,7 +551,7 @@ class ScenarioJokerBehaviorAnalyzer(LifecycleJokerBehaviorAnalyzer):
             _Scenario("joker_neighborhood", joker_neighborhood=True),
             _Scenario("blind_selected_neighborhood", trigger="BLIND_SELECTED", joker_neighborhood=True, post_score=True),
             _Scenario("small_blind_neighborhood", trigger="SMALL_BLIND_SELECTED", joker_neighborhood=True, post_score=True),
-            _Scenario("hands_exhausted", data=(("hands_remaining", 0),)),
+            _Scenario("hands_exhausted", data=(("hands_remaining", 0), ("final_hand", True))),
             _Scenario("discards_exhausted", data=(("discards_remaining", 0),)),
             _Scenario("repeated_hand", data=(("poker_hand_played_twice", True),)),
             _Scenario("boss_active", data=(("boss_blind", True),)),
