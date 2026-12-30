@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from games.balatro.jokers.acrobat import AcrobatJoker
 from games.balatro.jokers.abstract_joker import AbstractJoker
 from games.balatro.jokers.banner import BannerJoker
 from games.balatro.jokers.blue_joker import BlueJoker
@@ -89,6 +90,8 @@ def generated_joker_tactical_callbacks_are_exact(
     for joker in jokers:
         if type(joker) is AbstractJoker:
             expected_center = "j_abstract"
+        elif type(joker) is AcrobatJoker:
+            expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:
             expected_center = "j_banner"
         elif type(joker) is BlueJoker:

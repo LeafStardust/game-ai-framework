@@ -14,13 +14,13 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
 
 - `j_8_ball`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Each scored 8, chance success and miss, Tarot slot and duplicate suppression.
+  - [ ] Effects. Buy 8 Ball at seed 31. A scoring 8 at seed 5 generates The Star when Wheel is held. Verify seed 0 misses, a non-scoring 8 and full inventory skip the roll, and retriggers and debuffs respect capacity.
 - `j_abstract`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Owned Joker count at scoring, including itself, after buy or sell.
+  - [ ] Effects. Buy Abstract at seed 311. Check +3 Mult alone, +6 with another Joker, then +3 after selling that Joker. Restore at each step.
 - `j_acrobat`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Last available hand only, including resource changes and hand consumption timing.
+  - [ ] Buy the unlocked seed 29 Acrobat for $6. Check fresh lock, capacity, discovery, unsupported editions, sale and pool return.
+  - [ ] Effects. At seed 48, compare two Aces with one or two hands left. Only the last play should triple 64 to 192. Check the next play after consuming a hand, restore and a debuffed copy.
 - `j_ancient`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Seeded suit rotation at round end and scored suit matches, including Wild.

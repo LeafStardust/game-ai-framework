@@ -24,6 +24,7 @@ from games.balatro.env.shop_pricing import (
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import expected_main_shop_slots_for_vouchers
 from games.balatro.joker import Joker
+from games.balatro.jokers.acrobat import AcrobatJoker
 from games.balatro.jokers.abstract_joker import AbstractJoker
 from games.balatro.jokers.banner import BannerJoker
 from games.balatro.jokers.blue_joker import BlueJoker
@@ -119,6 +120,7 @@ JOKER_GROWTH_FIELDS = {
     "j_glass": "x_mult", "j_caino": "x_mult",
 }
 REBUILDABLE_JOKER_CENTERS = frozenset({
+    "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad",
     "j_devious", "j_crazy", "j_crafty", "j_droll",
@@ -387,6 +389,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 3
         expected_base_cost = 9
         label = "Campfire"
+    elif item.center_key == "j_acrobat":
+        joker_type = AcrobatJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Acrobat"
     elif item.center_key == "j_constellation":
         joker_type = ConstellationJoker
         expected_rarity = 2

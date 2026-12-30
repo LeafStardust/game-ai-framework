@@ -82,6 +82,7 @@ from games.balatro.jokers.even_steven import EvenStevenJoker
 from games.balatro.jokers.fibonacci import FibonacciJoker
 from games.balatro.jokers.odd_todd import OddToddJoker
 from games.balatro.jokers.scholar import ScholarJoker
+from games.balatro.jokers.acrobat import AcrobatJoker
 from games.balatro.jokers.abstract_joker import AbstractJoker
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -357,7 +358,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         and boss_name == "The Plant"
         and all(
             type(joker) in (
-                AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
+                AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
                 ScaryFaceJoker, ScholarJoker, SmileyFaceJoker, SplashJoker, WrathfulJoker,
             )
@@ -614,6 +615,8 @@ def apply_supported_ordinary_play(
             )
             if before_score else {}
         )
+        # Vanilla evaluates Acrobat after spending this hand (card.lua 3688).
+        joker_data["final_hand"] = next_state.hands_remaining == 0
         joker_data["scoring_hand_play_count"] = next_state.hand_play_counts[hand_name]
         joker_data["lucky_roll"] = next_run.rng.random
         if generated is not None:

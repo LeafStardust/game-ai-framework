@@ -8,6 +8,7 @@ from games.balatro.env.actions import EnvAction
 from games.balatro.env.blind_start import start_supported_nonboss_blind
 from games.balatro.env.consumable_use import use_celestial_offer_exact, use_planet_exact
 from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.joker_order import JokerOrderState
 from games.balatro.env.joker_sale import sell_joker_exact
 from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA, encode_public_observation
 from games.balatro.env.play_transition import apply_supported_ordinary_play
@@ -40,6 +41,7 @@ def _active(owned, seed=48):
     run = pristine_red_white_reset(seed)
     run.public.shop_inflation_observed = True
     run.public.jokers = owned
+    run.joker_order_state = JokerOrderState(list(owned), list(owned))
     return start_supported_nonboss_blind(run)
 
 
@@ -109,3 +111,87 @@ def test_constellation_snapshot_preserves_repeated_binary_addition_and_rejects_d
         payload["public"]["jokers"][0]["x_mult"] = value
         with pytest.raises(HeadlessTransitionError, match="growth"):
             HeadlessRunState.restore(payload)
+
+
+def _unlocked_shop(seed, center, price):
+    run = pristine_red_white_reset(seed)
+    run.public.phase = "SHOP"
+    run.public.shop_active = run.public.shop_inflation_observed = True
+    run.public.money = 12
+    assert center not in eligible_joker_keys_from_state(run, 2)
+    run.public.joker_generation_pools["2"].append({
+        "key": center, "rarity": 2, "cost": price, "unlocked": True,
+        "no_pool_flag": None, "yes_pool_flag": None,
+    })
+    return generate_base_main_shop(run).run
+
+
+@pytest.mark.parametrize(("seed", "indices", "held", "roll", "reward"), [
+    (5, (3,), 1, True, ["c_star"]),
+    (5, (3,), 2, False, []),
+    (5, (0, 3), 1, False, []),
+    (0, (4,), 0, True, []),
+])
+def test_generated_eight_ball_honors_tarot_slots_and_duplicates(seed, indices, held, roll, reward):
+    run = _active(_buy(_shop(31)).public.jokers, seed)
+    if held:
+        run = generate_forced_held_consumables(run, "c_wheel_of_fortune")
+    if held == 2:
+        run = generate_forced_held_consumables(run, "c_hermit")
+    expected = [item.center_key for item in run.public.consumables] + reward
+    result = apply_supported_ordinary_play(run, indices)
+    assert ("8ball" in result.rng.nodes) is roll
+    restored = HeadlessRunState.restore(result.serialize())
+    assert [item.center_key for item in restored.public.consumables] == expected
+
+
+def test_generated_abstract_counts_itself_and_tracks_sales():
+    solo = _buy(_shop(311))
+    assert solo.public.jokers[0].center == "j_abstract"
+    assert apply_supported_ordinary_play(_active(solo.public.jokers), (0, 1)).public.score == 32 * 5
+    second = _shop(225)
+    second.public.jokers = solo.public.jokers
+    second.joker_order_state = JokerOrderState.from_public(second.public.jokers)
+    pair = _buy(second)
+    assert apply_supported_ordinary_play(_active(pair.public.jokers), (0, 1)).public.score == 32 * (2 + 6 + 4)
+    sold = HeadlessRunState.restore(sell_joker_exact(pair, 1).serialize())
+    assert apply_supported_ordinary_play(_active(sold.public.jokers), (0, 1)).public.score == 32 * 5
+
+
+def test_unlocked_acrobat_shop_lifecycle():
+    shop = _unlocked_shop(29, "j_acrobat", 6)
+    buy = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
+    assert shop.public.shop_jokers[0].center_key == "j_acrobat"
+    for fault in ("slots", "edition", "money"):
+        bad = shop.copy()
+        if fault == "slots":
+            bad.public.joker_slots = 0
+        elif fault == "edition":
+            bad.public.shop_jokers[0] = replace(bad.public.shop_jokers[0], edition="Foil")
+        else:
+            bad.public.money = 5
+        assert buy not in ShopTransitionEngine().legal_actions(bad)
+    owned = _buy(shop)
+    assert owned.public.money == 6 and owned.generated_center_discovered("j_acrobat")
+    assert "j_acrobat" not in eligible_joker_keys_from_state(owned, 2)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 9 and "j_acrobat" in eligible_joker_keys_from_state(sold, 2)
+
+
+def test_generated_acrobat_triples_only_the_hand_that_spends_the_last_play():
+    owned = _buy(_unlocked_shop(29, "j_acrobat", 6))
+    run = _active(owned.public.jokers)
+    run.public.hands_remaining = 2
+    penultimate = apply_supported_ordinary_play(run, (0, 1))
+    assert penultimate.public.score == 64 and penultimate.public.hands_remaining == 1
+    restored = HeadlessRunState.restore(penultimate.serialize())
+    baseline = restored.copy()
+    baseline.public.jokers = []
+    baseline.joker_order_state = JokerOrderState([], [])
+    ordinary = apply_supported_ordinary_play(baseline, (0,))
+    final = apply_supported_ordinary_play(restored, (0,))
+    assert final.public.score - 64 == 3 * (ordinary.public.score - 64)
+    run.public.hands_remaining = 1
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 192
+    run.public.jokers[0].debuffed = True
+    assert BalatroScorer().score(PokerHand.PAIR, run.public).total == 20
