@@ -1,6 +1,6 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 103 of 150 Jokers.**
+**Generated shop acquisition verified for 104 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -29,6 +29,8 @@ CI 52784463840 verified Luchador sales during supported Boss play.
 CI 52785481044 verified Lucky Cat through Mail-In Rebate for the checked cases below.
 
 CI 52791669955 verified Marble Joker acquisition and pre-shuffle Stone creation.
+
+CI 52792473008 verified Matador acquisition, scored debuffs, rejected hands and payout order.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -300,8 +302,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Select Small, Big and Boss Blinds. Verify one permanent Stone per active trigger before the opening shuffle. Verify the hidden base card, RNG stream, retained deck and save/restore with a fixed seed.
   - [x] Check the opening hand stays at normal size and contains only cards drawn by the shuffle. Verify Hologram grows once per addition, Blueprint order, debuff, deck capacity and no mutation on rejection. Selling Marble must leave existing Stones and stop future additions.
 - `j_matador`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 29 slot 0 costs $7 once unlocked. Check $8 exactly once when a played hand triggers a Boss, including rejected hands and multiple debuffed cards. Compare an inert Boss and a Luchador-disabled Boss. Verify Blueprint and economic timing.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 29 slot 0 costs $7 once unlocked. Check $8 exactly once when a played hand triggers a Boss, including rejected hands and multiple debuffed cards. Compare an inert Boss and a Luchador-disabled Boss. Verify Blueprint and economic timing.
 - `j_merry_andy`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Seed 115 slot 1 costs $7 once unlocked. Check +3 discards and -1 hand size through acquisition, redraw, sale, restoration and round reset. Verify The Water and The Manacle.
