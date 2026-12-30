@@ -1,6 +1,6 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 100 of 150 Jokers.**
+**Generated shop acquisition verified for 102 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -23,6 +23,10 @@ CI 52780442157 verified The Idol, including initial and round-end targets.
 CI 52781450132 verified Invisible Joker sales for supported inventory copies.
 
 CI 52782793265 verified Joker through Loyalty Card.
+
+CI 52784463840 verified Luchador sales during supported Boss play.
+
+CI 52785481044 verified Lucky Cat through Mail-In Rebate for the checked cases below.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -269,28 +273,30 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition.
   - [x] Effects. Seed 84 slot 1 costs $5. Play through six hands across rounds. Check X4 on the sixth, copies, disabled or blocked hands, reset and save.
 - `j_luchador`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 100 gives a $5 Luchador. Check acquisition, ordinary sale, save, no disable on selection, and a tactical sale against an active Boss.
-  - [ ] At seed 0 sell during The Psychic. Confirm the $2 return, Joker order, pool restoration, public action target and scoring on fewer than five cards. Continue Discard and Play without a second penalty. Check resource, requirement, suit-debuff and facing cleanup. Reject hidden targets and any unverified disable inverse.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 100 gives a $5 Luchador. Check acquisition, ordinary sale, save, no disable on selection, and a tactical sale against an active Boss.
+  - [x] At seed 0 sell during The Psychic. Confirm the $2 return, Joker order, pool restoration, public action target and scoring on fewer than five cards. Continue Discard and Play without a second penalty. Check resource, requirement, suit-debuff and facing cleanup. Reject hidden targets and any unverified disable inverse.
 - `j_lucky_cat`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. With a permanent Lucky card, buy seed 122 slot 0 for $6. Check pool return after sale and exclusion after the last Lucky card leaves.
-  - [ ] On a single Lucky card verify no growth at seed 1, +20 Mult at 8, $20 at 33, both at 0. Any success gives X0.25 once per activation before scoring Joker Mult. Seed 10 with Red Seal activates twice. Check copies, kickers, debuff, restore and invalid counters.
+  - [x] Generated shop acquisition.
+  - [x] Effects. With a permanent Lucky card, buy seed 122 slot 0 for $6. Check pool return after sale and exclusion after the last Lucky card leaves.
+  - [x] On a single Lucky card verify no growth at seed 1, +20 Mult at 8, $20 at 33, both at 0. Any success gives X0.25 once per activation before scoring Joker Mult. Seed 10 with Red Seal activates twice. Check copies, kickers, debuff, restore and invalid counters.
 - `j_lusty_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 54 slot 1. Score a Pair at seed 48. Check one Heart, Wild, Red Seal, debuff and a non-scoring Heart kicker.
+  - [x] Effects. Seed 54 slot 1. Score a Pair at seed 48. Check one Heart, Wild, Red Seal, debuff and a non-scoring Heart kicker.
 - `j_mad`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 79 slot 0. Check +10 Mult for Two Pair and Full House, no bonus on one Pair or Three of a Kind.
+  - [x] Effects. Seed 79 slot 0. Check +10 Mult for Two Pair and Full House, no bonus on one Pair or Three of a Kind.
 - `j_madness`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 29. Verify X0.5 at Small and Big blind selection with and without a victim, a protected neighbor, restore and no destruction at Boss selection.
+  - [x] Effects. Seed 29. Verify X0.5 at Small and Big blind selection with and without a victim, a protected neighbor, restore and no destruction at Boss selection.
 - `j_mail`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 36. Verify the retained target, $5 per eligible discarded card and fallback Ace if all permanent cards are Stone.
+  - [x] Effects. Seed 36. Verify the retained target, $5 per eligible discarded card and fallback Ace if all permanent cards are Stone.
 - `j_marble`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 10 slot 0 costs $6. Check one permanent Stone per blind selection, seeded hidden identity, insertion before shuffle, normal hand size, Hologram, Blueprint, debuff, save, capacity and sale.
+  - [ ] Seed 10 slot 0 costs $6. Verify purchase, discovery, duplicate exclusion, sale and pool return.
+  - [ ] Effects. Select Small, Big and Boss Blinds. Verify one permanent Stone per active trigger before the opening shuffle. The existing ROUND_STARTED placeholder has no real rank or suit. Verify the hidden base card, RNG stream, retained deck and save/restore with a fixed seed.
+  - [ ] Check the opening hand stays at normal size and contains only cards drawn by the shuffle. Verify Hologram grows once per addition, Blueprint order, debuff, deck capacity and no mutation on rejection. Selling Marble must leave existing Stones and stop future additions.
 - `j_matador`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Seed 29 slot 0 costs $7 once unlocked. Check $8 exactly once when a played hand triggers a Boss, including rejected hands and multiple debuffed cards. Compare an inert Boss and a Luchador-disabled Boss. Verify Blueprint and economic timing.

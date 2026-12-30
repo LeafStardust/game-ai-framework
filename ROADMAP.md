@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52782793265](https://github.com/LeafStardust/game-ai-framework/actions/runs/52782793265)
-verified implementation `b56bf21b` with 5,604 passed and 1,618 deselected.
+GitHub Actions [run 52785481044](https://github.com/LeafStardust/game-ai-framework/actions/runs/52785481044)
+verified implementation `6d6c1ac5` with 5,641 passed and 1,618 deselected.
 
 ## Objective
 
@@ -169,13 +169,31 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 100 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 102 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Check CI for Luchador (02ad4fa2) and Lucky Cat through Mail-In
-Rebate. Continue Marble Joker at blind selection, then Matador. Verify
-permanent identity and Hologram before clearing Marble. Training stays paused.
+in order. Next is Marble Joker (seed 10, slot 0, $6) at blind selection.
+Verify seeded hidden identity, deck insertion before shuffle,
+normal hand size, Hologram, Blueprint, capacity, restore and sale.
+Then verify Matador and Merry Andy. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52785481044 verified `6d6c1ac5` (5,641 passed and 1,618 deselected).
+Lucky Cat gains X0.25 once when either or both rolls succeed on one
+scoring activation. Seed 10 with Red Seal grows twice and pays $40.
+Blueprint copies the multiplier without adding growth. Losing the last
+permanent Lucky card removes Lucky Cat from the eligible pool. Lusty
+Joker, Mad Joker, Madness and Mail-In Rebate have focused effect tests.
+Earlier effect boxes remain open for Business Card, Campfire, Castle,
+Certificate and Faceless Joker. Revisit them before closing section 7.
+
+CI 52784463840 verified `02ad4fa2` (5,627 passed and 1,618 deselected).
+Selling a visible Luchador during supported Boss play restores the
+affected resources, card state or requirement before the next action.
+The Wall and Violet Vessel can clear immediately without spending a
+hand. Hidden Amber Acorn targets and Crimson Heart remain guarded.
+The tactical transition accepts a visible index or the Joker object
+from its own observation. No policy tuning was performed.
 
 CI 52782793265 verified `b56bf21b` (5,604 passed and 1,618 deselected).
 Joker, Jolly Joker and Juggler have focused effect coverage, including
