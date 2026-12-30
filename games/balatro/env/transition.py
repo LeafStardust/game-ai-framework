@@ -19,7 +19,6 @@ if TYPE_CHECKING:
     from games.balatro.env.tag_selection import TagProfileState
 
 from games.balatro.card import BalatroCard
-from games.balatro.deck_rules import starting_deck_size_for_name
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.blind_progression import BlindProgressionState
 from games.balatro.env.card_order import (
@@ -991,6 +990,8 @@ class ShopTransitionEngine:
                     type(joker) is DNAJoker for joker in state.jokers
                 ):
                     return False
+                if item.center_key == "j_erosion" and ErosionJoker.missing_card_count(state) is None:
+                    return False
                 if item.center_key == "j_drivers_license" and state.owned_deck is None:
                     return False
                 if item.center_key in ("j_dna", "j_sixth_sense") and (
@@ -1032,7 +1033,7 @@ class ShopTransitionEngine:
             if state.owned_deck is None:
                 return False
             if type(item) is ErosionJoker:
-                return starting_deck_size_for_name(state.deck_name) is not None
+                return ErosionJoker.missing_card_count(state) is not None
             return True
         if type(item) is StuntmanJoker:
             return state.hand_size >= 2

@@ -1094,3 +1094,104 @@ def test_copied_dusk_adds_one_trigger_per_active_effect_on_final_hand():
     run.public.jokers[1].debuffed = True
     with pytest.raises(HeadlessTransitionError, match="Joker callbacks"):
         apply_supported_ordinary_play(run, (0, 1))
+
+
+def test_egg_restored_sale_and_temperance_follow_round_growth():
+    from games.balatro.env.round_end import apply_round_end_egg_growth
+
+    run = _buy(_shop(60))
+    assert sell_joker_exact(run, 0).public.money == 10
+    for value in (5, 8):
+        apply_round_end_egg_growth(run)
+        run = HeadlessRunState.restore(run.serialize())
+        assert run.public.jokers[0].sell_cost == value
+        assert sell_joker_exact(run, 0).public.money == 8 + value
+        held = generate_forced_held_consumables(run, "c_temperance")
+        action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+        assert ShopTransitionEngine().step(held, action).public.money == 8 + value
+    run.public.jokers[0].debuffed = True
+    apply_round_end_egg_growth(run)
+    assert run.public.jokers[0].sell_cost == 8
+
+
+def test_erosion_generated_purchase_and_deck_authority():
+    shop = _shop(17)
+    assert shop.public.shop_jokers[0].center_key == "j_erosion"
+    owned = _buy(shop)
+    assert owned.generated_center_discovered("j_erosion") and owned.public.money == 6
+    assert "j_erosion" not in eligible_joker_keys_from_state(owned, 2)
+    sold = sell_joker_exact(owned, 0)
+    assert "j_erosion" in eligible_joker_keys_from_state(sold, 2) and sold.public.money == 9
+    shop.public.owned_deck = None
+    assert EnvAction.from_alias("BUY_JOKER", {"slot": 0}) not in ShopTransitionEngine().legal_actions(shop)
+    run = _active(owned.public.jokers)
+    run.public.deck_name = None
+    with pytest.raises(HeadlessTransitionError, match="Erosion"):
+        apply_supported_ordinary_play(run, (0, 1))
+
+
+def test_erosion_tracks_permanent_deck_instead_of_draw_pile():
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+
+    erosion = _buy(_shop(17)).public.jokers
+    run = _active(erosion)
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 64
+    held = generate_forced_held_consumables(run, "c_hanged_man")
+    thinner = use_held_targeted_tarot_exact(held, 0, (6, 7))
+    restored = HeadlessRunState.restore(thinner.serialize())
+    assert len(restored.public.owned_deck) == 50
+    assert apply_supported_ordinary_play(restored, (0, 1)).public.score == 32 * (2 + 8)
+    certificate = _buy(_unlocked_shop(45, "j_certificate", 6)).public.jokers
+    larger = _active(erosion + certificate, 4)
+    assert len(larger.public.owned_deck) == 53
+    assert apply_supported_ordinary_play(larger, (0, 1)).public.score == 60
+
+
+def test_even_steven_only_counts_scored_even_ranks_per_trigger():
+    owned = _buy(_shop(40), 1)
+    run = _active(owned.public.jokers, 1)
+    assert apply_supported_ordinary_play(run, (6, 7)).public.score == 14 * 10
+    run.public.hand[6].seal = "Red"
+    assert apply_supported_ordinary_play(run, (6, 7)).public.score == 16 * 14
+    assert apply_supported_ordinary_play(run, (0, 6)).public.score == 16
+    assert apply_supported_ordinary_play(run, (1,)).public.score == 14
+    run.public.hand[7].enhancement = "Stone"
+    assert apply_supported_ordinary_play(run, (0, 7)).public.score == 66
+    tens = _active(owned.public.jokers, 5)
+    assert apply_supported_ordinary_play(tens, (2,)).public.score == 75
+
+
+def test_faceless_discard_needs_three_eligible_faces_in_one_action():
+    run = _active(_buy(_shop(13)).public.jokers, 4)
+    first = apply_supported_tactical_discard(run, (0, 1))
+    assert first.public.money == run.public.money
+    last = next(i for i, c in enumerate(first.public.hand) if c.rank == "J")
+    assert apply_supported_tactical_discard(first, (last,)).public.money == run.public.money
+    assert apply_supported_tactical_discard(run, (0, 1, 2)).public.money == run.public.money + 5
+    run.public.hand[0].enhancement = "Stone"
+    assert apply_supported_tactical_discard(run, (0, 1, 2)).public.money == run.public.money
+    run.public.hand[0].enhancement = None
+    run.public.hand[0].debuffed = True
+    assert apply_supported_tactical_discard(run, (0, 1, 2)).public.money == run.public.money
+
+
+def test_family_purchase_through_scoring_and_sale():
+    shop = _unlocked_shop(39, "j_family", 8, 3)
+    assert shop.public.shop_jokers[0].center_key == "j_family"
+    owned = _buy(shop)
+    assert owned.generated_center_discovered("j_family") and owned.public.money == 4
+    assert "j_family" not in eligible_joker_keys_from_state(owned, 3)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 8 and "j_family" in eligible_joker_keys_from_state(sold, 3)
+
+    run = _active(owned.public.jokers, 45)
+    assert apply_supported_ordinary_play(run, (0, 1, 2)).public.score == (30 + 33) * 3
+    for indices in ((0, 1, 2, 3), (0, 1, 2, 3, 4)):
+        assert apply_supported_ordinary_play(run, indices).public.score == (60 + 44) * 7 * 4
+    five = [*run.public.hand[:4], replace(run.public.hand[0])]
+    assert BalatroScorer().score(
+        PokerHand.FIVE_OF_A_KIND, run.public, five, include_card_chips=True,
+    ).total == (120 + 55) * 12 * 4
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    copied = _active(blueprint + owned.public.jokers, 45)
+    assert apply_supported_ordinary_play(copied, (0, 1, 2, 3)).public.score == (60 + 44) * 7 * 16

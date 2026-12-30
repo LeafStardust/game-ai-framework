@@ -149,19 +149,19 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Retrigger each scoring card once on the last hand. Check Red Seal stacking, Gold Seal payouts and a non-scoring kicker.
 - `j_egg`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Round-end sell-value growth, immediate sale value, and Temperance contribution.
+  - [ ] Effects. Buy Egg at seed 60. Verify $2 initial sale, $5 after one round, $8 after two, no growth when debuffed, restore and current Temperance payout.
 - `j_erosion`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Compare permanent deck size against the starting deck, including additions and deletion.
+  - [ ] Buy seed 17 for $6, verify discovery, restore, pool removal and sale. Reject missing deck authority.
+  - [ ] Effects. Compare a 52-card deck, a Certificate addition and a Hanged Man removal. Gain +4 Mult per missing card, never a penalty for extra cards.
 - `j_even_steven`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Scored 2?10 even ranks, excluding concealed Stone rank, with retriggers.
+  - [ ] Effects. At seed 1 score a pair of 2s with and without Red Seal. Check 10, odd cards, a non-scoring even card and a Stone card hiding an even rank.
 - `j_faceless`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Pay for discarding enough face cards in one action, including Pareidolia and repeated discards.
+  - [ ] Effects. At seed 4 compare discarding two and three Jacks for $0 and $5. Check Stone, debuff and separate actions. Keep Pareidolia guarded until supported.
 - `j_family`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Four of a Kind predicate and XMult, including a larger qualifying group.
+  - [ ] Verify fresh lock, [The Family price and rarity](https://teemo.dev/game-design/balatro/wiki/jokers/the-family/), unlocked seed 39 purchase for $8, discovery, restore, duplicate suppression and sale.
+  - [ ] Effects. At seed 45 compare three and four Aces. Verify X4 on four with and without a kicker and on a five-card group. Check copied scoring.
 - `j_fibonacci`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Scored A, 2, 3, 5 and 8, including Stone exclusion and retriggers.
