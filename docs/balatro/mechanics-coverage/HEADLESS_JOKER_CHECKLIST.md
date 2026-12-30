@@ -264,7 +264,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 84 slot 1 costs $5. Play through six hands across rounds. Check X4 on the sixth, copies, disabled or blocked hands, reset and save.
 - `j_luchador`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Sale during a Boss disables it immediately. Verify cleanup and sale outside Boss.
+  - [ ] Effects. Seed 100 gives a $5 Luchador. Check acquisition, ordinary sale, save, no disable on selection, and a tactical sale against an active Boss.
+  - [ ] At seed 0 sell during The Psychic. Confirm the $2 return, Joker order, pool restoration, public action target and scoring on fewer than five cards. Continue Discard and Play without a second penalty. Check resource, requirement, suit-debuff and facing cleanup. Reject hidden targets and any unverified disable inverse.
 - `j_lucky_cat`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Grow per successful Lucky outcome, including both rolls and retriggers.

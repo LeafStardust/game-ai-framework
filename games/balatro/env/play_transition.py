@@ -124,6 +124,7 @@ from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
+from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -423,6 +424,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,
+                LoyaltyCardJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
@@ -659,6 +661,12 @@ def apply_supported_ordinary_play(
                 "R4 baseline Play cannot resolve the active Boss hand constraint"
             )
         hand_scores_zero = boss_hand.triggered
+    # Loyalty counts elapsed plays since acquisition, including rejected
+    # hands. Only physical cards advance, before the scoring copies resolve.
+    for joker in next_state.jokers:
+        if type(joker) is LoyaltyCardJoker:
+            joker.apply(JokerContext(state=next_state, trigger="HAND_PLAYED"))
+
     if not hand_scores_zero:
         record_accepted_boss_hand(next_state, poker_hand)
         generated: list[str] | None = (

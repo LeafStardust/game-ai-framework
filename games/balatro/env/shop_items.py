@@ -111,6 +111,7 @@ from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
+from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -162,6 +163,7 @@ JOKER_GROWTH_FIELDS = {
     "j_hit_the_road": "x_mult",
     "j_hologram": "x_mult",
     "j_ice_cream": "chips",
+    "j_loyalty_card": "hands",
     "j_invisible": "rounds",
     "j_constellation": "x_mult",
     "j_glass": "x_mult", "j_caino": "x_mult",
@@ -661,6 +663,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 3
         expected_base_cost = 8
         label = "Invisible Joker"
+    elif item.center_key == "j_loyalty_card":
+        joker_type = LoyaltyCardJoker
+        expected_rarity = 2
+        expected_base_cost = 5
+        label = "Loyalty Card"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

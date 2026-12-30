@@ -2108,3 +2108,121 @@ def test_invisible_duplicating_another_ready_invisible_resets_only_the_copy():
     sold = HeadlessRunState.restore(sell_joker_exact(run, 0).serialize())
     assert [joker.rounds for joker in sold.public.jokers] == [2, 0]
     assert "j_invisible" not in eligible_joker_keys_from_state(sold, 3)
+
+
+def test_joker_adds_four_in_order_and_only_when_active():
+    flat = _buy(_shop(225)).public.jokers
+    duo = _buy(_unlocked_shop(66, "j_duo", 8, 3), 1).public.jokers
+    play = apply_supported_ordinary_play
+    assert play(_active(flat + duo), (0, 1)).public.score == 32 * (2 + 4) * 2
+    assert play(_active(duo + flat), (0, 1)).public.score == 32 * (2 * 2 + 4)
+    state = _active(flat).public
+    for debuffed, expected in ((True, 64), (False, 192)):
+        state.jokers[0].debuffed = debuffed
+        assert BalatroScorer().score(
+            PokerHand.PAIR, state, state.hand[:2], include_card_chips=True,
+        ).total == expected
+
+
+def test_jolly_uses_contained_pair_and_excludes_stone_rank():
+    jolly = _buy(_shop(23)).public.jokers
+    run = _active(jolly)
+    play = apply_supported_ordinary_play
+    assert play(run, (0,)).public.score == 16
+    assert play(run, (0, 1)).public.score == 32 * 10
+    assert play(run, (0, 1, 2, 3)).public.score == 62 * 10
+    assert play(_active(jolly, 4), (0, 1, 2, 3, 4)).public.score == 84 * 12
+    run.public.hand[1].enhancement = "Stone"
+    assert play(run, (0, 1)).public.score == 66
+
+
+@pytest.mark.parametrize("brush", [False, True])
+@pytest.mark.parametrize("manacle", [False, True])
+def test_juggler_opening_and_redraw_size_with_paint_brush_and_manacle(brush, manacle):
+    from games.balatro.env.blind_start import start_supported_resource_boss
+
+    owned = _buy(_shop(4))
+    assert owned.public.hand_size == 9 and sell_joker_exact(owned, 0).public.hand_size == 8
+    run = pristine_red_white_reset(48)
+    run.public.shop_inflation_observed = True
+    run.public.jokers = owned.public.jokers
+    run.joker_order_state = owned.joker_order_state
+    run.public.hand_size = owned.public.hand_size + int(brush)
+    if brush:
+        run.public.vouchers = ["v_paint_brush"]
+    if manacle:
+        run.public.blind = Blind(BlindType.BOSS, requirement=1000, reward=5)
+        run.public.boss_name = "The Manacle"
+        opened = start_supported_resource_boss(run)
+    else:
+        opened = start_supported_nonboss_blind(run)
+    expected = 9 + int(brush) - int(manacle)
+    assert opened.public.hand_size == len(opened.public.hand) == expected
+    redrawn = apply_supported_tactical_discard(opened, (0, 1))
+    assert len(redrawn.public.hand) == expected
+    assert len(apply_supported_ordinary_play(redrawn, (0,)).public.hand) == expected
+
+
+def test_loyalty_card_pays_on_sixth_play_across_rounds():
+    from games.balatro.env.blind_progression import exit_shop_to_selected_blind
+    from games.balatro.env.ordinary_round_resolution import resolve_supported_ordinary_round
+
+    owned = _buy(_shop(84), 1)
+    assert owned.public.money == 7 and owned.generated_center_discovered("j_loyalty_card")
+    assert "j_loyalty_card" not in eligible_joker_keys_from_state(owned, 2)
+    assert sell_joker_exact(owned, 0).public.money == 9
+    run = _active(owned.public.jokers)
+    run.blind_progression_state.set_status("Small", "Current")
+    for number in range(1, 5):
+        if number == 4:
+            run.public.score = run.public.blind.requirement - 1
+        run = apply_supported_ordinary_play(run, (0,))
+        assert run.public.jokers[0].hands == number
+    shop = resolve_supported_ordinary_round(run, run.require_blind_progression_state()).run
+    run = start_supported_nonboss_blind(exit_shop_to_selected_blind(shop))
+    for number, score in ((5, 15), (6, 75), (7, 90)):
+        run = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+        assert run.public.jokers[0].hands == number and run.public.score == score
+        obs = encode_public_observation(EnvStateFrame(run.public))
+        assert obs.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.0.hands")] == number
+
+
+def test_loyalty_card_copies_share_payout_but_separate_cards_keep_their_own_counts():
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    loyalty = _buy(_shop(84), 1).public.jokers
+    loyalty[0].hands = 11
+    run = _active(blueprint + loyalty)
+    assert apply_supported_tactical_discard(run, (0,)).public.jokers[1].hands == 11
+    copied = apply_supported_ordinary_play(run, (0,))
+    assert copied.public.score == 16 * 4 * 4
+    assert copied.public.jokers[1].hands == 12
+    other = _buy(_shop(84), 1).public.jokers
+    separate = apply_supported_ordinary_play(_active(loyalty + other), (0,))
+    assert separate.public.score == 16 * 4
+    assert [joker.hands for joker in separate.public.jokers] == [12, 1]
+
+
+def test_loyalty_card_blocked_hand_consumes_the_sixth_play():
+    run = _active(_buy(_shop(84), 1).public.jokers, 0)
+    run.public.jokers[0].hands = 5
+    run.public.boss_name = "The Psychic"
+    run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    blocked = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+    assert blocked.public.score == 0 and blocked.public.jokers[0].hands == 6
+    saved = blocked.serialize()
+    saved["public"]["jokers"][0]["hands"] = -1
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(saved)
+
+
+def test_loyalty_card_debuff_blocks_scoring_and_unsupported_headless_play():
+    run = _active(_buy(_shop(84), 1).public.jokers)
+    joker, = run.public.jokers
+    joker.hands = 6
+    joker.debuffed = True
+    assert BalatroScorer().score(
+        PokerHand.PAIR, run.public, run.public.hand[:2], include_card_chips=True,
+    ).total == 64
+    with pytest.raises(HeadlessTransitionError, match="Joker callbacks"):
+        apply_supported_ordinary_play(run, (0,))
+    assert joker.hands == 6
