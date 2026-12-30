@@ -28,6 +28,7 @@ from games.balatro.env.shop_repricing import reprice_exact_generated_shop
 from games.balatro.env.shop_generation_state import eligible_joker_keys_from_state
 from games.balatro.env.shop_main_generation import generate_base_main_shop
 from games.balatro.env.state import EnvStateFrame
+from games.balatro.env.tactical_transition import apply_supported_tactical_discard
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, ShopTransitionEngine
 from games.balatro.hand import PokerHand
 from games.balatro.scoring import BalatroScorer
@@ -363,3 +364,109 @@ def test_astronomer_generation_discounts_and_crimson_heart():
     assert disabled.public.consumables[0].price == 3
     assert clear_crimson_heart_joker_debuffs(disabled).public.consumables[0].price == 0
     assert run.public.consumables[0].price == 0
+
+
+@pytest.mark.parametrize(("seed", "slot", "center", "rarity", "cost"), [
+    (62, 0, "j_baron", 3, 8),
+    (39, 0, "j_baseball", 3, 8),
+    (214, 1, "j_blackboard", 2, 6),
+    (112, 0, "j_bloodstone", 2, 7),
+])
+def test_generated_scoring_joker_lifecycle(seed, slot, center, rarity, cost):
+    shop = _unlocked_shop(seed, center, cost) if center == "j_bloodstone" else _shop(seed)
+    assert shop.public.shop_jokers[slot].center_key == center
+    owned = _buy(shop, slot)
+    assert owned.generated_center_discovered(center) and owned.public.money == 12 - cost
+    assert center not in eligible_joker_keys_from_state(owned, rarity)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 12 - cost + cost // 2 and not sold.public.jokers
+    assert center in eligible_joker_keys_from_state(sold, rarity)
+    assert shop.rng_snapshot() == sold.rng_snapshot()
+
+
+def test_banner_and_blue_joker_read_resources_before_redraw():
+    banner, = _buy(_shop(31), 1).public.jokers
+    run = _active([banner])
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == (32 + 4 * 30) * 2
+    run.public.discards_remaining = 0
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 64
+    drunkard = _buy(_shop(2))
+    extra = _active([banner, *drunkard.public.jokers])
+    extra.public.discards_remaining = extra.public.round_reset_discards = drunkard.public.round_reset_discards
+    assert apply_supported_ordinary_play(extra, (0, 1)).public.score == (32 + 5 * 30) * 2
+    blue = _active(_buy(_shop(28), 1).public.jokers)
+    assert apply_supported_ordinary_play(blue, (0, 1)).public.score == (32 + 44 * 2) * 2
+    shorter = apply_supported_tactical_discard(blue, (6, 7))
+    assert apply_supported_ordinary_play(shorter, (0, 1)).public.score == (32 + 42 * 2) * 2
+
+
+def test_baron_held_kings_retrigger_only_while_active():
+    baron, = _buy(_shop(62)).public.jokers
+    run = _active([baron])
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 144
+    assert apply_supported_ordinary_play(run, (2, 3)).public.score == 60
+    king = run.public.hand[2]
+    king.seal = "Red"
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 216
+    king.seal, king.enhancement = None, "Steel"
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 216
+    king.debuffed = True
+    assert BalatroScorer().score(
+        PokerHand.PAIR, run.public, run.public.hand[:2], include_card_chips=True,
+    ).total == 96
+    mime, = _buy(_shop(107), 1).public.jokers
+    assert apply_supported_ordinary_play(_active([mime, baron]), (0, 1)).public.score == 324
+
+
+def test_baseball_uses_generated_rarity_at_each_joker_position():
+    baseball, = _buy(_shop(39)).public.jokers
+    uncommon, = _buy(_shop(24), 1).public.jokers
+    common, = _buy(_shop(225)).public.jokers
+    assert apply_supported_ordinary_play(_active([baseball, uncommon, common]), (0, 1)).public.score == 224
+    assert apply_supported_ordinary_play(_active([common, uncommon, baseball]), (0, 1)).public.score == 288
+    run = _active([baseball, uncommon])
+    run.public.jokers[1].rarity = 1
+    with pytest.raises(HeadlessTransitionError):
+        apply_supported_ordinary_play(run, (0, 1))
+    run.public.jokers[1].rarity = 2
+    run.public.jokers[1].debuffed = True
+    assert BalatroScorer().score(PokerHand.PAIR, run.public).total == 30
+    run.public.jokers[0].debuffed = True
+    assert BalatroScorer().score(PokerHand.PAIR, run.public).total == 20
+
+
+def test_blackboard_checks_only_cards_left_in_hand():
+    run = _active(_buy(_shop(214), 1).public.jokers)
+    assert apply_supported_ordinary_play(run, (0, 3, 4)).public.score == 16
+    assert apply_supported_ordinary_play(run, (0, 3, 4, 6)).public.score == 48
+    run.public.hand[6].enhancement = "Wild"
+    assert apply_supported_ordinary_play(run, (0, 3, 4)).public.score == 48
+    run.public.hand = run.public.hand[:2]
+    assert BalatroScorer().score(
+        PokerHand.PAIR, run.public, run.public.hand, include_card_chips=True,
+    ).total == 192
+
+
+def test_bloodstone_uses_one_seeded_roll_per_scored_heart_trigger():
+    run = _active(_buy(_unlocked_shop(112, "j_bloodstone", 7)).public.jokers)
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    assert expected.random("bloodstone") >= 0.5
+    miss = apply_supported_ordinary_play(run, (0, 1))
+    assert miss.public.score == 64 and miss.rng_snapshot() == expected.snapshot()
+    assert "bloodstone" not in apply_supported_ordinary_play(run, (1, 4)).rng.nodes
+    assert expected.random("bloodstone") < 0.5
+    run.public.hand[0].seal = "Red"
+    hit = apply_supported_ordinary_play(run, (0, 1))
+    assert hit.public.score == 129
+    assert HeadlessRunState.restore(hit.serialize()).rng_snapshot() == expected.snapshot()
+    run.public.hand[0].seal = None
+    run.public.hand[1].enhancement = "Wild"
+    wild = apply_supported_ordinary_play(run, (0, 1))
+    assert wild.public.score == 96 and wild.rng_snapshot() == expected.snapshot()
+    run.public.hand[0].debuffed = True
+    rolls = []
+    BalatroScorer().score(
+        PokerHand.HIGH_CARD, run.public, run.public.hand[:1], include_card_chips=True,
+        joker_data={"bloodstone_roll": lambda key: rolls.append(key) or 0.0},
+    )
+    assert not rolls

@@ -32,22 +32,22 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Check existing and newly generated Planets and Celestial packs, held Planets, coupons, discounts and restoration of prices after sale. Check Crimson Heart debuff and cleanup. Keep Tarot and other packs unchanged. Pack opening belongs to Section 8.
 - `j_banner`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Remaining discards at scoring, including zero and resource modifiers.
+  - [ ] Effects. Compare four, zero and five discards with Drunkard. Verify +30 Chips per remaining discard on the same pair.
 - `j_baron`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Held Kings, held order, Red Seal and Mime, and debuffs.
+  - [ ] Buy seed 62 Baron for $8. Check discovery, restore, sale and pool return.
+  - [ ] Effects. Held Kings give X1.5 each. Check played Kings, held order, Red Seal, Mime, Steel and debuffs.
 - `j_baseball`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Each Uncommon Joker in scoring order, including debuffs and copied effects.
+  - [ ] Buy seed 39 Baseball Card for $8. Check discovery, restore, sale and pool return.
+  - [ ] Effects. Each Uncommon gives X1.5 in Joker order. Check numeric rarity, invalid metadata, Common, Rare, debuffs and copied effects.
 - `j_blackboard`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. All held cards qualify as Spades or Clubs, including empty hand, Wild, and debuff.
+  - [ ] Buy seed 214 Blackboard for $6. Check discovery, restore, sale and pool return.
+  - [ ] Effects. All held cards must count as Spades or Clubs. Check a remaining red card, empty hand, Wild and debuff.
 - `j_bloodstone`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Independent seeded rolls for each qualifying Heart and retrigger.
+  - [ ] Verify fresh lock and buy the unlocked seed 112 Bloodstone for $7. Check discovery, restore, sale and pool return.
+  - [ ] Effects. Roll once per scored Heart and retrigger. Check seeded success and miss, Wild, non-scoring and debuffed cards, and restored RNG.
 - `j_blue_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Cards left in the draw pile after play selection, including deck changes.
+  - [ ] Effects. Compare +2 Chips per card left before redraw at the opening hand and after a discard. Check a shortened deck.
 - `j_blueprint`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Copy right neighbor, compatibility, chained copies, order changes, and recursion guard.

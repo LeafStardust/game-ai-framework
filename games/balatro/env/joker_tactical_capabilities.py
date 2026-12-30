@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from games.balatro.env.joker_centers import VANILLA_JOKER_CENTERS
 from games.balatro.jokers.acrobat import AcrobatJoker
 from games.balatro.jokers.abstract_joker import AbstractJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -25,6 +26,10 @@ from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.ancient_joker import AncientJoker
 from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.astronomer import AstronomerJoker
+from games.balatro.jokers.baron import BaronJoker
+from games.balatro.jokers.baseball_card import BaseballCardJoker
+from games.balatro.jokers.blackboard import BlackboardJoker
+from games.balatro.jokers.bloodstone import BloodstoneJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -85,11 +90,15 @@ def joker_edition_lifecycle_is_exact(joker_type: type, edition: Any, *, center_k
     )
 
 
+_CENTER_RARITIES = {center.key: center.rarity for center in VANILLA_JOKER_CENTERS}
+
+
 def generated_joker_tactical_callbacks_are_exact(
     jokers: list[Any], *, ancient_suit: str | None = None,
     castle_suit: str | None = None, mail_rebate_rank: str | None = None
 ) -> bool:
     """Return whether every owned Joker has only the currently owned callbacks."""
+    check_rarity = any(type(joker) is BaseballCardJoker for joker in jokers)
     dna_seen = False
     for joker in jokers:
         if type(joker) is AbstractJoker:
@@ -105,6 +114,14 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_arrowhead"
         elif type(joker) is AstronomerJoker:
             expected_center = "j_astronomer"
+        elif type(joker) is BaronJoker:
+            expected_center = "j_baron"
+        elif type(joker) is BaseballCardJoker:
+            expected_center = "j_baseball"
+        elif type(joker) is BlackboardJoker:
+            expected_center = "j_blackboard"
+        elif type(joker) is BloodstoneJoker:
+            expected_center = "j_bloodstone"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:
@@ -290,6 +307,11 @@ def generated_joker_tactical_callbacks_are_exact(
         elif type(joker) is ZanyJoker:
             expected_center = "j_zany"
         else:
+            return False
+        if check_rarity and (
+            type(getattr(joker, "rarity", None)) is not int
+            or joker.rarity != _CENTER_RARITIES.get(expected_center)
+        ):
             return False
         if getattr(joker, "center", None) != expected_center:
             return False

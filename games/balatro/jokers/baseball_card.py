@@ -11,7 +11,10 @@ class BaseballCardJoker(Joker):
         if other_joker is None or other_joker is self:
             return context
 
-        if str(getattr(other_joker, "rarity", "")).upper() == "UNCOMMON":
+        rarity = getattr(other_joker, "rarity", None)
+        if (type(rarity) is int and rarity == 2) or (
+            isinstance(rarity, str) and rarity.upper() == "UNCOMMON"
+        ):
             context.score.x_mult *= 1.5
 
         return context

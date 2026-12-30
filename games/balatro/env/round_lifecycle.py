@@ -43,6 +43,10 @@ from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.ancient_joker import AncientJoker
 from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.astronomer import AstronomerJoker
+from games.balatro.jokers.baron import BaronJoker
+from games.balatro.jokers.baseball_card import BaseballCardJoker
+from games.balatro.jokers.blackboard import BlackboardJoker
+from games.balatro.jokers.bloodstone import BloodstoneJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -73,6 +77,10 @@ _BLIND_START_INERT_JOKER_TYPES = (
     AncientJoker,
     ArrowheadJoker,
     AstronomerJoker,
+    BaronJoker,
+    BaseballCardJoker,
+    BlackboardJoker,
+    BloodstoneJoker,
     CanioJoker,
     GlassJoker,
     GrosMichelJoker,

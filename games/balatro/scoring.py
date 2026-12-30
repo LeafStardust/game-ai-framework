@@ -290,17 +290,13 @@ class BalatroScorer:
         if edition == "POLYCHROME":
             score.x_mult *= 1.5
 
-    @staticmethod
-    def _joker_is_uncommon(joker) -> bool:
-        return str(getattr(joker, "rarity", "") or "").upper() == "UNCOMMON"
-
     def _apply_baseball_card_triggers(
         self,
         context: JokerContext,
         baseball_cards,
         other_joker,
     ) -> JokerContext:
-        if not baseball_cards or not self._joker_is_uncommon(other_joker):
+        if not baseball_cards:
             return context
 
         other_context = JokerContext(

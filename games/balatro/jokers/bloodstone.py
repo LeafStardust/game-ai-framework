@@ -16,7 +16,10 @@ class BloodstoneJoker(Joker):
             return context
 
         projected_results = context.data.get("bloodstone_results")
-        if projected_results is not None:
+        roll = context.data.get("bloodstone_roll")
+        if roll is not None:
+            success = roll("bloodstone") < 0.5
+        elif projected_results is not None:
             try:
                 success = bool(next(projected_results))
             except StopIteration:
