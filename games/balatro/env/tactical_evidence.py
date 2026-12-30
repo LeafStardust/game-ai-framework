@@ -14,6 +14,8 @@ from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, USE_CONSUMABLE, Bal
 from games.balatro.env.public_observation import public_observation_state
 from games.balatro.env.round_zones import normalize_visible_card_indices
 from games.balatro.env.transition import HeadlessTransitionError
+from games.balatro.hand_evaluator import HandEvaluator
+from games.balatro.hand_rules import hand_rules_for_state
 from games.balatro.state import BalatroState
 
 
@@ -31,6 +33,13 @@ class PublicTacticalTransitionEvidence:
     action: BalatroAction
     selected_hand_indices: tuple[int, ...]
     after: BalatroState
+
+    @property
+    def played_hand_label(self) -> str | None:
+        """Only label a play from faces that were public at decision time."""
+        if self.action.name != PLAY_CARDS or any(not card.facing_observed for card in self.action.cards):
+            return None
+        return HandEvaluator().display_name(self.action.cards, hand_rules_for_state(self.before))
 
 
 def visible_consumable_index(observation: BalatroState, action: BalatroAction) -> int:

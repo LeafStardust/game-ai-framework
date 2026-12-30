@@ -88,6 +88,23 @@ class HandEvaluator:
 
         return PokerHand.HIGH_CARD
 
+    def display_name(
+        self, cards: list[BalatroCard], rules: dict | None = None,
+    ) -> str | None:
+        """Name a visible hand without introducing a thirteenth scoring category."""
+        if not cards or any(card.face_down for card in cards):
+            return None
+        hand = self.evaluate(cards, rules)
+        if hand == PokerHand.STRAIGHT_FLUSH:
+            # state_events.lua 557-565 names the structural hand before Splash
+            # and Stone add scoring cards. Four Fingers may use separate subsets.
+            structural = self.scoring_cards(
+                hand, self._regular_cards(cards), {**(rules or {}), "all_cards_score": False},
+            )
+            if structural and all(self.RANK_ORDER[str(card.rank)] >= 10 for card in structural):
+                return "Royal Flush"
+        return hand.value.replace("_", " ").title().replace(" Of A ", " of a ")
+
     def contains(
         self,
         cards: list[BalatroCard],

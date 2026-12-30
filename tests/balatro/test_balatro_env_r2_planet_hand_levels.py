@@ -1,12 +1,16 @@
 """Pinned hand examples and level increments from game.lua 2002-2013."""
 
+from dataclasses import replace
+
 import pytest
 
+from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, BalatroAction
 from games.balatro.card import BalatroCard
 from games.balatro.env.blind_start import start_supported_nonboss_blind
 from games.balatro.env.consumable_use import can_use_planet_exact, use_planet_exact
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+from games.balatro.env.tactical_evidence import PublicTacticalTransitionEvidence
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.hand_evaluator import HandEvaluator
 from games.balatro.jokers.constellation import ConstellationJoker
@@ -88,3 +92,48 @@ def test_invalid_planet_cannot_spend_or_level_the_wrong_hand(field, value):
     with pytest.raises(HeadlessTransitionError, match="identity"):
         use_planet_exact(run, 0)
     assert len(run.public.consumables) == 1 and not run.consumable_usage_counts
+
+
+@pytest.mark.parametrize(("pattern", "rules", "label"), [
+    ("AH KH QH JH 10H", {}, "Royal Flush"),
+    ("9H 8H 7H 6H 5H", {}, "Straight Flush"),
+    ("AH 2H 3H 4H 5H", {}, "Straight Flush"),
+    ("AH KH QH JH 2C", {"straight_size": 4, "flush_size": 4, "all_cards_score": True}, "Royal Flush"),
+    ("AH KH QH JC 2H", {"straight_size": 4, "flush_size": 4}, "Straight Flush"),
+    ("AH KH QH JH 2H", {"straight_size": 4, "flush_size": 4}, "Straight Flush"),
+])
+def test_royal_label_uses_only_the_structural_straight_flush(pattern, rules, label):
+    cards = _cards(pattern)
+    evaluator = HandEvaluator()
+    assert evaluator.display_name(cards, rules) == label
+    assert evaluator.evaluate(cards, rules).value == "STRAIGHT_FLUSH"
+    cards[0].face_down = True
+    assert evaluator.display_name(cards, rules) is None
+
+
+def test_stone_adds_chips_without_changing_the_four_fingers_royal_label():
+    cards = _cards("AH KH QH JH 2H")
+    cards[-1].enhancement = "Stone"
+    evaluator = HandEvaluator()
+    rules = {"straight_size": 4, "flush_size": 4}
+    assert evaluator.display_name(cards, rules) == "Royal Flush"
+    assert evaluator.scoring_cards(evaluator.evaluate(cards, rules), cards, rules) == cards
+    assert evaluator.display_name([cards[-1]]) == "High Card"
+
+
+def test_tactical_evidence_uses_only_public_faces_and_does_not_relabel_neptune():
+    run = pristine_red_white_reset(48)
+    state = run.public
+    cards = _cards("AH KH QH JH 10H")
+    for card in cards:
+        card.facing_observed = True
+    state.hand = cards
+    after = state.copy()
+    after.last_played_hand = "STRAIGHT_FLUSH"
+    action = BalatroAction(PLAY_CARDS, cards=cards)
+    evidence = PublicTacticalTransitionEvidence(state, action, tuple(range(5)), after)
+    assert evidence.played_hand_label == "Royal Flush"
+    assert evidence.after.last_played_hand == "STRAIGHT_FLUSH"
+    assert replace(evidence, action=BalatroAction(DISCARD_CARDS, cards=cards)).played_hand_label is None
+    cards[0].facing_observed = False
+    assert evidence.played_hand_label is None

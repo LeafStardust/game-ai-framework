@@ -20,7 +20,7 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 3. Editions | Base Joker editions and Negative slot capacity verified within scope. | [Editions](HEADLESS_CARD_CHECKLIST.md#editions) |
 | 4. Tarot | Verified for admitted sources, targets and Boss contexts. Automatic Charm and active-hand Judgement remain guarded. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
 | 5. Spectral | Verified within the admitted scope. All 16 regular rewards restore. The Soul and Black Hole are special offers. See held work for Joker and Boss dependencies. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
-| 6. Planets and poker hands | **Active.** Hand visibility, eligibility, classification, levels and Observatory verified. Check Meteor, purchases and tactical use. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
+| 6. Planets and poker hands | **Active.** Hand visibility, eligibility, classification, levels and Observatory verified. Meteor verified with a known variant. Check shop, tactical and pack use and public hand labels. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
 | 7. Jokers | 59 of 150 have verified generated shop acquisition for supported variants. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
 | 8. Booster packs | Supported entry, choices, and skip paths are tracked by pack family. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
 | 9. Vouchers | Redemption and persistent consequences are tracked per Voucher. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
@@ -78,7 +78,7 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 - **Buffoon.** Ordinary paid packs and the free Mega Buffoon Tag use the supported Joker acquisition and capacity rules.
 - **Standard.** The free Mega Standard Tag produces five seeded offers. Supported modifiers and their downstream coverage are tracked under [seals, enhancements, and editions](HEADLESS_CARD_CHECKLIST.md#seals).
 - **Spectral.** Ethereal opens a Normal Spectral Pack with a [temporary hand](../../../games/balatro/env/round_zones.py). Individual effects retain their card, Joker, and callback guards.
-- **Celestial.** [Mega Celestial generation](../../../games/balatro/env/celestial_pack_generation.py) and immediate Planet and Black Hole picks are verified in the pack engine. Meteor requires an authoritative variant result.
+- **Celestial.** [Mega Celestial generation](../../../games/balatro/env/celestial_pack_generation.py) and immediate Planet and Black Hole picks are verified in the pack engine. Meteor opens both verified variants when the unkeyed result is available. Picks and skips survive restore.
 - **Arcana.** Normal, Jumbo, and Mega packs can be bought from ordinary shops with exact offers and temporary-hand return. [Generation](../../../games/balatro/env/arcana_pack_generation.py) covers held-card suppression, The Soul, and Omen Globe within its supported inputs. Picks that would leave an unsupported next-blind deck stay guarded in paid packs. Charm requires an authoritative variant result.
 
 ### Vouchers

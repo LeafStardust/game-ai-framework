@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52723236736](https://github.com/LeafStardust/game-ai-framework/actions/runs/52723236736)
-verified implementation `0b9095a5` with 5,324 passed and 1,618 deselected.
+GitHub Actions [run 52723781677](https://github.com/LeafStardust/game-ai-framework/actions/runs/52723781677)
+verified implementation `97c4d530` with 5,328 passed and 1,618 deselected.
 
 ## Objective
 
@@ -168,12 +168,11 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 6 of 13, Planets and poker hands.** Verify the Meteor,
-shop purchase and tactical Planet changes in CI. Check the historical
-Overstock and Hieroglyph traces against 97c4d530. Their policy inputs
-changed when bought Planets gained their actual hand and level data.
-See the [Planet checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands).
-Training stays paused.
+**Section 6 of 13, Planets and poker hands.** Verify shop Planet
+acquisition and tactical use, the two historical voucher replays,
+held Planet use during packs and public Royal Flush labeling in CI.
+Check the [Planet checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands)
+before proceeding to Section 7. Training stays paused.
 
 ### Section 6 evidence and boundaries
 
@@ -191,6 +190,11 @@ CI 52723236736 verified 0b9095a5 with 5,324 passed and 1,618 deselected.
   removes that multiplier and levels its hand.
 - The three-discard fixtures restore their historical empty visibility
   list. The Droll and Odd Todd replay retains its original 15 actions.
+
+CI 52723781677 verified 97c4d530 with 5,328 passed and 1,618 deselected.
+Meteor opens either authoritative Mega Celestial variant. Both picks,
+Black Hole, skip, public offers and restore are covered. Automatic
+selection remains unavailable without Lua's unkeyed variant result.
 
 ### Section 5 evidence and boundaries
 
