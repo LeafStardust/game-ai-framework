@@ -361,6 +361,8 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 
 ## Spectrals
 
+- [ ] Use a held Hanged Man on a Glass King in a Spectral pack. Expect Glass Joker X1.75 and Canio X2 without spending a pack pick. Offer a destruction Spectral in Arcana and verify Glass Joker stays at X1, Canio counts the removed faces and the next deal retains the original order.
+
 For each Spectral, check every eligible source, held and immediate boundaries, availability and slot limits, correct RNG and no-RNG rejection, edition or seal retention, callbacks, and restore.
 
 - **Familiar**. Seeded destruction, three enhanced faces, identity, Glass and removal/acquisition callbacks.

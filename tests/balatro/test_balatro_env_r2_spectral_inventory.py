@@ -680,17 +680,47 @@ def _destruction_pack(key, seed):
     return run
 
 
+def test_held_hanged_man_in_spectral_pack_grants_glass_growth_without_spending_pick():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _destruction_pack("c_grim", 4)
+    run.public.shop_inflation_observed = True
+    run = generate_forced_held_consumables(run, "c_hanged_man")
+    run.public.hand[1].enhancement = "Glass"
+    before = run.serialize()
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 1})
+    engine = PackTransitionEngine()
+    assert action in engine.legal_actions(run)
+    after = HeadlessRunState.restore(engine.step(run, action).serialize())
+    assert run.serialize() == before
+    assert after.rng_snapshot() == run.rng_snapshot()
+    assert after.public.phase == "SPECTRAL_PACK"
+    assert after.pack_choices == run.pack_choices and after.pack_choices_remaining == 1
+    assert not after.public.consumables
+    assert after.removed_original_cards == (("K", "Spades"),)
+    assert after.public.glass_cards_destroyed == 1
+    assert [j.x_mult for j in after.public.jokers] == [1.75, 2.0]
+
+
 @pytest.mark.parametrize("key,created", [
     ("c_familiar", 3), ("c_grim", 2), ("c_incantation", 4), ("c_immolate", 0),
 ])
 @pytest.mark.parametrize("seed", [4, 15])
-def test_spectral_removal_counts_faces_before_delayed_glass_shatters(key, created, seed):
+@pytest.mark.parametrize("arcana", [False, True])
+def test_spectral_removal_counts_faces_before_delayed_glass_shatters(key, created, seed, arcana):
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.pack import PackTransitionEngine
     from games.balatro.env.transition import HeadlessRunState
 
     immolate = key == "c_immolate"
     run = _destruction_pack(key, seed)
+    if arcana:
+        run.public.phase = "TAROT_PACK"
+        run.public.vouchers = ["v_omen_globe"]
+        run.pack_choices = ["c_lovers", key, "c_devil", "c_tower"]
     use = use_pack_immolate_exact if immolate else use_pack_creation_spectral_exact
     control = use(run, 1)
     mixed_hand = immolate and seed == 15

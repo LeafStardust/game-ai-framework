@@ -364,7 +364,7 @@ def use_pack_immolate_exact(run: HeadlessRunState, option_index: int) -> Headles
     candidates = [card for card in next_run.require_playing_card_order() if id(card) in hand_ids]
     next_run.rng.shuffle_in_place(candidates, "immolate")
     destroyed = candidates[:5]
-    remove_retained_hand_cards(next_run, destroyed)
+    remove_retained_hand_cards(next_run, destroyed, spectral=True)
     next_state.money += 20
     _record_consumable_use(next_run, "c_immolate", "spectral")
     return next_run
@@ -407,7 +407,7 @@ def use_pack_creation_spectral_exact(run: HeadlessRunState, option_index: int) -
     hand = next_run.public.hand
     rng = next_run.rng
     destroyed = hand[rng.pseudorandom_element_index(len(hand), "random_destroy")]
-    remove_retained_hand_cards(next_run, [destroyed])
+    remove_retained_hand_cards(next_run, [destroyed], spectral=True)
     for _ in range(count):
         rank = ranks[rng.pseudorandom_element_index(len(ranks), stream)] if len(ranks) > 1 else ranks[0]
         suit = _SPECTRAL_CREATION_SUITS[rng.pseudorandom_element_index(len(_SPECTRAL_CREATION_SUITS), stream)]
@@ -841,7 +841,8 @@ def use_pack_targeted_tarot_exact(
     copied_targets = [state.hand[index] for index in indices]
     if key == "c_hanged_man":
         remove_retained_hand_cards(
-            next_run, copied_targets, track_original_removals=bounded_base or run.pack_return_phase == "SHOP",
+            next_run, copied_targets, spectral=False,
+            track_original_removals=bounded_base or run.pack_return_phase == "SHOP",
         )
     else:
         effect.use(ConsumableContext(state=state, cards=copied_targets))
@@ -1065,7 +1066,7 @@ def use_held_targeted_tarot_exact(
         selected = {id(card) for card in copied_targets}
         next_run.wheel_flipped[:] = [card for card in next_run.wheel_flipped if id(card) not in selected]
     if destroys_cards:
-        remove_retained_hand_cards(next_run, copied_targets, track_original_removals=True)
+        remove_retained_hand_cards(next_run, copied_targets, spectral=False, track_original_removals=True)
     else:
         _apply_held_tarot_card_effect(
             effect, ConsumableContext(state=next_state, cards=copied_targets), run=next_run,

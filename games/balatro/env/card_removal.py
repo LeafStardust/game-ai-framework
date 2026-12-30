@@ -106,7 +106,8 @@ def _remove_played_card(run: HeadlessRunState, source: BalatroCard, position: in
 
 
 def remove_retained_hand_cards(
-    run: HeadlessRunState, cards: list[BalatroCard], *, track_original_removals: bool = False,
+    run: HeadlessRunState, cards: list[BalatroCard], *, spectral: bool,
+    track_original_removals: bool = False,
 ) -> None:
     """Remove selected hand identities from an isolated pack or tactical run."""
     state = run.public
@@ -121,7 +122,9 @@ def remove_retained_hand_cards(
     ):
         raise HeadlessTransitionError("destruction requires distinct authoritative hand cards and an owned deck")
     order = run.require_playing_card_order()
-    if state.phase == "SPECTRAL_PACK":
+    # Omen Globe offers Spectrals in Arcana. A held Tarot can also be
+    # used in a Spectral pack. The effect determines the timing.
+    if spectral:
         track_original_removals = run.has_bounded_base_copy_order(order)
     if run.original_card_changes and not track_original_removals:
         raise HeadlessTransitionError("hand destruction requires tracked original-card changes")
@@ -143,7 +146,7 @@ def remove_retained_hand_cards(
     )
     # Spectrals can append newly created cards with explicit suit nominals.
     # Preserve every survivor's tiebreak before changing the original prefix.
-    if state.phase == "SPECTRAL_PACK" or not track_original_removals or not _can_infer_base_original_suit_nominals(
+    if spectral or not track_original_removals or not _can_infer_base_original_suit_nominals(
         order, removed_original_cards=run.removed_original_cards,
     ):
         retain_original_suit_nominals(order, run.removed_original_cards)
@@ -153,7 +156,7 @@ def remove_retained_hand_cards(
         run.wheel_flipped[:] = [card for card in run.wheel_flipped if id(card) not in removed]
     state.owned_deck[:] = [card for card in state.owned_deck if id(card) not in removed]
     state.hand[:] = [card for card in state.hand if id(card) not in removed]
-    apply_destroyed_card_effects(state, cards, spectral=state.phase == "SPECTRAL_PACK")
+    apply_destroyed_card_effects(state, cards, spectral=spectral)
     if track_original_removals:
         _record_original_removals(run, removed_originals)
     elif removed_originals:
