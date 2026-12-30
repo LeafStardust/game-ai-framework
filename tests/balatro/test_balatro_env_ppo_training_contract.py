@@ -1478,10 +1478,13 @@ def test_env_ppo_rollout_crosses_exact_generated_crafty_joker_lifecycle(
     after_sale = episode.boundaries[3]
     assert (before_buy.ante, before_buy.phase, before_buy.money) == (1, "SHOP", 9)
     assert episode.decisions[1].action_mask.values[1] is True
-    assert episode.decisions[1].action_mask.values[2] is False
+    assert episode.decisions[1].action_mask.values[2] is True
     assert _observation_feature(
         before_buy.observation, "shop.jokers.0.center"
     ) == crafty_center
+    assert _observation_feature(
+        before_buy.observation, "shop.jokers.1.center"
+    ) == float(JOKER_CENTER_KEYS.index("j_erosion") + 1)
     assert (after_buy.money, after_sale.money) == (5, 7)
     assert _observation_feature(
         after_buy.observation, "jokers.0.center"
@@ -1992,10 +1995,13 @@ def test_env_ppo_rollout_crosses_exact_generated_golden_lifecycle(
     after_sale = episode.boundaries[3]
     assert (before_buy.ante, before_buy.phase, before_buy.money) == (1, "SHOP", 7)
     assert episode.decisions[1].action_mask.values[1] is True
-    assert episode.decisions[1].action_mask.values[2] is False
+    assert episode.decisions[1].action_mask.values[2] is True
     assert _observation_feature(
         before_buy.observation, "shop.jokers.0.center"
     ) == golden_center
+    assert _observation_feature(
+        before_buy.observation, "shop.jokers.1.center"
+    ) == float(JOKER_CENTER_KEYS.index("j_erosion") + 1)
     assert (after_buy.money, after_sale.money) == (1, 4)
     assert _observation_feature(
         after_buy.observation, "jokers.0.center"
