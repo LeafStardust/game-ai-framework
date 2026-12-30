@@ -1,6 +1,6 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 93 of 150 Jokers.**
+**Generated shop acquisition verified for 94 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -11,6 +11,8 @@ CI 52762387026 verified Egg through Four Fingers for the checked cases below.
 CI 52774523322 verified Gift Card through Half Joker and Hanging Chad for the checked cases below.
 
 CI 52775120581 verified Hallucination across supported paid and Tag pack openings.
+
+CI 52776355490 verified Hiker growth, permanent card identity, redraw after sale and copy timing.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -225,9 +227,9 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Check fresh lock, seed 13 unlocked purchase for $4, discovery, save, sale and pool return.
   - [x] Effects. Retrigger the first scoring card twice. Check an earlier non-scoring kicker, a debuffed first card, Red Seal, Hack and copied effects.
 - `j_hiker`
-  - [ ] Buy seed 35 slot 1 for $5. Verify discovery, sale and restore.
-  - [ ] Effects. Gain +5 permanent Chips per scoring trigger. Check same-hand repeats, identity after redraw, copies, Stone, debuff and save.
-  - [ ] With seed 48, DNA copies an Ace before Hiker adds Chips. Preserve prior Chips on copies, through Tarot conversion and removal of the Joker. Show visible bonuses, hide face-down values and reject negative, non-integer or off-step bonuses. Keep newly generated Standard Pack cards at zero.
+  - [x] Buy seed 35 slot 1 for $5. Verify discovery, sale and restore.
+  - [x] Effects. Gain +5 permanent Chips per scoring trigger. Check same-hand repeats, identity after redraw, copies, Stone, debuff and save.
+  - [x] With seed 48, DNA copies an Ace before Hiker adds Chips. Preserve prior Chips on copies, through Tarot conversion and removal of the Joker. Show visible bonuses, hide face-down values and reject negative, non-integer or off-step bonuses. Keep newly generated Standard Pack cards at zero.
 - `j_hit_the_road`
   - [ ] Check fresh lock and seed 62 unlocked offer for $8, discovery, sale and restore.
   - [ ] Effects. Add X0.5 per discarded Jack, once per card. At seed 4 discard two Jacks then one. Verify X2 then X2.5, restore, Blueprint scoring and reset after ordinary and Boss rounds. Exclude Stone, debuffed and rank-changed Jacks. Check The Hook and reject malformed growth.

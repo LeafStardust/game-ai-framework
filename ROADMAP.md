@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52775120581](https://github.com/LeafStardust/game-ai-framework/actions/runs/52775120581)
-verified implementation `17801767` with 5,543 passed and 1,618 deselected.
+GitHub Actions [run 52776355490](https://github.com/LeafStardust/game-ai-framework/actions/runs/52776355490)
+verified implementation `74aaff9a` with 5,552 passed and 1,618 deselected.
 
 ## Objective
 
@@ -169,14 +169,20 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 93 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 94 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Check CI for Hiker (74aaff9a), Hit the Road (72631a1f), Hologram
-(4631f4e5) and Ice Cream (3f783d6c) before counting them. The Idol
-is next to implement. Audit the initial target and round-end selection
-from the permanent collection, including Stone and empty pools. Training stays paused.
+in order. Check CI for Hit the Road (72631a1f), Hologram (4631f4e5)
+and Ice Cream (3f783d6c). Finish verifying The Idol. Then handle
+Invisible Joker's two-round counter and seeded copy on sale. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52776355490 verified `74aaff9a` (5,552 passed and 1,618 deselected).
+Hiker adds five permanent Chips per scoring activation. Earlier triggers
+count on later ones in the same hand. Chips survive redraw, sale of
+Hiker, Tarot conversion and save. DNA copies before scoring. Seed 2
+redraws the Red Seal Queen of Diamonds in the next blind with 15 Chips
+of permanent growth. Invalid amounts stay guarded.
 
 CI 52775120581 verified `17801767` (5,543 passed and 1,618 deselected).
 Hallucination now resolves on all supported paid and Tag pack openings.
