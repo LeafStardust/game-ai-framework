@@ -323,6 +323,32 @@ def use_pack_cryptid_exact(
     return next_run
 
 
+def _require_destruction_callbacks(run: HeadlessRunState, source: str) -> None:
+    from games.balatro.env.shop_items import owned_joker_metadata
+
+    if not run.has_bounded_base_copy_order(run.require_playing_card_order()):
+        raise HeadlessTransitionError(f"{source} removal requires exact base and copy order")
+    # Validate every affected Joker before changing any retained card.
+    # A disabled destruction Joker is inert but must still round-trip.
+    for joker in run.public.jokers:
+        if getattr(joker, "debuffed", False) is not False and type(joker) not in (CanioJoker, GlassJoker):
+            raise HeadlessTransitionError(f"{source} destruction callbacks are not owned")
+        try:
+            owned_joker_metadata(joker, run)
+        except HeadlessTransitionError as exc:
+            raise HeadlessTransitionError(f"{source} destruction callbacks are not owned") from exc
+
+
+def _require_spectral_removal(run: HeadlessRunState, source: str) -> None:
+    if run.pillar_debuff_snapshot is not None:
+        raise HeadlessTransitionError(f"{source} destruction callbacks are not owned")
+    # Check every possible victim before selecting one using the private RNG.
+    if any(card.enhancement == "Glass" for card in run.public.hand) or any(
+        isinstance(joker, (CanioJoker, GlassJoker)) for joker in run.public.jokers
+    ):
+        _require_destruction_callbacks(run, source)
+
+
 def use_pack_immolate_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
     """Destroy up to five seeded hand cards and pay the exact Immolate reward."""
     _require_pack_spectral_offer(run, option_index, "c_immolate", "Immolate")
@@ -330,10 +356,7 @@ def use_pack_immolate_exact(run: HeadlessRunState, option_index: int) -> Headles
     state = run.public
     if type(state.money) is not int or len(state.hand) < 2:
         raise HeadlessTransitionError("Immolate requires exact cash and at least two hand cards")
-    if run.pillar_debuff_snapshot is not None or any(
-        isinstance(joker, (CanioJoker, GlassJoker)) for joker in state.jokers
-    ):
-        raise HeadlessTransitionError("Immolate destruction callbacks are not owned")
+    _require_spectral_removal(run, "Immolate")
 
     next_run = run.copy()
     next_state = next_run.public
@@ -341,8 +364,6 @@ def use_pack_immolate_exact(run: HeadlessRunState, option_index: int) -> Headles
     candidates = [card for card in next_run.require_playing_card_order() if id(card) in hand_ids]
     next_run.rng.shuffle_in_place(candidates, "immolate")
     destroyed = candidates[:5]
-    if any(card.enhancement == "Glass" for card in destroyed):
-        raise HeadlessTransitionError("Immolate Glass shatter is not owned")
     remove_retained_hand_cards(next_run, destroyed)
     next_state.money += 20
     _record_consumable_use(next_run, "c_immolate", "spectral")
@@ -378,17 +399,14 @@ def use_pack_creation_spectral_exact(run: HeadlessRunState, option_index: int) -
         or len(run.require_playing_card_order()) - 1 + count > MAX_DNA_DECK_CARDS
     ):
         raise HeadlessTransitionError("Creation Spectral exceeds the exact deck or hand boundary")
-    if run.pillar_debuff_snapshot is not None or any(
-        isinstance(joker, (CanioJoker, GlassJoker, HologramJoker)) for joker in state.jokers
-    ):
+    if any(isinstance(joker, HologramJoker) for joker in state.jokers):
         raise HeadlessTransitionError("Creation Spectral card callbacks are not owned")
+    _require_spectral_removal(run, "Creation Spectral")
 
     next_run = run.copy()
     hand = next_run.public.hand
     rng = next_run.rng
     destroyed = hand[rng.pseudorandom_element_index(len(hand), "random_destroy")]
-    if destroyed.enhancement == "Glass":
-        raise HeadlessTransitionError("Creation Spectral Glass shatter is not owned")
     remove_retained_hand_cards(next_run, [destroyed])
     for _ in range(count):
         rank = ranks[rng.pseudorandom_element_index(len(ranks), stream)] if len(ranks) > 1 else ranks[0]
@@ -764,19 +782,7 @@ def _require_hanged_man_targets(
     shatters = possible_hidden_glass or any(card.enhancement == "Glass" for card in cards)
     reacts = any(isinstance(joker, (CanioJoker, GlassJoker)) for joker in run.public.jokers)
     if shatters or reacts:
-        from games.balatro.env.shop_items import owned_joker_metadata
-
-        if not run.has_bounded_base_copy_order(run.require_playing_card_order()):
-            raise HeadlessTransitionError("Hanged Man Glass removal requires exact base and copy order")
-        # Validate every affected Joker before changing any retained card.
-        # A disabled destruction Joker is inert but must still round-trip.
-        for joker in run.public.jokers:
-            if getattr(joker, "debuffed", False) is not False and type(joker) not in (CanioJoker, GlassJoker):
-                raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")
-            try:
-                owned_joker_metadata(joker, run)
-            except HeadlessTransitionError as exc:
-                raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned") from exc
+        _require_destruction_callbacks(run, "Hanged Man")
 
     if run.pillar_debuff_snapshot is not None and not allow_active_pillar:
         raise HeadlessTransitionError("Hanged Man destruction callbacks are not owned")

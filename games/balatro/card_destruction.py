@@ -32,7 +32,7 @@ def _remove_destroyed_from_owned_deck(state, destroyed) -> None:
     state.owned_deck = remaining
 
 
-def project_destroyed_playing_cards(state, cards) -> tuple:
+def project_destroyed_playing_cards(state, cards, *, spectral: bool = False) -> tuple:
     """Apply permanent public-state consequences of playing-card destruction."""
     if state is None:
         return ()
@@ -50,11 +50,11 @@ def project_destroyed_playing_cards(state, cards) -> tuple:
         return ()
 
     _remove_destroyed_from_owned_deck(state, destroyed)
-    apply_destroyed_card_effects(state, destroyed)
+    apply_destroyed_card_effects(state, destroyed, spectral=spectral)
     return tuple(destroyed)
 
 
-def apply_destroyed_card_effects(state, destroyed) -> None:
+def apply_destroyed_card_effects(state, destroyed, *, spectral: bool = False) -> None:
     """Apply one removal event to distinct physical cards after the owner updates its zones."""
     rules = hand_rules_for_state(state)
     glass_destroyed = sum(
@@ -76,7 +76,10 @@ def apply_destroyed_card_effects(state, destroyed) -> None:
         if getattr(joker, "debuffed", False):
             continue
         class_name = type(joker).__name__
-        if class_name == "GlassJoker" and glass_destroyed:
+        # Spectrals notify removal before the delayed shatter. Only Play
+        # has already marked the card shattered. The Hanged Man instead
+        # grants Glass Joker growth on Tarot use (card.lua 2672-2717).
+        if class_name == "GlassJoker" and glass_destroyed and not spectral:
             on_destroyed = getattr(joker, "on_glass_destroyed", None)
             if callable(on_destroyed):
                 on_destroyed(glass_destroyed)

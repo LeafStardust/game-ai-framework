@@ -667,6 +667,115 @@ def test_pack_immolate_removes_stone_permanently_without_changing_the_draw():
         assert all((card.rank, card.suit) != identity for card in zone)
 
 
+def _destruction_pack(key, seed):
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = _targeted_spectral_pack(key, seed)
+    for center, rarity, cost in (("j_glass", 2, 6), ("j_caino", 4, 20)):
+        joker = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem(center, rarity, cost, None, cost, True)
+        )
+        run.require_joker_order_state().acquire(joker, run.public.jokers)
+        run.public.jokers.append(joker)
+    return run
+
+
+@pytest.mark.parametrize("key,created", [
+    ("c_familiar", 3), ("c_grim", 2), ("c_incantation", 4), ("c_immolate", 0),
+])
+@pytest.mark.parametrize("seed", [4, 15])
+def test_spectral_removal_counts_faces_before_delayed_glass_shatters(key, created, seed):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.transition import HeadlessRunState
+
+    immolate = key == "c_immolate"
+    run = _destruction_pack(key, seed)
+    use = use_pack_immolate_exact if immolate else use_pack_creation_spectral_exact
+    control = use(run, 1)
+    mixed_hand = immolate and seed == 15
+    for card in (run.public.hand[:3] if mixed_hand else run.public.hand):
+        card.enhancement = "Glass"
+    before = run.serialize()
+    used = use(run, 1)
+    assert run.serialize() == before
+    restored = HeadlessRunState.restore(used.serialize())
+
+    engine = PackTransitionEngine()
+    action = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1})
+    assert action in engine.legal_actions(run)
+    closed = HeadlessRunState.restore(engine.step(run, action).serialize())
+    assert closed.public.phase == "BLIND_SELECT" and not closed.pack_choices
+    assert closed.rng_snapshot() == restored.rng_snapshot()
+    assert closed.removed_original_cards == restored.removed_original_cards
+    assert [j.x_mult for j in closed.public.jokers] == [j.x_mult for j in restored.public.jokers]
+    assert restored.rng_snapshot() == control.rng_snapshot()
+    assert restored.public.money == run.public.money + (20 if immolate else 0)
+    assert restored.consumable_usage_counts == {key: 1}
+    expected_shatters = 2 if mixed_hand else (5 if immolate else 1)
+    assert restored.public.glass_cards_destroyed == expected_shatters
+    assert len(restored.require_playing_card_order()) == 52 + created - (5 if immolate else 1)
+    if immolate:
+        if seed == 15:
+            assert [c.rank for c in restored.public.hand] == ["A", "J", "7"]
+            assert [c.enhancement for c in restored.public.hand] == ["Glass", None, None]
+        else:
+            assert all(c.enhancement == "Glass" for c in restored.public.hand)
+    else:
+        rank = "K" if seed == 4 else "7"
+        assert restored.removed_original_cards == ((rank, "Spades"),)
+        assert [(c.rank, c.suit, c.enhancement) for c in restored.public.hand[-created:]] == [
+            (c.rank, c.suit, c.enhancement) for c in control.public.hand[-created:]
+        ]
+        assert all(c.enhancement == "Glass" for c in restored.public.hand[:-created])
+    assert len(restored.removed_original_cards) == (5 if immolate else 1)
+    faces = sum(rank in ("J", "Q", "K") for rank, suit in restored.removed_original_cards)
+    if seed == 15:
+        assert faces == (2 if immolate else 0)
+    assert [j.x_mult for j in restored.public.jokers] == [1.0, 1.0 + faces]
+    returned = return_retained_spectral_pack_hand(restored)
+    returned.public.phase = "DRAW_TO_HAND"
+    returned.draw_pile.clear()
+    dealt = deal_supported_round_start(returned)
+    assert len(dealt.public.hand) == 8
+    assert dealt.removed_original_cards == restored.removed_original_cards
+    assert [j.x_mult for j in dealt.public.jokers] == [1.0, 1.0 + faces]
+
+
+@pytest.mark.parametrize("key", ["c_familiar", "c_grim", "c_incantation", "c_immolate"])
+def test_spectral_removal_rejects_partial_joker_state_before_random_selection(key):
+    run = _destruction_pack(key, 4)
+    run.public.jokers[0].x_mult = 1.25
+    rng = run.rng_snapshot()
+    use = use_pack_immolate_exact if key == "c_immolate" else use_pack_creation_spectral_exact
+    with pytest.raises(HeadlessTransitionError, match="destruction callbacks"):
+        use(run, 1)
+    assert run.rng_snapshot() == rng and not run.removed_original_cards
+
+
+@pytest.mark.parametrize("name", ["Familiar", "Grim", "Incantation", "Immolate"])
+def test_spectral_projection_counts_the_face_but_not_a_delayed_shatter_for_glass_joker(name):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.jokers.canio import CanioJoker
+    from games.balatro.jokers.glass_joker import GlassJoker
+    from games.balatro.spectrals import create_spectral
+
+    class First:
+        def choice(self, values):
+            return values[0]
+
+        def sample(self, values, count):
+            return values[:count]
+
+    state = _targeted_spectral_pack("c_grim").public
+    state.jokers = [GlassJoker(), CanioJoker()]
+    state.hand[0], state.hand[1] = state.hand[1], state.hand[0]
+    state.hand[0].enhancement = "Glass"
+    create_spectral(name).use(ConsumableContext(state=state, data={"rng": First()}))
+    assert state.glass_cards_destroyed == 1
+    assert [j.x_mult for j in state.jokers] == [1.0, 4.0 if name == "Immolate" else 2.0]
+
+
 def test_pack_immolate_short_hand_and_callback_gate():
     run = _targeted_spectral_pack("c_immolate", hand_size=2)
     assert not use_pack_immolate_exact(run, 1).public.hand
@@ -678,8 +787,7 @@ def test_pack_immolate_short_hand_and_callback_gate():
     run = _targeted_spectral_pack("c_immolate")
     run.public.hand[1].enhancement = "Glass"
     before = run.rng_snapshot()
-    with pytest.raises(HeadlessTransitionError, match="Glass shatter"):
-        use_pack_immolate_exact(run, 1)
+    assert use_pack_immolate_exact(run, 1).public.glass_cards_destroyed == 1
     assert run.rng_snapshot() == before and len(run.public.owned_deck) == 52
 
 
@@ -719,12 +827,11 @@ def test_creation_spectrals_follow_seeded_destruction_and_creation_order(name, e
     assert len(deal_supported_round_start(returned).public.owned_deck) == 51 + len(expected)
 
 
-def test_creation_spectral_rejects_glass_victim_and_unowned_callbacks():
+def test_creation_spectral_shatters_glass_but_rejects_unowned_acquisition_callbacks():
     run = _targeted_spectral_pack("c_grim")
     run.public.hand[-1].enhancement = "Glass"
     before = run.rng_snapshot()
-    with pytest.raises(HeadlessTransitionError, match="Glass shatter"):
-        use_pack_creation_spectral_exact(run, 1)
+    assert use_pack_creation_spectral_exact(run, 1).public.glass_cards_destroyed == 1
     run.public.jokers.append(HologramJoker())
     with pytest.raises(HeadlessTransitionError, match="callbacks"):
         use_pack_creation_spectral_exact(run, 1)

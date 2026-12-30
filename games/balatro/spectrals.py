@@ -79,7 +79,7 @@ class Familiar(SpectralCard):
         destroyed = rng.choice(context.state.hand)
 
         context.state.hand.remove(destroyed)
-        project_destroyed_playing_cards(context.state, [destroyed])
+        project_destroyed_playing_cards(context.state, [destroyed], spectral=True)
 
         created = [
             _random_enhanced_card(rng, ranks=FACE_RANKS)
@@ -105,7 +105,7 @@ class Grim(SpectralCard):
         destroyed = rng.choice(context.state.hand)
 
         context.state.hand.remove(destroyed)
-        project_destroyed_playing_cards(context.state, [destroyed])
+        project_destroyed_playing_cards(context.state, [destroyed], spectral=True)
 
         created = [
             _random_enhanced_card(rng, ranks=("A",))
@@ -132,7 +132,7 @@ class Incantation(SpectralCard):
         destroyed = rng.choice(context.state.hand)
 
         context.state.hand.remove(destroyed)
-        project_destroyed_playing_cards(context.state, [destroyed])
+        project_destroyed_playing_cards(context.state, [destroyed], spectral=True)
 
         created = [
             _random_enhanced_card(rng, ranks=NUMBERED_RANKS)
@@ -303,7 +303,7 @@ class Immolate(SpectralCard):
 
         for card in destroyed:
             context.state.hand.remove(card)
-        project_destroyed_playing_cards(context.state, destroyed)
+        project_destroyed_playing_cards(context.state, destroyed, spectral=True)
 
         context.state.money += 20
         context.data["destroyed"] = destroyed
