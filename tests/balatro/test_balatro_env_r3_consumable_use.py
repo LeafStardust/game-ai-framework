@@ -310,8 +310,19 @@ def test_env_r3_wraith_draws_forced_rare_and_resets_cash(cash):
     assert run.public.money == cash and len(run.public.consumables) == 1
 
 
+def test_env_r3_wraith_admits_obelisk_and_spends_only_the_held_card():
+    run = _judgement_run(2)
+    _set_held_spectral(run, "c_wraith")
+    before = run.rng_snapshot()
+    result = ShopTransitionEngine().step(run, EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0}))
+    assert [joker.center for joker in result.public.jokers] == ["j_obelisk"]
+    assert result.public.money == 0 and result.public.consumables == []
+    assert result.generated_center_discovered("j_obelisk")
+    assert run.rng_snapshot() == before and len(run.public.consumables) == 1
+
+
 @pytest.mark.parametrize(("seed", "slots", "center"), [
-    (2, 5, "c_wraith"), (53, 5, "c_wraith"), (1, 0, "c_wraith"), (1, 5, "c_ankh"),
+    (53, 5, "c_wraith"), (1, 0, "c_wraith"), (1, 5, "c_ankh"),
 ])
 def test_env_r3_wraith_fails_closed_without_advancing_rng(seed, slots, center):
     run = _judgement_run(seed)

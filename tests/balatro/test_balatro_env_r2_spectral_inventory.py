@@ -419,6 +419,16 @@ def test_pack_wraith_uses_forced_rare_draw_and_preserves_held_inventory(money):
     assert run.rng_snapshot() == before
 
 
+def test_pack_wraith_admits_obelisk_without_mutating_source():
+    run = _generated_pack("ETH-3")
+    before = run.rng_snapshot()
+    result = use_pack_wraith_exact(run, 0)
+    assert [joker.center for joker in result.public.jokers] == ["j_obelisk"]
+    assert result.public.money == 0
+    assert result.generated_center_discovered("j_obelisk")
+    assert not run.public.jokers and run.rng_snapshot() == before
+
+
 def test_pack_wraith_rejects_wrong_selection_full_slots_and_unsupported_joker():
     run = _generated_pack(3)
     with pytest.raises(HeadlessTransitionError, match="exact Ethereal pack offer"):
@@ -427,7 +437,7 @@ def test_pack_wraith_rejects_wrong_selection_full_slots_and_unsupported_joker():
     with pytest.raises(HeadlessTransitionError, match="vacant Joker slot"):
         use_pack_wraith_exact(run, 1)
 
-    unsupported = _generated_pack("ETH-3")
+    unsupported = _generated_pack("ETH-40")  # Vagabond
     before = unsupported.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="generated Joker acquisition is not exact"):
         use_pack_wraith_exact(unsupported, 0)

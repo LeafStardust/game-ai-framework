@@ -985,6 +985,7 @@ def test_historical_initial_discard_allowance_survives_adjustment_without_touchi
     restored = HeadlessRunState.restore(current)
     assert restored.initial_discard_allowance == 3
     assert "initial_discard_allowance" not in current["private"]
+    assert restored.serialize() == current
     restored.public.round_reset_discards += 1
     restored.public.vouchers = ["v_wasteful"]
     adjusted = HeadlessRunState.restore(restored.serialize())

@@ -437,6 +437,15 @@ def _restore_owned_joker_order(state: BalatroState, payload: Any) -> JokerOrderS
     return JokerOrderState(*orders)
 
 
+def _has_initial_three_discards(state: BalatroState) -> bool:
+    """Only the untouched historical starting boundary encodes its own allowance."""
+    return (
+        state.phase == "BLIND_SELECT" and state.round == 0 and state.ante == 1
+        and not state.jokers and not state.vouchers and state.round_reset_discards_observed
+        and state.round_reset_discards == state.discards_remaining == 3
+    )
+
+
 def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
@@ -537,7 +546,11 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         private["ancient_suit"] = run.ancient_suit
     if run.castle_suit is not None:
         private["castle_suit"] = run.castle_suit
-    if run.initial_discard_allowance is not None:
+    # Preserve the historical wire format while the public counters prove
+    # the baseline. Persist it privately as soon as that stops being true.
+    if run.initial_discard_allowance is not None and not (
+        run.initial_discard_allowance == 3 and _has_initial_three_discards(run.public)
+    ):
         private["initial_discard_allowance"] = run.initial_discard_allowance
     if run.has_valid_round_save():
         private["saved_by_mr_bones"] = True
@@ -694,9 +707,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     # Never infer it from a later Voucher/Joker-adjusted counter.
     if (
         "initial_discard_allowance" not in private_values
-        and state.phase == "BLIND_SELECT" and state.round == 0 and state.ante == 1
-        and not state.jokers and not state.vouchers and state.round_reset_discards_observed
-        and state.round_reset_discards == state.discards_remaining == 3
+        and _has_initial_three_discards(state)
     ):
         private_values["initial_discard_allowance"] = 3
     if "removed_base_six_suits" in private_values:
