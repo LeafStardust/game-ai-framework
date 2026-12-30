@@ -361,23 +361,23 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
 
 ## Spectrals
 
-- [ ] Use a held Hanged Man on a Glass King in a Spectral pack. Expect Glass Joker X1.75 and Canio X2 without spending a pack pick. Offer a destruction Spectral in Arcana and verify Glass Joker stays at X1, Canio counts the removed faces and the next deal retains the original order.
+- [x] Use a held Hanged Man on a Glass King in a Spectral pack. Expect Glass Joker X1.75 and Canio X2 without spending a pack pick. Offer a destruction Spectral in Arcana and verify Glass Joker stays at X1, Canio counts the removed faces and the next deal retains the original order. CI 52692946792 passed.
 
 For each Spectral, check every eligible source, held and immediate boundaries, availability and slot limits, correct RNG and no-RNG rejection, edition or seal retention, callbacks, and restore.
 
 - **Familiar**. Seeded destruction, three enhanced faces, identity, Glass and removal/acquisition callbacks.
   - [x] Guarded immediate use: Destroy one card and create three enhanced face cards.
-  - [ ] In a pre-blind pack at seed 4, use Familiar with a Glass King and a surviving Glass card. Check the one removed King, 3 created faces, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks.
+  - [x] In a pre-blind pack at seed 4, use Familiar with a Glass King and a surviving Glass card. Check the one removed King, 3 created faces, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks. CI 52692946792 passed.
 - **Grim**. Seeded destruction, two enhanced Aces, identity, Glass and removal/acquisition callbacks.
   - [x] Guarded immediate use: Destroy one card and create two enhanced Aces.
-  - [ ] In a pre-blind pack at seed 4, use Grim with a Glass King and a surviving Glass card. Check the one removed King, 2 created Aces, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks.
+  - [x] In a pre-blind pack at seed 4, use Grim with a Glass King and a surviving Glass card. Check the one removed King, 2 created Aces, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks. CI 52692946792 passed.
 - **Incantation**. Seeded destruction, four enhanced numbered cards, identity, Glass and callbacks.
   - [x] Guarded immediate use: Destroy one card and create four enhanced numbered cards.
-  - [ ] In a pre-blind pack at seed 4, use Incantation with a Glass King and a surviving Glass card. Check the one removed King, 4 created number cards, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks.
+  - [x] In a pre-blind pack at seed 4, use Incantation with a Glass King and a surviving Glass card. Check the one removed King, 4 created number cards, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks. CI 52692946792 passed.
 - **Talisman**. Gold Seal replacement, Gold payout timing, target legality and held use.
   - [x] Guarded immediate use: Apply or replace Gold Seal.
-  - [ ] At Ante 2, seed 14 generates Talisman. In both Arcana and Spectral packs, replace the King's Red Seal with Gold. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory.
-  - [ ] Use held Talisman during play, then score the card once for $3, with no payout when it does not score.
+  - [x] At Ante 2, seed 14 generates Talisman. In both Arcana and Spectral packs, replace the King's Red Seal with Gold. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
+  - [ ] At Ante 1, seed 2 generates Talisman. In the first ordinary blind, target the Queen from the public hand. Check the action, inventory, RNG and restore, then score the card once for $3, with no payout when it does not score.
 - **Aura**. Editionless targets, seeded edition weights, Joker-only edition exclusions and held use.
   - [x] Guarded immediate use: Apply a seeded edition to one editionless card.
   - [ ] Held targeting and edition interactions.
@@ -395,25 +395,25 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [ ] Capacity limits, pricing, and Joker variants.
 - **Immolate**. Seeded order and count, Glass and destruction callbacks, money and held use.
   - [x] Guarded immediate use: Destroy up to five seeded hand cards and pay $20.
-  - [ ] Seed 15 removes the King, Queen, Ten, Nine and Eight. Give the King and Queen Glass, leave another Glass in hand, then check the $20 reward, two shatters, Canio X3, unchanged Glass Joker, restored order, short hands and the next deal.
+  - [x] Seed 15 removes the King, Queen, Ten, Nine and Eight. Give the King and Queen Glass, leave another Glass in hand, then check the $20 reward, two shatters, Canio X3, unchanged Glass Joker, restored order, short hands and the next deal. CI 52692946792 passed.
 - **Ankh**. Seeded copy target, copied state, edition rules, capacity and destruction order.
   - [x] Guarded immediate use: Copy a supported unedited Joker and destroy other non-Eternal Jokers.
   - [ ] Edition and removal variants and full-area cases.
 - **Deja Vu**. Red Seal replacement, order with other repeats and held use.
   - [x] Guarded immediate use: Apply or replace Red Seal.
-  - [ ] At Ante 2, seed 56 generates Deja Vu. In both Arcana and Spectral packs, replace the King's Gold Seal with Red. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory.
-  - [ ] Use held Deja Vu during play, then score the card twice and check that the old Gold Seal pays nothing.
+  - [x] At Ante 2, seed 56 generates Deja Vu. In both Arcana and Spectral packs, replace the King's Gold Seal with Red. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
+  - [ ] At Ante 1, seed 32 generates Deja Vu. In the first ordinary blind, give the Jack a Gold Seal and target it from the public hand. Check the action, inventory, RNG and restore, then score the card twice and check that the old Gold Seal pays nothing.
 - **Hex**. Seeded Polychrome target, selection eligibility, destruction order, and held use.
   - [x] Guarded immediate use: Apply Polychrome and destroy other non-Eternal Jokers.
   - [ ] Edited removals and unsupported lifecycles.
 - **Trance**. Blue Seal replacement, final hand Planet, capacity and held use.
   - [x] Guarded immediate use: Apply or replace Blue Seal.
-  - [ ] At Ante 2, seed 21 generates Trance. In both Arcana and Spectral packs, replace the King's Purple Seal with Blue. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory.
-  - [ ] Use held Trance during play, then hold the card through a final Pair and check Mercury with room and no reward at capacity.
+  - [x] At Ante 2, seed 21 generates Trance. In both Arcana and Spectral packs, replace the King's Purple Seal with Blue. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
+  - [ ] At Ante 1, seed 8 generates Trance. In the first ordinary blind, target the King from the public hand. Check the action, inventory, RNG and restore, then hold the card through a final Pair and check Mercury with room and no reward at capacity.
 - **Medium**. Purple Seal replacement, discard ordering, Tarot capacity and held use.
   - [x] Guarded immediate use: Apply or replace Purple Seal.
-  - [ ] At Ante 2, seed 68 generates Medium. In both Arcana and Spectral packs, replace the King's Blue Seal with Purple. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory.
-  - [ ] Use held Medium during play, then discard the card and check one seeded Tarot with room and no reward at capacity.
+  - [x] At Ante 2, seed 68 generates Medium. In both Arcana and Spectral packs, replace the King's Blue Seal with Purple. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
+  - [ ] At Ante 1, seed 0 generates Medium. In the first ordinary blind, target the Ace from the public hand. Check the action, inventory, RNG and restore, then discard the card and check one seeded Tarot with room and no reward at capacity.
 - **Cryptid**. Two distinct physical copies, propagated modifiers, capacity, callbacks and held use.
   - [x] Guarded immediate use: Add two permanent copies of a supported card.
   - [ ] Unsupported sources and acquisition callbacks.

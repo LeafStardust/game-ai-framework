@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52689592084](https://github.com/LeafStardust/game-ai-framework/actions/runs/52689592084)
-verified implementation `95285967` with 5,160 passed and 1,618 deselected.
+GitHub Actions [run 52693667322](https://github.com/LeafStardust/game-ai-framework/actions/runs/52693667322)
+verified implementation `09288112` with 5,201 passed and 1,618 deselected.
 
 ## Objective
 
@@ -168,12 +168,28 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 5 of 13, Spectral.** Start with Familiar, Grim, Incantation and
-Immolate in the [Spectral checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals).
-Compare the selected cards and seeded outcomes with and without Glass.
-Check the order of removal callbacks and delayed shatters, Canio and
-Glass Joker growth, generated cards, restore and the next deal.
-Keep unverified combinations unavailable. Training stays paused.
+**Section 5 of 13, Spectral.** Familiar, Grim, Incantation and Immolate
+now resolve removal in both Spectral packs and Omen Globe Arcana packs.
+At seed 4 each creation effect removes the Glass King and brings Canio
+to X2. At seed 15 Immolate shatters two Glass faces, pays $20 and brings
+Canio to X3. Glass Joker stays at X1 because removal precedes the delayed
+shatter. In a Spectral pack, using a held Hanged Man still adds 0.75
+to Glass Joker's X Mult for each Glass card it destroys.
+See card.lua 1292-1370, 2079-2081 and 2672-2717 and
+functions/common_events.lua 362. Original suit order survives the next
+deal. Creation with Hologram remains unavailable.
+CI 52692946792 verified 9007737e (5,185 passed and 1,618 deselected).
+
+Held Talisman, Deja Vu, Trance and Medium now target one visible
+card in either open pack hand. Spending the held card preserves the
+pack picks, the last Tarot or Planet and the RNG state.
+CI 52693667322 verified 09288112 (5,201 passed and 1,618 deselected).
+
+Next, verify those four held seals during active play using the
+[Spectral checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals).
+Check the tactical observation, action, restore and the subsequent
+payout, retrigger, Planet or Tarot generation. Keep unsupported targets
+unavailable. Training stays paused.
 
 ### Section 4 evidence and boundaries
 

@@ -19,7 +19,7 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 2. Seals | Verified scoring, retriggers, discard, round-end effects, and reward snapshots within scope. | [Seals](HEADLESS_CARD_CHECKLIST.md#seals) |
 | 3. Editions | Base Joker editions and Negative slot capacity verified within scope. | [Editions](HEADLESS_CARD_CHECKLIST.md#editions) |
 | 4. Tarot | Verified for admitted sources, targets and Boss contexts. Automatic Charm and active-hand Judgement remain guarded. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
-| 5. Spectral | **Active.** All 18 have guarded immediate effects. Regular held rewards now restore. Destruction callbacks and held use remain open. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
+| 5. Spectral | **Active.** All 18 have guarded immediate effects. Regular held rewards now restore. Removal timing and held seal use in both pack types are verified. Held seals during active play are next. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
 | 6. Planets and poker hands | Immediate Mega Celestial picks verified. Secret-hand and other interactions remain open. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
 | 7. Jokers | 59 of 150 have verified generated shop acquisition for supported variants. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
 | 8. Booster packs | Supported entry, choices, and skip paths are tracked by pack family. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
