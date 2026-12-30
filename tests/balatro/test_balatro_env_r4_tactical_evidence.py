@@ -1270,7 +1270,7 @@ def test_env_r4_house_stone_commitments_stay_separate_from_visible_previews(cent
     assert offer.get_target_cards(view) == [[hand[7]]]
 
 
-def test_env_r4_plant_lovers_cannot_commit_to_stone_with_unknown_face_check():
+def test_env_r4_plant_lovers_keeps_unaudited_stone_base_changes_unavailable():
     from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
     from games.balatro.env.public_observation import public_observation_state
 
@@ -1283,7 +1283,7 @@ def test_env_r4_plant_lovers_cannot_commit_to_stone_with_unknown_face_check():
     assert offer.target_groups == tuple((i,) for i in range(len(view.hand)) if i != target)
     assert not offer.get_unscored_target_cards(view)
     before = run.rng_snapshot()
-    with pytest.raises(HeadlessTransitionError, match="Stone's face-check RNG"):
+    with pytest.raises(HeadlessTransitionError, match="concealed Stone base"):
         use_held_targeted_tarot_exact(run, 0, (target,))
     assert run.rng_snapshot() == before
 
