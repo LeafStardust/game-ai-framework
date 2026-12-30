@@ -955,3 +955,142 @@ def test_credit_card_stack_removal_and_free_offers_below_limit():
     item = sold.public.shop_jokers[0]
     sold.public.shop_jokers[0] = replace(item, price=0, coupon_original_price=item.price)
     assert engine.step(sold, buy).public.money == -35
+
+
+@pytest.mark.parametrize(("seed", "center", "cost", "rarity"), [
+    (116, "j_delayed_grat", 4, 1), (147, "j_drivers_license", 7, 3),
+    (66, "j_duo", 8, 3), (104, "j_dusk", 5, 2),
+])
+def test_delayed_gratification_through_dusk_purchases(seed, center, cost, rarity):
+    shop = _unlocked_shop(seed, center, cost, rarity) if rarity == 3 else _shop(seed)
+    assert shop.public.shop_jokers[1].center_key == center
+    owned = _buy(shop, 1)
+    assert owned.generated_center_discovered(center) and owned.public.money == 12 - cost
+    assert center not in eligible_joker_keys_from_state(owned, rarity)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 12 - cost + cost // 2 and not sold.public.jokers
+    assert center in eligible_joker_keys_from_state(sold, rarity)
+
+
+def test_delayed_gratification_and_drunkard_use_distinct_discard_counters():
+    from games.balatro.env.round_end import _round_end_joker_dollars
+
+    drunkard = _buy(_shop(2))
+    assert drunkard.public.round_reset_discards == 5
+    assert sell_joker_exact(drunkard, 0).public.round_reset_discards == 4
+    run = _active(_buy(_shop(116), 1).public.jokers)
+    assert _round_end_joker_dollars(run) == 8
+    run.public.round_reset_discards = drunkard.public.round_reset_discards
+    extra = apply_round_resource_baseline(run)
+    assert _round_end_joker_dollars(extra) == 10
+    extra.public.discards_used = 1
+    extra.public.discards_remaining = 4
+    assert _round_end_joker_dollars(extra) == 0
+    extra.public.discards_used = extra.public.discards_remaining = 0
+    assert _round_end_joker_dollars(extra) == 0
+    run.public.jokers[0].debuffed = True
+    assert _round_end_joker_dollars(run) == 0
+
+
+def test_devious_straights_and_droll_flushes():
+    from games.balatro.card import BalatroCard
+
+    devious = _buy(_shop(44), 1).public.jokers
+    assert apply_supported_ordinary_play(_active(devious, 36), (3, 4, 5, 6, 7)).public.score == 600
+    assert apply_supported_ordinary_play(_active(devious, 193), (0, 1, 2, 6, 7)).public.score == 16
+    gap = (0, 1, 2, 3, 4)
+    assert apply_supported_ordinary_play(_active(devious, 18), gap).public.score == 15
+    shortcut = _active(devious + _buy(_shop(248), 1).public.jokers, 18)
+    assert apply_supported_ordinary_play(shortcut, gap).public.score == (30 + 46 + 100) * 4
+    droll = _active(_buy(_shop(27)).public.jokers, 18)
+    assert apply_supported_ordinary_play(droll, (0, 1, 3, 4, 6)).public.score == 1050
+    assert apply_supported_ordinary_play(droll, gap).public.score == 15
+    droll.public.hand[2].enhancement = "Wild"
+    assert apply_supported_ordinary_play(droll, gap).public.score == (35 + 46) * 14
+    flush = [BalatroCard(rank, "Clubs") for rank in "23456"]
+    assert BalatroScorer().score(
+        PokerHand.STRAIGHT_FLUSH, droll.public, flush, include_card_chips=True,
+    ).total == (100 + 20) * 18
+
+
+def test_diet_cola_double_tag_is_a_sale_only():
+    from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
+
+    owned = _buy(_shop(54))
+    assert destroy_inventory_only_joker_exact(owned, 0).tags == []
+    sold = sell_joker_exact(owned, 0)
+    assert sold.tags == ["tag_double"] and owned.tags == []
+    owned.tags = ["tag_investment", "tag_double"]
+    queued = HeadlessRunState.restore(sell_joker_exact(owned, 0).serialize())
+    assert queued.tags == ["tag_investment", "tag_double", "tag_double"]
+    assert owned.tags == ["tag_investment", "tag_double"]
+    with pytest.raises(HeadlessTransitionError):
+        sell_joker_exact(sold, 0)
+
+
+def test_dna_first_single_play_copies_physical_modifiers_only_once():
+    run = _active(_buy(_shop(66), 1).public.jokers)
+    run.public.hand[0].seal = "Red"
+    run.public.hand[0].enhancement = "Bonus"
+    copied = apply_supported_ordinary_play(run, (0,))
+    restored = HeadlessRunState.restore(copied.serialize())
+    clone = restored.require_playing_card_order()[-1]
+    assert clone is restored.public.owned_deck[-1] and any(card is clone for card in restored.public.hand)
+    assert (clone.rank, clone.suit, clone.enhancement, clone.seal) == ("A", "Hearts", "Bonus", "Red")
+    assert all(card is not clone for card in restored.discard_pile)
+    assert len(apply_supported_ordinary_play(restored, (0,)).public.owned_deck) == 53
+    assert len(apply_supported_ordinary_play(run, (0, 1)).public.owned_deck) == 52
+
+
+def test_drivers_license_counts_only_current_enhancements():
+    run = _active(_buy(_unlocked_shop(147, "j_drivers_license", 7, 3), 1).public.jokers)
+    for card in run.draw_pile[:15]:
+        card.enhancement = "Bonus"
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 64
+    run.draw_pile[15].enhancement = "Stone"
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 192
+    run.draw_pile[15].enhancement = "Wild"
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 192
+    run.draw_pile[0].enhancement = None
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 64
+
+
+def test_duo_pair_predicate_and_dusk_final_play_retriggers():
+    duo = _active(_buy(_unlocked_shop(66, "j_duo", 8, 3), 1).public.jokers)
+    assert apply_supported_ordinary_play(duo, (0,)).public.score == 16
+    assert apply_supported_ordinary_play(duo, (0, 1)).public.score == 128
+    assert apply_supported_ordinary_play(duo, (0, 1, 2, 3)).public.score == 248
+    dusk = _active(_buy(_shop(104), 1).public.jokers)
+    dusk.public.hands_remaining = 2
+    assert apply_supported_ordinary_play(dusk, (0, 1, 2)).public.score == 64
+    dusk.public.hands_remaining = 1
+    assert apply_supported_ordinary_play(dusk, (0, 1, 2)).public.score == 108
+    dusk.public.hand[0].seal = "Red"
+    dusk.public.hand[1].seal = "Gold"
+    result = apply_supported_ordinary_play(dusk, (0, 1, 2))
+    assert result.public.score == 130 and result.public.money == 10
+
+
+
+def test_drunkard_reset_is_stored_before_the_water_removes_discards():
+    from games.balatro.blinds.blind import Blind, BlindType
+    from games.balatro.env.blind_start import prepare_supported_resource_boss_start
+
+    run = _buy(_shop(2))
+    run.public.phase = "BLIND_SELECT"
+    run.public.blind = Blind(BlindType.BOSS, 20000)
+    run.public.boss_name = "The Water"
+    water = prepare_supported_resource_boss_start(run)
+    assert water.boss_discards_sub == water.public.round_reset_discards == 5
+    assert water.public.discards_remaining == 0
+
+
+def test_copied_dusk_adds_one_trigger_per_active_effect_on_final_hand():
+    blueprint, = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    dusk, = _buy(_shop(104), 1).public.jokers
+    run = _active([blueprint, dusk])
+    run.public.hands_remaining = 1
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == (10 + 22 * 3) * 2
+    run.public.jokers[1].debuffed = True
+    with pytest.raises(HeadlessTransitionError, match="Joker callbacks"):
+        apply_supported_ordinary_play(run, (0, 1))

@@ -46,6 +46,10 @@ from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.credit_card import CreditCardJoker
+from games.balatro.jokers.delayed_gratification import DelayedGratificationJoker
+from games.balatro.jokers.drivers_license import DriversLicenseJoker
+from games.balatro.jokers.the_duo import TheDuoJoker
+from games.balatro.jokers.dusk import DuskJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -112,7 +116,7 @@ _CENTER_RARITIES = {center.key: center.rarity for center in VANILLA_JOKER_CENTER
 _COPIERS = frozenset({"j_blueprint", "j_brainstorm"})
 # game.lua blueprint_compat=false. The original still acts in its own slot.
 INCOMPATIBLE_COPY_CENTERS = frozenset({
-    "j_chicot", "j_credit_card",
+    "j_chicot", "j_credit_card", "j_delayed_grat",
     "j_astronomer", "j_chaos", "j_cloud_9", "j_drunkard", "j_egg", "j_golden", "j_juggler",
     "j_midas_mask", "j_rocket", "j_shortcut", "j_sixth_sense", "j_splash", "j_to_the_moon",
 })
@@ -121,6 +125,7 @@ INCOMPATIBLE_COPY_CENTERS = frozenset({
 _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_8_ball", "j_abstract", "j_acrobat", "j_ancient", "j_arrowhead", "j_banner",
     "j_baron", "j_baseball", "j_blackboard", "j_bloodstone", "j_blue_joker", "j_bootstraps",
+    "j_drivers_license", "j_duo", "j_dusk",
     "j_business", "j_card_sharp", "j_cavendish",
     "j_bull", "j_caino", "j_constellation", "j_glass", "j_joker",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad", "j_devious", "j_crazy",
@@ -212,6 +217,14 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_chicot"
         elif type(joker) is CreditCardJoker:
             expected_center = "j_credit_card"
+        elif type(joker) is DelayedGratificationJoker:
+            expected_center = "j_delayed_grat"
+        elif type(joker) is DriversLicenseJoker:
+            expected_center = "j_drivers_license"
+        elif type(joker) is TheDuoJoker:
+            expected_center = "j_duo"
+        elif type(joker) is DuskJoker:
+            expected_center = "j_dusk"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:

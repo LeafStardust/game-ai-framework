@@ -107,6 +107,10 @@ from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.credit_card import CreditCardJoker
+from games.balatro.jokers.delayed_gratification import DelayedGratificationJoker
+from games.balatro.jokers.drivers_license import DriversLicenseJoker
+from games.balatro.jokers.the_duo import TheDuoJoker
+from games.balatro.jokers.dusk import DuskJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -132,6 +136,7 @@ from games.balatro.env.card_removal import remove_played_glass, remove_played_si
 from games.balatro.jokers.vampire import VampireJoker
 from games.balatro.planets import has_exact_planet_identity
 from games.balatro.hand import PokerHand
+from games.balatro.joker import JokerContext
 from games.balatro.hand_rules import hand_rules_for_state
 from games.balatro.consumable import PlanetCard, TarotCard
 from games.balatro.hand_evaluator import HandEvaluator
@@ -389,6 +394,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 ChaosTheClownJoker,
                 ChicotJoker,
                 CreditCardJoker,
+                DelayedGratificationJoker, DriversLicenseJoker, TheDuoJoker, DuskJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
@@ -680,6 +686,9 @@ def apply_supported_ordinary_play(
             scoring_state.jokers = project_independent_copy_jokers(
                 next_state.jokers, next_state, incompatible_centers=INCOMPATIBLE_COPY_CENTERS,
             )
+        for joker in scoring_state.jokers:
+            if type(joker).__name__ == "DuskJoker":
+                joker.apply(JokerContext(state=scoring_state, trigger="HAND_PLAYED", data=joker_data))
         hand_score = scorer.score(
             poker_hand,
             state=scoring_state,

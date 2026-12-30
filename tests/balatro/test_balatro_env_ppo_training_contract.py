@@ -132,19 +132,21 @@ def test_env_ppo_rollout_collects_paid_arcana_open_and_targeted_pick(three_targe
     assert episode.boundaries[-1].status.terminal
 
 
-def _generated_joker_lifecycle_policy(observation, mask):
-    del observation
-    priorities = (*range(11, 17), 2, 1, 3, 0, 26, 25)
-    selected = next(index for index in priorities if mask.values[index])
-    probabilities = [0.0] * PPO_TRAINING_CONTRACT.action_size
-    probabilities[selected] = 1.0
-    return PPOPolicyOutput(
-        schema_version=PPO_POLICY_OUTPUT_SCHEMA,
-        observation_version=PPO_TRAINING_CONTRACT.observation_version,
-        action_version=PPO_TRAINING_CONTRACT.action_version,
-        probabilities=tuple(probabilities),
-        value_estimate=0.0,
-    )
+def _recorded_joker_lifecycle_policy(*shops):
+    """Replay fe12e90a purchases even as other offers become legal.
+
+    Each tuple gives the successive slots after reindexing at one shop.
+    An empty tuple leaves immediately. The final blind ends the episode.
+    """
+    actions = []
+    for slots in shops:
+        actions.append(EnvAction.from_alias("SELECT_BLIND"))
+        for slot in slots:
+            actions.append(EnvAction.from_alias("BUY_JOKER", {"slot": slot}))
+            actions.append(EnvAction.from_alias("SELL_JOKER", {"joker_index": 0}))
+        actions.append(EnvAction.from_alias("END_SHOP"))
+    actions.append(EnvAction.from_alias("SELECT_BLIND"))
+    return _fixed_action_policy(actions)
 
 
 def _voucher_lifecycle_policy(observation, mask):
@@ -476,7 +478,7 @@ def episode_12_with_walkie_talkie_and_even_steven_lifecycles():
         make_ppo_training_environment(4),
         run,
         episode_index=12,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((0,), (0,), (), (0,)),
     )
 
 
@@ -566,7 +568,7 @@ def episode_21_with_banner_and_devious_lifecycles():
         make_ppo_training_environment(5),
         run,
         episode_index=21,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((1, 0), ()),
     )
 
 
@@ -871,7 +873,7 @@ def episode_33_with_jolly_lifecycle():
         make_ppo_training_environment(0),
         run,
         episode_index=33,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((0,), (0,)),
     )
 
 
@@ -1007,7 +1009,7 @@ def episode_10_with_wily_lifecycle():
         make_ppo_training_environment(0),
         run,
         episode_index=10,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((0,), ()),
     )
 
 
@@ -1053,7 +1055,7 @@ def episode_27_with_abstract_and_scary_face_lifecycles():
         make_ppo_training_environment(0),
         run,
         episode_index=27,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((1, 0), (), ()),
     )
 
 
@@ -1118,7 +1120,7 @@ def episode_46_with_smiley_face_and_blue_joker_lifecycles():
         make_ppo_training_environment(0),
         run,
         episode_index=46,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((1,), (1, 0)),
     )
 
 
@@ -1262,7 +1264,7 @@ def episode_5_with_clever_joker_lifecycle():
         make_ppo_training_environment(0),
         PPOTrainingRun.from_seed("RED-WHITE-PPO-V1"),
         episode_index=5,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((0,), ()),
     )
 
 
@@ -1495,7 +1497,7 @@ def episode_12_with_crazy_joker_lifecycle():
         make_ppo_training_environment(0),
         _three_discard_run(),
         episode_index=12,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((0,), (0,), (), (0,)),
     )
 
 
@@ -1613,7 +1615,7 @@ def episode_8_with_lusty_joker_lifecycle():
         make_ppo_training_environment(0),
         PPOTrainingRun.from_seed("RED-WHITE-PPO-V1"),
         episode_index=8,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((1, 0), (0,)),
     )
 
 
@@ -1734,7 +1736,7 @@ def episode_50_with_fibonacci_lifecycle():
         make_ppo_training_environment(2),
         PPOTrainingRun.from_seed("RED-WHITE-PPO-V1"),
         episode_index=50,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((0,), (1, 0), (1, 0)),
     )
 
 
@@ -1809,7 +1811,7 @@ def episode_25_with_juggler_lifecycle():
         make_ppo_training_environment(1),
         PPOTrainingRun.from_seed("RED-WHITE-PPO-V1"),
         episode_index=25,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((), (1, 0), ()),
     )
 
 
@@ -1866,7 +1868,7 @@ def episode_54_with_drunkard_lifecycle():
         make_ppo_training_environment(6),
         _three_discard_run(),
         episode_index=54,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((), (0,), (0,), (1, 0)),
     )
 
 
@@ -1958,7 +1960,7 @@ def episode_4_with_golden_lifecycle():
         make_ppo_training_environment(4),
         PPOTrainingRun.from_seed("RED-WHITE-PPO-V1"),
         episode_index=4,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((0,), (1,)),
     )
 
 
@@ -2020,7 +2022,7 @@ def episode_78_with_bull_lifecycle():
         make_ppo_training_environment(6),
         _three_discard_run(),
         episode_index=78,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((0,)),
     )
 
 
@@ -2769,7 +2771,7 @@ def episode_9_with_photograph_lifecycle():
         make_ppo_training_environment(0),
         run,
         episode_index=9,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((0,), (), (), (1,)),
     )
 
 
@@ -2843,7 +2845,7 @@ def episode_65_with_half_lifecycles():
         make_ppo_training_environment(0),
         run,
         episode_index=65,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_recorded_joker_lifecycle_policy((0,), (0,)),
     )
 
 

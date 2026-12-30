@@ -91,6 +91,10 @@ from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.credit_card import CreditCardJoker
+from games.balatro.jokers.delayed_gratification import DelayedGratificationJoker
+from games.balatro.jokers.drivers_license import DriversLicenseJoker
+from games.balatro.jokers.the_duo import TheDuoJoker
+from games.balatro.jokers.dusk import DuskJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -150,6 +154,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_chaos",
     "j_chicot",
     "j_credit_card",
+    "j_delayed_grat", "j_drivers_license", "j_duo", "j_dusk",
     "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
@@ -529,6 +534,26 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 1
         expected_base_cost = 1
         label = "Credit Card"
+    elif item.center_key == "j_delayed_grat":
+        joker_type = DelayedGratificationJoker
+        expected_rarity = 1
+        expected_base_cost = 4
+        label = "Delayed Gratification"
+    elif item.center_key == "j_drivers_license":
+        joker_type = DriversLicenseJoker
+        expected_rarity = 3
+        expected_base_cost = 7
+        label = "Driver's License"
+    elif item.center_key == "j_duo":
+        joker_type = TheDuoJoker
+        expected_rarity = 3
+        expected_base_cost = 8
+        label = "The Duo"
+    elif item.center_key == "j_dusk":
+        joker_type = DuskJoker
+        expected_rarity = 2
+        expected_base_cost = 5
+        label = "Dusk"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

@@ -991,6 +991,8 @@ class ShopTransitionEngine:
                     type(joker) is DNAJoker for joker in state.jokers
                 ):
                     return False
+                if item.center_key == "j_drivers_license" and state.owned_deck is None:
+                    return False
                 if item.center_key in ("j_dna", "j_sixth_sense") and (
                     state.owned_deck is None or not run.has_bounded_base_copy_order(run.require_playing_card_order())
                 ):

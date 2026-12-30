@@ -121,32 +121,32 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Buy the seed 41 Credit Card for $1. Check cost before ownership, discovery, save and sale while in debt.
   - [ ] Effects. Allow $20 debt per active copy. Compare exact limit and one dollar short for Jokers, consumables, packs, rerolls and vouchers. Check stacking, debuff and free offers below the limit.
 - `j_delayed_grat`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. No discards used, payout from remaining discards, and cash-out timing.
+  - [ ] Buy seed 116 Delayed Gratification for $4. Check discovery, sale, pool return and restore.
+  - [ ] Effects. Pay $2 per remaining discard only if none were used. Check zero, ordinary reset and debuff.
 - `j_devious`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Straight predicate and Chips, including Ace wrap and Shortcut.
+  - [ ] Effects. Add 100 Chips for Straight. Check natural, invalid gap, Ace wrap and Shortcut.
 - `j_diet_cola`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Grant Double Tag on sale exactly once, with pending queue order.
+  - [ ] Effects. Seed 54 sale grants Double Tag once. Check the pending queue, destruction and repeat sale rejection.
 - `j_dna`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. First play of one card, copied attributes, physical ownership, and insertion into hand.
+  - [ ] Effects. Seed 66 copies the first single played card into hand, preserving seal and enhancement, physical identity and deck size. Check later plays and first multi-card Play.
 - `j_drivers_license`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Count owned enhanced cards around the threshold, including replacements and destruction.
+  - [ ] Verify fresh lock, unlocked seed 147 purchase for $7, discovery, sale and restore.
+  - [ ] Effects. Triple Mult at 16 enhanced owned cards. Compare 15 and 16 including Stone and a removed or replaced enhancement.
 - `j_droll`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Flush predicate and Mult, including Wild and qualifying stronger hands.
+  - [ ] Effects. Add 10 Mult for a Flush including Wild. Compare mixed suits and a Straight Flush.
 - `j_drunkard`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Discard allowance on acquisition, next round, removal, and Boss overrides.
+  - [ ] Effects. Verify seed 2 purchase alters the reset allowance. Check sale, next round and Boss overrides.
 - `j_duo`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Pair predicate and XMult, including stronger hands containing a Pair.
+  - [ ] Verify fresh lock and unlocked seed 66 purchase for $8, discovery, sale and restore.
+  - [ ] Effects. Double Mult for a Pair and stronger hands containing a Pair. No bonus on High Card.
 - `j_dusk`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Retrigger each scoring card on the final hand, with resource changes and trigger order.
+  - [ ] Buy the seed 104 Dusk for $5. Check discovery, sale, pool return and restore.
+  - [ ] Effects. Retrigger each scoring card once on the last hand. Check Red Seal stacking, Gold Seal payouts and a non-scoring kicker.
 - `j_egg`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Round-end sell-value growth, immediate sale value, and Temperance contribution.
