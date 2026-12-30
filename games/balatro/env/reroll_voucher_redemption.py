@@ -15,7 +15,7 @@ from __future__ import annotations
 from typing import Any
 
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
-from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price
 from games.balatro.env.voucher_capabilities import (
     EXACT_REROLL_COST_VOUCHER_KEYS,
     expected_base_reroll_cost_for_vouchers,
@@ -86,7 +86,7 @@ def _validated_reroll_voucher(
         )
 
     price = _exact_price(item)
-    if state.money < price:
+    if not can_afford_shop_price(state, price, voucher=True):
         raise HeadlessTransitionError("reroll Voucher is not affordable")
 
     return item, key

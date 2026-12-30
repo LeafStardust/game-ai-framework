@@ -54,7 +54,7 @@ from games.balatro.env.standard_pack_generation import generate_mega_standard_pa
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
 from games.balatro.jokers.hallucination import HallucinationJoker
-from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, ShopTransitionEngine
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price, ShopTransitionEngine
 from games.balatro.jokers.juggler import JugglerJoker
 from games.balatro.jokers.red_card import RedCardJoker
 from games.balatro.env.transition import _EXACT_R1_JOKER_ACQUISITION_TYPES
@@ -120,7 +120,7 @@ def _validate_paid_offer(run: HeadlessRunState, slot: int, family: str) -> Gener
     discovery = run.generated_center_discovered(item.center_key)
     if (
         type(item.price) is not int or item.price != price
-        or type(state.money) is not int or state.money < price
+        or not can_afford_shop_price(state, price)
         or type(discovery) is not bool or item.discovered is not discovery
         or run.tag_profile_state is None
     ):

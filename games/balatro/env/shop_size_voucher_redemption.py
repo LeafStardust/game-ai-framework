@@ -14,7 +14,7 @@ from typing import Any
 
 from games.balatro.env.shop_main_generation import generate_one_base_main_shop_addition
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
-from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price
 from games.balatro.env.voucher_capabilities import (
     EXACT_SHOP_SIZE_VOUCHER_KEYS,
     expected_main_shop_slots_for_vouchers,
@@ -85,7 +85,7 @@ def _validated_shop_size_voucher(
         )
 
     price = _exact_price(item)
-    if state.money < price:
+    if not can_afford_shop_price(state, price, voucher=True):
         raise HeadlessTransitionError("shop-size Voucher is not affordable")
 
     # Prove the entire post-redemption side effect before exposing legality.

@@ -89,6 +89,8 @@ from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
+from games.balatro.jokers.chicot import ChicotJoker
+from games.balatro.jokers.credit_card import CreditCardJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -146,6 +148,8 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_card_sharp", "j_cartomancer", "j_cavendish",
     "j_certificate",
     "j_chaos",
+    "j_chicot",
+    "j_credit_card",
     "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
@@ -515,6 +519,16 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 1
         expected_base_cost = 4
         label = "Chaos the Clown"
+    elif item.center_key == "j_chicot":
+        joker_type = ChicotJoker
+        expected_rarity = 4
+        expected_base_cost = 20
+        label = "Chicot"
+    elif item.center_key == "j_credit_card":
+        joker_type = CreditCardJoker
+        expected_rarity = 1
+        expected_base_cost = 1
+        label = "Credit Card"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

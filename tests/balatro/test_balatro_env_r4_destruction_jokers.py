@@ -109,8 +109,9 @@ def test_glass_joker_requires_unlocked_pool_and_permanent_glass_then_buys_and_se
     assert "j_glass" not in eligible_joker_keys_from_state(sold, 2)
 
 
-def test_canio_from_soul_is_owned_and_restorable_but_never_an_ordinary_offer():
-    run = _pack(_start(8), "c_soul")
+@pytest.mark.parametrize(("seed", "center"), [(8, "j_caino"), (1, "j_chicot")])
+def test_soul_legendary_is_restorable_but_never_an_ordinary_offer(seed, center):
+    run = _pack(_start(seed), "c_soul")
     engine = PackTransitionEngine()
     choose = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
     full = run.copy()
@@ -118,17 +119,29 @@ def test_canio_from_soul_is_owned_and_restorable_but_never_an_ordinary_offer():
     assert choose not in engine.legal_actions(full)
     result = _restore(engine.step(run, choose))
     joker, = result.public.jokers
-    assert (joker.center, joker.x_mult, joker.sell_cost) == ("j_caino", 1.0, 10)
-    assert result.generated_center_discovered("j_caino") is True
-    assert "j_caino" not in eligible_joker_keys_from_state(result, 4)
+    assert (joker.center, joker.sell_cost) == (center, 10)
+    if center == "j_caino":
+        assert joker.x_mult == 1.0
+    else:
+        from games.balatro.blinds.blind import Blind, BlindType
+        from games.balatro.env.blind_start import prepare_supported_resource_boss_start
+
+        selected = result.copy()
+        selected.public.blind = Blind(BlindType.BOSS, 20000)
+        selected.public.boss_name = "The Needle"
+        disabled = prepare_supported_resource_boss_start(selected)
+        assert disabled.public.blind.disabled and disabled.public.hands_remaining == 4
+        assert disabled.boss_hands_sub is None
+    assert result.generated_center_discovered(center) is True
+    assert center not in eligible_joker_keys_from_state(result, 4)
     assert result.public.money == run.public.money
     result.public.phase = "SHOP"
     result.public.shop_active = True
     sold = sell_joker_exact(result, 0)
     assert sold.public.money == run.public.money + 10
-    assert "j_caino" in eligible_joker_keys_from_state(sold, 4)
+    assert center in eligible_joker_keys_from_state(sold, 4)
     sold.public.money = 25
-    sold.public.shop_jokers = [GeneratedShopJokerItem("j_caino", 4, 20, None, 20, True)]
+    sold.public.shop_jokers = [GeneratedShopJokerItem(center, 4, 20, None, 20, True)]
     buy = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
     assert buy not in ShopTransitionEngine().legal_actions(sold)
     with pytest.raises(HeadlessTransitionError, match="rarity"):

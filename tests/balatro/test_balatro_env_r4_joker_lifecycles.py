@@ -32,6 +32,7 @@ from games.balatro.env.shop_repricing import reprice_exact_generated_shop
 from games.balatro.env.shop_generation_state import eligible_joker_keys_from_state, record_gros_michel_extinction
 from games.balatro.env.shop_main_generation import generate_base_main_shop
 from games.balatro.env.state import EnvStateFrame
+from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
 from games.balatro.env.tactical_transition import apply_supported_tactical_discard
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, ShopTransitionEngine
 from games.balatro.hand import PokerHand
@@ -861,3 +862,96 @@ def test_chaos_rejects_missing_or_stale_free_reroll_authority():
     del payload["private"]["chaos_rerolls"]
     with pytest.raises(HeadlessTransitionError, match="free-reroll"):
         HeadlessRunState.restore(payload)
+
+
+def test_clever_rewards_two_pair_including_a_full_house_but_not_one_pair():
+    owned = _buy(_shop(19), 1)
+    run = _active(owned.public.jokers)
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 64
+    assert apply_supported_ordinary_play(run, (0, 1, 2, 3)).public.score == (20 + 42 + 80) * 2
+    full = _active(owned.public.jokers, 4)
+    assert apply_supported_ordinary_play(full, (0, 1, 2, 3, 4)).public.score == (40 + 44 + 80) * 4
+
+
+@pytest.mark.parametrize("tarot", ["c_hanged_man", "c_strength", "c_tower"])
+def test_cloud_nine_tracks_permanent_card_changes(tarot):
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.round_end import _round_end_joker_dollars
+
+    cloud = _buy(_shop(3)).public.jokers
+    assert _round_end_joker_dollars(_active(cloud, 4)) == 4
+    certificate = _buy(_unlocked_shop(45, "j_certificate", 6)).public.jokers
+    run = generate_forced_held_consumables(_active(cloud + certificate, 4), tarot)
+    assert run.public.hand[3] is run.public.owned_deck[-1] and run.public.hand[3].rank == "9"
+    assert _round_end_joker_dollars(run) == 5
+    changed = use_held_targeted_tarot_exact(run, 0, (3,))
+    assert _round_end_joker_dollars(HeadlessRunState.restore(changed.serialize())) == 4
+
+
+def test_crafty_checks_the_actual_flush_including_wild():
+    run = _active(_buy(_shop(5)).public.jokers, 18)
+    assert apply_supported_ordinary_play(run, (0, 1, 3, 4, 6)).public.score == (35 + 40 + 80) * 4
+    mixed = (0, 1, 2, 3, 4)
+    assert apply_supported_ordinary_play(run, mixed).public.score == 15
+    run.public.hand[2].enhancement = "Wild"
+    assert apply_supported_ordinary_play(run, mixed).public.score == (35 + 46 + 80) * 4
+
+
+def test_crazy_checks_straight_shortcut_and_ace_wrap():
+    crazy = _buy(_shop(164)).public.jokers
+    straight = _active(crazy, 36)
+    assert apply_supported_ordinary_play(straight, (3, 4, 5, 6, 7)).public.score == (30 + 20) * 16
+    gaps = (0, 1, 2, 3, 4)
+    assert apply_supported_ordinary_play(_active(crazy, 18), gaps).public.score == 15
+    shortcut = _active(crazy + _buy(_shop(248), 1).public.jokers, 18)
+    assert apply_supported_ordinary_play(shortcut, gaps).public.score == (30 + 46) * 16
+    wrap = _active(crazy, 193)
+    assert apply_supported_ordinary_play(wrap, (0, 1, 2, 6, 7)).public.score == 16
+
+
+@pytest.mark.parametrize(("alias", "cost"), [
+    ("BUY_JOKER", 4), ("BUY_CONSUMABLE", 3), ("BUY_VOUCHER", 10),
+    ("OPEN_PACK", 4), ("REROLL_SHOP", 5),
+])
+def test_credit_card_matches_masks_and_exact_payment_at_debt_limit(alias, cost):
+    shop = _buy(_shop(41))
+    assert shop.public.money == 11 and shop.generated_center_discovered("j_credit_card")
+    if alias == "BUY_CONSUMABLE":
+        shop.public.shop_consumables = [_shop(0).public.shop_consumables[0]]
+        shop = suppress_visible_shop_consumables_from_generation_pool(shop, shop.public.shop_consumables)
+    elif alias == "BUY_VOUCHER":
+        shop.public.shop_vouchers = [GeneratedShopVoucherItem("v_clearance_sale", 10, 10)]
+    elif alias == "OPEN_PACK":
+        shop.public.shop_boosters = [_pack(shop, "Buffoon")]
+    engine = ShopTransitionEngine()
+    action = EnvAction.from_alias(alias, {} if alias == "REROLL_SHOP" else {"slot": 0})
+    shop.public.money = cost - 21
+    assert action not in engine.legal_actions(shop)
+    with pytest.raises(HeadlessTransitionError):
+        engine.step(shop, action)
+    shop.public.money += 1
+    assert action in engine.legal_actions(shop)
+    assert engine.step(shop, action).public.money == -20
+    assert shop.public.money == cost - 20
+
+
+def test_credit_card_stack_removal_and_free_offers_below_limit():
+    first = _shop(41)
+    first.public.money = 0
+    buy = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
+    engine = ShopTransitionEngine()
+    assert buy not in engine.legal_actions(first)
+    shop = _buy(_shop(41))
+    shop.public.money = -36
+    assert buy not in engine.legal_actions(shop)
+    shop.public.jokers.extend(_buy(_shop(41)).public.jokers)
+    shop.joker_order_state = JokerOrderState(list(shop.public.jokers), list(shop.public.jokers))
+    assert buy in engine.legal_actions(shop)
+    shop.public.jokers[1].debuffed = True
+    assert buy not in engine.legal_actions(shop)
+    shop.public.jokers[1].debuffed = False
+    sold = sell_joker_exact(shop, 1)
+    assert sold.public.money == -35 and buy not in engine.legal_actions(sold)
+    item = sold.public.shop_jokers[0]
+    sold.public.shop_jokers[0] = replace(item, price=0, coupon_original_price=item.price)
+    assert engine.step(sold, buy).public.money == -35

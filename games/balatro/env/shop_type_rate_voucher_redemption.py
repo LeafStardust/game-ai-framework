@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
-from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price
 from games.balatro.env.voucher_capabilities import (
     EXACT_SHOP_TYPE_RATE_VOUCHER_KEYS,
     shop_generation_vouchers_are_exact,
@@ -80,7 +80,7 @@ def _validated_type_rate_voucher(
         )
 
     price = _exact_price(item)
-    if state.money < price:
+    if not can_afford_shop_price(state, price, voucher=True):
         raise HeadlessTransitionError("shop type-rate Voucher is not affordable")
 
     field, target = _TARGET_RATES[key]

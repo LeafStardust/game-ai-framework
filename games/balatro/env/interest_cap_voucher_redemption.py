@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
-from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price
 from games.balatro.env.voucher_capabilities import (
     EXACT_INTEREST_CAP_VOUCHER_KEYS,
     interest_cap_vouchers_are_exact,
@@ -78,7 +78,7 @@ def _validated_interest_cap_voucher(
         )
 
     price = _exact_price(item)
-    if state.money < price:
+    if not can_afford_shop_price(state, price, voucher=True):
         raise HeadlessTransitionError("interest-cap Voucher is not affordable")
     return item, key, _TARGET_CAPS[key]
 

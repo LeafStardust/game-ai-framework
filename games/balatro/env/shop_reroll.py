@@ -28,7 +28,7 @@ from games.balatro.env.shop_generation_state import (
 )
 from games.balatro.env.shop_items import GeneratedShopJokerItem
 from games.balatro.env.shop_main_generation import GeneratedMainShop, generate_base_main_shop
-from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price
 from games.balatro.env.voucher_capabilities import (
     expected_base_reroll_cost_for_vouchers,
     expected_main_shop_slots_for_vouchers,
@@ -36,7 +36,6 @@ from games.balatro.env.voucher_capabilities import (
     shop_generation_vouchers_are_exact,
 )
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
-from games.balatro.jokers.credit_card import CreditCardJoker
 from games.balatro.joker import JokerContext
 from games.balatro.jokers.flash_card import FlashCardJoker
 
@@ -64,8 +63,6 @@ def validate_paid_base_reroll(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("paid reroll does not own current Voucher modifiers")
     if not run.pending_tags_are_exact():
         raise HeadlessTransitionError("paid reroll does not own active Tag modifiers")
-    if any(isinstance(joker, CreditCardJoker) for joker in state.jokers):
-        raise HeadlessTransitionError("paid reroll does not own bankruptcy allowance")
     run.validate_chaos_rerolls()
     if any(type(joker) is ChaosTheClownJoker and joker.debuffed is not False for joker in state.jokers):
         raise HeadlessTransitionError("shop cannot resolve a debuffed Chaos free-reroll")
@@ -92,8 +89,8 @@ def validate_paid_base_reroll(run: HeadlessRunState) -> None:
         )
     if type(state.money) is not int:
         raise HeadlessTransitionError("paid reroll requires exact integer money")
-    if run.current_reroll_cost and state.money < run.current_reroll_cost:
-        raise HeadlessTransitionError("cannot afford paid shop reroll")
+    if not can_afford_shop_price(state, run.current_reroll_cost):
+        raise HeadlessTransitionError("cannot afford paid shop reroll with current bankruptcy allowance")
 
     expected_slots = expected_main_shop_slots_for_vouchers(state)
     if expected_slots is None:

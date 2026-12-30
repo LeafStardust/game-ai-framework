@@ -45,6 +45,7 @@ from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.acrobat import AcrobatJoker
 from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.banner import BannerJoker
+from games.balatro.jokers.credit_card import CreditCardJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
 from games.balatro.jokers.baron import BaronJoker
 from games.balatro.jokers.blackboard import BlackboardJoker
@@ -111,6 +112,25 @@ from games.balatro.jokers.wily_joker import WilyJoker
 from games.balatro.jokers.wrathful_joker import WrathfulJoker
 from games.balatro.jokers.zany_joker import ZanyJoker
 from games.balatro.state import BalatroState
+
+
+def can_afford_shop_price(state: BalatroState, price: int, *, voucher: bool = False) -> bool:
+    """Evaluate the spending limit against the inventory before this purchase."""
+    if type(price) is not int or price < 0 or type(state.money) is not int:
+        return False
+    available = state.money
+    for joker in state.jokers:
+        if isinstance(joker, CreditCardJoker):
+            if (
+                type(joker) is not CreditCardJoker or getattr(joker, "center", None) != "j_credit_card"
+                or type(joker.debuffed) is not bool
+            ):
+                return False
+            if not joker.debuffed:
+                available += CreditCardJoker.ALLOWANCE
+    # Vanilla can_buy, can_open and can_reroll waive the funds test at zero.
+    # can_redeem still compares the voucher price against available funds.
+    return (price == 0 and not voucher) or price <= available
 
 
 _EXACT_R1_JOKER_ACQUISITION_TYPES = (
@@ -755,7 +775,7 @@ class ShopTransitionEngine:
             EnvAction.from_alias("BUY_VOUCHER", {"slot": slot})
             for slot, item in enumerate(state.shop_vouchers)
             if self._voucher_redemption_is_exact(run, item, slot)
-            and self._is_affordable(state, item)
+            and self._is_affordable(state, item, voucher=True)
         )
         from games.balatro.env.shop_reroll import can_reroll_base_main_shop
         from games.balatro.env.pack import can_open_paid_pack_exact
@@ -833,7 +853,7 @@ class ShopTransitionEngine:
 
             if type(source_item) is GeneratedShopJokerItem:
                 price = self._price(source_item)
-                if price < 0 or state.money < price:
+                if not can_afford_shop_price(state, price):
                     raise HeadlessTransitionError("shop item is not affordable")
                 self.acquire_generated_joker(next_run, source_item)
                 state.money -= price
@@ -889,7 +909,7 @@ class ShopTransitionEngine:
                 from games.balatro.env.shop_size_voucher_redemption import redeem_exact_shop_size_voucher
                 return redeem_exact_shop_size_voucher(next_run, slot)
             price = self._price(item)
-            if price < 0 or state.money < price:
+            if not can_afford_shop_price(state, price, voucher=True):
                 raise HeadlessTransitionError("shop item is not affordable")
             state.money -= price
             state.shop_vouchers.pop(slot)
@@ -1108,12 +1128,12 @@ class ShopTransitionEngine:
         return key
 
     @classmethod
-    def _is_affordable(cls, state: BalatroState, item: Any) -> bool:
+    def _is_affordable(cls, state: BalatroState, item: Any, *, voucher: bool = False) -> bool:
         try:
             price = cls._price(item)
         except HeadlessTransitionError:
             return False
-        return price >= 0 and state.money >= price
+        return can_afford_shop_price(state, price, voucher=voucher)
 
     @classmethod
     def _buy(cls, state: BalatroState, source: list, destination: list, slot: int) -> None:
@@ -1121,7 +1141,7 @@ class ShopTransitionEngine:
             raise HeadlessTransitionError(f"shop slot out of range: {slot}")
         item = source[slot]
         price = cls._price(item)
-        if price < 0 or state.money < price:
+        if not can_afford_shop_price(state, price):
             raise HeadlessTransitionError("shop item is not affordable")
         state.money -= price
         destination.append(source.pop(slot))

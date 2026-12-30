@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from games.balatro.env.blind_progression import BlindProgressionState
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
-from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price
 from games.balatro.env.voucher_capabilities import EXACT_ANTE_VOUCHER_KEYS
 
 
@@ -45,7 +45,7 @@ def _validate_exact_redeem_boundary(
 
     if type(item.price) is not int or item.price < 0:
         raise HeadlessTransitionError("Voucher price must be an exact nonnegative integer")
-    if state.money < item.price:
+    if not can_afford_shop_price(state, item.price, voucher=True):
         raise HeadlessTransitionError("shop item is not affordable")
     if isinstance(state.ante, bool) or not isinstance(state.ante, int):
         raise HeadlessTransitionError("Ante must be an exact integer")

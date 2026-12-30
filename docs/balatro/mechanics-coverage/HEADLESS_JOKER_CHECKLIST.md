@@ -99,27 +99,27 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Verify seed 105 purchase for $4, discovery, restore and sale.
   - [ ] Effects. Track free rerolls separately from the paid price. Check zero cash, multiple copies, after a paid reroll, D6, removal, stale counters, Flash Card and the next shop.
 - `j_chicot`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Disable Boss at entry and verify its score, debuff, facing, or resource reversal.
+  - [ ] The Soul only. Check seed 1, vacancy, price, discovery, restore, sale, pool return and rejection as an ordinary offer.
+  - [ ] Effects. Verify queued disable after Blind resource changes. Check Water, Needle, score requirements, hidden draw constraints and unsupported duplicate requests.
 - `j_clever`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Pair classification and Chips, including stronger hands containing a Pair.
+  - [ ] Effects. Add 80 Chips for Two Pair, including a Full House. No bonus for a single Pair.
 - `j_cloud_9`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Round-end payout per owned 9 and updates after acquisition, destruction, or conversion.
+  - [ ] Effects. Pay $1 for each 9 in the permanent deck. Check creation, removal, rank changes and Stone.
 - `j_constellation`
   - [x] Buy an unedited generated Uncommon with a free slot. Verify its price, discovery, initial X1, duplicate suppression and sale. Check full slots and insufficient money.
   - [x] Two held Planets on an already materialized Constellation give X1.1 then X1.2. Immediate Planet use also grows it. Black Hole leaves it unchanged. CI 52723236736.
   - [x] Score before and after growth, including Joker order and debuff. Save between uses, verify public Mult and restore, then sell and verify removal. CI 52743748031.
 - `j_crafty`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Flush predicate and Chips, including Wild and qualifying stronger hands.
+  - [ ] Effects. Check +80 Chips with a natural Flush and a Wild card. Reject a mixed hand.
 - `j_crazy`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Straight predicate and Mult, including Ace wrap and Shortcut.
+  - [ ] Effects. Check +12 Mult with a natural Straight, Shortcut gaps, invalid gaps and Ace wrap.
 - `j_credit_card`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Debt limit through purchases, rerolls and sale, including when already in debt.
+  - [ ] Buy the seed 41 Credit Card for $1. Check cost before ownership, discovery, save and sale while in debt.
+  - [ ] Effects. Allow $20 debt per active copy. Compare exact limit and one dollar short for Jokers, consumables, packs, rerolls and vouchers. Check stacking, debuff and free offers below the limit.
 - `j_delayed_grat`
   - [ ] Generated shop acquisition.
   - [ ] Effects. No discards used, payout from remaining discards, and cash-out timing.

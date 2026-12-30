@@ -58,6 +58,7 @@ from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
+from games.balatro.jokers.credit_card import CreditCardJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -101,6 +102,7 @@ _BLIND_START_INERT_JOKER_TYPES = (
     CavendishJoker,
     CertificateJoker,
     ChaosTheClownJoker,
+    CreditCardJoker,
     CanioJoker,
     GlassJoker,
     GrosMichelJoker,
@@ -189,8 +191,7 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
     disable request during the same pass, install all Joker resource outputs, and
     only then call the canonical Boss-disable owner.
 
-    Chicot is lifecycle-modeled here but is *not* admitted to the R1 acquisition
-    allowlist. Unknown identities remain fail-closed.
+    Chicot is a Legendary from The Soul. Unknown identities remain fail-closed.
     """
     state = run.public
     supported_types = (
