@@ -263,10 +263,18 @@ def test_env_r3_judgement_masks_unsupported_center_edition_and_full_slots(seed, 
     assert len(run.public.consumables) == 1
 
 
+def _set_held_spectral(run, center):
+    from games.balatro.env.tag_selection import TagProfileState
+
+    run.public.consumables = [GeneratedHeldSpectral(center, 4)]
+    run.generation_discovery[center] = True
+    run.tag_profile_state = TagProfileState(run.tag_profile_state.discovered_center_keys | {center})
+
+
 @pytest.mark.parametrize("cash", [-9, 0, 12])
 def test_env_r3_wraith_draws_forced_rare_and_resets_cash(cash):
     run = _judgement_run(1)
-    run.public.consumables = [GeneratedHeldSpectral("c_wraith", 4)]
+    _set_held_spectral(run, "c_wraith")
     run.public.money = cash
     run.public.last_tarot_planet = "c_hermit"
     result = ShopTransitionEngine().step(run, EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0}))
@@ -289,7 +297,7 @@ def test_env_r3_wraith_draws_forced_rare_and_resets_cash(cash):
 def test_env_r3_wraith_fails_closed_without_advancing_rng(seed, slots, center):
     run = _judgement_run(seed)
     run.public.joker_slots = slots
-    run.public.consumables = [GeneratedHeldSpectral(center, 4)]
+    _set_held_spectral(run, center)
     before = run.rng_snapshot()
     assert ConsumableTransitionEngine().legal_actions(run) == ()
     assert run.rng_snapshot() == before

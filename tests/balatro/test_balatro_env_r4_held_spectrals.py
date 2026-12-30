@@ -526,3 +526,69 @@ def test_held_random_edition_rejects_every_unsupported_pool_before_drawing(seed,
     with pytest.raises(HeadlessTransitionError, match="edition"):
         use_supported_consumable_exact(run, 0)
     assert run.serialize() == before
+
+
+@pytest.mark.parametrize("stream,seeds", [
+    ("sea", (41, 23, 11, 2, 22, 9, 4, 6, 38, 7, 1, 32, 26, 8, 0, 3)),
+    ("sixth", (1, 12, 24, 3, 18, 43, 6, 0, 2, 28, 33, 17, 48, 4, 15, 21)),
+])
+def test_regular_held_spectral_sources_cover_exact_inventory_and_restore(stream, seeds):
+    from games.balatro.env.consumable_centers import REGULAR_SPECTRAL_CENTER_KEYS
+    from games.balatro.env.consumable_use import HELD_HAND_SPECTRALS, HELD_TARGETED_SPECTRALS
+
+    centers = (
+        "c_familiar", "c_grim", "c_incantation", "c_talisman", "c_aura", "c_wraith",
+        "c_sigil", "c_ouija", "c_ectoplasm", "c_immolate", "c_ankh", "c_deja_vu",
+        "c_hex", "c_trance", "c_medium", "c_cryptid",
+    )
+    assert set(centers) == REGULAR_SPECTRAL_CENTER_KEYS
+    assert set(HELD_HAND_SPECTRALS).isdisjoint(HELD_TARGETED_SPECTRALS)
+    assert set(centers) == set(HELD_HAND_SPECTRALS) | set(HELD_TARGETED_SPECTRALS) | {"c_wraith"}
+    for seed, center in zip(seeds, centers, strict=True):
+        run = pristine_red_white_reset(seed)
+        run.public.shop_inflation_observed = True
+        generate_held_spectral(run, key_append=stream)
+        restored = HeadlessRunState.restore(run.serialize())
+        assert restored.public.consumables == [GeneratedHeldSpectral(center, 4)]
+        assert restored.generated_center_discovered(center)
+        assert restored.rng_snapshot() == run.rng_snapshot()
+    for special in ("c_black_hole", "c_soul"):
+        with pytest.raises(HeadlessTransitionError, match="regular center"):
+            GeneratedHeldSpectral(special, 4)
+
+
+def test_held_wraith_requires_a_real_shop_reward_and_valid_price_and_discovery():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.consumable_use import ConsumableTransitionEngine
+    from games.balatro.env.transition import ShopTransitionEngine
+
+    run = pristine_red_white_reset(62)
+    run.public.shop_inflation_observed = True
+    generate_held_spectral(run)
+    assert run.public.consumables == [GeneratedHeldSpectral("c_wraith", 4)]
+    active = start_supported_nonboss_blind(run.copy())
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    assert action not in ConsumableTransitionEngine().legal_actions(active)
+    from games.balatro.env.pack import PackTransitionEngine
+    for phase in ("TAROT_PACK", "SPECTRAL_PACK"):
+        pack_run = _held_joker_spectral(3, phase)
+        assert pack_run.public.consumables[0].center_key == "c_wraith"
+        assert action not in PackTransitionEngine().legal_actions(pack_run)
+    with pytest.raises(HeadlessTransitionError):
+        apply_planned_tactical_step_with_evidence(active, SimpleNamespace(decide=lambda v: _choose(v, indices=())))
+    run.public.phase = "SHOP"
+    run.public.shop_active = True
+    engine = ShopTransitionEngine()
+    assert action in engine.legal_actions(run)
+    for bad in ("price", "discovery"):
+        invalid = run.copy()
+        if bad == "price":
+            invalid.public.consumables[0] = GeneratedHeldSpectral("c_wraith", 3)
+        else:
+            invalid.generation_discovery["c_wraith"] = False
+        before = invalid.rng_snapshot()
+        assert action not in engine.legal_actions(invalid)
+        assert invalid.rng_snapshot() == before and invalid.public.consumables
+    restored = HeadlessRunState.restore(engine.step(run, action).serialize())
+    assert not restored.public.consumables and restored.public.money == 0
+    assert [joker.center for joker in restored.public.jokers] == ["j_dna"]

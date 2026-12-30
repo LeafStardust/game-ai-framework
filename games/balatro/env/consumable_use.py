@@ -1614,8 +1614,11 @@ def _record_tarot_use(run: HeadlessRunState, key: str) -> None:
 
 
 def _use_wraith_exact(run: HeadlessRunState, index: int, item: GeneratedHeldSpectral) -> HeadlessRunState:
-    if item.center_key != "c_wraith":
-        raise HeadlessTransitionError("held Spectral effect is not exact")
+    from games.balatro.env.spectral_inventory import require_valid_held_spectrals
+
+    if item.center_key != "c_wraith" or run.public.phase != "SHOP":
+        raise HeadlessTransitionError("held Wraith requires an active shop")
+    require_valid_held_spectrals(run)
     next_run = run.copy()
     next_run.public.consumables.pop(index)
     return _apply_wraith_effect(next_run)
