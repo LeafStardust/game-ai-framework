@@ -20,6 +20,7 @@ from games.balatro.jokers.even_steven import EvenStevenJoker
 from games.balatro.jokers.fibonacci import FibonacciJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
+from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -112,6 +113,10 @@ def generated_joker_tactical_callbacks_are_exact(
             if type(joker.x_mult) not in (int, float) or joker.x_mult < 1 or joker.x_mult % 0.25:
                 return False
             expected_center = "j_campfire"
+        elif type(joker) is ConstellationJoker:
+            if not joker.has_exact_growth():
+                return False
+            expected_center = "j_constellation"
         elif type(joker) in (GlassJoker, CanioJoker):
             glass = type(joker) is GlassJoker
             expected_center = "j_glass" if glass else "j_caino"

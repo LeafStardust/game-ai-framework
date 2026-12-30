@@ -46,6 +46,7 @@ from games.balatro.jokers.faceless_joker import FacelessJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
 from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.green_joker import GreenJoker
+from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -78,6 +79,7 @@ _ROUND_END_INERT_JOKER_TYPES = (
     FacelessJoker,
     DietColaJoker,
     EggJoker,
+    ConstellationJoker,
     CanioJoker,
     GlassJoker,
     GrosMichelJoker,

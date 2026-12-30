@@ -68,13 +68,13 @@ def test_hand_classification_membership_and_repeated_planet_level(key, name, pat
     assert not run.public.consumables
 
 
-def test_constellation_grows_once_per_planet_but_snapshot_stays_guarded():
+def test_constellation_grows_once_per_planet_but_unidentified_copy_cannot_save():
     run = pristine_red_white_reset(48)
     run.public.shop_inflation_observed = True
     run = generate_forced_held_consumables(start_supported_nonboss_blind(run), "c_mercury", 2)
     run.public.jokers = [ConstellationJoker()]
     partial = use_planet_exact(run, 0)
-    with pytest.raises(HeadlessTransitionError, match='nonempty jokers'):
+    with pytest.raises(HeadlessTransitionError, match="nonempty jokers"):
         partial.serialize()
     assert partial.public.jokers[0].x_mult == pytest.approx(1.1)
     assert use_planet_exact(partial, 0).public.jokers[0].x_mult == pytest.approx(1.2)

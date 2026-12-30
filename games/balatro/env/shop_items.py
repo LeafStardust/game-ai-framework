@@ -68,6 +68,7 @@ from games.balatro.jokers.midas_mask import MidasMaskJoker
 from games.balatro.jokers.seance import SeanceJoker
 from games.balatro.jokers.eight_ball import EightBallJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
+from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -114,6 +115,7 @@ JOKER_GROWTH_FIELDS = {
     "j_green_joker": "mult", "j_flash": "mult", "j_runner": "chips",
     "j_egg": "sell_value", "j_rocket": "dollars", "j_castle": "chips",
     "j_campfire": "x_mult", "j_madness": "x_mult", "j_vampire": "x_mult",
+    "j_constellation": "x_mult",
     "j_glass": "x_mult", "j_caino": "x_mult",
 }
 REBUILDABLE_JOKER_CENTERS = frozenset({
@@ -135,7 +137,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
 def restore_joker_growth(joker: Joker, value: object) -> None:
     """Apply the saved counter to a freshly materialized Joker using Play's validation."""
     field = JOKER_GROWTH_FIELDS[joker.center]
-    if field == "x_mult" and type(joker) not in (CanioJoker, GlassJoker):
+    if field == "x_mult" and type(joker) not in (CanioJoker, GlassJoker, ConstellationJoker):
         # Once float spacing exceeds one increment the next trigger is lossy.
         step = {"j_campfire": 0.25, "j_madness": 0.5, "j_vampire": 0.1}
         if type(value) is not float or not 1.0 <= value or math.ulp(value) > step[joker.center]:
@@ -385,6 +387,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 3
         expected_base_cost = 9
         label = "Campfire"
+    elif item.center_key == "j_constellation":
+        joker_type = ConstellationJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Constellation"
     elif item.center_key == "j_glass":
         joker_type = GlassJoker
         expected_rarity = 2

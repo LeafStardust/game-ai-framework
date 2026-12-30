@@ -194,7 +194,7 @@ def _apply_planet_effect(run: HeadlessRunState, planet: PlanetCard) -> None:
     _record_consumable_use(run, PLANET_CENTER_BY_NAME[planet.name], "planet")
     for joker in run.public.jokers:
         if type(joker) is ConstellationJoker:
-            joker.x_mult += 0.1
+            joker.on_planet_used()
 
 
 def _record_consumable_use(run: HeadlessRunState, key: str, category: str) -> None:
