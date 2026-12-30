@@ -2796,3 +2796,97 @@ def test_misprint_rejected_play_skips_random_draw():
     run = _owned_joker_boss(_buy(_shop(18)).public.jokers, "The Psychic")
     blocked = apply_supported_ordinary_play(run, (0,))
     assert blocked.public.score == 0 and blocked.rng_snapshot() == run.rng_snapshot()
+
+
+def _bones_shop():
+    return _unlocked_shop(253, "j_mr_bones", 5)
+
+
+@pytest.mark.parametrize(("score", "phase", "saved", "money"), [
+    (74, "GAME_OVER", False, 4), (75, "ROUND_EVAL", True, 4),
+    (76, "ROUND_EVAL", True, 4), (300, "ROUND_EVAL", False, 7),
+])
+def test_mr_bones_precise_threshold_snapshot_and_ordinary_progression(score, phase, saved, money):
+    from games.balatro.env.ordinary_round_resolution import resolve_supported_ordinary_round
+
+    owned = _buy(_bones_shop())
+    assert owned.public.money == 7 and owned.generated_center_discovered("j_mr_bones")
+    assert sell_joker_exact(owned, 0).public.money == 9
+    run = _active(owned.public.jokers, 0)
+    run.blind_progression_state.set_status("Small", "Current")
+    run.public.hands_remaining = 1
+    run.public.score = score - 16
+    result = apply_supported_ordinary_play(run, (0,))
+    payload = result.serialize()
+    assert ("saved_by_mr_bones" in payload["private"]) is saved
+    after = HeadlessRunState.restore(payload)
+    assert after.public.phase == phase and after.saved_by_mr_bones is saved
+    assert after.public.score == score and after.public.blind.requirement == 300
+    assert len(after.public.jokers) == int(not saved)
+    assert after.public.money == 4 and len(run.public.jokers) == 1
+    if phase == "ROUND_EVAL":
+        shop = resolve_supported_ordinary_round(after, after.require_blind_progression_state()).run
+        assert shop.public.money == money and shop.public.phase == "SHOP"
+        assert not shop.saved_by_mr_bones and "saved_by_mr_bones" not in shop.serialize()["private"]
+        assert shop.blind_progression_state.small_status == "Defeated"
+        from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+
+        with pytest.raises(HeadlessTransitionError):
+            cash_out_baseline_ordinary_blind(shop)
+
+
+def test_mr_bones_saves_once_preserving_interest_gold_and_other_copy():
+    from games.balatro.env.boss_cash_out import cash_out_supported_boss
+
+    owned = _buy(_bones_shop()).public.jokers + _buy(_bones_shop()).public.jokers
+    run = _owned_joker_boss(owned, "The Psychic")
+    run.public.hands_remaining = 1
+    run.public.money = 7
+    run.public.score = 150
+    run.public.hand[1].enhancement = "Gold"
+    after = apply_supported_ordinary_play(run, (0,))
+    assert after.saved_by_mr_bones and len(after.public.jokers) == 1
+    assert after.public.score == 150 and after.public.money == 7
+    shop = cash_out_supported_boss(after)
+    assert shop.public.money == 12 and not shop.saved_by_mr_bones
+    assert len(shop.public.jokers) == 1
+
+
+def test_mr_bones_save_evidence_cannot_escape_failed_last_hand():
+    run = _active(_buy(_bones_shop()).public.jokers, 0)
+    run.public.score = 59
+    assert apply_supported_ordinary_play(run, (0,)).public.phase == "SELECTING_HAND"
+    run.public.hands_remaining = 1
+    saved = apply_supported_ordinary_play(run, (0,))
+    for attr, value in (("hands_remaining", 1), ("score", 74), ("score", 300), ("phase", "SHOP")):
+        bad = saved.serialize()
+        bad["public"][attr] = value
+        with pytest.raises(HeadlessTransitionError):
+            HeadlessRunState.restore(bad)
+    bad = saved.serialize()
+    bad["private"]["saved_by_mr_bones"] = 1
+    with pytest.raises(HeadlessTransitionError):
+        HeadlessRunState.restore(bad)
+
+
+def test_mr_bones_consumption_restores_generated_pool_and_rejects_invalid_debuff():
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    run = pristine_red_white_reset(0)
+    run.public.shop_inflation_observed = True
+    run.public.joker_generation_pools["2"].append({
+        "key": "j_mr_bones", "rarity": 2, "cost": 5, "unlocked": True,
+        "no_pool_flag": None, "yes_pool_flag": None,
+    })
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=run, center_key="j_mr_bones", rarity=2, base_cost=5, edition=None, resamples=0,
+    ))
+    active = start_supported_nonboss_blind(run)
+    active.public.score = 59
+    active.public.hands_remaining = 1
+    saved = HeadlessRunState.restore(apply_supported_ordinary_play(active, (0,)).serialize())
+    assert "j_mr_bones" not in eligible_joker_keys_from_state(active, 2)
+    assert "j_mr_bones" in eligible_joker_keys_from_state(saved, 2)
+    active.public.jokers[0].debuffed = True
+    with pytest.raises(HeadlessTransitionError, match="Joker callbacks"):
+        apply_supported_ordinary_play(active, (0,))

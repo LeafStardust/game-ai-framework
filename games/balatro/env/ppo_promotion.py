@@ -9,6 +9,7 @@ import math
 from statistics import fmean
 from typing import Any, Iterable, Mapping
 
+from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.env.evaluation_diagnostics import (
     EvaluationDiagnosticsReport,
     TerminalEpisodeMetrics,
@@ -64,6 +65,7 @@ class PPOCandidateEpisodeDiagnostics:
     game_seed: str
     status: RunStatus
     metrics: TerminalEpisodeMetrics
+    saved_by_mr_bones: bool = False
 
     def __post_init__(self) -> None:
         if self.schema_version != PPO_CANDIDATE_DIAGNOSTICS_SCHEMA:
@@ -91,9 +93,15 @@ class PPOCandidateEpisodeDiagnostics:
             raise PPOPromotionError("candidate terminal metrics are invalid")
         if self.metrics.ante_8_cleared != (self.status is RunStatus.ANTE_8_WIN):
             raise PPOPromotionError("candidate diagnostics contradict terminal status")
+        if type(self.saved_by_mr_bones) is not bool or self.saved_by_mr_bones and (
+            self.status is not RunStatus.ANTE_8_WIN or not MrBonesJoker.saves(
+                self.metrics.terminal_blind_score, self.metrics.terminal_blind_requirement,
+            )
+        ):
+            raise PPOPromotionError("candidate Mr. Bones evidence is inconsistent")
         if self.status is RunStatus.ANTE_8_WIN and (
             self.metrics.ante_reached < 8
-            or self.metrics.terminal_blind_score < self.metrics.terminal_blind_requirement
+            or (self.metrics.terminal_blind_score < self.metrics.terminal_blind_requirement and not self.saved_by_mr_bones)
         ):
             raise PPOPromotionError("candidate win diagnostics are inconsistent")
         if self.status is RunStatus.LOSS and (
@@ -110,6 +118,7 @@ class PPOCandidateEpisodeDiagnostics:
             "episode_index": self.episode_index,
             "game_seed": self.game_seed,
             "status": self.status.value,
+            **({"saved_by_mr_bones": True} if self.saved_by_mr_bones else {}),
             "metrics": asdict(self.metrics),
         }
 
@@ -137,6 +146,7 @@ def derive_ppo_candidate_diagnostics(
         evidence_sha256=result.evidence_sha256,
         episode_index=result.episode_index,
         game_seed=result.game_seed,
+        saved_by_mr_bones=evidence.frames[-1].info.get("saved_by_mr_bones", False),
         status=result.status,
         metrics=metrics,
     )

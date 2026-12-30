@@ -80,6 +80,7 @@ from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.marble_joker import MarbleJoker
 from games.balatro.jokers.matador import MatadorJoker
 from games.balatro.jokers.misprint import MisprintJoker
+from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.hack import HackJoker
@@ -210,6 +211,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     MarbleJoker,
     MatadorJoker,
     MisprintJoker,
+    MrBonesJoker,
     LuchadorJoker,
     LuckyCatJoker,
     HackJoker,
@@ -292,6 +294,7 @@ class HeadlessRunState:
     castle_suit: str | None = None
     idol_target: tuple[str, str] | None = None
     mail_rebate_rank: str | None = None
+    saved_by_mr_bones: bool = False
     opening_draw_capacity: int | None = None
     pillar_debuff_snapshot: tuple[tuple[bool, ...], tuple[bool, ...]] | None = None
     removed_original_cards: tuple[tuple[str, str], ...] = ()
@@ -390,6 +393,7 @@ class HeadlessRunState:
 
         self._require_int("money", self.public.money)
         self._require_nonnegative_int("hand_size", self.public.hand_size)
+        self.has_valid_round_save()
         if self.opening_draw_capacity is not None and (
             type(self.opening_draw_capacity) is not int
             or self.public.phase != "DRAW_TO_HAND"
@@ -621,6 +625,21 @@ class HeadlessRunState:
 
     def rng_snapshot(self) -> dict[str, Any]:
         return self.rng.snapshot()
+
+    def has_valid_round_save(self) -> bool:
+        """Validate the consumed Joker's one-round evidence without changing chips."""
+        if self.saved_by_mr_bones is False:
+            return False
+        state = self.public
+        target = getattr(state.blind, "requirement", None)
+        if (
+            self.saved_by_mr_bones is not True or state.phase != "ROUND_EVAL"
+            or type(state.hands_remaining) is not int or state.hands_remaining != 0
+            or type(state.score) is not int or type(target) is not int
+            or state.blind_score != target or not MrBonesJoker.saves(state.score, target)
+        ):
+            raise HeadlessTransitionError("invalid Mr. Bones round save")
+        return True
 
     def require_playing_card_order(self) -> list[BalatroCard]:
         if self.playing_card_order is None:

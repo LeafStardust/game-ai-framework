@@ -9,6 +9,7 @@ import math
 from numbers import Real
 from typing import Any, Iterable, Sequence
 
+from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.env.action_encoding import (
     PUBLIC_ACTION_SCHEMA,
     PUBLIC_ACTION_VERSION,
@@ -487,6 +488,7 @@ class PPORolloutBoundary:
     money: int
     score: float
     blind_requirement: float | None
+    saved_by_mr_bones: bool = False
 
     @classmethod
     def from_frame(cls, frame: EnvStateFrame) -> "PPORolloutBoundary":
@@ -512,12 +514,19 @@ class PPORolloutBoundary:
             ante=_exact_int(state.ante, "rollout Ante", minimum=0),
             money=_exact_int(state.money, "rollout money", minimum=-10**9),
             score=_finite_number(state.score, "rollout score"),
+            saved_by_mr_bones=frame.info.get("saved_by_mr_bones", False),
             blind_requirement=requirement,
         )
 
     def __post_init__(self) -> None:
         if not isinstance(self.status, RunStatus) or not isinstance(self.owner, TurnOwner):
             raise PPOContractError("rollout boundary status/owner is invalid")
+        if type(self.saved_by_mr_bones) is not bool or self.saved_by_mr_bones and (
+            self.status is not RunStatus.ANTE_8_WIN or self.ante < 8
+            or self.blind_requirement is None or self.phase != "ROUND_EVAL"
+            or not MrBonesJoker.saves(self.score, self.blind_requirement)
+        ):
+            raise PPOContractError("invalid Mr. Bones terminal boundary")
         if self.status.terminal:
             if self.observation is not None:
                 raise PPOContractError("terminal rollout boundary cannot expose a policy observation")
@@ -562,6 +571,7 @@ class PPORolloutBoundary:
             "ante": self.ante,
             "money": self.money,
             "score": self.score,
+            **({"saved_by_mr_bones": True} if self.saved_by_mr_bones else {}),
             "blind_requirement": self.blind_requirement,
         }
 
@@ -683,7 +693,7 @@ class PPORolloutEpisode:
         if final.status is RunStatus.LOSS and final.score >= final.blind_requirement:
             raise PPOContractError("PPO terminal loss already satisfies its blind requirement")
         if final.status is RunStatus.ANTE_8_WIN and (
-            final.ante < 8 or final.score < final.blind_requirement
+            final.ante < 8 or (final.score < final.blind_requirement and not final.saved_by_mr_bones)
         ):
             raise PPOContractError("PPO Ante 8 win contradicts its terminal boundary")
         for decision_index, (boundary, decision) in enumerate(

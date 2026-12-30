@@ -130,6 +130,7 @@ from games.balatro.jokers.marble_joker import MarbleJoker
 from games.balatro.jokers.matador import MatadorJoker
 from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.misprint import MisprintJoker
+from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -439,6 +440,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 MatadorJoker,
                 MerryAndyJoker,
                 MisprintJoker,
+                MrBonesJoker,
                 LuchadorJoker,
                 LuckyCatJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
@@ -581,7 +583,7 @@ def apply_supported_ordinary_play(
     ``card_indices`` are zero-based visible-hand positions. The input run and RNG
     are never mutated. A cleared blind stops at the established headless
     ``ROUND_EVAL`` boundary with zones still distributed; R2 cash-out owns later
-    round-end repopulation. A failed final hand stops at ``GAME_OVER``. Otherwise
+    round-end repopulation. An unsaved failed final hand ends the run. Otherwise
     the retained physical draw order refills the visible hand up to capacity,
     stopping at the exact remaining-deck boundary without a mid-blind reshuffle.
     """
@@ -827,14 +829,13 @@ def apply_supported_ordinary_play(
     next_state.discard_pile.extend(next_run.played_pile)
     next_run.played_pile.clear()
 
-    from games.balatro.env.round_lifecycle import enter_round_eval_on_clear
+    from games.balatro.env.round_lifecycle import enter_round_eval_on_clear, resolve_exhausted_hand
 
     if enter_round_eval_on_clear(next_run):
         return next_run
 
     if next_state.hands_remaining < 1:
-        next_state.phase = "GAME_OVER"
-        return next_run
+        return resolve_exhausted_hand(next_run)
 
     if _is_fish_context(next_state):
         return draw_fish_post_play_cards(next_run)

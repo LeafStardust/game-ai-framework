@@ -151,7 +151,7 @@ def finalize_won_round_progression(
         raise BlindProgressionError(
             "won-round progression requires ROUND_EVAL phase"
         )
-    if state.score < state.blind_score:
+    if not run.has_valid_round_save() and state.score < state.blind_score:
         raise BlindProgressionError(
             "won-round progression requires the blind target to be met"
         )

@@ -63,3 +63,50 @@ def test_env_ppo_terminal_win_rejects_inexact_boundaries(mutation, message):
 
     with pytest.raises(HeadlessTransitionError, match=message):
         require_ante_8_win_boundary(run)
+
+
+def test_mr_bones_showdown_evidence_retains_actual_score_and_requires_a_save():
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from games.balatro.env.episode_backend import PPOHeadlessBackend
+    from games.balatro.env.evaluation_diagnostics import (
+        EvaluationDiagnosticsError, derive_terminal_episode_metrics,
+    )
+    from games.balatro.env.ppo_contract import PPORolloutBoundary
+    from games.balatro.env.ppo_promotion import (
+        FIXED_EVIDENCE_KIND, PPO_CANDIDATE_DIAGNOSTICS_SCHEMA,
+        PPOCandidateEpisodeDiagnostics, PPOPromotionError,
+    )
+    from games.balatro.env.state import RunStatus
+
+    backend = PPOHeadlessBackend(SimpleNamespace(decide=lambda state: None))
+    initial = backend.reset(0)
+    run = _win_boundary()
+    run.public.blind_score = 100_000
+    run.public.score = 25_000
+    run.public.hands_remaining = 0
+    with pytest.raises(HeadlessTransitionError):
+        require_ante_8_win_boundary(run)
+    run.saved_by_mr_bones = True
+    terminal = backend._boundary_frame(run, 1)
+    assert terminal.status is RunStatus.ANTE_8_WIN
+    assert "saved_by_mr_bones" not in PPORolloutBoundary.from_frame(initial).as_dict()
+    boundary = PPORolloutBoundary.from_frame(terminal)
+    assert boundary.as_dict()["saved_by_mr_bones"] is True
+    assert boundary.score == 25_000 and boundary.blind_requirement == 100_000
+    metrics = derive_terminal_episode_metrics(
+        status=terminal.status, action_count=1, frames=(initial, terminal),
+    )
+    assert metrics.ante_8_cleared and metrics.terminal_requirement_progress == 0.25
+    diagnostics = PPOCandidateEpisodeDiagnostics(
+        PPO_CANDIDATE_DIAGNOSTICS_SCHEMA, "a" * 64, FIXED_EVIDENCE_KIND, "b" * 64,
+        0, "PPO-WIN", terminal.status, metrics, saved_by_mr_bones=True,
+    )
+    assert diagnostics.as_dict()["saved_by_mr_bones"] is True
+    with pytest.raises(PPOPromotionError):
+        replace(diagnostics, saved_by_mr_bones=False)
+    with pytest.raises(EvaluationDiagnosticsError):
+        derive_terminal_episode_metrics(
+            status=terminal.status, action_count=1, frames=(initial, replace(terminal, info={})),
+        )

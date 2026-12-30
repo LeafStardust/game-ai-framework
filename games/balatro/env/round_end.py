@@ -460,7 +460,8 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
     )
     if requirement < 0:
         raise HeadlessTransitionError("blind requirement cannot be negative")
-    if score < requirement:
+    saved = run.has_valid_round_save()
+    if score < requirement and not saved:
         raise HeadlessTransitionError("cannot cash out an uncleared blind")
 
     money = _require_exact_int("money", state.money)
@@ -504,7 +505,7 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
     interest = _round_end_interest_dollars(run, money, interest_cap)
     round_end_run = apply_round_end_effects(run)
     joker_dollars = _round_end_joker_dollars(round_end_run)
-    payout = blind_reward + hands_remaining + joker_dollars + interest
+    payout = (0 if saved else blind_reward) + hands_remaining + joker_dollars + interest
 
     if not state.round_reset_hands_observed or not state.round_reset_discards_observed:
         raise HeadlessTransitionError(
@@ -535,6 +536,7 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
         0, reset_discards + next_run.round_bonus_discards
     )
     next_state.blind = Blind(blind_type, requirement=0, reward=0)
+    next_run.saved_by_mr_bones = False
     next_state.phase = "SHOP"
     next_state.shop_active = True
     next_state.shop_inflation_observed = True

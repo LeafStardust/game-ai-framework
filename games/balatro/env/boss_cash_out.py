@@ -86,7 +86,8 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
     if requirement < 0 or reward < 0 or hands_remaining < 0:
         raise HeadlessTransitionError("Boss cash-out requires nonnegative reward/resource state")
     money = _require_exact_int("money", state.money)
-    if score < requirement:
+    saved = run.has_valid_round_save()
+    if score < requirement and not saved:
         raise HeadlessTransitionError("cannot cash out an uncleared Boss Blind")
 
     unsupported_jokers = _unsupported_round_end_jokers(state.jokers)
@@ -149,11 +150,12 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
     interest = _round_end_interest_dollars(defeated, money, interest_cap)
     investment_dollars = 25 * defeated.tags.count("tag_investment")
     defeated.tags = [tag for tag in defeated.tags if tag != "tag_investment"]
-    payout = reward + hands_remaining + joker_dollars + interest + investment_dollars
+    payout = (0 if saved else reward) + hands_remaining + joker_dollars + interest + investment_dollars
     history_reset = clear_played_this_ante_for_new_ante(defeated)
     next_run = repopulate_round_end_deck(history_reset)
     next_state = next_run.public
     next_state.money = money + payout
+    next_run.saved_by_mr_bones = False
     next_state.phase = "SHOP"
     next_state.shop_active = True
     # As above, this exact Boss-cash-out subset rejects unowned Voucher/tag

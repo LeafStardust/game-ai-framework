@@ -9,6 +9,7 @@ from numbers import Real
 from statistics import fmean
 from typing import Any, Iterable
 
+from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.env.seeded_evaluation import (
     EVALUATED_BASELINE_VERSIONS,
     EVALUATION_DECK,
@@ -248,7 +249,13 @@ def derive_terminal_episode_metrics(
         raise EvaluationDiagnosticsError("Ante 8 win trace never reached Ante 8")
     if status is RunStatus.LOSS and score >= requirement:
         raise EvaluationDiagnosticsError("terminal loss already satisfies its blind requirement")
-    if status is RunStatus.ANTE_8_WIN and score < requirement:
+    saved = terminal.info.get("saved_by_mr_bones", False)
+    if type(saved) is not bool or saved and (
+        status is not RunStatus.ANTE_8_WIN or terminal.state.hands_remaining != 0
+        or terminal.state.phase != "ROUND_EVAL" or not MrBonesJoker.saves(score, requirement)
+    ):
+        raise EvaluationDiagnosticsError("invalid Mr. Bones win evidence")
+    if status is RunStatus.ANTE_8_WIN and score < requirement and not saved:
         raise EvaluationDiagnosticsError("Ante 8 win does not satisfy its blind requirement")
 
     return TerminalEpisodeMetrics(

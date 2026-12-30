@@ -537,6 +537,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         private["ancient_suit"] = run.ancient_suit
     if run.castle_suit is not None:
         private["castle_suit"] = run.castle_suit
+    if run.has_valid_round_save():
+        private["saved_by_mr_bones"] = True
     if run.opening_draw_capacity is not None:
         private["opening_draw_capacity"] = run.opening_draw_capacity
     if run.pillar_debuff_snapshot is not None:
@@ -614,6 +616,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     private = payload["private"]
     optional_fields = {
         "ancient_suit",
+        "saved_by_mr_bones",
         "idol_target", "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
         "pack_choices", "joker_order", "arcana_target_selection", "held_arcana_target_selection", "original_card_changes",
@@ -621,6 +624,8 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     }
     if not isinstance(private, Mapping) or set(private) - optional_fields != set(_PRIVATE_SCALARS):
         raise HeadlessTransitionError("invalid private fields in headless snapshot")
+    if "saved_by_mr_bones" in private and private["saved_by_mr_bones"] is not True:
+        raise HeadlessTransitionError("invalid Mr. Bones evidence")
     if any(private[key] is None for key in optional_fields & private.keys()):
         raise HeadlessTransitionError("invalid null optional field in headless snapshot")
 

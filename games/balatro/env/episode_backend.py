@@ -253,6 +253,8 @@ class PPOHeadlessBackend:
                 pending_double_tags=run.tags.count("tag_double"),
                 pending_investment_tags=pending_investments,
             )
+        if run.has_valid_round_save():
+            info["saved_by_mr_bones"] = True
         if state.phase == "ROUND_EVAL":
             require_ante_8_win_boundary(run)
             return EnvStateFrame(

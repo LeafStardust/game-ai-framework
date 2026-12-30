@@ -116,6 +116,7 @@ from games.balatro.jokers.marble_joker import MarbleJoker
 from games.balatro.jokers.matador import MatadorJoker
 from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.misprint import MisprintJoker
+from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -195,6 +196,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_matador",
     "j_merry_andy",
     "j_misprint",
+    "j_mr_bones",
     "j_luchador",
     "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
@@ -701,6 +703,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 1
         expected_base_cost = 4
         label = "Misprint"
+    elif item.center_key == "j_mr_bones":
+        joker_type = MrBonesJoker
+        expected_rarity = 2
+        expected_base_cost = 5
+        label = "Mr. Bones"
     elif item.center_key == "j_luchador":
         joker_type = LuchadorJoker
         expected_rarity = 2

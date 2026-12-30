@@ -33,7 +33,7 @@ def require_ante_8_win_boundary(run: HeadlessRunState) -> None:
         or requirement < 0
         or isinstance(state.score, bool)
         or not isinstance(state.score, int)
-        or state.score < requirement
+        or (not run.has_valid_round_save() and state.score < requirement)
     ):
         raise HeadlessTransitionError(
             "Ante-8 win requires the showdown target to be met"

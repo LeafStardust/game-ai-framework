@@ -17,6 +17,7 @@ from games.balatro.env.transition import (
     HeadlessRunState,
     HeadlessTransitionError,
 )
+from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.jokers.marble_joker import MarbleJoker
 from games.balatro.live.copy_projection import resolve_copy_target
 from games.balatro.joker import JokerContext
@@ -149,18 +150,47 @@ def initialize_red_white_resources(state: BalatroState) -> None:
     state.discards_remaining = state.round_reset_discards
 
 
+def resolve_exhausted_hand(run: HeadlessRunState) -> HeadlessRunState:
+    """Resolve a failed last hand on the isolated Play branch, before cash-out."""
+    from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
+
+    state = run.public
+    if state.hands_remaining != 0 or state.score >= state.blind.requirement:
+        raise HeadlessTransitionError("expected an exhausted losing hand")
+    for index, joker in enumerate(state.jokers):
+        if type(joker) is not MrBonesJoker:
+            continue
+        context = joker.apply(JokerContext(
+            state=state, trigger="RUN_FAILED",
+            data={"score": state.score, "required_score": state.blind.requirement},
+        ))
+        if context.data.get("prevented_loss"):
+            saved = destroy_inventory_only_joker_exact(run, index)
+            saved.saved_by_mr_bones = True
+            _enter_round_eval(saved)
+            saved.has_valid_round_save()
+            return saved
+    state.phase = "GAME_OVER"
+    return run
+
+
 def enter_round_eval_on_clear(run: HeadlessRunState) -> bool:
     """Settle a winning Play or an immediate requirement reduction once."""
     state = run.public
     if state.score < state.blind.requirement:
         return False
+    _enter_round_eval(run)
+    return True
+
+
+def _enter_round_eval(run: HeadlessRunState) -> None:
+    state = run.public
     if run.unused_discards is not None:
         discards = state.discards_remaining
         if type(discards) is not int or discards < 0:
             raise HeadlessTransitionError("exact unused discards on clear are required")
         run.unused_discards += discards
     state.phase = "ROUND_EVAL"
-    return True
 
 
 def apply_round_resource_baseline(run: HeadlessRunState) -> HeadlessRunState:
