@@ -1,5 +1,14 @@
+from games.balatro.hand_evaluator import HandEvaluator
 from games.balatro.hand_rules import card_matches_suit
 from games.balatro.joker import Joker, JokerContext
+
+
+def idol_target_is_exact(target: object) -> bool:
+    return (
+        type(target) is tuple and len(target) == 2
+        and type(target[0]) is str and target[0] in HandEvaluator.RANK_ORDER
+        and type(target[1]) is str and target[1] in ("Hearts", "Diamonds", "Clubs", "Spades")
+    )
 
 
 class TheIdolJoker(Joker):

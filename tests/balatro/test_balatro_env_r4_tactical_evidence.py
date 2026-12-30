@@ -1937,6 +1937,7 @@ def _deal_hanged_man_with_joker(key):
         "j_flower_pot": (2, 6),
         "j_hanging_chad": (1, 4),
         "j_hit_the_road": (3, 8),
+        "j_idol": (2, 6),
         "j_burnt": (3, 8),
         "j_blueprint": (3, 10), "j_brainstorm": (3, 10),
     }

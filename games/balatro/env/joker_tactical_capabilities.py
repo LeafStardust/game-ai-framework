@@ -61,6 +61,7 @@ from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
+from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -145,6 +146,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_hit_the_road",
     "j_hologram",
     "j_ice_cream",
+    "j_idol",
     "j_business", "j_card_sharp", "j_cavendish",
     "j_bull", "j_caino", "j_constellation", "j_glass", "j_joker",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad", "j_devious", "j_crazy",
@@ -170,6 +172,7 @@ def copy_roster_is_exact(jokers, incoming=None) -> bool:
 
 def generated_joker_tactical_callbacks_are_exact(
     jokers: list[Any], *, ancient_suit: str | None = None,
+    idol_target: tuple[str, str] | None = None,
     castle_suit: str | None = None, mail_rebate_rank: str | None = None
 ) -> bool:
     """Return whether every owned Joker has only the currently owned callbacks."""
@@ -279,6 +282,10 @@ def generated_joker_tactical_callbacks_are_exact(
             ):
                 return False
             expected_center = "j_ice_cream"
+        elif type(joker) is TheIdolJoker:
+            if not idol_target_is_exact(idol_target) or (joker.rank, joker.suit) != idol_target:
+                return False
+            expected_center = "j_idol"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:

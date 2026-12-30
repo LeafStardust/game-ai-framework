@@ -21,7 +21,7 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 4. Tarot | Verified for admitted sources, targets and Boss contexts. Automatic Charm and active-hand Judgement remain guarded. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
 | 5. Spectral | Verified within the admitted scope. All 16 regular rewards restore. The Soul and Black Hole are special offers. See held work for Joker and Boss dependencies. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
 | 6. Planets and poker hands | Verified within the admitted scope. All 12 hands, Planet acquisition and use, Observatory, and known Meteor variants are covered. See held work for dependencies. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
-| 7. Jokers | **Active.** 94 of 150 have verified generated shop acquisition for supported variants. Hit the Road is the next unchecked purchase. Hallucination pack effects passed CI 52775120581. Held sale values are visible in observation v18. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
+| 7. Jokers | **Active.** 95 of 150 have verified generated shop acquisition for supported variants. Hologram is the next unchecked purchase. Hallucination pack effects passed CI 52775120581. Held sale values are visible in observation v18. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
 | 8. Booster packs | Supported entry, choices, and skip paths are tracked by pack family. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
 | 9. Vouchers | Redemption and persistent consequences are tracked per Voucher. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
 | 10. Tags | Supported outcomes have evidence. Remaining generation, queue, and stacking cases are open. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
@@ -67,9 +67,9 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 ### Jokers
 
-**Implemented.** The [Joker checklist](HEADLESS_JOKER_CHECKLIST.md) verifies 94 of 150 generated shop acquisitions for their supported variants.
+**Implemented.** The [Joker checklist](HEADLESS_JOKER_CHECKLIST.md) verifies 95 of 150 generated shop acquisitions for their supported variants.
 
-**Boundaries and evidence.** 56 are outside verified ordinary shop acquisition. The Soul can generate unedited Triboulet, Canio and Chicot. Generation, effects, callbacks, and downstream combinations must be tracked independently.
+**Boundaries and evidence.** 55 are outside verified ordinary shop acquisition. The Soul can generate unedited Triboulet, Canio and Chicot. Generation, effects, callbacks, and downstream combinations must be tracked independently.
 
 ### Packs
 

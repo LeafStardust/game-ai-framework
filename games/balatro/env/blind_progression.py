@@ -175,6 +175,10 @@ def finalize_won_round_progression(
         next_run.round_bonus_hands = 0
         next_run.round_bonus_discards = 0
 
+    if next_run.idol_target is not None:
+        from games.balatro.env.idol_round import reset_idol_target
+
+        reset_idol_target(next_run)
     if next_run.mail_rebate_rank is not None:
         from games.balatro.env.mail_rebate_round import reset_mail_rebate_rank
 

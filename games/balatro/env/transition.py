@@ -74,6 +74,7 @@ from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
+from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.hack import HackJoker
 from games.balatro.jokers.half_joker import HalfJoker
 from games.balatro.jokers.hanging_chad import HangingChadJoker
@@ -196,6 +197,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     HitTheRoadJoker,
     HologramJoker,
     IceCreamJoker,
+    TheIdolJoker,
     HackJoker,
     HangingChadJoker,
     MimeJoker,
@@ -274,6 +276,7 @@ class HeadlessRunState:
     consumable_usage_totals: dict[str, int] = field(default_factory=dict)
     generation_discovery: dict[str, bool] | None = None
     castle_suit: str | None = None
+    idol_target: tuple[str, str] | None = None
     mail_rebate_rank: str | None = None
     opening_draw_capacity: int | None = None
     pillar_debuff_snapshot: tuple[tuple[bool, ...], tuple[bool, ...]] | None = None
@@ -336,6 +339,8 @@ class HeadlessRunState:
                    for group in snapshot)
         ):
             raise HeadlessTransitionError("invalid retained Pillar debuff snapshot")
+        if self.idol_target is not None and not idol_target_is_exact(self.idol_target):
+            raise HeadlessTransitionError("invalid retained Idol target")
         if self.mail_rebate_rank is not None and (
             type(self.mail_rebate_rank) is not str or self.mail_rebate_rank not in MAIL_REBATE_RANKS
         ):
@@ -957,7 +962,7 @@ class ShopTransitionEngine:
             raise HeadlessTransitionError("generated Joker acquisition is not exact")
         joker = materialize_generated_shop_joker_for_acquisition(
             item, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
-            mail_rebate_rank=run.mail_rebate_rank,
+            idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank,
         )
         if type(joker) is FortuneTellerJoker:
             joker.mult = run.require_tarot_count()
@@ -1046,7 +1051,7 @@ class ShopTransitionEngine:
                     require_held_tarot_authority(run)
                 materialize_generated_shop_joker_for_acquisition(
                     item, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
-                    mail_rebate_rank=run.mail_rebate_rank,
+                    idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank,
                 )
             except (TypeError, HeadlessTransitionError):
                 return False

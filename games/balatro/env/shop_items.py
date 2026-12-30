@@ -109,6 +109,7 @@ from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
+from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -178,6 +179,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_hack",
     "j_hanging_chad",
     "j_hiker",
+    "j_idol",
     "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
@@ -237,7 +239,7 @@ def owned_joker_metadata(joker: Joker, run: HeadlessRunState) -> GeneratedShopJo
     )
     rebuilt = materialize_generated_shop_joker_for_acquisition(
         metadata, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
-        mail_rebate_rank=run.mail_rebate_rank,
+        idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank,
     )
     if type(joker) is not type(rebuilt) or type(getattr(joker, "debuffed", False)) is not bool:
         raise HeadlessTransitionError("headless snapshot requires an exact Joker and debuff")
@@ -260,6 +262,7 @@ def materialize_generated_shop_joker_for_acquisition(
     *,
     ancient_suit: str | None = None,
     castle_suit: str | None = None,
+    idol_target: tuple[str, str] | None = None,
     mail_rebate_rank: str | None = None,
 ) -> Joker:
     """Construct the first exactly owned generated gameplay Joker.
@@ -644,6 +647,13 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 1
         expected_base_cost = 5
         label = "Ice Cream"
+    elif item.center_key == "j_idol":
+        if not idol_target_is_exact(idol_target):
+            raise HeadlessTransitionError("The Idol requires an exact round target")
+        joker_type = TheIdolJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "The Idol"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2
@@ -796,6 +806,8 @@ def materialize_generated_shop_joker_for_acquisition(
 
     if joker_type is CastleJoker:
         joker = CastleJoker(castle_suit)
+    elif joker_type is TheIdolJoker:
+        joker = TheIdolJoker(*idol_target)
     elif joker_type is MailInRebateJoker:
         joker = MailInRebateJoker(mail_rebate_rank)
     else:

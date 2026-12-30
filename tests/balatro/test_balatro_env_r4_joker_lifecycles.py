@@ -1902,3 +1902,106 @@ def test_ice_cream_rejects_invalid_chips(bad):
     snapshot["public"]["jokers"][0]["chips"] = bad
     with pytest.raises(HeadlessTransitionError, match="growth"):
         HeadlessRunState.restore(snapshot)
+
+
+def test_idol_unlocked_offer_uses_retained_target_and_legacy_snapshots_stay_guarded():
+    from games.balatro.env.observation_encoding import RANKS, SUITS
+
+    shop = _unlocked_shop(119, "j_idol", 6, 2)
+    assert shop.idol_target == ("J", "Diamonds")
+    purchase = EnvAction.from_alias("BUY_JOKER", {"slot": 1})
+    owned = _buy(shop, 1)
+    assert owned.public.money == 6 and owned.generated_center_discovered("j_idol")
+    assert "j_idol" not in eligible_joker_keys_from_state(owned, 2)
+    joker, = owned.public.jokers
+    assert (joker.rank, joker.suit) == shop.idol_target
+    obs = encode_public_observation(EnvStateFrame(owned.public))
+    for field, choices in (("rank", RANKS), ("suit", SUITS)):
+        pos = PUBLIC_OBSERVATION_SCHEMA.feature_names.index(f"jokers.0.{field}")
+        assert obs.values[pos] == choices.index(getattr(joker, field)) + 1
+    assert sell_joker_exact(owned, 0).public.money == 9
+    saved = shop.serialize()
+    assert "idol_target" not in saved["public"]
+    del saved["private"]["idol_target"]
+    legacy = HeadlessRunState.restore(saved)
+    assert legacy.serialize() == saved
+    assert purchase not in ShopTransitionEngine().legal_actions(legacy)
+    invalid = owned.serialize()
+    invalid["private"]["idol_target"] = {"$tuple": ["J", "Unknown"]}
+    with pytest.raises(HeadlessTransitionError):
+        HeadlessRunState.restore(invalid)
+
+
+def test_idol_repeats_only_active_scoring_matches():
+    from games.balatro.blinds.blind import Blind, BlindType
+
+    run = _active(_buy(_unlocked_shop(119, "j_idol", 6), 1).public.jokers, 4)
+    run.idol_target = ("J", "Diamonds")
+    run = HeadlessRunState.restore(run.serialize())
+    play = apply_supported_ordinary_play
+    assert play(run, (0, 1, 2)).public.score == (30 + 30) * 3 * 2
+    assert play(run, (2, 3, 4)).public.score == (10 + 14) * 2
+    run.public.hand[0].enhancement = "Wild"
+    run.public.hand[2].seal = "Red"
+    assert play(run, (0, 1, 2)).public.score == (30 + 40) * 3 * 8
+    run.public.boss_name = "The Window"
+    run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    for card in run.public.hand + run.public.deck:
+        card.debuffed = card.suit == "Diamonds" or card.enhancement == "Wild"
+    assert play(run, (0, 1, 2)).public.score == (30 + 10) * 3
+
+
+@pytest.mark.parametrize(("blind", "ante"), [("Small", 1), ("Boss", 2)])
+def test_idol_uses_non_stone_permanent_order_and_next_ante_on_boss(blind, ante):
+    from games.balatro.env.blind_progression import BlindProgressionState, finalize_won_round_progression
+
+    run = pristine_red_white_reset(55)
+    assert run.idol_target == ("4", "Diamonds")
+    run.public.jokers = _buy(_unlocked_shop(119, "j_idol", 6), 1).public.jokers
+    joker, = run.public.jokers
+    joker.rank, joker.suit = run.idol_target
+    for card in run.require_playing_card_order()[1:-1]:
+        card.enhancement = "Stone"
+    choices = [card for card in run.require_playing_card_order() if not card.is_stone]
+    run.public.owned_deck = list(reversed(run.require_playing_card_order()))
+    run.public.phase = "ROUND_EVAL"
+    progression = BlindProgressionState(
+        blind_on_deck=blind, **{f"{blind.lower()}_status": "Current"},
+    )
+    run.blind_progression_state = progression
+    run.public.score = run.public.blind_score
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    key = f"idol{ante}"
+    chosen = choices[expected.pseudorandom_element_index(2, key)]
+    result, _ = finalize_won_round_progression(run, progression, blind_type=blind)
+    updated, = result.public.jokers
+    assert result.idol_target == (chosen.rank, chosen.suit) == (updated.rank, updated.suit)
+    assert result.rng.nodes[key] == expected.nodes[key]
+    assert run.idol_target == (joker.rank, joker.suit) == ("4", "Diamonds")
+
+
+def test_idol_blueprint_scores_each_match_without_exposing_private_draw_order():
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    idol = _buy(_unlocked_shop(119, "j_idol", 6), 1).public.jokers
+    run = _active(blueprint + idol, 55)
+    joker = run.public.jokers[1]
+    joker.rank, joker.suit = run.idol_target
+    assert run.idol_target == ("4", "Diamonds")
+    assert apply_supported_ordinary_play(run, (5,)).public.score == (5 + 4) * 4
+    run.draw_pile.reverse()
+    assert apply_supported_ordinary_play(run, (5,)).public.score == (5 + 4) * 4
+    run.idol_target = ("4", "Spades")
+    with pytest.raises(HeadlessTransitionError, match="Joker callbacks"):
+        apply_supported_ordinary_play(run, (5,))
+
+
+def test_idol_all_stone_fallback_does_not_advance_rng():
+    from games.balatro.env.idol_round import reset_idol_target
+
+    run = pristine_red_white_reset(55)
+    before = run.rng_snapshot()
+    for card in run.require_playing_card_order():
+        card.enhancement = "Stone"
+    reset_idol_target(run)
+    assert run.idol_target == ("A", "Spades")
+    assert run.rng_snapshot() == before

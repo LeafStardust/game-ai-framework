@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52776355490](https://github.com/LeafStardust/game-ai-framework/actions/runs/52776355490)
-verified implementation `74aaff9a` with 5,552 passed and 1,618 deselected.
+GitHub Actions [run 52777000868](https://github.com/LeafStardust/game-ai-framework/actions/runs/52777000868)
+verified implementation `72631a1f` with 5,561 passed and 1,618 deselected.
 
 ## Objective
 
@@ -169,13 +169,20 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 94 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 95 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Check CI for Hit the Road (72631a1f), Hologram (4631f4e5)
-and Ice Cream (3f783d6c). Finish verifying The Idol. Then handle
-Invisible Joker's two-round counter and seeded copy on sale. Training stays paused.
+in order. Check CI for Hologram (4631f4e5), Ice Cream (3f783d6c) and
+The Idol. Invisible Joker is the next implementation. Verify two active
+round ends, early and ready sale, candidate order and copy metadata. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52777000868 verified `72631a1f` (5,561 passed and 1,618 deselected).
+Hit the Road gains X0.5 for each eligible discarded Jack. The Hook
+can increase its multiplier before the current hand scores. Strength,
+Stone and debuff change eligibility. Blueprint uses the same multiplier.
+The active effect resets at ordinary and Boss round end before release
+of the Crimson Heart debuff.
 
 CI 52776355490 verified `74aaff9a` (5,552 passed and 1,618 deselected).
 Hiker adds five permanent Chips per scoring activation. Earlier triggers

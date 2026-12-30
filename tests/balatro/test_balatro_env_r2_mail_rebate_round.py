@@ -45,6 +45,7 @@ def test_env_r2_mail_resets_after_win_and_skips_stone_in_retained_order(blind, a
     run.public.score = run.public.blind_score
     rng = BalatroRNG.from_snapshot(run.rng_snapshot())
     rng.pseudorandom_element_index(3, f"anc{ante}")
+    rng.pseudorandom_element_index(2, f"idol{ante}")
     index = rng.pseudorandom_element_index(2, f"mail{ante}")
 
     result, _ = finalize_won_round_progression(run, progression, blind_type=blind)

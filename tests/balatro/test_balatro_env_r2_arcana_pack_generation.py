@@ -2219,7 +2219,7 @@ def test_hanged_man_preserves_discard_target_until_next_round(key, seed, index, 
     cleared = apply_supported_ordinary_play(hit, (0,))
     expected = cleared.copy().rng
     expected.pseudorandom_element_index(3, "anc1")
-    for node in ("cas1", "mail1"):
+    for node in ("cas1", "mail1", "idol1"):
         expected.pseudorandom_element_index(51, node)
     expected.shuffle_in_place(list(range(51)), "cashout1", sort_key=int)
     result = resolve_supported_ordinary_round(cleared, cleared.require_blind_progression_state())

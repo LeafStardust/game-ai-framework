@@ -516,7 +516,7 @@ def validate_choose_pack_option_exact(
             raise HeadlessTransitionError("generated Buffoon Joker acquisition is not exact")
         joker = materialize_generated_shop_joker_for_acquisition(
             joker, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
-            mail_rebate_rank=run.mail_rebate_rank,
+            idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank,
         )
     if type(joker) not in _EXACT_R1_JOKER_ACQUISITION_TYPES:
         raise HeadlessTransitionError(
@@ -603,7 +603,7 @@ def choose_pack_option_exact(
     if type(offered) is GeneratedShopJokerItem:
         joker = materialize_generated_shop_joker_for_acquisition(
             offered, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
-            mail_rebate_rank=run.mail_rebate_rank,
+            idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank,
         )
     if next_run.public.joker_generation_pool_observed and next_run.pack_choices_remaining == 1:
         # Live used_jokers suppression covers every visible Buffoon option while

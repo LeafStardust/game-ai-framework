@@ -122,6 +122,7 @@ from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
+from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -419,6 +420,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 HitTheRoadJoker,
                 HologramJoker,
                 IceCreamJoker,
+                TheIdolJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
@@ -455,7 +457,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
             boss_name == "Verdant Leaf"
             or not generated_joker_tactical_callbacks_are_exact(
                 state.jokers, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
-                mail_rebate_rank=run.mail_rebate_rank
+                idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank
             )
         ):
             raise HeadlessTransitionError(
