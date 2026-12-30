@@ -68,6 +68,34 @@ class HandScore:
         )
 
 
+def has_observatory(state) -> bool:
+    for voucher in getattr(state, "vouchers", ()) or ():
+        identifiers = (
+            voucher if isinstance(voucher, str) else "",
+            getattr(voucher, "name", ""),
+            getattr(voucher, "label", ""),
+            getattr(voucher, "key", ""),
+            type(voucher).__name__,
+        )
+        if any(str(value).lower() in {"v_observatory", "observatory", "observatoryvoucher"} for value in identifiers):
+            return True
+    return False
+
+
+def _score_held_planets(score: HandScore, hand: PokerHand, state) -> HandScore:
+    # state_events.lua 877-905 evaluates the consumable area after all Jokers.
+    # card.lua 2295-2299 grants a single multiplier per matching Planet.
+    if has_observatory(state):
+        for planet in getattr(state, "consumables", ()) or ():
+            if (
+                getattr(planet, "category", "") == "PLANET"
+                and str(getattr(planet, "hand_type", "")).upper().replace(" ", "_") == hand.value
+                and not getattr(planet, "debuffed", False)
+            ):
+                score.x_mult *= 1.5
+    return score
+
+
 class BalatroScorer:
 
     SCORES = {
@@ -575,7 +603,7 @@ class BalatroScorer:
             # An exact empty inventory can return after card and held-card
             # scoring without rebuilding hand-history context for an empty loop.
             if isinstance(jokers, (list, tuple)) and not jokers:
-                return score
+                return _score_held_planets(score, hand, state)
 
             context_data["scoring_cards"] = [
                 card
@@ -635,7 +663,7 @@ class BalatroScorer:
 
             score = context.score
 
-        return score
+        return _score_held_planets(score, hand, state)
 
     @classmethod
     def most_played_hands(cls, state) -> set[PokerHand]:

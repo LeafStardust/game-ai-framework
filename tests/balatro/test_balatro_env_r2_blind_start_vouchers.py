@@ -18,6 +18,8 @@ def test_env_r2_blind_start_accepts_each_supported_voucher_identity():
     for voucher in SHOP_BASE_GENERATION_VOUCHER_KEYS:
         if voucher == "v_petroglyph":
             state = _state(["v_hieroglyph", "v_petroglyph"])
+        elif voucher == "v_observatory":
+            state = _state(["v_telescope", "v_observatory"])
         else:
             state = _state([voucher])
         assert blind_start_vouchers_are_exact(state), voucher
@@ -44,6 +46,10 @@ def test_env_r2_blind_start_rejects_unsupported_or_malformed_vouchers():
     state = _state()
     state.vouchers = [123]
     assert not blind_start_vouchers_are_exact(state)
+
+
+def test_env_r2_blind_start_requires_telescope_before_observatory():
+    assert not blind_start_vouchers_are_exact(_state(["v_observatory"]))
 
 
 def test_env_r2_blind_start_requires_hieroglyph_before_petroglyph():

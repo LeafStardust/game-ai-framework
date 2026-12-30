@@ -56,9 +56,9 @@ EXACT_BOSS_CASH_OUT_VOUCHER_KEYS = frozenset(
 # nevertheless admitted explicitly at this boundary so authoritative ownership
 # does not become "inexact" merely because another exact subsystem owns their
 # consequences. Omen Globe only modifies Arcana-pack Spectral generation;
-# Telescope only changes Celestial-pack Planet selection.
+# Telescope changes Celestial offers and Observatory affects scoring.
 EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS = frozenset(
-    {"v_omen_globe", "v_telescope"}
+    {"v_omen_globe", "v_telescope", "v_observatory"}
 )
 
 SHOP_BASE_GENERATION_VOUCHER_KEYS = (
@@ -99,6 +99,8 @@ def _owned_supported_vouchers(
     if any(key not in supported_keys for key in vouchers):
         return None
     owned = set(vouchers)
+    if "v_observatory" in owned and "v_telescope" not in owned:
+        return None
     if "v_petroglyph" in owned and "v_hieroglyph" not in owned:
         return None
     return owned

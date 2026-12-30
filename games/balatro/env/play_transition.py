@@ -6,8 +6,7 @@ narrow Psychic / Flint / Tooth / Hook / Pillar / Arm / House / Fish / Wheel /
 Mark / Eye / Mouth / Water / Needle / Manacle / Verdant Leaf / static suit-debuff Boss
 paths,
 with an unmodified base playing-card deck and no Joker, Tag, random-card, or
-other unowned callbacks. Held profile Tarot/Planet cards and already-applied
-supported Vouchers are explicit play-time no-ops.
+other unowned callbacks. Observatory scores exact held Planets after Joker effects.
 The boundary can widen only when those source-order mechanics have canonical
 environment owners.
 """
@@ -107,6 +106,7 @@ from games.balatro.env.card_order import (
 )
 from games.balatro.env.card_removal import remove_played_glass, remove_played_six
 from games.balatro.jokers.vampire import VampireJoker
+from games.balatro.planets import has_exact_planet_identity
 from games.balatro.hand import PokerHand
 from games.balatro.hand_rules import hand_rules_for_state
 from games.balatro.consumable import PlanetCard, TarotCard
@@ -125,6 +125,7 @@ _PLAY_TIME_NO_EFFECT_VOUCHERS = (
     | EXACT_INTEREST_CAP_VOUCHER_KEYS
     | EXACT_SHOP_SIZE_VOUCHER_KEYS
     | EXACT_ANTE_VOUCHER_KEYS
+    | {"v_telescope"}
 )
 _PLAY_TIME_NO_EFFECT_CONSUMABLE_CENTERS = {
     "Tarot": frozenset(VANILLA_TAROT_CENTER_ORDER),
@@ -140,7 +141,11 @@ def _require_exact_int(name: str, value: object, *, minimum: int = 0) -> int:
     return value
 
 
-def _is_play_time_no_effect_consumable(item: object) -> bool:
+def _is_play_time_supported_consumable(item: object, *, observatory: bool) -> bool:
+    if observatory and isinstance(item, PlanetCard):
+        return has_exact_planet_identity(item) and not getattr(item, "debuffed", False)
+    if observatory and getattr(item, "card_type", None) == "Planet":
+        return False
     if type(item) is GeneratedHeldSpectral:
         return True
     if isinstance(item, (PlanetCard, TarotCard)):
@@ -393,11 +398,14 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
             )
     if not run.pending_tags_are_exact():
         raise HeadlessTransitionError("R4 baseline Play does not yet own Tag callbacks")
-    if any(not _is_play_time_no_effect_consumable(item) for item in state.consumables):
+    observatory = "v_observatory" in state.vouchers
+    if any(not _is_play_time_supported_consumable(item, observatory=observatory) for item in state.consumables):
         raise HeadlessTransitionError(
             "R4 baseline Play does not own this held consumable scoring interaction"
         )
-    if any(key not in _PLAY_TIME_NO_EFFECT_VOUCHERS for key in state.vouchers):
+    if (observatory and "v_telescope" not in state.vouchers) or any(
+        key != "v_observatory" and key not in _PLAY_TIME_NO_EFFECT_VOUCHERS for key in state.vouchers
+    ):
         raise HeadlessTransitionError(
             "R4 baseline Play does not yet own Voucher action-time interactions"
         )

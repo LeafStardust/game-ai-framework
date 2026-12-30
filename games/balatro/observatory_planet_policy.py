@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Observatory held-Planet scoring and D7 preservation policy.
+"""Observatory D7 preservation policy and shop valuation.
 
 Observatory (the Telescope upgrade) gives X1.5 Mult for each held Planet whose
 specified poker hand is scored. The passive is public deterministic state, so D1
@@ -10,45 +10,12 @@ score projection, D3 voucher valuation and D7 Planet timing must all account for
 from dataclasses import replace
 
 from games.balatro.live.planet_policy import HOLD, USE, LivePlanetPolicy
-from games.balatro.scoring import BalatroScorer
+from games.balatro.scoring import has_observatory
 from games.balatro.shop_policy import DefaultShopItemValueEstimator
 
 
 def _normalize(value: object) -> str:
     return "".join(character for character in str(value).lower() if character.isalnum())
-
-
-def _voucher_token(voucher: object) -> str:
-    values = (
-        voucher if isinstance(voucher, str) else "",
-        getattr(voucher, "name", ""),
-        getattr(voucher, "label", ""),
-        getattr(voucher, "key", ""),
-        type(voucher).__name__,
-    )
-    return " ".join(_normalize(value) for value in values if value)
-
-
-def _has_observatory(state) -> bool:
-    return any(
-        "observatory" in _voucher_token(voucher)
-        for voucher in getattr(state, "vouchers", ()) or ()
-    )
-
-
-def _planet_matches_hand(planet: object, hand_value: str) -> bool:
-    return (
-        str(getattr(planet, "category", "")).upper() == "PLANET"
-        and _normalize(getattr(planet, "hand_type", "")) == _normalize(hand_value)
-    )
-
-
-def _matching_held_planet_count(state, hand_value: str) -> int:
-    return sum(
-        1
-        for planet in getattr(state, "consumables", ()) or ()
-        if _planet_matches_hand(planet, hand_value)
-    )
 
 
 def _joker_token(joker: object) -> str:
@@ -60,35 +27,14 @@ def _joker_token(joker: object) -> str:
 
 
 def install_observatory_planet_policy() -> None:
-    if getattr(BalatroScorer, "_observatory_planet_policy_installed", False):
+    if getattr(LivePlanetPolicy, "_observatory_planet_policy_installed", False):
         return
-
-    original_score = BalatroScorer.score
-
-    def score(self, hand, state=None, cards=None, **kwargs):
-        result = original_score(self, hand, state=state, cards=cards, **kwargs)
-        if state is None or not _has_observatory(state):
-            return result
-
-        hand_value = str(getattr(hand, "value", hand))
-        matching = _matching_held_planet_count(state, hand_value)
-        if matching <= 0:
-            return result
-
-        # Observatory resolves after ordinary Joker scoring. Keep it as final XMult
-        # so D1 projections preserve the exact multiplicative effect, including
-        # multiple matching held Planets (1.5 ** count).
-        result.x_mult *= 1.5 ** matching
-        return result
-
-    BalatroScorer.score = score
-    BalatroScorer._observatory_planet_policy_installed = True
 
     original_recommend = LivePlanetPolicy.recommend
 
     def recommend(self, state, planet):
         decision = original_recommend(self, state, planet)
-        if not _has_observatory(state):
+        if not has_observatory(state):
             return decision
         if str(getattr(planet, "category", "")).upper() != "PLANET":
             return decision
