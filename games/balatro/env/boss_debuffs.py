@@ -145,6 +145,9 @@ def clear_static_suit_boss_debuff(run: HeadlessRunState) -> HeadlessRunState:
 
 def refresh_plant_face_debuffs(state: BalatroState, cards: list[BalatroCard]) -> None:
     """Refresh The Plant's face-card debuff on the given owned cards."""
+    # Card:set_ability checks the new enhancement. Every Stone ID from
+    # Card:get_id is negative, so none can be a face rank (11, 12, 13).
+    # Pareidolia is independent of this test. No particular ID is needed.
     rules = {"all_cards_are_face": _pareidolia_active(state)}
     for card in cards:
         card.debuffed = card_is_face(card, rules)

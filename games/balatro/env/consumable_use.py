@@ -926,7 +926,6 @@ def _require_held_tarot_context(run: HeadlessRunState, index: int) -> GeneratedS
     blind_type = getattr(state.blind, "type", None)
     suit_boss = blind_type is BlindType.BOSS and state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES
     pillar = blind_type is BlindType.BOSS and state.boss_name == "The Pillar"
-    plant = blind_type is BlindType.BOSS and state.boss_name == "The Plant"
     supported_boss = suit_boss or pillar or (blind_type is BlindType.BOSS and state.boss_name in _HELD_TAROT_BOSSES)
     if (
         state.phase != "SELECTING_HAND" or state.deck_name != "RED" or state.stake_name != "WHITE"
@@ -935,7 +934,6 @@ def _require_held_tarot_context(run: HeadlessRunState, index: int) -> GeneratedS
         or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
         or item.card_type != "Tarot" or item.center_key not in _HELD_TARGETED_TAROTS
         or (pillar and run.pillar_debuff_snapshot is None)
-        or (plant and item.center_key == "c_tower")
         or type(run.generated_center_discovered(item.center_key)) is not bool
     ):
         raise HeadlessTransitionError("held targeted Tarot requires an exact consumable and supported active blind")
@@ -1016,8 +1014,8 @@ def _require_held_tarot_targets(
         _require_visible_hand_target(run, target, "Held Tarot")
     cards = [state.hand[target] for target in target_indices]
     effect = ARCANA_TARGETED_TAROTS[item.center_key]()
-    if boss == "The Plant" and any(card.is_stone for card in cards):
-        raise HeadlessTransitionError("Plant held Tarot does not own Stone's face-check RNG")
+    if boss == "The Plant" and item.center_key != "c_tower" and any(card.is_stone for card in cards):
+        raise HeadlessTransitionError("Plant held Tarot does not own changes to a concealed Stone base")
     allow_debuffed = boss in STATIC_SUIT_DEBUFF_BOSS_NAMES or boss in {"The Pillar", "The Plant", "Verdant Leaf"}
     if not all(
         _is_exact_tarot_target(card, allow_debuffed=allow_debuffed) for card in cards

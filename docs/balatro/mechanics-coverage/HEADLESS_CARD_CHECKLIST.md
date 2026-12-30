@@ -310,7 +310,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] In both explicit Charm variants, use the offered Tower on the Ace of Spades (seed 1). Restore with one pick left. Skip to retain Stone or choose Lovers on the same card to replace Stone with Wild. Verify the next deal. CI 50111408927 passed.
   - [x] In both explicit Charm variants, use Tower from inventory on the same Ace (seed 1). Verify that the offer list, two picks and RNG stay unchanged. Restore, skip and check Stone in the next deal. CI 50111408927 passed.
   - [x] Restore each seed 1 Charm variant through the headless environment. Check the visible offers and target mask for Tower in inventory versus Tower in the pack. After use, verify the spent action disappears or maps to the next offer, and restore the Stone before the final choice. Hide its rank and suit from the agent. Reuse the shifted slot to apply Devil and verify Gold on the original Ace. CI 50112160285 passed.
-  - [ ] Keep automatic Charm entry unavailable until the exact variant draw is owned. Keep held Tower under The Plant blocked pending its Stone face check.
+  - [ ] Under The Plant, use held Tower on a debuffed face, an unaffected number and a physical copy. Check the public target mask, preview and execution, debuff refresh, masked Stone identity after restore, the next 55-chip High Card and keyed RNG. Keep automatic Charm entry blocked until the variant draw is known.
 - **The Star**. One to three targets, Diamonds including same-suit picks, retained base order and held use.
   - [x] Under The Club, seed 0, use held The Star on hand indices 0, 2, 3 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 15 instead of 5 and an unselected card stays debuffed. CI 50240011538 passed.
   - [x] With seed 1, one hand, no discards and 200 required, compare the production planner without a Tarot (28 points) to holding The Star. Verify the planner uses it, restore before Play and check the Flush clears for 292. CI 50240132821 passed.
@@ -318,7 +318,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
   - [x] Convert up to three eligible held cards to Diamonds within the deck guard.
-  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
+  - [ ] Under The Plant at seed 0, convert the Glass Q of Clubs and its copy to Diamonds. Use The Hanged Man on one, restore, and check the surviving identity, original suit history and next score. Glass Joker gains X0.75. Canio ignores the debuffed face.
 - **The Moon**. One to three targets, Clubs including same-suit picks, retained base order and held use.
   - [x] Under The Window, seed 0, use held The Moon on hand indices 0, 2, 3 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 13 instead of 5 and an unselected card stays debuffed. CI 50240011538 passed.
   - [x] With seed 2, one hand, no discards and 200 required, compare the production planner without a Tarot (56 points) to holding The Moon. Verify the planner uses it, restore before Play and check the Flush clears for 324. CI 50240132821 passed.
@@ -327,7 +327,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Select three cards through the public action mask and restore between highlights.
   - [x] Convert up to three eligible held cards to Clubs within the deck guard.
   - [x] Convert an original in a Charm pack with a known variant, remove it with held Hanged Man, restore the pack state and deal the surviving original identities. CI 49985585464 passed.
-  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
+  - [ ] Under The Plant at seed 1, convert the Glass K of Diamonds and its copy to Clubs. Use The Hanged Man on one, restore, and check the surviving identity, original suit history and next score. Glass Joker gains X0.75. Canio ignores the debuffed face.
 - **The Sun**. One to three targets, Hearts including same-suit picks, retained base order and held use.
   - [x] Repeat the seed 0 last-hand Sun decision with a simulated slow clock. With no wall-clock budget, preserve the same Tarot choice and Flush for 320. With an explicit deadline, keep the live search limits. CI 50244754454 passed.
   - [x] Under The Goad, seed 1, use held The Sun on hand indices 0, 1, 5 (zero-based). Include a matching suit, record only two original changes and restore. Verify that the converted debuffed card now scores 10 instead of 5 and an unselected card stays debuffed. CI 50240011538 passed.
@@ -343,7 +343,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Convert an original during each suit Boss. Refresh the target's debuff, preserve the other cards, and check the next Play. CI 49985585464 passed.
   - [x] Convert original cards in a paid Arcana pack, through both an offered Tarot and the staged held selection. Return to the shop with their original creation identities and the correct remaining picks. CI 49985585464 passed.
   - [x] Start a three-card held Sun choice in Arcana only when an exact completion exists. Restore between both highlights and consume the held card only after the third highlight. CI 49112338752 passed.
-  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
+  - [ ] Under The Plant at seed 0, convert the Glass Q of Clubs and its copy to Hearts. Use The Hanged Man on one, restore, and check the surviving identity, original suit history and next score. Glass Joker gains X0.75. Canio ignores the debuffed face.
 - **Judgement**. Free slot, eligible rarity and center RNG, unsupported outcomes, editions and removal.
   - [x] Generate a Joker in a vacant slot. Held and immediate Arcana use verified for supported generated Jokers.
   - [x] Use held Judgement during Arcana. Acquire the seeded supported Joker without spending a pack pick. CI 49066976328 passed.
@@ -355,7 +355,7 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Apply three-card conversion atomically in the pack transition.
   - [x] Select three cards through the public action mask and restore between highlights.
   - [x] Convert up to three eligible held cards to Spades within the deck guard.
-  - [ ] Remaining deck, history, callback, or Boss variants where applicable.
+  - [ ] Under The Plant at seed 0, convert the Glass Q of Clubs and its copy to Spades. Use The Hanged Man on one, restore, and check the surviving identity, original suit history and next score. Glass Joker gains X0.75. Canio ignores the debuffed face.
 
 ## Spectrals
 

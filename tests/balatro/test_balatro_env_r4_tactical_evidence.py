@@ -2779,6 +2779,61 @@ def test_env_r4_held_suit_tarot_lifts_only_selected_original_debuffs(
     assert apply_supported_ordinary_play(restored, (blocked,)).public.score == 5
 
 
+@pytest.mark.parametrize("center,suit,seed,rank,original", [
+    ("c_star", "Diamonds", 0, "Q", "Clubs"),
+    ("c_moon", "Clubs", 1, "K", "Diamonds"),
+    ("c_sun", "Hearts", 0, "Q", "Clubs"),
+    ("c_world", "Spades", 0, "Q", "Clubs"),
+])
+@pytest.mark.parametrize("remove_original", [False, True])
+def test_env_r4_plant_suit_change_then_shatter_tracks_physical_face(
+    center, suit, seed, rank, original, remove_original,
+):
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = _held_tarot_debuff_boss_run("The Plant", center, seed=seed)
+    run = generate_forced_held_consumables(run, "c_hanged_man")
+    for key, rarity, cost in (("j_glass", 2, 6), ("j_caino", 4, 20)):
+        joker = materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem(key, rarity, cost, None, cost, True)
+        )
+        run.require_joker_order_state().acquire(joker, run.public.jokers)
+        run.public.jokers.append(joker)
+    face = run.public.hand[0]
+    assert (face.rank, face.suit, face.debuffed) == (rank, original, True)
+    face.enhancement = "Glass"
+    copy_index = len(run.public.hand)
+    append_playing_card_copy(run, face)
+    converted = use_held_targeted_tarot_exact(run, 0, (0, copy_index))
+    converted = HeadlessRunState.restore(converted.serialize())
+    change = (((rank, original), (rank, suit)),)
+    assert converted.original_card_changes == change
+    for index in (0, copy_index):
+        card = converted.public.hand[index]
+        assert (card.rank, card.suit, card.enhancement, card.debuffed) == (rank, suit, "Glass", True)
+    assert [j.x_mult for j in converted.public.jokers] == [1.0, 1.0]
+
+    target = 0 if remove_original else copy_index
+    removed = use_held_targeted_tarot_exact(converted, 0, (target,))
+    restored = HeadlessRunState.restore(removed.serialize())
+    assert restored.removed_original_cards == (((rank, original),) if remove_original else ())
+    assert restored.original_card_changes == (() if remove_original else change)
+    assert restored.rng_snapshot() == run.rng_snapshot()
+    assert restored.public.glass_cards_destroyed == 1
+    assert [j.x_mult for j in restored.public.jokers] == [1.75, 1.0]
+    survivor = copy_index - 1 if remove_original else 0
+    card = restored.public.hand[survivor]
+    assert (card.rank, card.suit, card.enhancement, card.debuffed) == (rank, suit, "Glass", True)
+    played = apply_supported_ordinary_play(restored, (survivor,))
+    assert played.public.score == 8
+    assert played.public.glass_cards_destroyed == 1
+    assert played.rng_snapshot() == run.rng_snapshot()
+
+
 @pytest.mark.parametrize("boss", ["The Head", "The Plant", "The Pillar"])
 def test_env_r4_held_suit_conversion_preserves_original_suits_into_next_boss(boss):
     from games.balatro.env.blind_start import (
@@ -3034,6 +3089,54 @@ def test_env_r4_held_hierophant_clears_only_the_target_history_for_pillar(active
     assert sum(converted.pillar_debuff_snapshot[0]) == 1
 
 
+@pytest.mark.parametrize("index", [0, 1])
+@pytest.mark.parametrize("copy_target", [False, True])
+def test_env_r4_plant_tower_rechecks_only_the_changed_card_and_masks_its_base(index, copy_target):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.public_observation import public_tactical_observation
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+    run = _held_tarot_debuff_boss_run("The Plant", "c_tower")
+    run = generate_forced_held_consumables(run, "c_tower")
+    original = run.public.hand[index]
+    assert (original.rank, original.debuffed) == (("Q", True) if index == 0 else ("10", False))
+    if copy_target:
+        append_playing_card_copy(run, original)
+        index = len(run.public.hand) - 1
+    before = run.serialize()
+    view = public_tactical_observation(run)
+    expose_held_tarot_to_tactical_policy(run, view)
+    tower = view.consumables[0]
+    assert (index,) in tower.target_groups
+    context = ConsumableContext(state=view, cards=[view.hand[index]])
+    assert tower.can_use(context)
+    tower.use(context)
+    assert view.hand[index].is_stone and not view.hand[index].debuffed
+
+    result = use_held_targeted_tarot_exact(run, 0, (index,))
+    assert run.serialize() == before
+    restored = HeadlessRunState.restore(result.serialize())
+    assert restored.rng_snapshot() == run.rng_snapshot()
+    for pos, card in enumerate(restored.public.hand):
+        if pos == index:
+            assert card.is_stone and not card.debuffed
+            assert (card.rank, card.suit) == (original.rank, original.suit)
+        else:
+            assert card == run.public.hand[pos]
+    public = public_tactical_observation(restored)
+    stone = public.hand[index]
+    assert stone.is_stone and (stone.rank, stone.suit) == ("?", "?")
+    expose_held_tarot_to_tactical_policy(restored, public)
+    assert (index,) in public.consumables[0].unscored_groups
+    repeated = use_held_targeted_tarot_exact(restored, 0, (index,))
+    assert repeated.consumable_usage_counts == {"c_tower": 2}
+    assert not repeated.public.hand[index].debuffed
+    assert apply_supported_ordinary_play(repeated, (index,)).public.score == 55
+
+
 @pytest.mark.parametrize("center,rank,new_rank,debuffed,score", [
     ("c_strength", "10", "J", True, 5),
     ("c_death", "Q", "7", False, 12),
@@ -3079,8 +3182,9 @@ def test_env_r4_held_tarot_refreshes_face_debuffs_in_the_plant(center, rank, new
     assert (original_changed.rank, original_changed.debuffed) == (new_rank, debuffed)
     assert apply_supported_ordinary_play(original_result, (origin_index,)).public.score == score
 
-    with pytest.raises(HeadlessTransitionError, match="supported active blind"):
-        use_held_targeted_tarot_exact(run, 1, (position,))
+    tower = use_held_targeted_tarot_exact(run, 1, (position,))
+    assert tower.public.hand[position].is_stone and not tower.public.hand[position].debuffed
+    assert apply_supported_ordinary_play(tower, (position,)).public.score == 55
     projected = public_observation_state(run.public)
     expose_held_tarot_to_tactical_policy(run, projected)
     context = ConsumableContext(state=projected, cards=[projected.hand[index] for index in indices])
