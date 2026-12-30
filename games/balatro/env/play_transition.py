@@ -118,6 +118,7 @@ from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.four_fingers import FourFingersJoker
 from games.balatro.jokers.hack import HackJoker
 from games.balatro.jokers.hanging_chad import HangingChadJoker
+from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -135,6 +136,7 @@ from games.balatro.jokers.sixth_sense import SixthSenseJoker, sixth_sense_destro
 from games.balatro.jokers.runner import RunnerJoker
 from games.balatro.env.dna_copy import append_dna_copy
 from games.balatro.env.card_order import (
+    permanent_bonus_is_exact,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
@@ -239,7 +241,7 @@ def _require_plain_base_cards(
             not enhancement_supported
             or card.edition not in EXACT_PLAYING_CARD_EDITIONS
             or card.seal not in EXACT_PLAYING_CARD_SEALS
-            or card.permanent_bonus != 0
+            or not permanent_bonus_is_exact(card)
             or card.forced_selection
         ):
             raise HeadlessTransitionError(
@@ -410,6 +412,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 FlowerPotJoker, FortuneTellerJoker, FourFingersJoker,
                 HackJoker,
                 HangingChadJoker,
+                HikerJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,

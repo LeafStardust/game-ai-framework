@@ -18,6 +18,7 @@ from games.balatro.env.boss_debuffs import (
 from games.balatro.env.boss_selection import FACING_BOSS_NAMES, REQUIREMENT_ONLY_BOSS_NAMES
 from games.balatro.env.card_removal import remove_retained_hand_cards
 from games.balatro.env.card_order import (
+    permanent_bonus_is_exact,
     BASE_DECK_CARD_COUNT,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
@@ -347,7 +348,7 @@ def _require_cryptid_target(run: HeadlessRunState, target_index: int) -> None:
         )
         or source.edition not in EXACT_PLAYING_CARD_EDITIONS
         or source.seal not in EXACT_PLAYING_CARD_SEALS
-        or source.permanent_bonus != 0 or source.forced_selection or source.debuffed
+        or not permanent_bonus_is_exact(source) or source.forced_selection or source.debuffed
         or type(source.played_this_ante) is not bool or source.played_this_ante_observed is not True
     ):
         raise HeadlessTransitionError("Cryptid source card modifiers or history are not exact")
@@ -897,7 +898,7 @@ def _is_exact_tarot_target(card: BalatroCard, *, allow_debuffed: bool = False) -
     return (
         (card.is_stone or card.enhancement in EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS)
         and card.edition in EXACT_PLAYING_CARD_EDITIONS and card.seal in EXACT_PLAYING_CARD_SEALS
-        and card.permanent_bonus == 0 and (allow_debuffed or not card.debuffed) and not card.forced_selection
+        and permanent_bonus_is_exact(card) and (allow_debuffed or not card.debuffed) and not card.forced_selection
     )
 
 

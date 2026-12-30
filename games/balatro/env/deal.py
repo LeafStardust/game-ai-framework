@@ -20,6 +20,7 @@ from games.balatro.blinds.blind import BlindType
 from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.card import BalatroCard
 from games.balatro.env.card_order import (
+    permanent_bonus_is_exact,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
@@ -92,7 +93,7 @@ def _can_infer_base_original_suit_nominals(
         )
         and (card.edition is None or (allow_modifiers and card.edition in EXACT_PLAYING_CARD_EDITIONS))
         and (card.seal is None or (allow_modifiers and card.seal in EXACT_PLAYING_CARD_SEALS))
-        and card.permanent_bonus == 0
+        and permanent_bonus_is_exact(card) and (allow_modifiers or not card.permanent_bonus)
         and not card.forced_selection
         and card.original_suit_nominal is None
         for card in cards

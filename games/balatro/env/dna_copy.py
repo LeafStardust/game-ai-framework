@@ -5,6 +5,7 @@ from dataclasses import replace
 from games.balatro.card import BalatroCard
 from games.balatro.env.boss_debuffs import require_pillar_history_debuff_state
 from games.balatro.env.card_order import (
+    permanent_bonus_is_exact,
     MAX_DNA_DECK_CARDS,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
@@ -38,7 +39,7 @@ def append_dna_copy(run: HeadlessRunState, source: BalatroCard) -> BalatroCard:
         )
         or source.edition not in EXACT_PLAYING_CARD_EDITIONS
         or source.seal not in EXACT_PLAYING_CARD_SEALS
-        or source.permanent_bonus != 0
+        or not permanent_bonus_is_exact(source)
         or source.forced_selection
         or source.face_down
         or type(source.debuffed) is not bool

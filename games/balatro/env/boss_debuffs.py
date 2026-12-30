@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from games.balatro.hand_rules import card_is_face
 from games.balatro.env.card_order import (
+    permanent_bonus_is_exact,
     BASE_DECK_CARD_COUNT,
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
@@ -62,7 +63,7 @@ def _require_exact_base_permanent_cards(
         )
         or card.edition not in EXACT_PLAYING_CARD_EDITIONS
         or card.seal not in EXACT_PLAYING_CARD_SEALS
-        or card.permanent_bonus != 0
+        or not permanent_bonus_is_exact(card)
         or card.forced_selection
         for card in cards
     ):

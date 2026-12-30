@@ -272,11 +272,20 @@ def test_env_r2_plant_rejects_preexisting_unknown_debuff_and_permanent_mutation(
     assert run.rng_snapshot() == before_rng
 
     run = _run()
-    run.public.deck[0].permanent_bonus = 5
+    run.public.deck[0].permanent_bonus = 1
     before_rng = run.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="modified playing cards"):
         start_supported_plant(run)
     assert run.rng_snapshot() == before_rng
+
+
+def test_env_r2_plant_preserves_hiker_chips_on_a_debuffed_face():
+    run = _run()
+    face = next(card for card in run.public.deck if card.rank == "J")
+    face.permanent_bonus = 5
+    active = start_supported_plant(run)
+    dealt = next(card for card in active.require_playing_card_order() if _identity(card) == _identity(face))
+    assert dealt.debuffed and dealt.permanent_bonus == 5
 
 
 def test_env_r2_plant_admits_original_glass_and_disables_its_shatter():

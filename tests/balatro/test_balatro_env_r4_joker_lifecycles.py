@@ -1663,3 +1663,84 @@ def test_hallucination_unknown_odds_or_metadata_block_pack_without_mutation():
     with pytest.raises(HeadlessTransitionError, match="Hallucination"):
         open_pending_tag_pack_exact(run)
     assert run.rng_snapshot() == before and run.tags == ["tag_standard"] and not run.pack_choices
+
+
+def test_hiker_generated_purchase_and_redraw_after_sale():
+    from games.balatro.env.blind_progression import exit_shop_to_selected_blind
+    from games.balatro.env.ordinary_round_resolution import resolve_supported_ordinary_round
+
+    owned = _buy(_shop(35), 1)
+    assert owned.public.money == 7 and owned.generated_center_discovered("j_hiker")
+    assert "j_hiker" not in eligible_joker_keys_from_state(owned, 2)
+    assert sell_joker_exact(owned, 0).public.money == 9
+    run = _active(owned.public.jokers, 2)
+    run.blind_progression_state.set_status("Small", "Current")
+    card = run.public.hand[0]
+    assert (card.rank, card.suit) == ("Q", "Diamonds")
+    card.seal = "Red"
+    card.permanent_bonus = 5
+    run.public.score = run.public.blind.requirement - 1
+    cleared = apply_supported_ordinary_play(run, (0,))
+    assert cleared.public.score == run.public.score + 5 + 15 + 20
+    assert card.permanent_bonus == 5
+    saved = HeadlessRunState.restore(cleared.serialize())
+    assert saved.discard_pile[0].permanent_bonus == 15
+    shop = resolve_supported_ordinary_round(saved, saved.require_blind_progression_state()).run
+    sold = sell_joker_exact(shop, 0)
+    next_round = start_supported_nonboss_blind(exit_shop_to_selected_blind(sold))
+    queen = next_round.public.hand[2]
+    assert (queen.rank, queen.suit, queen.permanent_bonus) == ("Q", "Diamonds", 15)
+    obs = encode_public_observation(EnvStateFrame(next_round.public))
+    assert obs.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index("hand.2.permanent_bonus")] == 15
+    assert apply_supported_ordinary_play(next_round, (2,)).public.score == 5 + 25 * 2
+
+
+def test_hiker_retriggers_and_copies_only_grow_active_scoring_cards():
+    from games.balatro.blinds.blind import Blind, BlindType
+
+    blueprint, = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    hiker, = _buy(_shop(35), 1).public.jokers
+    hack, = _buy(_shop(337)).public.jokers
+    run = _active([blueprint, hiker, hack], 1)
+    run.public.hand[7].seal = "Red"
+    result = apply_supported_ordinary_play(run, (0, 6, 7))
+    assert result.public.score == (10 + 2 + 12 + 2 + 12 + 22) * 2
+    assert [card.permanent_bonus for card in result.discard_pile] == [0, 20, 30]
+    run.public.boss_name = "The Head"
+    run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    for card in run.public.hand + run.public.deck:
+        card.debuffed = card.suit == "Hearts"
+    muted = apply_supported_ordinary_play(run, (0, 6, 7))
+    assert [card.permanent_bonus for card in muted.discard_pile] == [0, 0, 30]
+    assert muted.public.score == (10 + 2 + 12 + 22) * 2
+
+
+def test_hiker_dna_copy_precedes_scoring_and_tarot_preserves_chips():
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+
+    dna = _buy(_shop(66), 1).public.jokers
+    hiker = _buy(_shop(35), 1).public.jokers
+    run = _active(dna + hiker)
+    run.public.hand[0].permanent_bonus = 5
+    one = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+    assert one.discard_pile[0].permanent_bonus == 10
+    clone = one.require_playing_card_order()[-1]
+    assert clone.permanent_bonus == 5
+    slot = next(i for i, card in enumerate(one.public.hand) if card is clone)
+    held = generate_forced_held_consumables(one, "c_tower")
+    converted = use_held_targeted_tarot_exact(held, 0, (slot,))
+    stone = converted.require_playing_card_order()[-1]
+    assert stone.is_stone and stone.permanent_bonus == 5
+    slot = next(i for i, card in enumerate(converted.public.hand) if card is stone)
+    result = apply_supported_ordinary_play(converted, (slot,))
+    assert result.public.score == one.public.score + 5 + 50 + 5
+    assert result.require_playing_card_order()[-1].permanent_bonus == 10
+
+
+@pytest.mark.parametrize("bad", [-5, 1, 5.0, False])
+def test_hiker_malformed_bonus_rejected_before_score(bad):
+    run = _active(_buy(_shop(35), 1).public.jokers)
+    run.public.hand[0].permanent_bonus = bad
+    with pytest.raises(HeadlessTransitionError):
+        apply_supported_ordinary_play(run, (0,))
+    assert run.public.score == 0

@@ -105,6 +105,7 @@ from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.four_fingers import FourFingersJoker
 from games.balatro.jokers.hack import HackJoker
 from games.balatro.jokers.hanging_chad import HangingChadJoker
+from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -170,6 +171,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_flower_pot", "j_four_fingers",
     "j_hack",
     "j_hanging_chad",
+    "j_hiker",
     "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
@@ -613,6 +615,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 1
         expected_base_cost = 4
         label = "Hanging Chad"
+    elif item.center_key == "j_hiker":
+        joker_type = HikerJoker
+        expected_rarity = 2
+        expected_base_cost = 5
+        label = "Hiker"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

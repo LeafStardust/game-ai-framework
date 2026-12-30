@@ -80,6 +80,12 @@ EXACT_PLAYING_CARD_EDITIONS = frozenset({None, "Foil", "Holographic", "Polychrom
 EXACT_PLAYING_CARD_SEALS = frozenset({None, "Red", "Gold", "Blue", "Purple"})
 
 
+def permanent_bonus_is_exact(card: BalatroCard) -> bool:
+    """Hiker adds five Chips per scoring activation, including retriggers."""
+    bonus = card.permanent_bonus
+    return type(bonus) is int and bonus >= 0 and bonus % 5 == 0
+
+
 def surviving_base_identities(
     removed_original_cards: tuple[tuple[str, str], ...],
 ) -> tuple[tuple[str, str], ...]:

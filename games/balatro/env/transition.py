@@ -70,6 +70,7 @@ from games.balatro.jokers.flower_pot import FlowerPotJoker
 from games.balatro.jokers.four_fingers import FourFingersJoker
 from games.balatro.jokers.gluttonous_joker import GluttonousJoker
 from games.balatro.jokers.greedy_joker import GreedyJoker
+from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hack import HackJoker
 from games.balatro.jokers.half_joker import HalfJoker
 from games.balatro.jokers.hanging_chad import HangingChadJoker
@@ -188,6 +189,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     BullJoker,
     BootstrapsJoker,
     DuskJoker,
+    HikerJoker,
     HackJoker,
     HangingChadJoker,
     MimeJoker,

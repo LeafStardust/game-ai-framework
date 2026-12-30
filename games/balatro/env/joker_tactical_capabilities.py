@@ -57,6 +57,7 @@ from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.four_fingers import FourFingersJoker
 from games.balatro.jokers.hack import HackJoker
 from games.balatro.jokers.hanging_chad import HangingChadJoker
+from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -137,6 +138,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_flower_pot", "j_fortune_teller",
     "j_hack",
     "j_hanging_chad",
+    "j_hiker",
     "j_business", "j_card_sharp", "j_cavendish",
     "j_bull", "j_caino", "j_constellation", "j_glass", "j_joker",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad", "j_devious", "j_crazy",
@@ -252,6 +254,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_hack"
         elif type(joker) is HangingChadJoker:
             expected_center = "j_hanging_chad"
+        elif type(joker) is HikerJoker:
+            expected_center = "j_hiker"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:
