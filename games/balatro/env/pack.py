@@ -31,7 +31,10 @@ from games.balatro.env.round_zones import (
 from games.balatro.env.spectral_inventory import generate_normal_spectral_pack
 from games.balatro.env.joker_tactical_capabilities import joker_edition_slot_bonus
 from games.balatro.env.joker_order import JokerOrderError
-from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem, VANILLA_BOOSTER_CENTERS, resolve_charm_pack_center
+from games.balatro.env.celestial_pack_generation import generate_mega_celestial_pack
+from games.balatro.env.shop_booster_generation import (
+    GeneratedShopBoosterItem, VANILLA_BOOSTER_CENTERS, resolve_charm_pack_center, resolve_meteor_pack_center,
+)
 from games.balatro.env.shop_consumable_generation_state import (
     generate_held_tarot,
     require_held_tarot_authority,
@@ -175,29 +178,41 @@ def open_paid_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
     return next_run
 
 
-def open_pending_tag_pack_exact(run: HeadlessRunState, *, charm_variant: int | None = None) -> HeadlessRunState:
+def open_pending_tag_pack_exact(
+    run: HeadlessRunState, *, charm_variant: int | None = None, meteor_variant: int | None = None,
+) -> HeadlessRunState:
     state = run.public
-    if "tag_charm" in run.tags:
-        center = resolve_charm_pack_center(charm_variant)
+    if charm_variant is not None and "tag_charm" not in run.tags:
+        raise HeadlessTransitionError("Charm pack variant requires a pending Charm Tag")
+    if meteor_variant is not None and "tag_meteor" not in run.tags:
+        raise HeadlessTransitionError("Meteor pack variant requires a pending Meteor Tag")
+    # These two tags use an unkeyed Lua draw. Never substitute a seeded draw.
+    if "tag_charm" in run.tags or "tag_meteor" in run.tags:
+        meteor = "tag_meteor" in run.tags
+        center = resolve_meteor_pack_center(meteor_variant) if meteor else resolve_charm_pack_center(charm_variant)
         if (
-            state.phase != "BLIND_SELECT" or state.shop_active or state.hand
+            state.phase != "BLIND_SELECT" or state.shop_active or state.hand or run.played_pile
             or run.pack_choices or run.pack_return_phase is not None or run.pack_choices_remaining
-            or run.tags.count("tag_charm") != 1 or PACK_TAG_KEYS.intersection(run.tags)
-            or "tag_juggle" in run.tags
+            or run.tags.count("tag_charm") + run.tags.count("tag_meteor") != 1
+            or PACK_TAG_KEYS.intersection(run.tags) or "tag_juggle" in run.tags
             or type(run.generated_center_discovered(center.center_key)) is not bool
             or run.tag_profile_state is None
             or any(isinstance(joker, HallucinationJoker) for joker in state.jokers)
         ):
-            raise HeadlessTransitionError("Charm opening requires an exact single pending pack and callbacks")
+            raise HeadlessTransitionError("Charm or Meteor opening requires an exact single pending pack and callbacks")
         staged = run.copy()
-        staged.tags.remove("tag_charm")
-        generated = generate_arcana_pack(staged, pack_size=center.pack_size)
-        next_run = draw_retained_spectral_pack_hand(generated.run)
-        _enter_pack(next_run, "TAROT_PACK", center.center_key, center.choices)
+        staged.tags.remove("tag_meteor" if meteor else "tag_charm")
+        if meteor:
+            generated = generate_mega_celestial_pack(staged)
+            next_run = generated.run
+            phase = "PLANET_PACK"
+        else:
+            generated = generate_arcana_pack(staged, pack_size=center.pack_size)
+            next_run = draw_retained_spectral_pack_hand(generated.run)
+            phase = "TAROT_PACK"
+        _enter_pack(next_run, phase, center.center_key, center.choices)
         next_run.pack_choices.extend(generated.centers)
         return next_run
-    if charm_variant is not None:
-        raise HeadlessTransitionError("Charm pack variant requires a pending Charm Tag")
     tag = next((tag for tag in run.tags if tag in PACK_TAG_KEYS), None)
     center = PACK_TAG_CENTERS.get(tag)
     if (
@@ -302,7 +317,7 @@ def generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
         return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
     if phase == "TAROT_PACK" and origin == "SHOP":
         return (picks, size) in {(1, 3), (1, 5), (2, 5), (1, 4)}
-    if phase in {"STANDARD_PACK", "TAROT_PACK"}:
+    if phase in {"STANDARD_PACK", "TAROT_PACK", "PLANET_PACK"}:
         return origin == "BLIND_SELECT" and (picks, size) in {(2, 5), (1, 4)}
     return phase == "BUFFOON_PACK" and (
         (origin == "SHOP" and (picks, size) == (1, 2))
@@ -328,10 +343,7 @@ def validate_skip_pack_exact(run: HeadlessRunState) -> None:
             *VANILLA_TAROT_CENTER_ORDER, *VANILLA_SPECTRAL_CENTER_ORDER,
         )
         shape = (run.pack_choices_remaining, len(run.pack_choices))
-        if celestial:
-            valid_shape = run.pack_return_phase == "BLIND_SELECT" and shape in {(2, 5), (1, 4)}
-        else:
-            valid_shape = generated_pack_shape_is_exact(state.phase, run.pack_return_phase, *shape)
+        valid_shape = generated_pack_shape_is_exact(state.phase, run.pack_return_phase, *shape)
         if (
             not valid_shape or run.played_pile
             or any(key not in centers for key in run.pack_choices)

@@ -400,8 +400,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         raise HeadlessTransitionError("headless snapshot requires published shop inventory")
     standard_pack = run.public.phase == "STANDARD_PACK"
     spectral_pack = run.public.phase == "SPECTRAL_PACK"
-    tarot_pack = run.public.phase == "TAROT_PACK"
-    consumable_pack = spectral_pack or tarot_pack
+    mega_consumable_pack = run.public.phase in {"TAROT_PACK", "PLANET_PACK"}
+    consumable_pack = spectral_pack or mega_consumable_pack
     item_type = BalatroCard if standard_pack else str if consumable_pack else GeneratedShopJokerItem
     if (run.pack_choices or consumable_pack) and (
         not generated_pack_shape_is_exact(
@@ -415,7 +415,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         ))
     ):
         raise HeadlessTransitionError("headless snapshot does not yet support pack-choice objects")
-    if tarot_pack:
+    if mega_consumable_pack:
         validate_skip_pack_exact(run)
     validate_arcana_target_selection(run)
     _validate_snapshot_consumable_capacity(run.public)
@@ -688,7 +688,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
             wheel_flipped=card_refs(zones.get("wheel_flipped")),
             pack_choices=[
                 _restore_card(item, card_fields) if state.phase == "STANDARD_PACK"
-                else item if state.phase in {"SPECTRAL_PACK", "TAROT_PACK"}
+                else item if state.phase in {"SPECTRAL_PACK", "TAROT_PACK", "PLANET_PACK"}
                 else _restore_shop_item(item, "JOKER")
                 for item in pack_payload
             ],
@@ -698,7 +698,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         raise HeadlessTransitionError("invalid headless run-state snapshot") from exc
     restored.validate_unplayed_markers()
     _validate_snapshot_consumable_discovery(restored)
-    if state.phase == "TAROT_PACK":
+    if state.phase in {"TAROT_PACK", "PLANET_PACK"}:
         validate_skip_pack_exact(restored)
     validate_arcana_target_selection(restored)
     return restored
