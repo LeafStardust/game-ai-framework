@@ -1,6 +1,6 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 98 of 150 Jokers.**
+**Generated shop acquisition verified for 99 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -19,6 +19,8 @@ CI 52777000868 verified Hit the Road, including The Hook and both cash-out paths
 CI 52778889658 verified Hologram and Ice Cream plus the updated later-shop mask.
 
 CI 52780442157 verified The Idol, including initial and round-end targets.
+
+CI 52781450132 verified Invisible Joker sales for supported inventory copies.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -250,8 +252,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition.
   - [x] Effects. Fresh lock, then seed 119 slot 1 for $6 when unlocked. Verify initial target and round resets from permanent non-Stone cards, fallback when none qualify, rank, suit and Wild matches, debuff, Red Seal, copies, hidden deck order, observation and restore.
 - `j_invisible`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Fresh lock, then seed 281 slot 0 for $8 when unlocked. Count two active round ends. Compare early and ready sales. Check empty, full and edited rows, original and copied counters, target RNG and duplicate suppression.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Fresh lock, then seed 281 slot 0 for $8 when unlocked. Count two active round ends. Compare early and ready sales. Check empty, full and edited rows, original and copied counters, target RNG and duplicate suppression.
 - `j_joker`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Seed 225 gives +4 Mult. Compare a Pair before and after a multiplier and check disabled and re-enabled scoring.
@@ -270,19 +272,20 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] At seed 0 sell during The Psychic. Confirm the $2 return, Joker order, pool restoration, public action target and scoring on fewer than five cards. Continue Discard and Play without a second penalty. Check resource, requirement, suit-debuff and facing cleanup. Reject hidden targets and any unverified disable inverse.
 - `j_lucky_cat`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Grow per successful Lucky outcome, including both rolls and retriggers.
+  - [ ] Effects. With a permanent Lucky card, buy seed 122 slot 0 for $6. Check pool return after sale and exclusion after the last Lucky card leaves.
+  - [ ] On a single Lucky card verify no growth at seed 1, +20 Mult at 8, $20 at 33, both at 0. Any success gives X0.25 once per activation before scoring Joker Mult. Seed 10 with Red Seal activates twice. Check copies, kickers, debuff, restore and invalid counters.
 - `j_lusty_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Mult per scored Heart, including Wild, debuff, and retriggers.
+  - [ ] Effects. Seed 54 slot 1. Score a Pair at seed 48. Check one Heart, Wild, Red Seal, debuff and a non-scoring Heart kicker.
 - `j_mad`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Two Pair predicate and Mult, including Full House and nonqualifying hands.
+  - [ ] Effects. Seed 79 slot 0. Check +10 Mult for Two Pair and Full House, no bonus on one Pair or Three of a Kind.
 - `j_madness`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Blind selection growth, non-Boss restriction, seeded destruction and protected targets.
+  - [ ] Effects. Seed 29. Verify X0.5 at Small and Big blind selection with and without a victim, a protected neighbor, restore and no destruction at Boss selection.
 - `j_mail`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seeded discard rank from owned deck, matching counts, and pool fallback.
+  - [ ] Effects. Seed 36. Verify the retained target, $5 per eligible discarded card and fallback Ace if all permanent cards are Stone.
 - `j_marble`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Add one Stone on blind selection, including deck identity and acquisition callbacks.

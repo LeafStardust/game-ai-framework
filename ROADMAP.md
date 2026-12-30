@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52780442157](https://github.com/LeafStardust/game-ai-framework/actions/runs/52780442157)
-verified implementation `8c670695` with 5,586 passed and 1,618 deselected.
+GitHub Actions [run 52781450132](https://github.com/LeafStardust/game-ai-framework/actions/runs/52781450132)
+verified implementation `a2839eaf` with 5,593 passed and 1,618 deselected.
 
 ## Objective
 
@@ -169,14 +169,19 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 98 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 99 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Review CI for Invisible Joker (a2839eaf) and Joker through
-Loyalty Card (b56bf21b). Continue Luchador at the tactical sale owner.
-Check the disabled Boss path through Play, Discard and cash-out before
-enabling the offer. Guard unverified inverses and hidden positions. Training stays paused.
+in order. Check CI for Joker through Loyalty Card (b56bf21b) and Luchador
+(02ad4fa2). Continue Lucky Cat, then Lusty Joker through Mail-In Rebate. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52781450132 verified `a2839eaf` (5,593 passed and 1,618 deselected).
+Invisible Joker stays ready after two active round ends. Sale with
+another eligible Joker rolls once in physical order. A copy keeps its
+growth, loses Negative and resets its own Invisible counter. Empty rows
+skip the roll. Every possible target must support the inventory-only
+copy path before a ready sale is legal. Unknown candidates stay blocked.
 
 CI 52780442157 verified `8c670695` (5,586 passed and 1,618 deselected).
 The Idol uses the permanent non-Stone cards in creation order for
