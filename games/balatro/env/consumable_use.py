@@ -1563,7 +1563,9 @@ def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> Headles
     if type(held) is GeneratedHeldSpectral:
         if held.center_key in HELD_HAND_SPECTRALS:
             return _spend_hand_spectral(run, index, held)
-        return _use_wraith_exact(run, index, held)
+        if held.center_key == "c_wraith":
+            return _use_wraith_exact(run, index, held)
+        raise HeadlessTransitionError("held Spectral effect requires a selected hand target")
     if type(held) is PlanetCard:
         return use_planet_exact(run, index)
     key = _supported_tarot_key(run, index)
@@ -1672,8 +1674,10 @@ def _can_use_supported_consumable(run: HeadlessRunState, index: int) -> bool:
         elif type(item) is GeneratedHeldSpectral:
             if item.center_key in HELD_HAND_SPECTRALS:
                 _require_held_hand_effect(run, item)
-            else:
+            elif item.center_key == "c_wraith":
                 _use_wraith_exact(run, index, item)
+            else:
+                return False
         elif run.public.phase in _TAROT_USE_PACK_PHASES or _supported_tarot_key(run, index) == "c_judgement":
             use_supported_consumable_exact(run, index)
     except (TypeError, HeadlessTransitionError):

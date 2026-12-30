@@ -231,7 +231,7 @@ def test_debuffed_destruction_jokers_are_inert(source):
     assert all(j.debuffed and j.x_mult == 1.0 for j in after.public.jokers)
 
 
-def test_generated_spectral_snapshot_is_held_only_and_preserves_mixed_inventory():
+def test_generated_trance_snapshot_requires_a_target_and_preserves_mixed_inventory():
     from copy import deepcopy
 
     from games.balatro.env.consumable_use import use_supported_consumable_exact
@@ -244,8 +244,14 @@ def test_generated_spectral_snapshot_is_held_only_and_preserves_mixed_inventory(
     restored = HeadlessRunState.restore(payload)
     assert restored.public.consumables[0] == run.public.consumables[0]
     assert restored.public.consumables[1] == GeneratedHeldSpectral("c_trance", 4)
-    with pytest.raises(HeadlessTransitionError, match="held Spectral effect"):
+    from games.balatro.env.consumable_use import use_tactical_targeted_consumable_exact
+
+    with pytest.raises(HeadlessTransitionError, match="held Spectral effect requires a selected hand target"):
         use_supported_consumable_exact(restored, 1)
+    used = _restore(use_tactical_targeted_consumable_exact(restored, 1, (0,)))
+    assert used.public.consumables == restored.public.consumables[:1]
+    assert used.public.hand[0].seal == "Blue"
+    assert used.rng_snapshot() == restored.rng_snapshot()
     assert restored.serialize() == payload
     for update in (
         {"center_key": "c_soul"}, {"center_key": "c_black_hole"}, {"center_key": "c_fool"},
