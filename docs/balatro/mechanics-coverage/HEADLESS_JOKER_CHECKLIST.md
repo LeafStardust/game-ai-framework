@@ -1,6 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 60 of 150 Jokers.**
+**Generated shop acquisition verified for 64 of 150 Jokers.**
+
+CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
 Glass Joker requires an unlocked offer. Canio and Triboulet have separate Legendary acquisition through The Soul. Neither counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -14,22 +16,22 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
 
 - `j_8_ball`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy 8 Ball at seed 31. A scoring 8 at seed 5 generates The Star when Wheel is held. Verify seed 0 misses, a non-scoring 8 and full inventory skip the roll, and retriggers and debuffs respect capacity.
+  - [x] Effects. Buy 8 Ball at seed 31. A scoring 8 at seed 5 generates The Star when Wheel is held. Verify seed 0 misses, a non-scoring 8 and full inventory skip the roll, and retriggers and debuffs respect capacity.
 - `j_abstract`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy Abstract at seed 311. Check +3 Mult alone, +6 with another Joker, then +3 after selling that Joker. Restore at each step.
+  - [x] Effects. Buy Abstract at seed 311. Check +3 Mult alone, +6 with another Joker, then +3 after selling that Joker. Restore at each step.
 - `j_acrobat`
-  - [ ] Buy the unlocked seed 29 Acrobat for $6. Check fresh lock, capacity, discovery, unsupported editions, sale and pool return.
-  - [ ] Effects. At seed 48, compare two Aces with one or two hands left. Only the last play should triple 64 to 192. Check the next play after consuming a hand, restore and a debuffed copy.
+  - [x] Buy the unlocked seed 29 Acrobat for $6. Check fresh lock, capacity, discovery, unsupported editions, sale and pool return.
+  - [x] Effects. At seed 48, compare two Aces with one or two hands left. Only the last play should triple 64 to 192. Check the next play after consuming a hand, restore and a debuffed copy.
 - `j_ancient`
-  - [ ] Buy the seed 216 Ancient Joker for $8. Check suit authority, observed target, sale, removal and restore. Reject acquisition from snapshots without a retained target.
-  - [ ] Effects. Draw from Spades, Hearts, Clubs and Diamonds at reset. Exclude the last suit at each win, including after Boss Ante advance. Check matching and off-suit cards, Wild, debuff and Red Seal triggers.
+  - [x] Buy the seed 216 Ancient Joker for $8. Check suit authority, observed target, sale, removal and restore. Reject acquisition from snapshots without a retained target.
+  - [x] Effects. Draw from Spades, Hearts, Clubs and Diamonds at reset. Exclude the last suit at each win, including after Boss Ante advance. Check matching and off-suit cards, Wild, debuff and Red Seal triggers.
 - `j_arrowhead`
-  - [ ] Keep Arrowhead locked by default. Buy the unlocked seed 32 offer for $7 and check discovery, restore, sale and pool return.
-  - [ ] Effects. Add 50 Chips for each scoring Spade and each retrigger. Check Wild, off-suit, non-scoring and debuffed cards.
+  - [x] Keep Arrowhead locked by default. Buy the unlocked seed 32 offer for $7 and check discovery, restore, sale and pool return.
+  - [x] Effects. Add 50 Chips for each scoring Spade and each retrigger. Check Wild, off-suit, non-scoring and debuffed cards.
 - `j_astronomer`
-  - [ ] Buy the unlocked seed 17 Astronomer for $8. Verify default lock, discovery, restore, sale and pool return.
-  - [ ] Effects. Check existing and newly generated Planets and Celestial packs, held Planets, coupons, discounts and restoration of prices after sale. Check Crimson Heart debuff and cleanup. Keep Tarot and other packs unchanged. Pack opening belongs to Section 8.
+  - [x] Buy the unlocked seed 17 Astronomer for $8. Verify default lock, discovery, restore, sale and pool return.
+  - [x] Effects. Check existing and newly generated Planets and Celestial packs, held Planets, coupons, discounts and restoration of prices after sale. Check Crimson Heart debuff and cleanup. Keep Tarot and other packs unchanged. Pack opening belongs to Section 8.
 - `j_banner`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Compare four, zero and five discards with Drunkard. Verify +30 Chips per remaining discard on the same pair.

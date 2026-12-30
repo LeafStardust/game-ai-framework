@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52743748031](https://github.com/LeafStardust/game-ai-framework/actions/runs/52743748031)
-verified implementation `be9ed1d5` with 5,361 passed and 1,618 deselected.
+GitHub Actions [run 52747596269](https://github.com/LeafStardust/game-ai-framework/actions/runs/52747596269)
+verified implementation `fe12e90a` with 5,383 passed and 1,618 deselected.
 
 ## Objective
 
@@ -168,14 +168,23 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 60 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 64 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Verify the unlocked profile fixture for The Hanged Man before
-counting Acrobat or Arrowhead. Recheck 8 Ball, Abstract and Acrobat
-(`6e25eda3`) and Ancient Joker and Arrowhead (`389646a6`) on green CI.
-Astronomer pricing is next, followed by Banner and Baron. Training stays paused.
+in order. Recheck Banner through Blue Joker (c5963a24), the copy and
+money Jokers (fc15cd68) and Burglar through Business Card (20850d4e)
+against CI. Resume implementation with Campfire, Card Sharp, Cartomancer,
+Castle and Cavendish. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52747596269 verified `fe12e90a` (5,383 passed and 1,618 deselected).
+8 Ball and Abstract now have scoring checks. Acrobat triples only the final
+play. The scenario analyzer supplies the committed hand flag. Ancient Joker
+retains its seeded suit through saves and excludes it on wins. Old saves
+without a target remain readable but cannot buy Ancient Joker. Arrowhead
+scores Spades per trigger. Astronomer reprices Planets and Celestial packs,
+including sales and Crimson Heart. Paid Celestial entry stays in Section 8.
+The Hanged Man fixture uses explicit unlocked profiles.
 
 CI 52743748031 verified `be9ed1d5` (5,361 passed and 1,618 deselected).
 Seed 24 offers Constellation for $6. Held and immediate Planets add X0.1
