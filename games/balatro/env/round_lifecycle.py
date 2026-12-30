@@ -57,6 +57,7 @@ from games.balatro.jokers.cartomancer import CartomancerJoker
 from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
+from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -99,6 +100,7 @@ _BLIND_START_INERT_JOKER_TYPES = (
     CardSharpJoker,
     CavendishJoker,
     CertificateJoker,
+    ChaosTheClownJoker,
     CanioJoker,
     GlassJoker,
     GrosMichelJoker,

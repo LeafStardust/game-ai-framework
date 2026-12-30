@@ -1547,11 +1547,24 @@ def test_env_ppo_rollout_crosses_exact_generated_crazy_joker_lifecycle(
 
 @pytest.fixture(scope="module")
 def episode_13_with_greedy_joker_lifecycle():
+    # Replay the complete 17-decision trace from fe12e90a, including shop skips.
+    select = EnvAction.from_alias("SELECT_BLIND")
+    end = EnvAction.from_alias("END_SHOP")
+    buy = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
+    sell = EnvAction.from_alias("SELL_JOKER", {"joker_index": 0})
+    actions = (
+        select, buy, sell, end,
+        select, end,
+        select, buy, sell, end,
+        select, buy, sell, end,
+        select, end,
+        select,
+    )
     return collect_complete_ppo_episode(
         make_ppo_training_environment(0),
         PPOTrainingRun.from_seed("RED-WHITE-PPO-V1"),
         episode_index=13,
-        policy=_generated_joker_lifecycle_policy,
+        policy=_fixed_action_policy(actions),
     )
 
 
@@ -1559,6 +1572,7 @@ def test_env_ppo_rollout_crosses_exact_generated_greedy_joker_lifecycle(
     episode_13_with_greedy_joker_lifecycle,
 ):
     episode = episode_13_with_greedy_joker_lifecycle
+    assert episode.action_count == 17
     assert episode.game_seed == "D691C2E4"
     assert episode.rewards[-1] == -1.0
     assert episode.boundaries[-1].status is RunStatus.LOSS

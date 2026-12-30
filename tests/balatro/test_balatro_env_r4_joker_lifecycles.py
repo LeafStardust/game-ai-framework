@@ -27,6 +27,7 @@ from games.balatro.env.shop_consumable_items import (
     OrdinaryShopConsumableDescriptor,
     materialize_base_shop_consumable_descriptor,
 )
+from games.balatro.env.shop_reroll import reroll_base_main_shop
 from games.balatro.env.shop_repricing import reprice_exact_generated_shop
 from games.balatro.env.shop_generation_state import eligible_joker_keys_from_state, record_gros_michel_extinction
 from games.balatro.env.shop_main_generation import generate_base_main_shop
@@ -805,3 +806,58 @@ def test_certificate_debuff_and_unsupported_openings_do_not_roll():
     with pytest.raises(HeadlessTransitionError, match="bounded ordinary"):
         _deal_certificates(run, 1)
     assert run.rng_snapshot() == before and len(run.public.owned_deck) == 52
+
+
+def test_chaos_free_reroll_retains_paid_increases_and_sale_restores_price():
+    shop = _shop(105)
+    shop.reroll_cost = 7
+    owned = _buy(shop)
+    assert owned.public.money == 8 and owned.generated_center_discovered("j_chaos")
+    assert owned.current_reroll_cost == 0 and owned.chaos_rerolls == 1
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 10 and sold.current_reroll_cost == 7
+    assert sold.chaos_rerolls is None and "j_chaos" in eligible_joker_keys_from_state(sold, 1)
+    first = reroll_base_main_shop(owned)
+    assert (first.previous_cost, first.next_cost, first.run.public.money) == (0, 7, 8)
+    restored = HeadlessRunState.restore(first.run.serialize())
+    assert restored.chaos_rerolls == 0
+    second = reroll_base_main_shop(restored)
+    assert (second.previous_cost, second.next_cost, second.run.public.money) == (7, 8, 1)
+    second.run.reset_shop_rerolls()
+    assert second.run.current_reroll_cost == 0 and second.run.reroll_cost == 5
+    assert owned.chaos_rerolls == 1 and owned.reroll_cost == 7
+
+
+def test_chaos_stacks_before_d6_and_triggers_flash_card_without_cash():
+    from games.balatro.jokers.flash_card import FlashCardJoker
+
+    owned = _buy(_shop(105))
+    owned.public.jokers.extend(_buy(_shop(105)).public.jokers)
+    owned.joker_order_state = JokerOrderState(list(owned.public.jokers), list(owned.public.jokers))
+    owned.reset_shop_rerolls()
+    assert owned.chaos_rerolls == 2
+    first = reroll_base_main_shop(owned)
+    assert first.next_cost == 0 and first.run.chaos_rerolls == 1
+    assert sell_joker_exact(first.run, 0).current_reroll_cost == 5
+    run = _buy(_shop(105))
+    run.public.jokers.append(FlashCardJoker())
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    run.d6_reroll_count = run.reroll_cost = run.public.money = 0
+    free = reroll_base_main_shop(run)
+    assert free.run.public.jokers[1].mult == 2
+    assert free.next_cost == 0 and free.run.d6_reroll_count == 0
+    d6 = reroll_base_main_shop(free.run)
+    assert d6.next_cost == 1 and d6.run.d6_reroll_count == 1
+    assert d6.run.public.jokers[1].mult == 4 and d6.run.public.money == 0
+    assert EnvAction.from_alias("REROLL_SHOP") not in ShopTransitionEngine().legal_actions(d6.run)
+
+
+def test_chaos_rejects_missing_or_stale_free_reroll_authority():
+    payload = _buy(_shop(105)).serialize()
+    for bad in (True, 2, -1):
+        payload["private"]["chaos_rerolls"] = bad
+        with pytest.raises(HeadlessTransitionError, match="free-reroll"):
+            HeadlessRunState.restore(payload)
+    del payload["private"]["chaos_rerolls"]
+    with pytest.raises(HeadlessTransitionError, match="free-reroll"):
+        HeadlessRunState.restore(payload)

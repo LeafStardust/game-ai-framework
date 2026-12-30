@@ -51,6 +51,7 @@ from games.balatro.jokers.cartomancer import CartomancerJoker
 from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
+from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -102,6 +103,7 @@ INVENTORY_ONLY_JOKER_REMOVAL_TYPES = tuple(
         CavendishJoker,
         DaggerJoker,
         CertificateJoker,
+        ChaosTheClownJoker,
         CanioJoker,
         GlassJoker,
         GrosMichelJoker,
@@ -135,7 +137,14 @@ def remove_validated_owned_joker(
     if slot_bonus and (type(state.joker_slots) is not int or state.joker_slots < slot_bonus):
         raise HeadlessTransitionError("Negative removal requires exact Joker capacity")
     state.joker_slots -= slot_bonus
+    if type(removed) is ChaosTheClownJoker:
+        next_run.validate_chaos_rerolls()
     state.jokers.pop(joker_index)
+    if type(removed) is ChaosTheClownJoker:
+        next_run.chaos_rerolls = (
+            max(0, next_run.chaos_rerolls - 1)
+            if any(type(joker) is ChaosTheClownJoker for joker in state.jokers) else None
+        )
     if type(removed) is AstronomerJoker:
         from games.balatro.env.shop_repricing import reprice_astronomer_items
 

@@ -127,7 +127,7 @@ def _shop_dict(
     )
     return {
         "money": state.money,
-        "reroll_cost": run.reroll_cost,
+        "reroll_cost": run.current_reroll_cost,
         "reroll_cost_policy_observed": False,
         "owned": {
             "joker_count": len(state.jokers),

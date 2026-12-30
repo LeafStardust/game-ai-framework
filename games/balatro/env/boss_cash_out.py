@@ -20,8 +20,7 @@ from games.balatro.env.round_end import (
     apply_round_end_blue_seals,
     apply_round_end_egg_growth,
     apply_round_end_joker_extinction,
-    _ROUND_END_DOLLAR_JOKER_TYPES,
-    _ROUND_END_INERT_JOKER_TYPES,
+    _unsupported_round_end_jokers,
     _round_end_joker_dollars,
     _round_end_interest_dollars,
 )
@@ -92,15 +91,7 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
     if score < requirement:
         raise HeadlessTransitionError("cannot cash out an uncleared Boss Blind")
 
-    supported_joker_types = (
-        *_ROUND_END_INERT_JOKER_TYPES,
-        *_ROUND_END_DOLLAR_JOKER_TYPES,
-    )
-    unsupported_jokers = [
-        type(joker).__name__
-        for joker in state.jokers
-        if type(joker) not in supported_joker_types
-    ]
+    unsupported_jokers = _unsupported_round_end_jokers(state.jokers)
     if unsupported_jokers:
         raise HeadlessTransitionError(
             "Boss cash-out does not yet own end-of-round Joker effects: "
@@ -180,8 +171,7 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
     # Entering the new shop resets the paid reroll cost to its persistent base.
     # Reroll Surplus/Glut are redemption-time mutations only; cash-out validates
     # their persisted base and does not apply either Voucher a second time.
-    next_run.reroll_cost = next_run.base_reroll_cost
-    next_run.d6_reroll_count = None
+    next_run.reset_shop_rerolls()
     next_state.shop_jokers.clear()
     next_state.shop_consumables.clear()
     next_state.shop_boosters.clear()

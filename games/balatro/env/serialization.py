@@ -353,6 +353,7 @@ def _validate_snapshot_inventory(run: HeadlessRunState) -> None:
         getattr(joker, "center", None) == "j_cavendish" for joker in state.jokers
     ):
         raise HeadlessTransitionError("owned Cavendish requires Gros Michel extinction")
+    run.validate_chaos_rerolls()
     require_valid_held_spectrals(run)
     if any(
         run.generated_center_discovered(item.center_key) is not True
@@ -501,7 +502,7 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
             "physical": [joker_indices[id(joker)] for joker in joker_order.physical_order],
         }
 
-    for name in ("hands_played", "unused_discards", "d6_reroll_count"):
+    for name in ("hands_played", "unused_discards", "d6_reroll_count", "chaos_rerolls"):
         counter = getattr(run, name)
         if counter is not None:
             private[name] = counter
@@ -591,7 +592,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
         "pack_choices", "joker_order", "arcana_target_selection", "held_arcana_target_selection", "original_card_changes",
-        "hands_played", "unused_discards", "d6_reroll_count",
+        "hands_played", "unused_discards", "d6_reroll_count", "chaos_rerolls",
     }
     if not isinstance(private, Mapping) or set(private) - optional_fields != set(_PRIVATE_SCALARS):
         raise HeadlessTransitionError("invalid private fields in headless snapshot")

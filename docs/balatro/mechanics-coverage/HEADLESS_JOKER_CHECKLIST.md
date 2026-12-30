@@ -96,8 +96,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Verify fresh lock, seed 45 unlocked purchase for $6, discovery, sale and restore.
   - [ ] Effects. After the first ordinary draw add a sealed card to hand and the permanent deck. Check all four seals, original suit, hand sorting, physical identity, unchanged draw pile, capacity, debuff and no second creation on redraw. Keep Boss and unverified acquisition callbacks guarded.
 - `j_chaos`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. First free reroll each shop, multiple copies, paid balance, prices on removal, and reset.
+  - [ ] Verify seed 105 purchase for $4, discovery, restore and sale.
+  - [ ] Effects. Track free rerolls separately from the paid price. Check zero cash, multiple copies, after a paid reroll, D6, removal, stale counters, Flash Card and the next shop.
 - `j_chicot`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Disable Boss at entry and verify its score, debuff, facing, or resource reversal.

@@ -65,6 +65,7 @@ from games.balatro.jokers.cartomancer import CartomancerJoker
 from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
+from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -116,6 +117,7 @@ _ROUND_END_INERT_JOKER_TYPES = (
     CavendishJoker,
     DaggerJoker,
     CertificateJoker,
+    ChaosTheClownJoker,
     CanioJoker,
     GlassJoker,
     GrosMichelJoker,
@@ -141,6 +143,16 @@ _ROUND_END_DOLLAR_JOKER_TYPES = (
     DelayedGratificationJoker,
     RocketJoker,
 )
+
+
+def _unsupported_round_end_jokers(jokers) -> list[str]:
+    supported = (*_ROUND_END_INERT_JOKER_TYPES, *_ROUND_END_DOLLAR_JOKER_TYPES)
+    return [
+        type(joker).__name__
+        for joker in jokers
+        if type(joker) not in supported
+        or (type(joker) is BurglarJoker and getattr(joker, "center", None) != "j_burglar")
+    ]
 
 
 def _require_exact_int(name: str, value: object) -> int:
@@ -390,15 +402,7 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
     if blind_reward < 0:
         raise HeadlessTransitionError("blind reward cannot be negative")
 
-    supported_joker_types = (
-        *_ROUND_END_INERT_JOKER_TYPES,
-        *_ROUND_END_DOLLAR_JOKER_TYPES,
-    )
-    unsupported_jokers = [
-        type(joker).__name__
-        for joker in state.jokers
-        if type(joker) not in supported_joker_types
-    ]
+    unsupported_jokers = _unsupported_round_end_jokers(state.jokers)
     if unsupported_jokers:
         raise HeadlessTransitionError(
             "baseline cash-out does not yet own end-of-round Joker effects: "
@@ -476,8 +480,7 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
         next_state.interest_cap_observed = True
 
     next_run.base_reroll_cost = base_reroll
-    next_run.reroll_cost = base_reroll
-    next_run.d6_reroll_count = None
+    next_run.reset_shop_rerolls()
 
     next_state.shop_jokers.clear()
     next_state.shop_consumables.clear()

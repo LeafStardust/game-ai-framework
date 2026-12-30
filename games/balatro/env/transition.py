@@ -45,6 +45,7 @@ from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.acrobat import AcrobatJoker
 from games.balatro.jokers.arrowhead import ArrowheadJoker
 from games.balatro.jokers.banner import BannerJoker
+from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
 from games.balatro.jokers.baron import BaronJoker
 from games.balatro.jokers.blackboard import BlackboardJoker
 from games.balatro.jokers.blue_joker import BlueJoker
@@ -255,6 +256,27 @@ class HeadlessRunState:
     # Private physical references. None means the round's history is unknown.
     wheel_flipped: list[BalatroCard] | None = None
     ancient_suit: str | None = None
+    # None means no Chaos is owned. Zero means its free reroll was spent.
+    chaos_rerolls: int | None = None
+
+    def reset_shop_rerolls(self) -> None:
+        self.d6_reroll_count = None
+        self.reroll_cost = self.base_reroll_cost
+        count = sum(type(joker) is ChaosTheClownJoker for joker in self.public.jokers)
+        self.chaos_rerolls = count or None
+
+    def validate_chaos_rerolls(self) -> None:
+        count = sum(type(joker) is ChaosTheClownJoker for joker in self.public.jokers)
+        if count == 0 and self.chaos_rerolls is None:
+            return
+        if not count or type(self.chaos_rerolls) is not int or not 0 <= self.chaos_rerolls <= count:
+            raise HeadlessTransitionError("invalid Chaos free-reroll count")
+
+    @property
+    def current_reroll_cost(self) -> int:
+        """Keep the scheduled paid price while Chaos temporarily masks it."""
+        self.validate_chaos_rerolls()
+        return 0 if self.chaos_rerolls else self.reroll_cost
 
     def __post_init__(self) -> None:
         if type(self.gros_michel_extinct) is not bool:
@@ -900,6 +922,8 @@ class ShopTransitionEngine:
             except JokerOrderError as exc:
                 raise HeadlessTransitionError("cannot retain exact generated Joker order") from exc
         run.public.jokers.append(joker)
+        if type(joker) is ChaosTheClownJoker:
+            run.chaos_rerolls = (run.chaos_rerolls or 0) + 1
         if item.center_key == "j_astronomer":
             from games.balatro.env.shop_repricing import reprice_astronomer_items
 
@@ -926,6 +950,7 @@ class ShopTransitionEngine:
             try:
                 from games.balatro.env.joker_tactical_capabilities import copy_roster_is_exact
 
+                run.validate_chaos_rerolls()
                 if not copy_roster_is_exact(state.jokers, item.center_key):
                     return False
                 if item.center_key == "j_astronomer":

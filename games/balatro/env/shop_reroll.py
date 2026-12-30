@@ -2,7 +2,7 @@
 
 Pinned vanilla order for ``G.FUNCS.reroll_shop`` is:
 
-1. charge the current positive reroll cost;
+1. charge the current effective reroll cost;
 2. consume free-reroll state / increment reroll counters;
 3. ``calculate_reroll_cost(final_free)``;
 4. remove every card in the shared main-shop area;
@@ -11,7 +11,7 @@ Pinned vanilla order for ``G.FUNCS.reroll_shop`` is:
 
 The owned boundary covers ordinary paid rerolls with exact Voucher-derived base
 reroll cost and main-shop capacity, including the temporary D6 base.
-Credit Card and Chaos free-reroll states remain blocked.
+Chaos spends its free rerolls before the paid or D6 price advances.
 Inventory RNG is delegated to ``generate_base_main_shop``.
 """
 
@@ -66,8 +66,9 @@ def validate_paid_base_reroll(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("paid reroll does not own active Tag modifiers")
     if any(isinstance(joker, CreditCardJoker) for joker in state.jokers):
         raise HeadlessTransitionError("paid reroll does not own bankruptcy allowance")
-    if any(isinstance(joker, ChaosTheClownJoker) for joker in state.jokers):
-        raise HeadlessTransitionError("paid reroll does not own free-reroll state")
+    run.validate_chaos_rerolls()
+    if any(type(joker) is ChaosTheClownJoker and joker.debuffed is not False for joker in state.jokers):
+        raise HeadlessTransitionError("shop cannot resolve a debuffed Chaos free-reroll")
     if any(
         type(joker) is FlashCardJoker
         and (
@@ -91,7 +92,7 @@ def validate_paid_base_reroll(run: HeadlessRunState) -> None:
         )
     if type(state.money) is not int:
         raise HeadlessTransitionError("paid reroll requires exact integer money")
-    if run.reroll_cost and state.money < run.reroll_cost:
+    if run.current_reroll_cost and state.money < run.current_reroll_cost:
         raise HeadlessTransitionError("cannot afford paid shop reroll")
 
     expected_slots = expected_main_shop_slots_for_vouchers(state)
@@ -117,10 +118,14 @@ def reroll_base_main_shop(run: HeadlessRunState) -> PaidBaseShopReroll:
     """Perform one exact ordinary paid reroll and regenerate all main slots."""
     validate_paid_base_reroll(run)
 
-    previous_cost = run.reroll_cost
+    previous_cost = run.current_reroll_cost
     next_run = run.copy()
     next_run.public.money -= previous_cost
-    if next_run.d6_reroll_count is None:
+    if next_run.chaos_rerolls:
+        next_run.chaos_rerolls -= 1
+        if next_run.d6_reroll_count is not None:
+            next_run.reroll_cost = next_run.d6_reroll_count
+    elif next_run.d6_reroll_count is None:
         next_run.reroll_cost = previous_cost + 1
     else:
         next_run.d6_reroll_count += 1
@@ -159,6 +164,6 @@ def reroll_base_main_shop(run: HeadlessRunState) -> PaidBaseShopReroll:
     return PaidBaseShopReroll(
         run=generated.run,
         previous_cost=previous_cost,
-        next_cost=generated.run.reroll_cost,
+        next_cost=generated.run.current_reroll_cost,
         items=generated.items,
     )

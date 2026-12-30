@@ -43,6 +43,7 @@ from games.balatro.jokers.cartomancer import CartomancerJoker
 from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
+from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -109,7 +110,7 @@ _CENTER_RARITIES = {center.key: center.rarity for center in VANILLA_JOKER_CENTER
 _COPIERS = frozenset({"j_blueprint", "j_brainstorm"})
 # game.lua blueprint_compat=false. The original still acts in its own slot.
 INCOMPATIBLE_COPY_CENTERS = frozenset({
-    "j_astronomer", "j_cloud_9", "j_drunkard", "j_egg", "j_golden", "j_juggler",
+    "j_astronomer", "j_chaos", "j_cloud_9", "j_drunkard", "j_egg", "j_golden", "j_juggler",
     "j_midas_mask", "j_rocket", "j_shortcut", "j_sixth_sense", "j_splash", "j_to_the_moon",
 })
 # Only score callbacks that are exact through the shared copier projection.
@@ -202,6 +203,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_ceremonial"
         elif type(joker) is CertificateJoker:
             expected_center = "j_certificate"
+        elif type(joker) is ChaosTheClownJoker:
+            expected_center = "j_chaos"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:
