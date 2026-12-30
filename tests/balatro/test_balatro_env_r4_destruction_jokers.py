@@ -296,3 +296,17 @@ def test_generated_trance_snapshot_requires_a_target_and_preserves_mixed_invento
 def test_destruction_joker_rejects_unsupported_edition(key, rarity, cost):
     with pytest.raises(HeadlessTransitionError, match="acquisition is not exact"):
         acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(_start(), key, rarity, cost, "Foil", 0))
+
+
+def test_pareidolia_canio_counts_removed_stone_and_ace_as_faces():
+    run = _acquire(_start(48), "j_caino")
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, "j_pareidolia", 2, 5, None, 0))
+    held = generate_forced_held_consumables(start_supported_nonboss_blind(run), "c_hanged_man")
+    assert [card.rank for card in held.public.hand[:2]] == ["A", "A"]
+    held.public.hand[0].enhancement = "Stone"
+    view = public_tactical_observation(held)
+    expose_held_tarot_to_tactical_policy(held, view)
+    assert (0, 1) in view.consumables[0].unscored_groups
+    assert (0, 1) not in view.consumables[0].target_groups
+    result = _restore(use_held_targeted_tarot_exact(held, 0, (0, 1)))
+    assert result.public.jokers[0].x_mult == 3 and len(result.public.owned_deck) == 50

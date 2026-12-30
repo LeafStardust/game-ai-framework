@@ -135,6 +135,8 @@ from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.jokers.obelisk import ObeliskJoker
 from games.balatro.jokers.onyx_agate import OnyxAgateJoker
 from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
+from games.balatro.jokers.the_order import TheOrderJoker
+from games.balatro.jokers.pareidolia import PareidoliaJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -448,6 +450,8 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 ObeliskJoker,
                 OnyxAgateJoker,
                 OopsAll6sJoker,
+                TheOrderJoker,
+                PareidoliaJoker,
                 LuchadorJoker,
                 LuckyCatJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,

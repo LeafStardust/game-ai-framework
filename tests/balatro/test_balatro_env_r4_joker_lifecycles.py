@@ -3129,3 +3129,77 @@ def test_oops_wheel_boss_uses_doubled_threshold_on_opening_and_redraw():
     redrawn = apply_supported_tactical_discard(opened, (0, 1))
     assert sum(c.face_down for c in redrawn.public.hand) == len(kept) + sum(v < 2 / 7 for v in replacement)
     assert redrawn.rng.nodes["wheel"] == expected.nodes["wheel"]
+
+
+def test_order_acquisition_sale_shortcut_four_fingers_wrap_and_copy():
+    owned = _buy(_unlocked_shop(66, "j_order", 8, 3), 1)
+    assert owned.public.money == 4 and owned.generated_center_discovered("j_order")
+    assert "j_order" not in eligible_joker_keys_from_state(owned, 3)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 8 and "j_order" in eligible_joker_keys_from_state(sold, 3)
+    order = owned.public.jokers
+    play = apply_supported_ordinary_play
+    assert play(_active(order, 36), (3, 4, 5, 6, 7)).public.score == 50 * 4 * 3
+    assert play(_active(order, 193), (0, 1, 2, 6, 7)).public.score == 16
+    assert play(_active(order, 18), (0, 1, 2, 3, 4)).public.score == 15
+    shortcut = _buy(_shop(248), 1).public.jokers
+    assert play(_active(order + shortcut, 18), (0, 1, 2, 3, 4)).public.score == 76 * 4 * 3
+    fingers = _buy(_shop(92), 1).public.jokers
+    assert play(_active(order + fingers, 9), (0, 1, 3, 4, 7)).public.score == 148 * 8 * 3
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    assert play(_active(blueprint + order, 36), (3, 4, 5, 6, 7)).public.score == 50 * 4 * 9
+
+
+@pytest.mark.parametrize("ranks", [("A", "2", "3", "4", "5"), ("10", "J", "Q", "K", "A")])
+def test_order_ace_at_either_end(ranks):
+    from games.balatro.card import BalatroCard
+
+    state = _buy(_unlocked_shop(66, "j_order", 8, 3), 1).public
+    cards = [BalatroCard(rank, "Clubs") for rank in ranks]
+    assert BalatroScorer().score(PokerHand.STRAIGHT_FLUSH, state, cards).total == 100 * 8 * 3
+
+
+def test_pareidolia_face_rules_on_stone_numbered_cards_and_after_sale():
+    owned = _buy(_shop(374))
+    assert owned.public.money == 7 and owned.generated_center_discovered("j_pareidolia")
+    assert "j_pareidolia" not in eligible_joker_keys_from_state(owned, 2)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 9 and "j_pareidolia" in eligible_joker_keys_from_state(sold, 2)
+    faceless = _buy(_shop(13)).public.jokers
+    for jokers, money in ((owned.public.jokers, 9), (sold.public.jokers, 4)):
+        run = _active(faceless + jokers)
+        run.public.hand[0].enhancement = "Stone"
+        assert apply_supported_tactical_discard(run, (0, 1, 4)).public.money == money
+        run.public.hand[0].debuffed = True
+        assert apply_supported_tactical_discard(run, (0, 1, 4)).public.money == 4
+    midas = _active(_buy(_shop(131), 1).public.jokers + owned.public.jokers)
+    midas.public.hand[0].enhancement = "Stone"
+    gold = HeadlessRunState.restore(apply_supported_ordinary_play(midas, (0, 1)).serialize())
+    assert [c.enhancement for c in gold.discard_pile] == ["Gold", "Gold"]
+    business = _active(_buy(_shop(70)).public.jokers + owned.public.jokers)
+    business.public.hand[0].enhancement = "Stone"
+    expected = BalatroRNG.from_snapshot(business.rng_snapshot())
+    expected.random("business")
+    expected.random("business")
+    result = apply_supported_ordinary_play(business, (0, 1))
+    assert result.public.money == 6 and result.rng_snapshot() == expected.snapshot()
+
+
+@pytest.mark.parametrize("name", ["The Plant", "The Mark"])
+def test_pareidolia_all_cards_are_faces_for_boss_debuff_and_facing(name):
+    from games.balatro.env.blind_start import start_supported_plant
+    from games.balatro.env.boss_facing import start_supported_deterministic_facing_boss
+
+    run = pristine_red_white_reset(48)
+    run.public.jokers = _buy(_shop(374)).public.jokers
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    run.public.blind = Blind(BlindType.BOSS, 600, reward=5)
+    run.public.boss_name = name
+    if name == "The Plant":
+        active = start_supported_plant(run)
+        assert all(c.debuffed for c in active.require_playing_card_order())
+        assert apply_supported_ordinary_play(active, (0,)).public.score == 5
+    else:
+        active = start_supported_deterministic_facing_boss(run)
+        assert all(c.face_down for c in active.public.hand)
+        assert all(c.face_down for c in apply_supported_ordinary_play(active, (0,)).public.hand)

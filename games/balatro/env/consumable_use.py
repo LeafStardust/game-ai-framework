@@ -1486,7 +1486,13 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
             continue
         supports_backs = _supports_concealed_tarot(run, item.center_key)
         validate_without_trial = item.center_key in _ENHANCEMENT_TAROTS or supports_backs
-        selectable = _face_up_consumable_target if validate_without_trial else _previewable_consumable_target
+        # Hanged Man can remove a visible Stone without exposing its base
+        # identity. Keep the full removal trial and offer no score preview.
+        selectable = (
+            _face_up_consumable_target
+            if validate_without_trial or item.center_key == "c_hanged_man"
+            else _previewable_consumable_target
+        )
         concealed = ()
         if observation.unplayed_cards is not None and supports_backs:
             concealed = tuple(i for i, card in enumerate(observation.hand) if card.face_down)

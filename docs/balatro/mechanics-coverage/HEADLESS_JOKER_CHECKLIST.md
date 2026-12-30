@@ -344,20 +344,21 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Generated shop acquisition.
   - [ ] Effects. Seed 374 slot 0 costs $5. Check ranks and Stone for scoring, discard, destruction, Gold conversion and Boss targeting, including The Plant and The Mark. Revisit Business Card, Faceless Joker and Midas Mask.
 - `j_perkeo`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. At shop exit select a held consumable and make a Negative copy. Verify RNG, capacity and selling.
+  - [ ] Legendary acquisition from The Soul only. Verify vacancy, discovery, restore and sale. Keep it excluded from ordinary shop purchases.
+  - [ ] Effects. At shop exit, an empty inventory consumes no roll. Otherwise each active trigger selects from the held cards using the perkeo stream. Verify original identity, Negative copy, capacity, sale value, ordering, Blueprint and repeated shop exits.
+  - [ ] The current action and observation schemas address only three consumables. Check a full inventory, additional usable slots, edition visibility, using or removing a Negative card, restore and historical checkpoint compatibility before allowing this draw.
 - `j_photograph`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. First scored face only, including Pareidolia, debuff, and repeats.
+  - [ ] Effects. First scored face only, including Pareidolia, Stone, debuff, Red Seal, copies and kickers. Check the effect ends on sale.
 - `j_popcorn`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Round-end Mult decay, timing and removal at depletion.
+  - [ ] Effects. Start at +20 Mult. Check each round deducts four after scoring, Blueprint does not duplicate decay, debuffs, restore and removal at zero without sale rewards.
 - `j_raised_fist`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Lowest eligible held rank, including ties, debuffed cards, and Stone exclusion.
+  - [ ] Effects. Check twice the lowest eligible held rank, ties, debuffed cards, Stone exclusion, Mime, Red Seal, Blueprint, ordering and an empty hand.
 - `j_ramen`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Decay per discarded card, forced discards, and removal at depletion.
+  - [ ] Effects. Verify X2 and decay by X0.01 per discarded card, including The Hook. Check the last trigger, multiple discards, sale, restore, copy and removal without proceeds.
 - `j_red_card`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Growth on pack skip, one callback per pack, including after a partial pick.
