@@ -294,6 +294,8 @@ class HeadlessRunState:
     castle_suit: str | None = None
     idol_target: tuple[str, str] | None = None
     mail_rebate_rank: str | None = None
+    # Historical reset snapshots predate the Red Deck bonus correction.
+    initial_discard_allowance: int | None = None
     saved_by_mr_bones: bool = False
     opening_draw_capacity: int | None = None
     pillar_debuff_snapshot: tuple[tuple[bool, ...], tuple[bool, ...]] | None = None
@@ -410,6 +412,10 @@ class HeadlessRunState:
         self._require_nonnegative_int("consumable_slots", self.public.consumable_slots)
         if not isinstance(self.public.round_reset_discards_observed, bool):
             raise HeadlessTransitionError("round_reset_discards_observed must be a boolean")
+        if self.initial_discard_allowance is not None and (
+            type(self.initial_discard_allowance) is not int or self.initial_discard_allowance not in (3, 4)
+        ):
+            raise HeadlessTransitionError("invalid initial discard allowance")
         if self.public.round_reset_discards_observed:
             self._require_nonnegative_int("round_reset_discards", self.public.round_reset_discards)
         if not isinstance(self.public.vouchers, list):

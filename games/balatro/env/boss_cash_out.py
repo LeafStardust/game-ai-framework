@@ -98,6 +98,7 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
         )
     if not boss_cash_out_vouchers_are_exact(
         state,
+        initial_discard_allowance=run.initial_discard_allowance,
         base_reroll_cost=run.base_reroll_cost,
         reroll_cost=run.reroll_cost,
         d6_reroll_count=run.d6_reroll_count,

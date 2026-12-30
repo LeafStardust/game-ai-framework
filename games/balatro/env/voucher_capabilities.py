@@ -136,6 +136,7 @@ def boss_cash_out_vouchers_are_exact(
     *,
     base_reroll_cost: object,
     reroll_cost: object,
+    initial_discard_allowance: int | None = None,
     boss_hand_size_sub: object,
     blind_ante: object,
     d6_reroll_count: int | None = None,
@@ -163,7 +164,9 @@ def boss_cash_out_vouchers_are_exact(
         if owned & EXACT_HAND_SIZE_VOUCHER_KEYS
         else expected_red_deck_hand_size_for_vouchers(state, ouija_uses=ouija_uses)
     )
-    expected_round_resources = expected_red_deck_round_resources_for_vouchers(state)
+    expected_round_resources = expected_red_deck_round_resources_for_vouchers(
+        state, initial_discard_allowance=initial_discard_allowance,
+    )
     expected_interest_cap = expected_interest_cap_for_vouchers(state)
     if (
         expected_tarot_rate is None
@@ -339,7 +342,7 @@ def expected_red_deck_tactical_hand_size(state: BalatroState, *, ouija_uses: int
 
 
 def expected_red_deck_round_resources_for_vouchers(
-    state: BalatroState,
+    state: BalatroState, *, initial_discard_allowance: int | None = None,
 ) -> tuple[int, int] | None:
     """Validate Red Deck reset resources after Vouchers and persistent discard Jokers."""
     if not isinstance(state, BalatroState):
@@ -355,7 +358,10 @@ def expected_red_deck_round_resources_for_vouchers(
     from games.balatro.env.round_lifecycle import PRISTINE_RED_WHITE_DISCARDS
     from games.balatro.jokers.drunkard import DrunkardJoker
 
-    discards = PRISTINE_RED_WHITE_DISCARDS + int("v_wasteful" in owned) + int("v_recyclomancy" in owned)
+    initial = PRISTINE_RED_WHITE_DISCARDS if initial_discard_allowance is None else initial_discard_allowance
+    if type(initial) is not int or initial not in (3, PRISTINE_RED_WHITE_DISCARDS):
+        return None
+    discards = initial + int("v_wasteful" in owned) + int("v_recyclomancy" in owned)
     for joker in state.jokers:
         if type(joker) not in (MerryAndyJoker, DrunkardJoker):
             continue

@@ -537,6 +537,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         private["ancient_suit"] = run.ancient_suit
     if run.castle_suit is not None:
         private["castle_suit"] = run.castle_suit
+    if run.initial_discard_allowance is not None:
+        private["initial_discard_allowance"] = run.initial_discard_allowance
     if run.has_valid_round_save():
         private["saved_by_mr_bones"] = True
     if run.opening_draw_capacity is not None:
@@ -616,6 +618,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     private = payload["private"]
     optional_fields = {
         "ancient_suit",
+        "initial_discard_allowance",
         "saved_by_mr_bones",
         "idol_target", "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
@@ -687,6 +690,15 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     private_values = {
         key: _restore_plain(value) for key, value in private.items() if key not in {"pack_choices", "joker_order"}
     }
+    # Only an untouched initial boundary proves the historical allowance.
+    # Never infer it from a later Voucher/Joker-adjusted counter.
+    if (
+        "initial_discard_allowance" not in private_values
+        and state.phase == "BLIND_SELECT" and state.round == 0 and state.ante == 1
+        and not state.jokers and not state.vouchers and state.round_reset_discards_observed
+        and state.round_reset_discards == state.discards_remaining == 3
+    ):
+        private_values["initial_discard_allowance"] = 3
     if "removed_base_six_suits" in private_values:
         six_suits = private_values.pop("removed_base_six_suits")
         if "removed_original_cards" in private_values or type(six_suits) is not tuple:

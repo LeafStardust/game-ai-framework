@@ -974,3 +974,34 @@ def test_wasteful_and_discard_joker_preserve_exact_red_reset(center, expected):
     with pytest.raises(HeadlessTransitionError, match="Voucher economy modifiers"):
         cash_out_supported_boss(won)
     assert won.public.round_reset_discards == expected - 1
+
+
+def test_historical_initial_discard_allowance_survives_adjustment_without_touching_counters():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+
+    current = pristine_red_white_reset(0).serialize()
+    assert "initial_discard_allowance" not in current["private"]
+    current["public"]["round_reset_discards"] = current["public"]["discards_remaining"] = 3
+    restored = HeadlessRunState.restore(current)
+    assert restored.initial_discard_allowance == 3
+    assert "initial_discard_allowance" not in current["private"]
+    restored.public.round_reset_discards += 1
+    restored.public.vouchers = ["v_wasteful"]
+    adjusted = HeadlessRunState.restore(restored.serialize())
+    assert adjusted.initial_discard_allowance == 3
+    assert (adjusted.public.round_reset_discards, adjusted.public.discards_remaining) == (4, 3)
+    bad = adjusted.serialize()
+    bad["private"]["initial_discard_allowance"] = True
+    with pytest.raises(HeadlessTransitionError):
+        HeadlessRunState.restore(bad)
+
+
+def test_later_snapshot_does_not_guess_discard_baseline_from_remaining_counters():
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+
+    later = pristine_red_white_reset(0).serialize()
+    later["public"]["round"] = 2
+    later["public"]["round_reset_discards"] = later["public"]["discards_remaining"] = 3
+    restored = HeadlessRunState.restore(later)
+    assert restored.initial_discard_allowance is None
+    assert restored.public.round_reset_discards == restored.public.discards_remaining == 3
