@@ -16,6 +16,7 @@ from __future__ import annotations
 from copy import copy
 from collections.abc import Iterable
 
+from games.balatro.env.joker_tactical_capabilities import normal_probability_multiplier
 from games.balatro.blinds.blind import BlindType
 from games.balatro.boss_trigger import (
     matador_boss_hand_triggered,
@@ -133,6 +134,7 @@ from games.balatro.jokers.misprint import MisprintJoker
 from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.jokers.obelisk import ObeliskJoker
 from games.balatro.jokers.onyx_agate import OnyxAgateJoker
+from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -445,6 +447,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 MrBonesJoker,
                 ObeliskJoker,
                 OnyxAgateJoker,
+                OopsAll6sJoker,
                 LuchadorJoker,
                 LuckyCatJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
@@ -736,6 +739,8 @@ def apply_supported_ordinary_play(
         joker_data["final_hand"] = next_state.hands_remaining == 0
         joker_data["round_play_count"] = next_state.round_hand_play_counts[hand_name]
         joker_data["scoring_hand_play_count"] = next_state.hand_play_counts[hand_name]
+        normal = normal_probability_multiplier(next_state, event="Play")
+        joker_data["normal_probability"] = normal
         joker_data["business_roll"] = next_run.rng.random
         joker_data["bloodstone_roll"] = next_run.rng.random
         joker_data["misprint_roll"] = next_run.rng.randint
@@ -751,7 +756,7 @@ def apply_supported_ordinary_play(
 
             def reserve_eight_ball_tarot() -> None:
                 nonlocal reserved_tarots
-                if reserved_tarots < available and next_run.rng.random("8ball") < 0.25:
+                if reserved_tarots < available and next_run.rng.random("8ball") < normal / 4:
                     reserved_tarots += 1
 
             joker_data["reserve_eight_ball_tarot"] = reserve_eight_ball_tarot
@@ -809,7 +814,7 @@ def apply_supported_ordinary_play(
                 if (
                     card.enhancement == "Glass"
                     and not scorer.is_card_debuffed(card)
-                    and next_run.rng.random("glass") < 0.25
+                    and next_run.rng.random("glass") < normal / 4
                     and not sixth_sense
                 ):
                     remove_played_glass(next_run, card)

@@ -119,6 +119,7 @@ from games.balatro.jokers.misprint import MisprintJoker
 from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.jokers.obelisk import ObeliskJoker
 from games.balatro.jokers.onyx_agate import OnyxAgateJoker
+from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -201,6 +202,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_misprint",
     "j_mr_bones",
     "j_onyx_agate",
+    "j_oops",
     "j_luchador",
     "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
@@ -723,6 +725,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 7
         label = "Onyx Agate"
+    elif item.center_key == "j_oops":
+        joker_type = OopsAll6sJoker
+        expected_rarity = 2
+        expected_base_cost = 4
+        label = "Oops! All 6s"
     elif item.center_key == "j_luchador":
         joker_type = LuchadorJoker
         expected_rarity = 2

@@ -18,7 +18,7 @@ class BloodstoneJoker(Joker):
         projected_results = context.data.get("bloodstone_results")
         roll = context.data.get("bloodstone_roll")
         if roll is not None:
-            success = roll("bloodstone") < 0.5
+            success = roll("bloodstone") < context.data.get("normal_probability", 1) / 2
         elif projected_results is not None:
             try:
                 success = bool(next(projected_results))

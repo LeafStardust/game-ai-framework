@@ -16,7 +16,7 @@ class BusinessCardJoker(Joker):
 
         roll = context.data.get("business_roll")
         if roll is not None:
-            if roll("business") < 0.5:
+            if roll("business") < context.data.get("normal_probability", 1) / 2:
                 context.score.scored_card_dollars += 2
             return context
 

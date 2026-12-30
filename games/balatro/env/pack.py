@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import replace
 from itertools import combinations
 
+from games.balatro.env.joker_tactical_capabilities import normal_probability_multiplier
 from games.balatro.card import BalatroCard
 from games.balatro.blinds.blind import BlindType
 from games.balatro.env.actions import EnvAction
@@ -54,7 +55,6 @@ from games.balatro.env.shop_pricing import vanilla_card_cost
 from games.balatro.env.standard_pack_generation import generate_mega_standard_pack
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
-from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.hallucination import HallucinationJoker
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price, ShopTransitionEngine
 from games.balatro.jokers.juggler import JugglerJoker
@@ -302,8 +302,9 @@ def _active_hallucinations(run: HeadlessRunState) -> int:
         or getattr(joker, "edition", None) is not None
         or type(getattr(joker, "debuffed", None)) is not bool
         for joker in effects
-    ) or any(isinstance(joker, OopsAll6sJoker) for joker in jokers):
+    ):
         raise HeadlessTransitionError("Pack opening requires exact Hallucination state and odds")
+    normal_probability_multiplier(run.public, event="Hallucination")
     return sum(not joker.debuffed for joker in effects)
 
 
@@ -315,10 +316,11 @@ def _resolve_pack_open(opened: HeadlessRunState) -> HeadlessRunState:
     state = opened.public
     available = state.consumable_slots - len(state.consumables)
     reserved = 0
+    normal = normal_probability_multiplier(state, event="Hallucination")
     for _ in range(effects):
         if reserved == available:
             break
-        if opened.rng.random(f"halu{state.ante}") < 0.5:
+        if opened.rng.random(f"halu{state.ante}") < normal / 2:
             reserved += 1
 
     # The queued Tarot is created after the pack cards (card.lua 1725-1797,

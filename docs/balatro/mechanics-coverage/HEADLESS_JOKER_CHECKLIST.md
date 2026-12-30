@@ -335,7 +335,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Unlocked seed 45 slot 0 costs $7. Verify +7 Mult per scored Club including Wild, skip a debuffed Club and kicker, and check Red Seal, copies, restore and sale.
 - `j_oops`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 51 slot 0 costs $4. Audit each probability owner before admission. Compare normal odds with one and two active copies, debuff, sale, guaranteed outcomes and exact RNG consumption. Include Lucky, Glass, Joker triggers, Tarot and Boss checks.
+  - [ ] Effects. Unlocked seed 51 slot 0 costs $4. Check normal odds with one and two active copies, debuff, sale, guaranteed outcomes and exact RNG consumption. Include Lucky, Glass, Bloodstone, Business Card, 8 Ball, Hallucination, both banana extinctions and The Wheel Boss.
+  - [ ] Wheel of Fortune Tarot stays unavailable when the eligible pool contains Oops. Admit it only with verified Joker edition changes. Revisit Reserved Parking and Space Joker rolls at their audits.
 - `j_order`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Unlocked seed 66 slot 1 costs $8. Verify X3 on Straights and Straight Flushes, high and low Ace, invalid wraps, Four Fingers, Shortcut, Blueprint, sale and restore.

@@ -71,6 +71,7 @@ from games.balatro.jokers.misprint import MisprintJoker
 from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.jokers.obelisk import ObeliskJoker
 from games.balatro.jokers.onyx_agate import OnyxAgateJoker
+from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -142,6 +143,7 @@ _COPIERS = frozenset({"j_blueprint", "j_brainstorm"})
 INCOMPATIBLE_COPY_CENTERS = frozenset({
     "j_merry_andy",
     "j_mr_bones",
+    "j_oops",
     "j_luchador",
     "j_invisible",
     "j_chicot", "j_credit_card", "j_delayed_grat", "j_four_fingers",
@@ -178,6 +180,26 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_walkie_talkie", "j_scary_face", "j_smiley", "j_photograph", "j_half",
     "j_mystic_summit", "j_supernova", "j_raised_fist",
 })
+
+
+def normal_probability_multiplier(state, *, event: str) -> int:
+    """Apply physical Oops! All 6s effects once, independently of roll count."""
+    from games.balatro.env.transition import HeadlessTransitionError
+    from games.balatro.joker import JokerContext
+
+    normal = 1
+    for joker in state.jokers:
+        if not isinstance(joker, OopsAll6sJoker) and getattr(joker, "center", None) != "j_oops":
+            continue
+        if (
+            type(joker) is not OopsAll6sJoker or getattr(joker, "center", None) != "j_oops"
+            or getattr(joker, "edition", None) is not None or type(joker.debuffed) is not bool
+        ):
+            raise HeadlessTransitionError(f"{event} probability modifier has unsupported identity or flags")
+        normal = joker.apply(JokerContext(
+            state=state, trigger="PROBABILITY_CHECK", data={"probability": normal},
+        )).data["probability"]
+    return normal
 
 
 def copy_roster_is_exact(jokers, incoming=None) -> bool:
@@ -335,6 +357,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_obelisk"
         elif type(joker) is OnyxAgateJoker:
             expected_center = "j_onyx_agate"
+        elif type(joker) is OopsAll6sJoker:
+            expected_center = "j_oops"
         elif type(joker) is LuchadorJoker:
             expected_center = "j_luchador"
         elif type(joker) is LuckyCatJoker:

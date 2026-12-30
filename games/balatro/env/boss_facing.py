@@ -8,6 +8,7 @@ facing transitions; unsupported timing/RNG cases remain separate.
 
 from __future__ import annotations
 
+from games.balatro.env.joker_tactical_capabilities import normal_probability_multiplier
 from games.balatro.card import BalatroCard
 from games.balatro.env.blind_start import (
     _apply_common_predeal_lifecycle,
@@ -24,7 +25,6 @@ from games.balatro.hand_rules import card_is_face, hand_rules_for_state
 
 _DETERMINISTIC_FACING_BOSS_NAMES = frozenset({"The House", "The Mark"})
 _WHEEL_KEY = "wheel"
-_WHEEL_NORMAL_PROBABILITY = 1.0 / 7.0
 
 
 def _require_round_play_history(state) -> int:
@@ -127,14 +127,8 @@ def start_supported_deterministic_facing_boss(run: HeadlessRunState) -> Headless
 
 
 def prepare_supported_wheel_start(run: HeadlessRunState) -> HeadlessRunState:
-    """Own The Wheel's ordinary pre-deal lifecycle on the normal-probability boundary.
-
-    Vanilla checks ``G.GAME.probabilities.normal/7`` for every card moved into the
-    hand. Probability-modifying Jokers such as Oops! All 6s are not admitted by
-    the current blind-start Joker lifecycle, so the exact supported boundary is
-    the ordinary ``normal == 1`` probability. Any such unsupported Joker fails
-    closed before this helper returns.
-    """
+    """Validate probability modifiers before the opening draw."""
+    normal_probability_multiplier(run.public, event="The Wheel")
     _require_boss_blind(run, label="Wheel boss start")
     if run.public.boss_name != "The Wheel":
         raise HeadlessTransitionError("Wheel boss start requires The Wheel")
@@ -157,6 +151,7 @@ def start_supported_wheel(run: HeadlessRunState) -> HeadlessRunState:
     if bool(getattr(prepared.public.blind, "disabled", False)):
         return _mark_current_hand_face_up(deal_supported_round_start(prepared))
 
+    probability = normal_probability_multiplier(prepared.public, event="The Wheel") / 7
     physical_draw_indices = _initial_draw_creation_indices(prepared)
     dealt = deal_supported_round_start(prepared)
     next_run = dealt.copy()
@@ -175,7 +170,7 @@ def start_supported_wheel(run: HeadlessRunState) -> HeadlessRunState:
             raise HeadlessTransitionError(
                 "Wheel physical draw sequence does not match the dealt hand"
             )
-        next_run.set_draw_facing(card, stay_flipped=next_run.rng.random(_WHEEL_KEY) < _WHEEL_NORMAL_PROBABILITY)
+        next_run.set_draw_facing(card, stay_flipped=next_run.rng.random(_WHEEL_KEY) < probability)
 
     return next_run
 
@@ -284,6 +279,7 @@ def draw_fish_post_discard_cards(run: HeadlessRunState) -> HeadlessRunState:
 
 
 def _draw_wheel_replenishment(run: HeadlessRunState) -> HeadlessRunState:
+    probability = normal_probability_multiplier(run.public, event="The Wheel") / 7
     draw_indices = _replenishment_creation_indices(run, boss_name="The Wheel")
     next_run = run.copy()
     for _ in draw_indices:
@@ -301,7 +297,7 @@ def _draw_wheel_replenishment(run: HeadlessRunState) -> HeadlessRunState:
         stay_flipped = (
             False
             if disabled
-            else next_run.rng.random(_WHEEL_KEY) < _WHEEL_NORMAL_PROBABILITY
+            else next_run.rng.random(_WHEEL_KEY) < probability
         )
         next_run.set_draw_facing(card, stay_flipped=stay_flipped)
     return next_run

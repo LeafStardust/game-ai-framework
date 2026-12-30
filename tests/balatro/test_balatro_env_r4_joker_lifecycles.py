@@ -3011,3 +3011,121 @@ def test_onyx_agate_purchase_club_wild_copy_and_removal():
     assert BalatroScorer().score(
         PokerHand.PAIR, run.public, run.public.hand[:2], include_card_chips=True,
     ).total == 21 * 9
+
+
+def _oops_owned():
+    return _buy(_unlocked_shop(51, "j_oops", 4))
+
+
+def test_oops_purchase_sale_debuff_and_unowned_edition_guard():
+    from games.balatro.env.consumable_use import _wheel_joker_pool
+    from games.balatro.env.joker_tactical_capabilities import normal_probability_multiplier
+
+    owned = _oops_owned()
+    assert owned.generated_center_discovered("j_oops") and owned.public.money == 8
+    assert "j_oops" not in eligible_joker_keys_from_state(owned, 2)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 10 and "j_oops" in eligible_joker_keys_from_state(sold, 2)
+    assert normal_probability_multiplier(sold.public, event="sale") == 1
+    assert normal_probability_multiplier(owned.public, event="purchase") == 2
+    with pytest.raises(HeadlessTransitionError):
+        _wheel_joker_pool(owned)
+    owned.public.jokers[0].debuffed = True
+    assert normal_probability_multiplier(owned.public, event="debuff") == 1
+
+
+@pytest.mark.parametrize(("copies", "seed", "score", "money"), [
+    (0, 1, 16, 4), (1, 1, 16, 24), (2, 1, 336, 24), (1, 5, 336, 4),
+])
+def test_oops_multiplies_lucky_odds_without_extra_draws(copies, seed, score, money):
+    owned = [_oops_owned().public.jokers[0] for _ in range(copies)]
+    run = _active(owned, seed)
+    run.public.hand[0].enhancement = "Lucky"
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    expected.random("lucky_mult")
+    expected.random("lucky_money")
+    after = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+    assert (after.public.score, after.public.money) == (score, money)
+    assert after.rng_snapshot() == expected.snapshot()
+
+
+def test_oops_glass_shatter_and_scoring_joker_odds():
+    oops = _oops_owned().public.jokers
+    for extra, remaining in (([], 52), (oops, 51)):
+        run = _active(extra, 2)
+        run.public.hand[0].enhancement = "Glass"
+        result = apply_supported_ordinary_play(run, (0,))
+        assert len(result.public.owned_deck) == remaining and result.public.score == 30
+
+    for owned, seed, key, score, money in (
+        (_buy(_shop(70)), 2, "business", 15, 6),
+        (_buy(_unlocked_shop(112, "j_bloodstone", 7)), 48, "bloodstone", 24, 4),
+    ):
+        run = _active(oops + owned.public.jokers, seed)
+        expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+        assert expected.random(key) >= 0.5
+        result = apply_supported_ordinary_play(run, (0,))
+        assert (result.public.score, result.public.money) == (score, money)
+        assert result.rng_snapshot() == expected.snapshot()
+
+
+def test_oops_eight_ball_and_hallucination_rolls_with_free_slots():
+    from games.balatro.env.pack import open_pending_tag_pack_exact
+
+    oops = _oops_owned().public.jokers
+    run = _active(_buy(_shop(31)).public.jokers + oops, 0)
+    after = apply_supported_ordinary_play(run, (4,))
+    assert [item.center_key for item in after.public.consumables] == ["c_empress"]
+    pack = _hallucination_run(0, "buffoon")
+    pack.public.jokers.extend(oops)
+    pack.joker_order_state = JokerOrderState(list(pack.public.jokers), list(pack.public.jokers))
+    opened = open_pending_tag_pack_exact(pack)
+    assert [item.center_key for item in opened.public.consumables] == ["c_chariot"]
+    expected = BalatroRNG.from_snapshot(pack.rng_snapshot())
+    assert expected.random("halu1") >= 0.5
+    assert opened.rng.nodes["halu1"] == expected.nodes["halu1"]
+
+
+@pytest.mark.parametrize(("key", "seed", "denominator"), [
+    ("gros_michel", 3, 6), ("cavendish", 1760, 1000),
+])
+def test_oops_extinction_odds_restore_pool_without_sale(key, seed, denominator):
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    if key == "cavendish":
+        run = record_gros_michel_extinction(run)
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=run, center_key="j_" + key, rarity=1, base_cost=5 if key == "gros_michel" else 4,
+        edition=None, resamples=0,
+    ))
+    run.public.jokers.extend(_oops_owned().public.jokers)
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    assert 1 / denominator <= expected.random(key) < 2 / denominator
+    result = apply_round_end_joker_extinction(run)
+    assert [joker.center for joker in result.public.jokers] == ["j_oops"]
+    assert result.public.money == run.public.money and result.rng_snapshot() == expected.snapshot()
+    assert result.gros_michel_extinct and "j_cavendish" in eligible_joker_keys_from_state(result, 1)
+
+
+def test_oops_wheel_boss_uses_doubled_threshold_on_opening_and_redraw():
+    from games.balatro.env.boss_facing import start_supported_wheel
+
+    run = pristine_red_white_reset(0)
+    run.public.shop_inflation_observed = True
+    run.public.jokers = _oops_owned().public.jokers
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    run.public.blind = Blind(BlindType.BOSS, 20000)
+    run.public.boss_name = "The Wheel"
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    rolls = [expected.random("wheel") for _ in range(8)]
+    opened = start_supported_wheel(run)
+    assert sum(c.face_down for c in opened.public.hand) == sum(v < 2 / 7 for v in rolls)
+    assert opened.rng.nodes["wheel"] == expected.nodes["wheel"]
+    kept = [c for c in opened.public.hand[2:] if c.face_down]
+    replacement = [expected.random("wheel") for _ in range(2)]
+    redrawn = apply_supported_tactical_discard(opened, (0, 1))
+    assert sum(c.face_down for c in redrawn.public.hand) == len(kept) + sum(v < 2 / 7 for v in replacement)
+    assert redrawn.rng.nodes["wheel"] == expected.nodes["wheel"]

@@ -362,6 +362,7 @@ class BalatroScorer:
             ]
 
         by_card = (context_data or {}).get("retrigger_by_card_id")
+        normal = (context_data or {}).get("normal_probability", 1)
         lucky_roll = (context_data or {}).get("lucky_roll")
         if not on_scored_jokers:
             for card in active_scoring_cards:
@@ -373,6 +374,7 @@ class BalatroScorer:
                         card,
                         resolve_random_effects=resolve_random_effects,
                         lucky_roll=lucky_roll,
+                        normal=normal,
                     )
             return
 
@@ -393,6 +395,7 @@ class BalatroScorer:
                     card,
                     resolve_random_effects=resolve_random_effects,
                     lucky_roll=lucky_roll,
+                    normal=normal,
                 )
 
                 card_data = dict(context_data or {})
@@ -418,14 +421,14 @@ class BalatroScorer:
                     context = joker.apply(context)
                     self._fold_x_mult(context.score)
 
-    def _apply_scored_card_trigger(self, score, card, *, resolve_random_effects, lucky_roll=None):
+    def _apply_scored_card_trigger(self, score, card, *, resolve_random_effects, lucky_roll=None, normal=1):
         score.chips += self.card_chip_value(card)
         lucky_triggered = False
         if lucky_roll is not None and card.enhancement == "Lucky":
-            if lucky_roll("lucky_mult") < 0.2:
+            if lucky_roll("lucky_mult") < normal / 5:
                 score.mult += 20
                 lucky_triggered = True
-            if lucky_roll("lucky_money") < 1 / 15:
+            if lucky_roll("lucky_money") < normal / 15:
                 score.scored_card_dollars += 20
                 lucky_triggered = True
             resolve_random_effects = False

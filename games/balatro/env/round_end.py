@@ -8,6 +8,7 @@ separate owner.
 
 from __future__ import annotations
 
+from games.balatro.env.joker_tactical_capabilities import normal_probability_multiplier
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.deal import _public_card_sort_key
 from games.balatro.env.round_zones import repopulate_round_end_deck
@@ -311,6 +312,7 @@ def apply_round_end_joker_extinction(run: HeadlessRunState) -> HeadlessRunState:
     from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
     from games.balatro.env.shop_generation_state import record_gros_michel_extinction
 
+    normal = normal_probability_multiplier(run.public, event="Extinction")
     gros_michel_extinct = False
     extinct_indices = []
     for index, joker in enumerate(run.public.jokers):
@@ -322,7 +324,7 @@ def apply_round_end_joker_extinction(run: HeadlessRunState) -> HeadlessRunState:
                 or getattr(joker, "eternal", False) is not False
             ):
                 raise HeadlessTransitionError("round end requires exact Cavendish state")
-            if not joker.debuffed and run.rng.random("cavendish") < 1 / 1000:
+            if not joker.debuffed and run.rng.random("cavendish") < normal / 1000:
                 extinct_indices.append(index)
             continue
         if type(joker) is not GrosMichelJoker:
@@ -337,7 +339,7 @@ def apply_round_end_joker_extinction(run: HeadlessRunState) -> HeadlessRunState:
             or getattr(joker, "eternal", False) is not False
         ):
             raise HeadlessTransitionError("round end requires exact Gros Michel state")
-        if not joker.debuffed and run.rng.random("gros_michel") < 1 / 6:
+        if not joker.debuffed and run.rng.random("gros_michel") < normal / 6:
             extinct_indices.append(index)
             gros_michel_extinct = True
     if gros_michel_extinct:
