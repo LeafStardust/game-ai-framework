@@ -253,7 +253,26 @@ def test_env_r3_judgement_draws_free_joker_with_acquisition_callback():
     assert set(result.rng.nodes) - set(run.rng.nodes) == {"rarity1jud", "Joker1jud1", "edijud1"}
 
 
-@pytest.mark.parametrize(("seed", "slots"), [(1, 5), (24, 5), (6, 0)])
+def test_env_r3_judgement_grants_chaos_free_reroll_without_spending_cash():
+    run = _judgement_run(1)
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    engine = ShopTransitionEngine()
+    before = run.rng_snapshot()
+    assert action in engine.legal_actions(run)
+    assert run.rng_snapshot() == before
+    result = HeadlessRunState.restore(engine.step(run, action).serialize())
+    assert [joker.center for joker in result.public.jokers] == ["j_chaos"]
+    assert result.generated_center_discovered("j_chaos")
+    assert result.public.money == run.public.money and not result.public.consumables
+    assert result.chaos_rerolls == 1 and result.current_reroll_cost == 0
+    assert result.reroll_cost == run.reroll_cost and run.chaos_rerolls is None
+
+
+@pytest.mark.parametrize(("seed", "slots"), [
+    (4, 5),  # Ride the Bus
+    (24, 5),  # Holographic Crazy Joker
+    (6, 0),  # No vacant slot for Drunkard
+])
 def test_env_r3_judgement_masks_unsupported_center_edition_and_full_slots(seed, slots):
     run = _judgement_run(seed)
     run.public.joker_slots = slots
