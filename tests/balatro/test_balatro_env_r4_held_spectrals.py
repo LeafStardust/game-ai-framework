@@ -424,3 +424,105 @@ def test_ouija_capacity_combines_vouchers_and_ectoplasm_without_trusting_missing
     used.consumable_usage_observed = False
     with pytest.raises(HeadlessTransitionError, match="Ouija"):
         apply_supported_ordinary_play(used, (0,))
+
+
+def _held_joker_spectral(seed, zone, *, second=False):
+    from games.balatro.env.round_zones import draw_retained_spectral_pack_hand
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    if zone.endswith("_PACK"):
+        run.public.ante = 2
+    generate_held_spectral(run)
+    keys = [("j_joker", 2)]
+    if second:
+        keys.append(("j_even_steven", 4))
+    for key, cost in keys:
+        run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, key, 1, cost, None, 0))
+    if zone == "SELECTING_HAND":
+        return start_supported_nonboss_blind(run)
+    if zone == "SHOP":
+        run.public.shop_active = True
+    else:
+        run.draw_pile = list(run.require_playing_card_order())
+        run = draw_retained_spectral_pack_hand(run)
+        run.pack_choices = ["c_aura", "c_grim"] if zone == "SPECTRAL_PACK" else [
+            "c_lovers", "c_devil", "c_tower", "c_sun",
+        ]
+        run.pack_return_phase = "BLIND_SELECT"
+        run.pack_choices_remaining = 1
+    run.public.phase = zone
+    return run
+
+
+@pytest.mark.parametrize("zone", ["SHOP", "SELECTING_HAND", "TAROT_PACK", "SPECTRAL_PACK"])
+@pytest.mark.parametrize("key,seed,pack_seed,stream,edition", [
+    ("c_hex", 26, 13, "hex", "Polychrome"),
+    ("c_ectoplasm", 38, 6, "ectoplasm", "Negative"),
+    ("c_ankh", 1, 22, "ankh_choice", None),
+])
+def test_held_joker_spectral_spends_inventory_and_keeps_zone(zone, key, seed, pack_seed, stream, edition):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.transition import ShopTransitionEngine
+
+    run = _held_joker_spectral(pack_seed if zone.endswith("_PACK") else seed, zone)
+    assert run.public.consumables[0].center_key == key
+    before = run.serialize()
+    expected = run.copy()
+    expected.rng.pseudorandom_element_index(1, stream)
+    if zone == "SELECTING_HAND":
+        def decide(view):
+            item, = view.consumables
+            assert item.get_unscored_target_cards(view) == [[]] and not item.get_target_cards(view)
+            return _choose(view, indices=())
+
+        used, _ = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    else:
+        engine = ShopTransitionEngine() if zone == "SHOP" else PackTransitionEngine()
+        action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+        assert action in engine.legal_actions(run)
+        used = engine.step(run, action)
+    assert run.serialize() == before and used.rng_snapshot() == expected.rng_snapshot()
+    restored = HeadlessRunState.restore(used.serialize())
+    state = restored.public
+    assert not state.consumables and restored.consumable_usage_counts == {key: 1}
+    assert state.phase == zone and restored.pack_choices == run.pack_choices
+    assert restored.pack_choices_remaining == run.pack_choices_remaining
+    assert (state.joker_slots, state.hand_size) == ((6, 7) if key == "c_ectoplasm" else (5, 8))
+    assert state.ectoplasm_hand_size_penalty == (2 if key == "c_ectoplasm" else 1)
+    assert len(state.jokers) == (2 if key == "c_ankh" else 1)
+    assert len({id(j) for j in state.jokers}) == len(state.jokers)
+    for joker in state.jokers:
+        assert joker.edition == edition and joker.center == "j_joker"
+        assert (joker.cost, joker.sell_cost) == ((7, 3) if edition else (2, 1))
+    if zone == "SELECTING_HAND":
+        assert apply_supported_ordinary_play(restored, (0,)).public.score > 0
+
+
+def test_held_ankh_preserves_chosen_original_and_restores_removed_center():
+    from games.balatro.env.consumable_use import use_supported_consumable_exact
+
+    run = _held_joker_spectral(1, "SHOP", second=True)
+    used = HeadlessRunState.restore(use_supported_consumable_exact(run, 0).serialize())
+    assert [j.center for j in used.public.jokers] == ["j_joker", "j_joker"]
+    assert used.require_joker_order_state().creation_order == used.public.jokers
+    assert "j_even_steven" in {row["key"] for row in used.public.joker_generation_pools["1"]}
+
+
+@pytest.mark.parametrize("seed", [26, 38])
+def test_held_random_edition_rejects_every_unsupported_pool_before_drawing(seed, monkeypatch):
+    from games.balatro.env.consumable_use import ConsumableTransitionEngine, use_supported_consumable_exact
+
+    run = _held_joker_spectral(seed, "SHOP", second=True)
+    before = run.serialize()
+
+    def reject(*args, **kwargs):
+        pytest.fail("cannot sample the target to decide if this action is safe")
+
+    monkeypatch.setattr(type(run.rng), "pseudorandom_element_index", reject)
+    assert not ConsumableTransitionEngine().legal_actions(run)
+    with pytest.raises(HeadlessTransitionError, match="edition"):
+        use_supported_consumable_exact(run, 0)
+    assert run.serialize() == before

@@ -396,6 +396,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [ ] At Ante 1 seed 6 and Ante 2 seed 10, use held Ouija during an ordinary blind and in both packs. Check one shared rank, original history, repeated capacity loss, restore and the next deal. Reject a zero-capacity result before drawing.
 - **Ectoplasm**. Editionless Joker pool, Negative capacity, cumulative hand penalty, sale and held use.
   - [x] Guarded immediate use: Apply Negative and increase the hand-size penalty.
+  - [ ] Use held Ectoplasm on a base Joker in the shop, an ordinary blind (seed 38) and both open pack hands (Ante 2 seed 6). Check Negative pricing, one extra Joker slot and the cumulative hand penalty, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing.
   - [ ] Capacity limits, pricing, and Joker variants.
 - **Immolate**. Seeded order and count, Glass and destruction callbacks, money and held use.
   - [x] Guarded immediate use: Destroy up to five seeded hand cards and pay $20.
@@ -403,6 +404,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [ ] Use held Immolate at Ante 1 seed 7 during an ordinary blind and Ante 2 seed 28 inside both packs. Check five removals and $20, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw.
 - **Ankh**. Seeded copy target, copied state, edition rules, capacity and destruction order.
   - [x] Guarded immediate use: Copy a supported unedited Joker and destroy other non-Eternal Jokers.
+  - [ ] Use held Ankh on a base Joker in the shop, an ordinary blind (seed 1) and both open pack hands (Ante 2 seed 22). Check independent copies, other removals and slot limits, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing.
   - [ ] Edition and removal variants and full-area cases.
 - **Deja Vu**. Red Seal replacement, order with other repeats and held use.
   - [x] Guarded immediate use: Apply or replace Red Seal.
@@ -410,6 +412,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] At Ante 1, seed 32 generates Deja Vu. In the first ordinary blind, give the Jack a Gold Seal and target it from the public hand. Check the action, inventory, RNG and restore, then score the card twice and check that the old Gold Seal pays nothing. CI 52706850150 passed.
 - **Hex**. Seeded Polychrome target, selection eligibility, destruction order, and held use.
   - [x] Guarded immediate use: Apply Polychrome and destroy other non-Eternal Jokers.
+  - [ ] Use held Hex on a base Joker in the shop, an ordinary blind (seed 26) and both open pack hands (Ante 2 seed 13). Check Polychrome pricing and destruction order, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing.
   - [ ] Edited removals and unsupported lifecycles.
 - **Trance**. Blue Seal replacement, final hand Planet, capacity and held use.
   - [x] Guarded immediate use: Apply or replace Blue Seal.

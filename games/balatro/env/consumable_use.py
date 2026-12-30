@@ -75,6 +75,7 @@ from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import (
+    Ankh, Ectoplasm, Hex,
     Aura, BlackHole, Cryptid, DejaVu, Familiar, Grim, Immolate, Incantation, Medium, Ouija, Sigil, Talisman, Trance,
 )
 from games.balatro.tarots import (
@@ -420,8 +421,9 @@ def _apply_immolate(run: HeadlessRunState) -> HeadlessRunState:
 
 
 _CONVERSION_SPECTRALS = {"c_sigil": Sigil, "c_ouija": Ouija}
+_JOKER_SPECTRALS = {"c_ankh": Ankh, "c_ectoplasm": Ectoplasm, "c_hex": Hex}
 HELD_HAND_SPECTRALS = {
-    **_CONVERSION_SPECTRALS,
+    **_CONVERSION_SPECTRALS, **_JOKER_SPECTRALS,
     "c_familiar": Familiar, "c_grim": Grim, "c_incantation": Incantation, "c_immolate": Immolate,
 }
 
@@ -602,10 +604,14 @@ def _set_pack_joker_edition(state, joker, edition: str | None, name: str) -> Non
 
 def use_pack_ectoplasm_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
     """Apply a seeded Negative edition and the persistent Ectoplasm penalty."""
-    from games.balatro.env.observation_encoding import MAX_JOKERS
-
     _require_pack_spectral_offer(run, option_index, "c_ectoplasm", "Ectoplasm")
     require_retained_spectral_pack_zones(run)
+    return _apply_joker_spectral(run, "c_ectoplasm")
+
+
+def _ectoplasm_candidates(run: HeadlessRunState) -> list[int]:
+    from games.balatro.env.observation_encoding import MAX_JOKERS
+
     state = run.public
     penalty = state.ectoplasm_hand_size_penalty
     if (
@@ -616,9 +622,12 @@ def use_pack_ectoplasm_exact(run: HeadlessRunState, option_index: int) -> Headle
     ):
         raise HeadlessTransitionError("Ectoplasm exceeds the supported Joker or hand capacity")
     eligible = _editionless_pack_joker_indices(state, "Ectoplasm")
-    next_run = run.copy()
+    return eligible
+
+
+def _resolve_ectoplasm(next_run: HeadlessRunState, index: int) -> HeadlessRunState:
     next_state = next_run.public
-    index = eligible[next_run.rng.pseudorandom_element_index(len(eligible), "ectoplasm")]
+    penalty = next_state.ectoplasm_hand_size_penalty
     _set_pack_joker_edition(next_state, next_state.jokers[index], "Negative", "Ectoplasm")
     next_state.joker_slots += 1
     next_state.hand_size -= penalty
@@ -631,13 +640,18 @@ def use_pack_hex_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunS
     """Apply Polychrome to a seeded Joker and destroy the other non-Eternal Jokers."""
     _require_pack_spectral_offer(run, option_index, "c_hex", "Hex")
     require_retained_spectral_pack_zones(run)
+    return _apply_joker_spectral(run, "c_hex")
+
+
+def _hex_candidates(run: HeadlessRunState) -> list[int]:
     state = run.public
     eligible = _editionless_pack_joker_indices(state, "Hex")
     if any(type(getattr(joker, "eternal", None)) is not bool for joker in state.jokers):
         raise HeadlessTransitionError("Hex requires exact Eternal Joker flags")
+    return eligible
 
-    next_run = run.copy()
-    selected = eligible[next_run.rng.pseudorandom_element_index(len(eligible), "hex")]
+
+def _resolve_hex(next_run: HeadlessRunState, selected: int) -> HeadlessRunState:
     _set_pack_joker_edition(next_run.public, next_run.public.jokers[selected], "Polychrome", "Hex")
     next_run = _destroy_other_non_eternal_jokers(next_run, selected)
     _record_consumable_use(next_run, "c_hex", "spectral")
@@ -660,6 +674,10 @@ def use_pack_ankh_exact(run: HeadlessRunState, option_index: int) -> HeadlessRun
     """Copy a seeded Joker after destroying the other non-Eternal Jokers."""
     _require_pack_spectral_offer(run, option_index, "c_ankh", "Ankh")
     require_retained_spectral_pack_zones(run)
+    return _apply_joker_spectral(run, "c_ankh")
+
+
+def _ankh_candidates(run: HeadlessRunState) -> list[int]:
     state = run.public
     if (
         type(state.joker_slots) is not int or state.joker_slots < 2
@@ -671,9 +689,11 @@ def use_pack_ankh_exact(run: HeadlessRunState, option_index: int) -> HeadlessRun
     if not shop_pricing_vouchers_are_exact(state) or state.shop_inflation_observed is not True:
         raise HeadlessTransitionError("Ankh requires authoritative Joker pricing")
     run.require_joker_order_state()
+    eligible = list(range(len(state.jokers)))
+    return eligible
 
-    next_run = run.copy()
-    selected = next_run.rng.pseudorandom_element_index(len(state.jokers), "ankh_choice")
+
+def _resolve_ankh(next_run: HeadlessRunState, selected: int) -> HeadlessRunState:
     source = next_run.public.jokers[selected]
     source_edition = getattr(source, "edition", False)
     if (
@@ -697,6 +717,42 @@ def use_pack_ankh_exact(run: HeadlessRunState, option_index: int) -> HeadlessRun
     next_run.public.jokers.append(copied)
     _record_consumable_use(next_run, "c_ankh", "spectral")
     return next_run
+
+
+_JOKER_SPECTRAL_EFFECTS = {
+    "c_ectoplasm": ("ectoplasm", _ectoplasm_candidates, _resolve_ectoplasm),
+    "c_hex": ("hex", _hex_candidates, _resolve_hex),
+    "c_ankh": ("ankh_choice", _ankh_candidates, _resolve_ankh),
+}
+
+
+def _apply_joker_spectral(run: HeadlessRunState, key: str) -> HeadlessRunState:
+    stream, candidates, resolve = _JOKER_SPECTRAL_EFFECTS[key]
+    eligible = candidates(run)
+    result = run.copy()
+    selected = eligible[result.rng.pseudorandom_element_index(len(eligible), stream)]
+    return resolve(result, selected)
+
+
+def _require_held_joker_spectral(run: HeadlessRunState, key: str) -> None:
+    """All possible resulting inventories must be supported before the private draw."""
+    from games.balatro.env.shop_items import owned_joker_metadata
+    from games.balatro.env.spectral_inventory import require_valid_held_spectrals
+
+    require_valid_held_spectrals(run)
+    run.require_joker_order_state()
+    for joker in run.public.jokers:
+        owned_joker_metadata(joker, run)
+    _, candidates, resolve = _JOKER_SPECTRAL_EFFECTS[key]
+    for index in candidates(run):
+        possible = resolve(run.copy(), index)
+        possible.require_joker_order_state()
+        for joker in possible.public.jokers:
+            owned_joker_metadata(joker, possible)
+        if possible.public.phase == "SELECTING_HAND":
+            from games.balatro.env.play_transition import require_supported_play_context
+
+            require_supported_play_context(possible)
 
 
 def use_pack_black_hole_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
@@ -1289,8 +1345,11 @@ def _require_held_hand_effect(run: HeadlessRunState, item: GeneratedHeldSpectral
             raise HeadlessTransitionError("held hand effect requires an ordinary blind")
     elif run.public.phase in {"TAROT_PACK", "SPECTRAL_PACK"}:
         require_retained_spectral_pack_zones(run)
-    else:
+    elif run.public.phase != "SHOP" or key not in _JOKER_SPECTRALS:
         raise HeadlessTransitionError("held Spectral requires a hand")
+    if key in _JOKER_SPECTRALS:
+        _require_held_joker_spectral(run, key)
+        return
     if not run.has_bounded_base_copy_order(run.require_playing_card_order()):
         raise HeadlessTransitionError("held hand effect requires retained card order")
     if key in _CONVERSION_SPECTRALS:
@@ -1304,7 +1363,9 @@ def _require_held_hand_effect(run: HeadlessRunState, item: GeneratedHeldSpectral
 def _spend_hand_spectral(run: HeadlessRunState, index: int, item: GeneratedHeldSpectral) -> HeadlessRunState:
     _require_held_hand_effect(run, item)
     key = item.center_key
-    if key in _CONVERSION_SPECTRALS:
+    if key in _JOKER_SPECTRALS:
+        result = _apply_joker_spectral(run, key)
+    elif key in _CONVERSION_SPECTRALS:
         result = _apply_conversion_spectral(run, key)
     elif key == "c_immolate":
         result = _apply_immolate(run)
