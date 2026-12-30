@@ -77,6 +77,9 @@ from games.balatro.jokers.baron import BaronJoker
 from games.balatro.jokers.baseball_card import BaseballCardJoker
 from games.balatro.jokers.blackboard import BlackboardJoker
 from games.balatro.jokers.bloodstone import BloodstoneJoker
+from games.balatro.jokers.blueprint import BlueprintJoker
+from games.balatro.jokers.bootstraps import BootstrapsJoker
+from games.balatro.jokers.brainstorm import BrainstormJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -128,6 +131,7 @@ JOKER_GROWTH_FIELDS = {
 }
 REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_baron", "j_baseball", "j_blackboard", "j_bloodstone",
+    "j_blueprint", "j_bootstraps", "j_brainstorm",
     "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
@@ -437,6 +441,21 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 7
         label = "Bloodstone"
+    elif item.center_key == "j_blueprint":
+        joker_type = BlueprintJoker
+        expected_rarity = 3
+        expected_base_cost = 10
+        label = "Blueprint"
+    elif item.center_key == "j_bootstraps":
+        joker_type = BootstrapsJoker
+        expected_rarity = 2
+        expected_base_cost = 7
+        label = "Bootstraps"
+    elif item.center_key == "j_brainstorm":
+        joker_type = BrainstormJoker
+        expected_rarity = 3
+        expected_base_cost = 10
+        label = "Brainstorm"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

@@ -924,6 +924,10 @@ class ShopTransitionEngine:
 
         if type(item) is GeneratedShopJokerItem:
             try:
+                from games.balatro.env.joker_tactical_capabilities import copy_roster_is_exact
+
+                if not copy_roster_is_exact(state.jokers, item.center_key):
+                    return False
                 if item.center_key == "j_astronomer":
                     from games.balatro.env.shop_repricing import reprice_astronomer_items
 

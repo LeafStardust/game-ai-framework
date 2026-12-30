@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import math
+from types import SimpleNamespace
 from typing import Any
 
 from games.balatro.env.joker_centers import VANILLA_JOKER_CENTERS
+from games.balatro.live.copy_projection import resolve_copy_target
 from games.balatro.jokers.acrobat import AcrobatJoker
 from games.balatro.jokers.abstract_joker import AbstractJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -30,6 +32,9 @@ from games.balatro.jokers.baron import BaronJoker
 from games.balatro.jokers.baseball_card import BaseballCardJoker
 from games.balatro.jokers.blackboard import BlackboardJoker
 from games.balatro.jokers.bloodstone import BloodstoneJoker
+from games.balatro.jokers.blueprint import BlueprintJoker
+from games.balatro.jokers.bootstraps import BootstrapsJoker
+from games.balatro.jokers.brainstorm import BrainstormJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -93,11 +98,51 @@ def joker_edition_lifecycle_is_exact(joker_type: type, edition: Any, *, center_k
 _CENTER_RARITIES = {center.key: center.rarity for center in VANILLA_JOKER_CENTERS}
 
 
+_COPIERS = frozenset({"j_blueprint", "j_brainstorm"})
+# game.lua blueprint_compat=false. The original still acts in its own slot.
+INCOMPATIBLE_COPY_CENTERS = frozenset({
+    "j_astronomer", "j_cloud_9", "j_drunkard", "j_egg", "j_golden", "j_juggler",
+    "j_midas_mask", "j_rocket", "j_shortcut", "j_sixth_sense", "j_splash", "j_to_the_moon",
+})
+# Only score callbacks that are exact through the shared copier projection.
+# Keep unverified effects out even after a sale or a Joker reorder.
+_COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
+    "j_8_ball", "j_abstract", "j_acrobat", "j_ancient", "j_arrowhead", "j_banner",
+    "j_baron", "j_baseball", "j_blackboard", "j_bloodstone", "j_blue_joker", "j_bootstraps",
+    "j_bull", "j_caino", "j_constellation", "j_glass", "j_joker",
+    "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad", "j_devious", "j_crazy",
+    "j_crafty", "j_droll", "j_lusty_joker", "j_gluttenous_joker", "j_wrathful_joker",
+    "j_greedy_joker", "j_even_steven", "j_odd_todd", "j_fibonacci", "j_scholar",
+    "j_walkie_talkie", "j_scary_face", "j_smiley", "j_photograph", "j_half",
+    "j_mystic_summit", "j_supernova", "j_raised_fist",
+})
+
+
+def copy_roster_is_exact(jokers, incoming=None) -> bool:
+    if incoming is not None and not isinstance(incoming, str):
+        return False
+    if incoming not in _COPIERS and not any(
+        type(joker) in (BlueprintJoker, BrainstormJoker) for joker in jokers
+    ):
+        return True
+    return (incoming is None or incoming in _COPY_ROSTER) and all(
+        isinstance(getattr(joker, "center", None), str) and joker.center in _COPY_ROSTER
+        for joker in jokers
+    )
+
+
 def generated_joker_tactical_callbacks_are_exact(
     jokers: list[Any], *, ancient_suit: str | None = None,
     castle_suit: str | None = None, mail_rebate_rank: str | None = None
 ) -> bool:
     """Return whether every owned Joker has only the currently owned callbacks."""
+    if not copy_roster_is_exact(jokers):
+        return False
+    for joker in jokers:
+        if type(joker) in (BlueprintJoker, BrainstormJoker):
+            _, resolved = resolve_copy_target(joker, SimpleNamespace(jokers=jokers))
+            if not resolved:
+                return False
     check_rarity = any(type(joker) is BaseballCardJoker for joker in jokers)
     dna_seen = False
     for joker in jokers:
@@ -122,6 +167,12 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_blackboard"
         elif type(joker) is BloodstoneJoker:
             expected_center = "j_bloodstone"
+        elif type(joker) is BlueprintJoker:
+            expected_center = "j_blueprint"
+        elif type(joker) is BootstrapsJoker:
+            expected_center = "j_bootstraps"
+        elif type(joker) is BrainstormJoker:
+            expected_center = "j_brainstorm"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:

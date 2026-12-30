@@ -49,17 +49,17 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Compare +2 Chips per card left before redraw at the opening hand and after a discard. Check a shortened deck.
 - `j_blueprint`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Copy right neighbor, compatibility, chained copies, order changes, and recursion guard.
+  - [ ] Verify fresh lock, unlocked seed 230 purchase for $10, restore, discovery and sale.
+  - [ ] Effects. Copy the right neighbor. Test order changes, compatible scoring, incompatible and missing neighbors, copy chains and cycles. Guard unverified callbacks.
 - `j_bootstraps`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Money in complete $5 steps and timing of money earned during scoring.
+  - [ ] Verify fresh lock, unlocked seed 110 purchase for $7, restore, discovery and sale.
+  - [ ] Effects. Apply +2 Mult for each full $5 including pending scoring payouts. Check below and at a threshold and debt.
 - `j_brainstorm`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Copy leftmost Joker, including self, incompatible targets, chains, and order changes.
+  - [ ] Verify fresh lock, unlocked seed 66 purchase for $10, restore, discovery and sale.
+  - [ ] Effects. Copy the leftmost Joker. Check self, debuff, incompatible targets, chains with Blueprint, order and cycles.
 - `j_bull`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Current money, including cash gained earlier in the same scoring pass.
+  - [ ] Effects. Apply +2 Chips per dollar, including pending payouts from Gold Seals. Check zero and debt.
 - `j_burglar`
   - [ ] Generated shop acquisition.
   - [ ] Effects. On blind selection add hands and remove discards. Check reset and Boss resource order.

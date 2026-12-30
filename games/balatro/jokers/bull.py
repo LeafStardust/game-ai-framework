@@ -8,7 +8,7 @@ class BullJoker(Joker):
             return context
 
         balance = int(getattr(context.state, "money", 0) or 0)
-        # Scored cards reserve their payouts in vanilla?s dollar buffer before Joker scoring.
+        # Scored cards reserve their payouts in vanilla's dollar buffer before Joker scoring.
         balance += context.score.scored_card_dollars
         context.score.chips += max(0, balance) * 2
 

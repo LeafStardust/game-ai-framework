@@ -126,14 +126,14 @@ def test_constellation_snapshot_preserves_repeated_binary_addition_and_rejects_d
             HeadlessRunState.restore(payload)
 
 
-def _unlocked_shop(seed, center, price):
+def _unlocked_shop(seed, center, price, rarity=2):
     run = pristine_red_white_reset(seed)
     run.public.phase = "SHOP"
     run.public.shop_active = run.public.shop_inflation_observed = True
     run.public.money = 12
-    assert center not in eligible_joker_keys_from_state(run, 2)
-    run.public.joker_generation_pools["2"].append({
-        "key": center, "rarity": 2, "cost": price, "unlocked": True,
+    assert center not in eligible_joker_keys_from_state(run, rarity)
+    run.public.joker_generation_pools[str(rarity)].append({
+        "key": center, "rarity": rarity, "cost": price, "unlocked": True,
         "no_pool_flag": None, "yes_pool_flag": None,
     })
     return generate_base_main_shop(run).run
@@ -470,3 +470,78 @@ def test_bloodstone_uses_one_seeded_roll_per_scored_heart_trigger():
         joker_data={"bloodstone_roll": lambda key: rolls.append(key) or 0.0},
     )
     assert not rolls
+
+
+@pytest.mark.parametrize(("seed", "slot", "center", "cost", "rarity"), [
+    (230, 0, "j_blueprint", 10, 3),
+    (66, 1, "j_brainstorm", 10, 3),
+    (110, 1, "j_bootstraps", 7, 2),
+])
+def test_unlocked_copy_and_bootstraps_inventory(seed, slot, center, cost, rarity):
+    shop = _unlocked_shop(seed, center, cost, rarity)
+    assert shop.public.shop_jokers[slot].center_key == center
+    owned = _buy(shop, slot)
+    assert owned.generated_center_discovered(center) and owned.public.money == 12 - cost
+    assert center not in eligible_joker_keys_from_state(owned, rarity)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 12 - cost + cost // 2 and not sold.public.jokers
+    assert center in eligible_joker_keys_from_state(sold, rarity)
+
+
+def test_copy_chain_follows_physical_order_without_replacing_inventory():
+    blueprint, = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    brainstorm, = _buy(_unlocked_shop(66, "j_brainstorm", 10, 3), 1).public.jokers
+    flat, = _buy(_shop(225)).public.jokers
+    run = _active([blueprint, flat, brainstorm])
+    result = apply_supported_ordinary_play(run, (0, 1))
+    assert result.public.score == 32 * (2 + 3 * 4)
+    assert [j.center for j in result.public.jokers] == ["j_blueprint", "j_joker", "j_brainstorm"]
+    order = run.public.jokers[1:] + run.public.jokers[:1]
+    run.require_joker_order_state().set_physical_order(order, run.public.jokers)
+    run.public.jokers = order
+    restored = HeadlessRunState.restore(run.serialize())
+    assert apply_supported_ordinary_play(restored, (0, 1)).public.score == 320
+    assert apply_supported_ordinary_play(_active([brainstorm, flat, blueprint]), (0, 1)).public.score == 192
+    drunkard, = _buy(_shop(2)).public.jokers
+    assert apply_supported_ordinary_play(_active([blueprint, drunkard]), (0, 1)).public.score == 64
+    for lineup in ([blueprint, brainstorm], [blueprint, _buy(_shop(107), 1).public.jokers[0]]):
+        invalid = _active(lineup)
+        before = invalid.rng_snapshot()
+        with pytest.raises(HeadlessTransitionError, match="callbacks"):
+            apply_supported_ordinary_play(invalid, (0, 1))
+        assert invalid.rng_snapshot() == before
+
+
+def test_blueprint_preserves_trigger_phase_and_copier_rarity():
+    blueprint, = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    baseball, = _buy(_shop(39)).public.jokers
+    uncommon, = _buy(_shop(24), 1).public.jokers
+    baron, = _buy(_shop(62)).public.jokers
+    bloodstone, = _buy(_unlocked_shop(112, "j_bloodstone", 7)).public.jokers
+    assert apply_supported_ordinary_play(_active([blueprint, baseball, uncommon]), (0, 1)).public.score == 144
+    assert apply_supported_ordinary_play(_active([baseball, blueprint, uncommon]), (0, 1)).public.score == 96
+    assert apply_supported_ordinary_play(_active([blueprint, baron]), (0, 1)).public.score == 324
+    run = _active([blueprint, bloodstone])
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    assert expected.random("bloodstone") >= 0.5 and expected.random("bloodstone") < 0.5
+    result = apply_supported_ordinary_play(run, (0, 1))
+    assert result.public.score == 96 and result.rng_snapshot() == expected.snapshot()
+    run.public.jokers[1].debuffed = True
+    with pytest.raises(HeadlessTransitionError, match="callbacks"):
+        apply_supported_ordinary_play(run, (0, 1))
+
+
+@pytest.mark.parametrize(("money", "gold", "bootstraps", "bull"), [
+    (-1, False, 64, 64), (0, False, 64, 64), (4, False, 64, 80),
+    (5, False, 128, 84), (4, True, 128, 92),
+])
+def test_money_jokers_include_pending_scored_dollars_once(money, gold, bootstraps, bull):
+    boots = _buy(_unlocked_shop(110, "j_bootstraps", 7), 1)
+    for owned, score in ((boots, bootstraps), (_buy(_shop(1)), bull)):
+        run = _active(owned.public.jokers)
+        run.public.money = money
+        if gold:
+            run.public.hand[0].seal = "Gold"
+        result = apply_supported_ordinary_play(run, (0, 1))
+        assert result.public.score == score
+        assert result.public.money == money + (3 if gold else 0)

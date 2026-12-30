@@ -1929,13 +1929,18 @@ def _deal_hanged_man_with_joker(key):
     start = pristine_red_white_reset(0)
     start.public.shop_inflation_observed = True
     assert (start.public.hand_size, start.public.round_reset_discards) == (8, 4)
-    unlocked_costs = {"j_glass": 6, "j_acrobat": 6, "j_arrowhead": 7, "j_astronomer": 8, "j_bloodstone": 7}
+    unlocked = {
+        "j_glass": (2, 6), "j_acrobat": (2, 6), "j_arrowhead": (2, 7),
+        "j_astronomer": (2, 8), "j_bloodstone": (2, 7), "j_bootstraps": (2, 7),
+        "j_blueprint": (3, 10), "j_brainstorm": (3, 10),
+    }
     if key == "j_glass":
         start.require_playing_card_order()[0].enhancement = "Glass"
-    if key in unlocked_costs:
+    if key in unlocked:
         # Use a previously unlocked profile without changing the fresh run.
-        start.public.joker_generation_pools["2"].append(
-            {"key": key, "rarity": 2, "cost": unlocked_costs[key], "unlocked": True}
+        rarity, cost = unlocked[key]
+        start.public.joker_generation_pools[str(rarity)].append(
+            {"key": key, "rarity": rarity, "cost": cost, "unlocked": True}
         )
     item, = (
         entry for pool in start.public.joker_generation_pools.values()

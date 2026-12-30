@@ -153,7 +153,7 @@ def _resolve_copy_target(joker, state, *, seen: set[int]):
     return candidate, True
 
 
-def project_independent_copy_jokers(jokers, state) -> list:
+def project_independent_copy_jokers(jokers, state, *, incompatible_centers=()) -> list:
     """Replace validated copy Jokers with scorer-only delegating proxies."""
 
     projected = []
@@ -163,7 +163,7 @@ def project_independent_copy_jokers(jokers, state) -> list:
             continue
 
         target, resolvable = resolve_copy_target(joker, state)
-        if not resolvable or target is None:
+        if not resolvable or target is None or getattr(target, "center", None) in incompatible_centers:
             projected.append(joker)
             continue
 

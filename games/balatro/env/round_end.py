@@ -54,6 +54,9 @@ from games.balatro.jokers.baron import BaronJoker
 from games.balatro.jokers.baseball_card import BaseballCardJoker
 from games.balatro.jokers.blackboard import BlackboardJoker
 from games.balatro.jokers.bloodstone import BloodstoneJoker
+from games.balatro.jokers.blueprint import BlueprintJoker
+from games.balatro.jokers.bootstraps import BootstrapsJoker
+from games.balatro.jokers.brainstorm import BrainstormJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -94,6 +97,9 @@ _ROUND_END_INERT_JOKER_TYPES = (
     BaseballCardJoker,
     BlackboardJoker,
     BloodstoneJoker,
+    BlueprintJoker,
+    BootstrapsJoker,
+    BrainstormJoker,
     CanioJoker,
     GlassJoker,
     GrosMichelJoker,

@@ -13,6 +13,7 @@ environment owners.
 
 from __future__ import annotations
 
+from copy import copy
 from collections.abc import Iterable
 
 from games.balatro.blinds.blind import BlindType
@@ -92,6 +93,9 @@ from games.balatro.jokers.baron import BaronJoker
 from games.balatro.jokers.baseball_card import BaseballCardJoker
 from games.balatro.jokers.blackboard import BlackboardJoker
 from games.balatro.jokers.bloodstone import BloodstoneJoker
+from games.balatro.jokers.blueprint import BlueprintJoker
+from games.balatro.jokers.bootstraps import BootstrapsJoker
+from games.balatro.jokers.brainstorm import BrainstormJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -366,6 +370,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         and all(
             type(joker) in (
                 BaronJoker, BaseballCardJoker, BlackboardJoker, BloodstoneJoker,
+                BlueprintJoker, BootstrapsJoker, BrainstormJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
@@ -645,9 +650,19 @@ def apply_supported_ordinary_play(
                     reserved_tarots += 1
 
             joker_data["reserve_eight_ball_tarot"] = reserve_eight_ball_tarot
+        scoring_state = next_state
+        if any(type(joker) in (BlueprintJoker, BrainstormJoker) for joker in next_state.jokers):
+            from games.balatro.env.joker_tactical_capabilities import INCOMPATIBLE_COPY_CENTERS
+            from games.balatro.live.copy_projection import project_independent_copy_jokers
+
+            # Keep physical identity, position, rarity and editions on the real inventory.
+            scoring_state = copy(next_state)
+            scoring_state.jokers = project_independent_copy_jokers(
+                next_state.jokers, next_state, incompatible_centers=INCOMPATIBLE_COPY_CENTERS,
+            )
         hand_score = scorer.score(
             poker_hand,
-            state=next_state,
+            state=scoring_state,
             cards=selected,
             include_card_chips=True,
             resolve_random_effects=False,
