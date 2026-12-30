@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52686719604](https://github.com/LeafStardust/game-ai-framework/actions/runs/52686719604)
-verified implementation `8cce31e4` with 5,138 passed and 1,618 deselected.
+GitHub Actions [run 52688188364](https://github.com/LeafStardust/game-ai-framework/actions/runs/52688188364)
+verified implementation `4d5a7336` with 5,156 passed and 1,618 deselected.
 
 ## Objective
 
@@ -470,12 +470,22 @@ unlocked offer and Canio comes from The Soul. This brings coverage to
 Canio. The ordinary shop checklist separately covers 59 of 150.
 CI 52686719604 verified 8cce31e4 (5,138 passed and 1,618 deselected).
 
-Next, continue Section 4. Check CI for Tower and all four suit histories
-(0281b925, guard assertion corrected in 6574bc4e), then 4d5a7336 for
-committed Stone replacements under The Plant. Prepare the remaining
-Hanged Man checks by preserving held Spectral inventory for Sixth Sense
-and Seance. Keep automatic Charm entry blocked without a known variant.
-Training stays paused.
+Held Tower now refreshes The Plant after changing the enhancement.
+Every possible Stone ID is negative and none equals a face rank
+(card.lua 365, 957-969 and blind.lua 624-630). No unkeyed value is
+invented. All four suit Tarots preserve original and copied Glass faces
+through removal and restore. CI 52687904359 verified 6574bc4e
+(5,150 passed and 1,618 deselected).
+
+Other enhancement Tarots can replace a concealed Stone under The Plant.
+They offer identical unscored choices for concealed Queens and Tens,
+reveal only the committed card and recheck the debuff after use.
+CI 52688188364 verified 4d5a7336 (5,156 passed and 1,618 deselected).
+
+Next, finish the two remaining Section 4 Hanged Man cases. Check the
+CI log for 95285967 before counting Sixth Sense and Seance. Verify
+held Trance and Medium across restore, then continue Section 5 with
+the outstanding Spectral removal cases. Training stays paused.
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
@@ -506,8 +516,7 @@ without restoring the flag (card.lua 1108, 1143-1148, 4113-4122).
 The full collection still includes the card. The unplayed view counts
 draw-pile cards and flagged cards, so it excludes this newly hidden
 card (functions/UI_definitions.lua 513, 3264, 3295). Facing alone cannot
-reconstruct that view. Keep unsupported Joker callbacks, automatic Charm
-entry and held Tower under The Plant unavailable.
+reconstruct that view. Keep unsupported Joker callbacks and automatic Charm entry unavailable.
 
 Keep active-hand Judgement unavailable until every eligible Joker outcome
 can resolve through acquisition and subsequent Play. Checking only the
@@ -813,7 +822,8 @@ read the unkeyed RNG for pack art variants. Their existing owners require the
 variant as input. Charm also uses the unkeyed RNG and its pack entry is
 guarded. Keep exact live variants separate from fixed PPO profile inputs
 and continue auditing other unkeyed consumers. Held Tower under The Plant
-remains guarded pending exact Stone face checks. Higher stakes and training remain on hold.
+has an exact face test regardless of the random negative ID. Higher
+stakes and training remain on hold.
 
 The Mark and The Plant share effective face detection, including
 Pareidolia. Rank-sensitive scoring owners now exclude the underlying
@@ -832,7 +842,7 @@ admitted boundary. CI run `47786811600` logged 4,260 passed and 1,621 deselected
 
 The Chariot and The Devil apply Steel and Gold to supported targets.
 Justice applies Glass to added cards covered by the existing removal
-owner. Original-card Justice and The Tower remain guarded.
+owner. Original-card Justice and Tower checks followed later.
 CI run `47772460840` logged 4,259 passed and 1,621 deselected.
 
 Action v5 supports targeted Omen Globe picks in all five Arcana positions.
