@@ -1384,3 +1384,27 @@ def test_pack_ankh_copies_base_joker_edition_except_negative_capacity(
     assert result.public.joker_slots == slots
     assert result.require_joker_order_state().creation_order == [kept, copied]
     assert run.public.jokers == [original]
+
+
+@pytest.mark.parametrize(("center", "added"), [
+    ("c_familiar", 3), ("c_grim", 2), ("c_incantation", 4), ("c_cryptid", 2),
+])
+def test_hologram_grows_for_each_created_card_not_net_deck_size(center, added):
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _targeted_spectral_pack(center)
+    hologram = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_hologram", 2, 7, None, 7, True)
+    )
+    from games.balatro.env.joker_order import JokerOrderState
+    run.joker_order_state = JokerOrderState([hologram], [hologram])
+    run.public.jokers = [hologram]
+    if center == "c_cryptid":
+        result = use_pack_cryptid_exact(run, 1, 0)
+    else:
+        result = use_pack_creation_spectral_exact(run, 1)
+    restored = HeadlessRunState.restore(result.serialize())
+    assert restored.public.jokers[0].x_mult == 1.0 + added * 0.25
+    assert len(restored.require_playing_card_order()) == 52 + added - int(center != "c_cryptid")
+    assert hologram.x_mult == 1.0

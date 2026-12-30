@@ -1799,3 +1799,58 @@ def test_hit_the_road_rejects_unreachable_growth(value):
     saved["public"]["jokers"][0]["x_mult"] = value
     with pytest.raises(HeadlessTransitionError, match="growth"):
         HeadlessRunState.restore(saved)
+
+
+def test_hologram_counts_dna_before_scoring_and_certificate_before_play():
+    owned = _buy(_shop(35))
+    assert owned.public.money == 5 and owned.generated_center_discovered("j_hologram")
+    assert "j_hologram" not in eligible_joker_keys_from_state(owned, 2)
+    assert sell_joker_exact(owned, 0).public.money == 8
+    dna = _buy(_shop(66), 1).public.jokers
+    run = _active(owned.public.jokers + dna)
+    assert run.public.jokers[0].x_mult == 1.0
+    copied = apply_supported_ordinary_play(run, (0,))
+    assert copied.public.jokers[0].x_mult == 1.25 and copied.public.score == 20
+    assert apply_supported_ordinary_play(copied, (0,)).public.jokers[0].x_mult == 1.25
+    assert apply_supported_ordinary_play(run, (0, 1)).public.jokers[0].x_mult == 1.0
+    cert = _buy(_unlocked_shop(45, "j_certificate", 6)).public.jokers
+    opening = HeadlessRunState.restore(_active(owned.public.jokers + cert).serialize())
+    assert len(opening.public.hand) == 9
+    obs = encode_public_observation(EnvStateFrame(opening.public))
+    assert obs.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.0.x_mult")] == 1.25
+
+
+@pytest.mark.parametrize("debuffed", [False, True])
+def test_hologram_counts_standard_picks_only(debuffed):
+    from games.balatro.env.pack import choose_pack_option_exact, open_pending_tag_pack_exact
+
+    run = pristine_red_white_reset(4)
+    run.public.shop_inflation_observed = True
+    owned = _buy(_shop(35))
+    run.public.jokers = owned.public.jokers
+    run.public.jokers[0].debuffed = debuffed
+    run.joker_order_state = owned.joker_order_state
+    run.tags = ["tag_standard"]
+    opened = open_pending_tag_pack_exact(run)
+    assert opened.public.jokers[0].x_mult == 1.0
+    first = HeadlessRunState.restore(choose_pack_option_exact(opened, 0).serialize())
+    assert first.public.jokers[0].x_mult == (1.0 if debuffed else 1.25)
+    second = HeadlessRunState.restore(choose_pack_option_exact(first, 0).serialize())
+    assert second.public.jokers[0].x_mult == (1.0 if debuffed else 1.5)
+    assert len(second.require_playing_card_order()) == 54
+    assert run.public.jokers[0].x_mult == 1.0
+
+
+def test_hologram_unchanged_by_conversion_and_removal():
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+
+    run = _active(_buy(_shop(35)).public.jokers)
+    for tarot in ("c_tower", "c_hanged_man"):
+        held = generate_forced_held_consumables(run, tarot)
+        run = use_held_targeted_tarot_exact(held, 0, (0,))
+        assert run.public.jokers[0].x_mult == 1.0
+    assert len(run.require_playing_card_order()) == 51
+    saved = run.serialize()
+    saved["public"]["jokers"][0]["x_mult"] = 1.1
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(saved)

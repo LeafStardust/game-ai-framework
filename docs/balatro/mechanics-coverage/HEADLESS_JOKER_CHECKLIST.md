@@ -232,6 +232,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
 - `j_hologram`
   - [ ] Buy seed 35 slot 0 for $7. Check discovery, sale and restore.
   - [ ] Effects. Add X0.25 per permanent addition. Check DNA, Certificate, Spectral cards and packs. Moving, converting or removing cards must not count.
+  - [ ] Verify seed 48 DNA adds one before scoring, Certificate adds one before Play, Cryptid adds two and Familiar, Grim and Incantation add three, two and four. Opening a Standard Pack adds zero, each pick adds one. Check debuff, invalid saved growth and restored observation.
 - `j_ice_cream`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Chips decay on hands, timing relative to scoring, and removal at depletion.

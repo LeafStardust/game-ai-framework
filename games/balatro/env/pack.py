@@ -16,6 +16,7 @@ from games.balatro.card import BalatroCard
 from games.balatro.blinds.blind import BlindType
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.arcana_pack_generation import generate_arcana_pack
+from games.balatro.env.dna_copy import append_permanent_playing_card, require_card_addition_callbacks
 from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
@@ -547,8 +548,7 @@ def _validate_standard_pick(run: HeadlessRunState, index: int) -> None:
         or card.debuffed or card.forced_selection or card.permanent_bonus != 0
     ):
         raise HeadlessTransitionError("Standard Pack card modifiers are not fully owned")
-    if any(getattr(joker, "center", None) == "j_hologram" for joker in run.public.jokers):
-        raise HeadlessTransitionError("Standard Pack Hologram callback is unowned")
+    require_card_addition_callbacks(run)
     order = run.require_playing_card_order()
     if (
         run.public.owned_deck is None
@@ -596,11 +596,8 @@ def choose_pack_option_exact(
     offered = next_run.pack_choices[option_index]
     if next_run.public.phase == "STANDARD_PACK":
         added = replace(offered, live_id=None, facing_observed=True, played_this_ante_observed=True)
-        state = next_run.public
-        if next_run.playing_card_order is not state.owned_deck:
-            next_run.playing_card_order.append(added)
-        state.owned_deck.append(added)
-        state.deck.append(added)
+        append_permanent_playing_card(next_run, added)
+        next_run.public.deck.append(added)
         return _finish_pick(next_run, option_index)
     joker = offered
     if type(offered) is GeneratedShopJokerItem:

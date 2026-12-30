@@ -72,6 +72,7 @@ from games.balatro.jokers.gluttonous_joker import GluttonousJoker
 from games.balatro.jokers.greedy_joker import GreedyJoker
 from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
+from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.hack import HackJoker
 from games.balatro.jokers.half_joker import HalfJoker
 from games.balatro.jokers.hanging_chad import HangingChadJoker
@@ -192,6 +193,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     DuskJoker,
     HikerJoker,
     HitTheRoadJoker,
+    HologramJoker,
     HackJoker,
     HangingChadJoker,
     MimeJoker,

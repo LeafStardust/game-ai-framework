@@ -36,7 +36,9 @@ from games.balatro.env.deal import (
     require_original_suit_nominals_for_bounded_base,
     retain_original_suit_nominals,
 )
-from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_playing_card_copy
+from games.balatro.env.dna_copy import (
+    append_new_playing_card_to_hand, append_playing_card_copy, require_card_addition_callbacks,
+)
 from games.balatro.env.round_zones import require_exact_selecting_hand_zones, require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
 from games.balatro.env.shop_generation import edition_from_roll
@@ -73,7 +75,6 @@ from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
-from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS, PLANET_CENTER_BY_NAME, has_exact_planet_identity
 from games.balatro.spectrals import (
     Ankh, Ectoplasm, Hex,
@@ -352,10 +353,9 @@ def _require_cryptid_target(run: HeadlessRunState, target_index: int) -> None:
         or type(source.played_this_ante) is not bool or source.played_this_ante_observed is not True
     ):
         raise HeadlessTransitionError("Cryptid source card modifiers or history are not exact")
-    if run.pillar_debuff_snapshot is not None or any(
-        isinstance(joker, HologramJoker) for joker in state.jokers
-    ):
+    if run.pillar_debuff_snapshot is not None:
         raise HeadlessTransitionError("Cryptid acquisition callbacks are not owned")
+    require_card_addition_callbacks(run)
 
 
 def _apply_cryptid(run: HeadlessRunState, target_index: int) -> HeadlessRunState:
@@ -474,8 +474,7 @@ def _require_creation_spectral(run: HeadlessRunState, key: str) -> None:
         or len(order) - 1 + count > capacity
     ):
         raise HeadlessTransitionError("Creation Spectral exceeds the exact deck or hand boundary")
-    if any(isinstance(joker, HologramJoker) for joker in state.jokers):
-        raise HeadlessTransitionError("Creation Spectral card callbacks are not owned")
+    require_card_addition_callbacks(run)
     _require_spectral_removal(run, "Creation Spectral")
 
 

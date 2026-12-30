@@ -12,6 +12,23 @@ from games.balatro.env.card_order import (
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.events import BalatroEvent, BalatroEventType
+from games.balatro.joker import JokerContext
+from games.balatro.jokers.hologram import HologramJoker
+
+
+def require_card_addition_callbacks(run: HeadlessRunState) -> None:
+    """Validate growth before an acquisition can affect RNG or the action mask."""
+    for joker in run.public.jokers:
+        if not isinstance(joker, HologramJoker) and getattr(joker, "center", None) != "j_hologram":
+            continue
+        if (
+            type(joker) is not HologramJoker or getattr(joker, "center", None) != "j_hologram"
+            or getattr(joker, "edition", None) is not None
+            or type(getattr(joker, "debuffed", None)) is not bool
+            or not joker.has_exact_growth()
+        ):
+            raise HeadlessTransitionError("Hologram acquisition callbacks require exact owned growth")
 
 
 def append_dna_copy(run: HeadlessRunState, source: BalatroCard) -> BalatroCard:
@@ -71,9 +88,19 @@ def append_playing_card_copy(run: HeadlessRunState, source: BalatroCard) -> Bala
 
 
 def append_new_playing_card_to_hand(run: HeadlessRunState, card: BalatroCard) -> None:
-    """Append a newly created card to all authoritative lists in source order."""
+    append_permanent_playing_card(run, card)
+    run.public.hand.append(card)
+
+
+def append_permanent_playing_card(run: HeadlessRunState, card: BalatroCard) -> None:
+    """Register one new physical card before it enters the hand or deck."""
+    require_card_addition_callbacks(run)
     state = run.public
     if run.playing_card_order is not state.owned_deck:
         run.playing_card_order.append(card)
     state.owned_deck.append(card)
-    state.hand.append(card)
+    for joker in state.jokers:
+        if type(joker) is HologramJoker and not joker.debuffed:
+            joker.apply(JokerContext(
+                state=state, event=BalatroEvent(BalatroEventType.CARDS_ADDED, [card]),
+            ))
