@@ -32,7 +32,9 @@ from games.balatro.env.shop_pricing import shop_inflation_is_exact, vanilla_card
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import expected_shop_discount_percent_for_vouchers
-from games.balatro.planets import PLANET_CARDS
+from games.balatro.planets import (
+    PLANET_BY_CENTER, PLANET_CARDS, PLANET_CENTER_BY_NAME, SECRET_PLANET_UNLOCK_HANDS,
+)
 
 
 _REQUIRED_TYPES = ("Tarot", "Planet")
@@ -62,27 +64,9 @@ _TAROT_NAME_TO_KEY = {
     "The World": "c_world",
 }
 
-_PLANET_NAME_TO_KEY = {
-    "Mercury": "c_mercury",
-    "Venus": "c_venus",
-    "Earth": "c_earth",
-    "Mars": "c_mars",
-    "Jupiter": "c_jupiter",
-    "Saturn": "c_saturn",
-    "Uranus": "c_uranus",
-    "Neptune": "c_neptune",
-    "Pluto": "c_pluto",
-    "Planet X": "c_planet_x",
-    "Ceres": "c_ceres",
-    "Eris": "c_eris",
-}
-
 _SECRET_PLANET_HAND_TYPES = {
-    "c_planet_x": "FIVE_OF_A_KIND",
-    "c_ceres": "FLUSH_HOUSE",
-    "c_eris": "FLUSH_FIVE",
+    f"c_{name.lower()}": hand for name, hand in SECRET_PLANET_UNLOCK_HANDS.items()
 }
-_PLANET_BY_CENTER = {_PLANET_NAME_TO_KEY[card.name]: card for card in PLANET_CARDS.values()}
 
 
 def _validate_observed_consumable_generation_pools(
@@ -207,7 +191,7 @@ def _visible_consumable_record(item) -> dict | None:
             key = _TAROT_NAME_TO_KEY.get(name)
         elif category == "PLANET":
             card_type = "Planet"
-            key = _PLANET_NAME_TO_KEY.get(name)
+            key = PLANET_CENTER_BY_NAME.get(name)
         else:
             return None
         if key is None:
@@ -249,7 +233,7 @@ def publish_first_play_planet(run: HeadlessRunState, hand_type: str) -> None:
         if (record := _visible_consumable_record(item)) is not None
     ):
         return
-    planets[center] = _visible_consumable_record(_PLANET_BY_CENTER[center])
+    planets[center] = _visible_consumable_record(PLANET_BY_CENTER[center])
     run.public.consumable_generation_pools["Planet"] = _ordered_records("Planet", planets)
 
 
@@ -437,12 +421,12 @@ def generate_held_planets_for_hand(
     prototype = next((card for card in PLANET_CARDS.values() if card.hand_type == hand_type), None)
     if prototype is None:
         raise HeadlessTransitionError("Blue Seal requires an exact last played hand")
-    return generate_forced_held_consumables(run, _PLANET_NAME_TO_KEY[prototype.name], count)
+    return generate_forced_held_consumables(run, PLANET_CENTER_BY_NAME[prototype.name], count)
 
 
 def forced_held_consumable_price(run: HeadlessRunState, center: str) -> int:
     """Validate exact forced-key Tarot or Planet creation and price inputs."""
-    if center not in _PLANET_BY_CENTER and center not in vanilla_consumable_center_order("Tarot"):
+    if center not in PLANET_BY_CENTER and center not in vanilla_consumable_center_order("Tarot"):
         raise HeadlessTransitionError("forced held consumable center is not exact")
     _validate_observed_consumable_generation_pools(run)
     state = run.public
@@ -471,7 +455,7 @@ def generate_forced_held_consumables(
     ):
         raise HeadlessTransitionError("forced held consumable requires open inventory")
     price = forced_held_consumable_price(run, center)
-    prototype = _PLANET_BY_CENTER.get(center)
+    prototype = PLANET_BY_CENTER.get(center)
     items = []
     for _ in range(count):
         if prototype is None:

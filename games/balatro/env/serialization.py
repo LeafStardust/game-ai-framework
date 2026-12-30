@@ -30,7 +30,7 @@ from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, require_
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.joker import Joker
-from games.balatro.planets import PLANET_CARDS
+from games.balatro.planets import PLANET_BY_CENTER
 from games.balatro.state import BalatroState
 
 
@@ -38,7 +38,6 @@ HEADLESS_RUN_STATE_SCHEMA = "balatro-headless-run-state-v5"
 _PRE_MARKER_SCHEMA = "balatro-headless-run-state-v4"
 _CARD_ZONE_FIELDS = frozenset({"deck", "owned_deck", "hand", "discard_pile"})
 _OPTIONAL_PROGRESSION_FIELDS = frozenset({"small_orbital_hand", "big_orbital_hand"})
-_PLANET_PROTOTYPES = {f"c_{name.lower()}": card for name, card in PLANET_CARDS.items()}
 _SHOP_ITEM_TYPES = {
     "JOKER": GeneratedShopJokerItem,
     "CONSUMABLE": GeneratedShopConsumableItem,
@@ -274,7 +273,7 @@ def _restore_shop_item(value: Any, expected_kind: str, *, owned: bool = False) -
 
 
 def _validate_held_snapshot_item(item: GeneratedShopConsumableItem) -> None:
-    centers = VANILLA_TAROT_CENTER_ORDER if item.card_type == "Tarot" else _PLANET_PROTOTYPES
+    centers = VANILLA_TAROT_CENTER_ORDER if item.card_type == "Tarot" else PLANET_BY_CENTER
     if (
         item.center_key not in centers or item.base_cost != 3 or item.price < 1
         or item.discovered is not True or item.coupon_original_price is not None
@@ -287,7 +286,7 @@ def _held_snapshot_payload(item: Any) -> dict[str, Any]:
         return {"type": "SPECTRAL", "fields": asdict(item)}
     if type(item) is PlanetCard:
         center = getattr(item, "center_key", None)
-        prototype = _PLANET_PROTOTYPES.get(center) if isinstance(center, str) else None
+        prototype = PLANET_BY_CENTER.get(center) if isinstance(center, str) else None
         price = getattr(item, "price", None)
         if prototype is None or vars(item) != {
             **vars(prototype), "center_key": center, "base_cost": 3,
@@ -317,7 +316,7 @@ def _restore_held_snapshot_item(value: Any) -> PlanetCard | GeneratedShopConsuma
     _validate_held_snapshot_item(metadata)
     if metadata.card_type == "Tarot":
         return metadata
-    card = deepcopy(_PLANET_PROTOTYPES[metadata.center_key])
+    card = deepcopy(PLANET_BY_CENTER[metadata.center_key])
     card.center_key = metadata.center_key
     card.base_cost = metadata.base_cost
     card.price = metadata.price

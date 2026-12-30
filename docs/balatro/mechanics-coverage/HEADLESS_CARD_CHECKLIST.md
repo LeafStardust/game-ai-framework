@@ -469,4 +469,6 @@ For each Planet, verify the hand-to-center mapping, base values and per-level Ch
   - [x] Level Flush Five through supported Mega Celestial picks and held Planet use.
   - [ ] Play five Heart Aces from seed 48. Verify that Flush Five outranks Five of a Kind and only Eris joins the pool. Check visibility, counters, restore and Telescope.
 - [ ] At a fresh Red/White reset, show the nine ordinary hands with zero plays and hide only Five of a Kind, Flush House and Flush Five. Check the public observation and restore against game.lua 2002-2013. Before the first play, use a forced secret Planet. Verify a level increase without revealing the hand or adding the Planet to ordinary generation.
-- [ ] Check Observatory and pack entry.
+- [ ] For each hand in game.lua 2002-2013, check a five-card example, a one-card change, scoring membership, base Chips and Mult and both increments. Use two matching Planets with a restore between them. Check counters, level, other hands, Constellation and last-used history. Reject mismatched Planet data before spending.
+- [ ] At seed 48, score two Aces with Telescope alone and with Observatory. Verify one or two held Mercuries multiply the post-Joker score by 1.5 or 2.25, while Pluto does nothing. Spend Mercury, restore and rescore. Reject missing prerequisites and unverified Planet identity.
+- [ ] Verify Celestial pack entry, choice, skip and exit and identify any remaining pack dependencies.

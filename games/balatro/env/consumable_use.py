@@ -73,7 +73,7 @@ from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.hologram import HologramJoker
-from games.balatro.planets import PLANET_CARDS
+from games.balatro.planets import PLANET_CARDS, PLANET_CENTER_BY_NAME, has_exact_planet_identity
 from games.balatro.spectrals import (
     Ankh, Ectoplasm, Hex,
     Aura, BlackHole, Cryptid, DejaVu, Familiar, Grim, Immolate, Incantation, Medium, Ouija, Sigil, Talisman, Trance,
@@ -85,10 +85,6 @@ from games.balatro.tarots import (
 )
 
 
-_PLANET_KEY_BY_NAME = {
-    planet.name: f"c_{name.lower()}"
-    for name, planet in PLANET_CARDS.items()
-}
 _USE_PHASES = frozenset({"SHOP", "SELECTING_HAND"})
 _TAROT_USE_PACK_PHASES = frozenset({"TAROT_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "BUFFOON_PACK"})
 _ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
@@ -105,7 +101,7 @@ def validate_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> N
     state = run.public
     if type(planet) is not PlanetCard:
         raise HeadlessTransitionError("exact USE_CONSUMABLE currently supports Planet cards only")
-    if planet.name not in _PLANET_KEY_BY_NAME:
+    if not has_exact_planet_identity(planet):
         raise HeadlessTransitionError("Planet identity is not canonical")
     level = state.hand_levels.get(planet.hand_type)
     if type(level) is not int or level < 1:
@@ -188,7 +184,7 @@ def use_planet_exact(run: HeadlessRunState, consumable_index: int) -> HeadlessRu
 
 def _apply_planet_effect(run: HeadlessRunState, planet: PlanetCard) -> None:
     planet.use(ConsumableContext(state=run.public))
-    _record_consumable_use(run, _PLANET_KEY_BY_NAME[planet.name], "planet")
+    _record_consumable_use(run, PLANET_CENTER_BY_NAME[planet.name], "planet")
     for joker in run.public.jokers:
         if type(joker) is ConstellationJoker:
             joker.x_mult += 0.1

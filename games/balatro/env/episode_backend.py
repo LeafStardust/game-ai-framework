@@ -50,6 +50,7 @@ from games.balatro.env.transition import (
 )
 from games.balatro.env.pack import PackTransitionEngine
 from games.balatro.hand import PokerHand
+from games.balatro.planets import SECRET_PLANET_UNLOCK_HANDS
 from games.balatro.state import BalatroState
 
 
@@ -134,7 +135,7 @@ def pristine_red_white_reset(seed: str | int) -> HeadlessRunState:
     # game.lua 2002-2013 lists visible hands strongest first on a new run.
     state.visible_poker_hands = tuple(
         hand.value for hand in reversed(PokerHand)
-        if hand not in (PokerHand.FLUSH_FIVE, PokerHand.FLUSH_HOUSE, PokerHand.FIVE_OF_A_KIND)
+        if hand.value not in SECRET_PLANET_UNLOCK_HANDS.values()
     )
     initialize_red_white_resources(state)
     run = HeadlessRunState(

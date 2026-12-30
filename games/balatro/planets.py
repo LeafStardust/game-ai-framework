@@ -100,6 +100,25 @@ SECRET_PLANET_UNLOCK_HANDS = {
     "ERIS": "FLUSH_FIVE",
 }
 
+PLANET_BY_CENTER = {f"c_{name.lower()}": card for name, card in PLANET_CARDS.items()}
+PLANET_CENTER_BY_NAME = {card.name: center for center, card in PLANET_BY_CENTER.items()}
+
+
+def has_exact_planet_identity(card: PlanetCard) -> bool:
+    """A materialized center and the card's hand and increments must agree."""
+    if type(card) is not PlanetCard or not isinstance(card.name, str):
+        return False
+    center = PLANET_CENTER_BY_NAME.get(card.name)
+    prototype = PLANET_BY_CENTER.get(center)
+    return (
+        prototype is not None
+        and getattr(card, "center_key", center) == center
+        and card.hand_type == prototype.hand_type
+        and type(card.chips) is int and card.chips == prototype.chips
+        and type(card.mult) is int and card.mult == prototype.mult
+    )
+
+
 PLANET_NAMES = list(PLANET_CARDS.keys())
 
 
