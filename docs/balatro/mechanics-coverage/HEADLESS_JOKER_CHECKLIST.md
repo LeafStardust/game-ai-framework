@@ -1,6 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 112 of 150 Jokers.**
+**Generated shop acquisition verified for 112 of 150 Jokers.** Of the remaining 38, 33 are ordinary purchases and five are Legendaries from The Soul.
+
+**91 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Perkeo is the current audit. Its Soul draw stays unavailable until the agent can see and use additional Negative consumables.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -35,6 +37,8 @@ CI 52792473008 verified Matador acquisition, scored debuffs, rejected hands and 
 CI 52801446512 verified the checked cases from Merry Andy through Pareidolia, including earlier face effects.
 
 CI 52802539936 verified the Perkeo rejection case and saved PPO contracts v7 through v12.
+
+CI 52803588874 verified saved policy evaluation and rollout restoration with a wider active interface in tests.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -354,6 +358,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Preserve the six existing PPO training contract digests and all action v9 column meanings before changing the inventory interface.
   - [ ] Record Negative on the held card. Check sale value, added capacity and its release when the copy is used or sold. Restore copies as distinct cards even if the original leaves.
   - [ ] The current interface addresses three consumables. Verify a fourth item and repeated copies remain observable and individually usable for untargeted, single-target and multi-target actions. Never truncate inventory or overwrite earlier slots.
+  - [x] Simulate a wider active policy. Evaluate old models with their own output width and restore unfinished rollouts with the recorded action and observation sizes. Reject mixed masks.
   - [ ] Version both policy inputs and actions. Check old session restore, masks, carryover and replay without mixing old rollouts into the new contract. Verify each added action round-trips with the selected card and the original target order.
 - `j_photograph`
   - [x] Generated shop acquisition for the supported variant.

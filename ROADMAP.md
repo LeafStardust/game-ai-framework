@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52802539936](https://github.com/LeafStardust/game-ai-framework/actions/runs/52802539936)
-verified implementation `e1556980` with 5,736 passed and 1,618 deselected.
+GitHub Actions [run 52803588874](https://github.com/LeafStardust/game-ai-framework/actions/runs/52803588874)
+verified implementation `26c99943` with 5,737 passed and 1,618 deselected.
 
 ## Objective
 
@@ -171,12 +171,20 @@ to track supported boundaries and open item-level audits.
 
 **Section 7 of 13, Jokers.** Verified generated shop acquisition is 112 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Verify saved action widths in `26c99943`. Resume Perkeo from
-The Soul. A fourth consumable exceeds the current inventory interface.
-Keep the draw unavailable until repeated Negative copies are visible,
-usable and restorable. Photograph, Popcorn, Raised Fist and Ramen follow. Training stays paused.
+in order. Resume Perkeo from The Soul. A Negative copy can create a fourth
+held consumable. The policy can see and use only three and cannot see
+the edition. Design a versioned inventory and targeting interface for
+repeated copies before admitting this draw. Keep v7 through v12 readable.
+Photograph, Popcorn, Raised Fist and Ramen follow. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52803588874 verified `26c99943` (5,737 passed and 1,618 deselected).
+Saved policy evaluation checks masks against its own output columns.
+Unfinished rollouts restore both widths from the recorded contract.
+The regression simulates an extra action. Historical masks still load
+and masks from the wider interface are rejected. The active inventory
+has not expanded. Perkeo remains guarded.
 
 CI 52802539936 verified `e1556980` (5,736 passed and 1,618 deselected).
 The Ethereal pack at ETH-55 offers Sigil and The Soul. The Soul draws
