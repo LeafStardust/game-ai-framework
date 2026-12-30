@@ -261,6 +261,28 @@ def test_env_r2_sixth_sense_leaves_multicard_or_later_six_in_discard():
         assert any((card.rank, card.suit) == ("6", "Hearts") for card in result.discard_pile)
 
 
+def test_env_r2_discounted_spectral_restore_preserves_duplicate_reroll_and_price():
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _run()
+    run.public.vouchers = ["v_clearance_sale"]
+    run.public.shop_discount_percent = 25
+    generate_held_spectral(run, key_append="sixth")
+    assert run.public.consumables == [GeneratedHeldSpectral("c_medium", 3)]
+    payload = run.serialize()
+    resumed = HeadlessRunState.restore(payload)
+    for source in (run, resumed):
+        generate_held_spectral(source, key_append="sixth")
+    assert resumed.serialize() == run.serialize()
+    assert resumed.public.consumables[-1] == GeneratedHeldSpectral("c_wraith", 3)
+    assert "Spectralsixth1_resample2" in resumed.rng.nodes
+    assert HeadlessRunState.restore(resumed.serialize()).public.consumables == resumed.public.consumables
+
+    payload["public"]["shop_discount_percent"] = 0
+    with pytest.raises(HeadlessTransitionError, match="price inputs"):
+        HeadlessRunState.restore(payload)
+
+
 def test_env_r2_sixth_sense_spectral_domain_retries_held_center_independently():
     run = _run()
 

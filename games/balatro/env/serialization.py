@@ -26,6 +26,7 @@ from games.balatro.env.shop_items import (
     restore_joker_growth,
 )
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
+from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, require_held_spectral_authority
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.joker import Joker
@@ -282,6 +283,8 @@ def _validate_held_snapshot_item(item: GeneratedShopConsumableItem) -> None:
 
 
 def _held_snapshot_payload(item: Any) -> dict[str, Any]:
+    if type(item) is GeneratedHeldSpectral:
+        return {"type": "SPECTRAL", "fields": asdict(item)}
     if type(item) is PlanetCard:
         center = getattr(item, "center_key", None)
         prototype = _PLANET_PROTOTYPES.get(center) if isinstance(center, str) else None
@@ -301,7 +304,15 @@ def _held_snapshot_payload(item: Any) -> dict[str, Any]:
     return payload
 
 
-def _restore_held_snapshot_item(value: Any) -> PlanetCard | GeneratedShopConsumableItem:
+def _restore_held_snapshot_item(value: Any) -> PlanetCard | GeneratedShopConsumableItem | GeneratedHeldSpectral:
+    if isinstance(value, Mapping) and value.get("type") == "SPECTRAL":
+        record = value.get("fields")
+        if (
+            set(value) != {"type", "fields"} or not isinstance(record, Mapping)
+            or set(record) != {"center_key", "price"}
+        ):
+            raise HeadlessTransitionError("invalid held Spectral record")
+        return GeneratedHeldSpectral(record["center_key"], record["price"])
     metadata = _restore_shop_item(value, "CONSUMABLE")
     _validate_held_snapshot_item(metadata)
     if metadata.card_type == "Tarot":
@@ -324,6 +335,14 @@ def _validate_snapshot_consumable_capacity(state: BalatroState) -> None:
 
 
 def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
+    held = [item for item in run.public.consumables if type(item) is GeneratedHeldSpectral]
+    if held:
+        from games.balatro.env.spectral_inventory import held_spectral_price
+
+        require_held_spectral_authority(run)
+        price = held_spectral_price(run.public)
+        if len({item.center_key for item in held}) != len(held) or any(item.price != price for item in held):
+            raise HeadlessTransitionError("invalid held Spectral inventory or price")
     if any(
         run.generated_center_discovered(item.center_key) is not True
         for item in run.public.consumables

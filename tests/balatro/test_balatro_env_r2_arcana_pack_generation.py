@@ -1912,33 +1912,39 @@ def test_hanged_man_preserves_cashout_and_cloud_nine_survivors(source, removed, 
     assert len(shop.require_playing_card_order()) == 51
 
 
-@pytest.mark.parametrize("key,seed,indices", [
-    ("j_sixth_sense", 4, (4,)), ("j_seance", 1004, (2, 3, 4, 5, 6)),
+@pytest.mark.parametrize("key,seed,indices,reward,node,score", [
+    ("j_sixth_sense", 4, (4,), "c_trance", "Spectralsixth1", 11),
+    ("j_seance", 1004, (2, 3, 4, 5, 6), "c_medium", "Spectralsea1", 960),
 ])
-def test_hanged_man_withholds_glass_when_spectral_rewards_cannot_restore(key, seed, indices):
-    from games.balatro.env.blind_start import start_supported_nonboss_blind
-    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
-    from games.balatro.env.public_observation import public_tactical_observation
-    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
-    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
-    from games.balatro.env.transition import HeadlessTransitionError
+def test_hanged_man_retains_exact_spectral_rewards_through_restore(key, seed, indices, reward, node, score):
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+    from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, generate_normal_spectral_pack
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+    from games.balatro.env.transition import HeadlessRunState
 
-    run = pristine_red_white_reset(seed)
-    run.public.shop_inflation_observed = True
-    held = generate_forced_held_consumables(start_supported_nonboss_blind(run), "c_hanged_man")
-    joker = materialize_generated_shop_joker_for_acquisition(GeneratedShopJokerItem(key, 2, 6, None, 6, True))
-    held.require_joker_order_state().acquire(joker, held.public.jokers)
-    held.public.jokers.append(joker)
-    held.public.hand[0].enhancement = "Glass"
-    survivors = held.public.hand[1:]
-    assert [survivors[i].rank for i in indices] == list("65432" if key == "j_seance" else "6")
-    view = public_tactical_observation(held)
-    expose_held_tarot_to_tactical_policy(held, view)
-    assert all(0 not in group for group in view.consumables[0].target_groups)
-    before = held.rng_snapshot()
-    with pytest.raises(HeadlessTransitionError, match="destruction callbacks"):
-        use_held_targeted_tarot_exact(held, 0, (0,))
-    assert held.rng_snapshot() == before and not held.removed_original_cards
+    run = _glass_removal_with_generated_joker(key, seed)
+    ranks = [run.public.hand[i].rank for i in indices]
+    assert ranks == list("65432" if key == "j_seance" else "6")
+    played = apply_supported_ordinary_play(run, indices)
+    restored = HeadlessRunState.restore(played.serialize())
+    assert restored.serialize() == played.serialize()
+    assert restored.public.score == score
+    assert restored.public.glass_cards_destroyed == 1
+    assert len(restored.require_playing_card_order()) == (50 if key == "j_sixth_sense" else 51)
+    assert set(restored.rng.nodes) - set(run.rng.nodes) == {node}
+    assert restored.public.consumables == [GeneratedHeldSpectral(reward, 4)]
+    assert restored.generated_center_discovered(reward) is True
+    assert reward not in generate_normal_spectral_pack(restored).centers
+
+    if key == "j_sixth_sense":
+        def advance(state):
+            return apply_supported_tactical_discard(state, (0,))
+    else:
+        advance = cash_out_baseline_ordinary_blind
+    following = advance(restored)
+    assert following.serialize() == advance(played).serialize()
+    assert following.public.consumables == restored.public.consumables
 
 
 def _glass_removal_with_generated_joker(key, seed, *, growth=None, before_use=False):
@@ -1955,6 +1961,7 @@ def _glass_removal_with_generated_joker(key, seed, *, growth=None, before_use=Fa
         "j_8_ball": (1, 5), "j_diet_cola": (2, 6), "j_hallucination": (1, 4),
         "j_green_joker": (1, 4), "j_flash": (2, 5), "j_runner": (1, 5),
         "j_egg": (1, 4), "j_rocket": (2, 6), "j_gros_michel": (1, 5),
+        "j_sixth_sense": (2, 6), "j_seance": (2, 6),
         "j_campfire": (3, 9), "j_madness": (2, 7), "j_vampire": (2, 7),
         "j_mail": (1, 4), "j_castle": (2, 6),
     }[key]

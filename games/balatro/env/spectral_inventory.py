@@ -82,6 +82,25 @@ def generate_normal_spectral_pack(run: HeadlessRunState) -> GeneratedNormalSpect
     return GeneratedNormalSpectralPack(next_run, (first, second))
 
 
+def held_spectral_price(state) -> int:
+    """Use the same authoritative modifiers for generation and snapshot validation."""
+    discount = expected_shop_discount_percent_for_vouchers(state)
+    if (
+        discount is None
+        or state.shop_discount_percent_observed is not True
+        or type(state.shop_discount_percent) is not int
+        or state.shop_discount_percent != discount
+        or state.shop_inflation_observed is not True
+    ):
+        raise HeadlessTransitionError("Held Spectral generation requires exact Spectral price inputs")
+    return vanilla_card_cost(
+        GeneratedHeldSpectral.base_cost,
+        edition=None,
+        inflation=state.shop_inflation,
+        discount_percent=discount,
+    )
+
+
 def generate_held_spectral(run: HeadlessRunState, *, key_append: str = "sea") -> None:
     """Generate and publish one Spectral on the caller's isolated play state."""
     state = run.public
@@ -93,21 +112,7 @@ def generate_held_spectral(run: HeadlessRunState, *, key_append: str = "sea") ->
     require_held_spectral_authority(run)
     held = _held_spectral_centers(run)
 
-    discount = expected_shop_discount_percent_for_vouchers(state)
-    if (
-        discount is None
-        or state.shop_discount_percent_observed is not True
-        or type(state.shop_discount_percent) is not int
-        or state.shop_discount_percent != discount
-        or state.shop_inflation_observed is not True
-    ):
-        raise HeadlessTransitionError("Held Spectral generation requires exact Spectral price inputs")
-    price = vanilla_card_cost(
-        GeneratedHeldSpectral.base_cost,
-        edition=None,
-        inflation=state.shop_inflation,
-        discount_percent=discount,
-    )
+    price = held_spectral_price(state)
     center, _ = poll_held_spectral_center(
         run.rng, state.ante, REGULAR_SPECTRAL_CENTER_KEYS - held, key_append=key_append
     )

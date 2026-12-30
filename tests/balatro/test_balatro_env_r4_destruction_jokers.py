@@ -231,6 +231,48 @@ def test_debuffed_destruction_jokers_are_inert(source):
     assert all(j.debuffed and j.x_mult == 1.0 for j in after.public.jokers)
 
 
+def test_generated_spectral_snapshot_is_held_only_and_preserves_mixed_inventory():
+    from copy import deepcopy
+
+    from games.balatro.env.consumable_use import use_supported_consumable_exact
+    from games.balatro.env.spectral_inventory import GeneratedHeldSpectral
+
+    run = _ready("hand", "j_sixth_sense", seed=4)
+    index = next(i for i, card in enumerate(run.public.hand) if card.rank == "6")
+    played = apply_supported_ordinary_play(run, (index,))
+    payload = played.serialize()
+    restored = HeadlessRunState.restore(payload)
+    assert restored.public.consumables[0] == run.public.consumables[0]
+    assert restored.public.consumables[1] == GeneratedHeldSpectral("c_trance", 4)
+    with pytest.raises(HeadlessTransitionError, match="held Spectral effect"):
+        use_supported_consumable_exact(restored, 1)
+    assert restored.serialize() == payload
+    for update in (
+        {"center_key": "c_soul"}, {"center_key": "c_black_hole"}, {"center_key": "c_fool"},
+        {"price": 0}, {"price": True}, {"price": 4.0}, {"price": 5}, {"edition": "Negative"},
+    ):
+        invalid = deepcopy(payload)
+        invalid["public"]["consumables"][1]["fields"].update(update)
+        with pytest.raises(HeadlessTransitionError):
+            HeadlessRunState.restore(invalid)
+    invalid = deepcopy(payload)
+    del invalid["public"]["consumables"][1]["fields"]["price"]
+    with pytest.raises(HeadlessTransitionError, match="Spectral record"):
+        HeadlessRunState.restore(invalid)
+    invalid = deepcopy(payload)
+    items = invalid["public"]["consumables"]
+    items[0] = deepcopy(items[1])
+    with pytest.raises(HeadlessTransitionError, match="Spectral inventory"):
+        HeadlessRunState.restore(invalid)
+    invalid = deepcopy(payload)
+    invalid["public"]["consumable_slots"] = 1
+    with pytest.raises(HeadlessTransitionError, match="capacity"):
+        HeadlessRunState.restore(invalid)
+    played.generation_discovery["c_trance"] = False
+    with pytest.raises(HeadlessTransitionError, match="authority"):
+        played.serialize()
+
+
 @pytest.mark.parametrize("key,rarity,cost", [("j_glass", 2, 6), ("j_caino", 4, 20)])
 def test_destruction_joker_rejects_unsupported_edition(key, rarity, cost):
     with pytest.raises(HeadlessTransitionError, match="acquisition is not exact"):
