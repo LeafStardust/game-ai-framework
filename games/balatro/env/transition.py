@@ -697,7 +697,8 @@ class ShopTransitionEngine:
         actions.extend(
             EnvAction.from_alias("BUY_JOKER", {"slot": slot})
             for slot, item in enumerate(state.shop_jokers)
-            if self.joker_has_acquisition_capacity(state, item)
+            if getattr(item, "rarity", None) != 4
+            and self.joker_has_acquisition_capacity(state, item)
             and self._joker_acquisition_is_exact(run, item)
             and self._is_affordable(state, item)
         )

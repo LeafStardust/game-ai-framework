@@ -32,6 +32,8 @@ from games.balatro.jokers.supernova import SupernovaJoker
 from games.balatro.jokers.seance import SeanceJoker
 from games.balatro.jokers.eight_ball import EightBallJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
+from games.balatro.jokers.canio import CanioJoker
+from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
 from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.hallucination import HallucinationJoker
@@ -62,6 +64,8 @@ INVENTORY_ONLY_JOKER_REMOVAL_TYPES = tuple(
         SeanceJoker,
         EightBallJoker,
         FlashCardJoker,
+        CanioJoker,
+        GlassJoker,
         GrosMichelJoker,
         CampfireJoker,
         HallucinationJoker,

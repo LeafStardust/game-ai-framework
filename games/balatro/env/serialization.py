@@ -190,13 +190,13 @@ def _restore_tag_profile(value: Any) -> TagProfileState | None:
     return TagProfileState(frozenset(value))
 
 
-def _shop_item_payload(item: Any, expected_kind: str) -> dict[str, Any]:
+def _shop_item_payload(item: Any, expected_kind: str, *, owned: bool = False) -> dict[str, Any]:
     item_type = _SHOP_ITEM_TYPES[expected_kind]
     if type(item) is not item_type:
         raise HeadlessTransitionError(
             f"headless snapshot requires exact generated {expected_kind} metadata"
         )
-    _validate_shop_item(item, expected_kind)
+    _validate_shop_item(item, expected_kind, owned=owned)
     payload = asdict(item)
     if payload.get("coupon_original_price") is None:
         payload.pop("coupon_original_price", None)
@@ -206,7 +206,7 @@ def _shop_item_payload(item: Any, expected_kind: str) -> dict[str, Any]:
     }
 
 
-def _validate_shop_item(item: Any, kind: str) -> None:
+def _validate_shop_item(item: Any, kind: str, *, owned: bool = False) -> None:
     original_price = getattr(item, "coupon_original_price", None)
     if original_price is not None and (
         type(original_price) is not int or original_price < 1 or item.price != 0
@@ -221,7 +221,8 @@ def _validate_shop_item(item: Any, kind: str) -> None:
     if item.discovered is not None and not isinstance(item.discovered, bool):
         raise HeadlessTransitionError("generated shop discovery is invalid")
     if kind == "JOKER":
-        if type(item.rarity) is not int or item.rarity not in (1, 2, 3):
+        rarities = (1, 2, 3, 4) if owned else (1, 2, 3)
+        if type(item.rarity) is not int or item.rarity not in rarities:
             raise HeadlessTransitionError("generated Joker rarity is invalid")
         if item.edition not in {None, "Foil", "Holographic", "Polychrome", "Negative"}:
             raise HeadlessTransitionError("generated Joker edition is invalid")
@@ -246,7 +247,7 @@ def _validate_shop_item(item: Any, kind: str) -> None:
             raise HeadlessTransitionError("generated Booster dimensions are invalid")
 
 
-def _restore_shop_item(value: Any, expected_kind: str) -> Any:
+def _restore_shop_item(value: Any, expected_kind: str, *, owned: bool = False) -> Any:
     item_type = _SHOP_ITEM_TYPES[expected_kind]
     expected_fields = {field.name for field in fields(item_type)}
     optional_fields = expected_fields & {"coupon_original_price"}
@@ -267,7 +268,7 @@ def _restore_shop_item(value: Any, expected_kind: str) -> Any:
         raise HeadlessTransitionError("invalid generated shop item record") from exc
     # Re-encoding enforces the admitted concrete type, metadata invariants, and
     # plain-value surface.
-    _shop_item_payload(item, expected_kind)
+    _shop_item_payload(item, expected_kind, owned=owned)
     return item
 
 
@@ -332,7 +333,10 @@ def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
 
 def _owned_joker_payload(joker: Any, run: HeadlessRunState) -> dict[str, Any]:
     metadata = owned_joker_metadata(joker, run)
-    payload = {"item": _shop_item_payload(metadata, "JOKER"), "debuffed": getattr(joker, "debuffed", False)}
+    payload = {
+        "item": _shop_item_payload(metadata, "JOKER", owned=True),
+        "debuffed": getattr(joker, "debuffed", False),
+    }
     field = JOKER_GROWTH_FIELDS.get(metadata.center_key)
     if field is not None:
         payload[field] = getattr(joker, field)
@@ -342,7 +346,7 @@ def _owned_joker_payload(joker: Any, run: HeadlessRunState) -> dict[str, Any]:
 def _restore_owned_joker(payload: Any, private: Mapping[str, Any]) -> Joker:
     if not isinstance(payload, Mapping) or "item" not in payload or type(payload.get("debuffed")) is not bool:
         raise HeadlessTransitionError("invalid owned Joker snapshot")
-    metadata = _restore_shop_item(payload["item"], "JOKER")
+    metadata = _restore_shop_item(payload["item"], "JOKER", owned=True)
     if (
         metadata.center_key not in REBUILDABLE_JOKER_CENTERS
         or metadata.discovered is not True or metadata.coupon_original_price is not None

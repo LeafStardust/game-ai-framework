@@ -20,6 +20,8 @@ from games.balatro.jokers.even_steven import EvenStevenJoker
 from games.balatro.jokers.fibonacci import FibonacciJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
+from games.balatro.jokers.canio import CanioJoker
+from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
 from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.hallucination import HallucinationJoker
@@ -110,6 +112,17 @@ def generated_joker_tactical_callbacks_are_exact(
             if type(joker.x_mult) not in (int, float) or joker.x_mult < 1 or joker.x_mult % 0.25:
                 return False
             expected_center = "j_campfire"
+        elif type(joker) in (GlassJoker, CanioJoker):
+            glass = type(joker) is GlassJoker
+            expected_center = "j_glass" if glass else "j_caino"
+            step = GlassJoker.X_MULT_GAIN_PER_DESTROYED_GLASS if glass else 1
+            value = getattr(joker, "x_mult", None)
+            if (
+                type(value) is not float or not 1.0 <= value
+                or math.ulp(value) > (0.25 if glass else 1.0)
+                or (value - 1.0) % step
+            ):
+                return False
         elif type(joker) is GrosMichelJoker:
             if type(joker.mult) is not int or joker.mult != 15 or joker.destroyed is not False:
                 return False

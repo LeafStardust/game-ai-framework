@@ -39,6 +39,8 @@ from games.balatro.jokers.midas_mask import MidasMaskJoker
 from games.balatro.jokers.seance import SeanceJoker
 from games.balatro.jokers.eight_ball import EightBallJoker
 from games.balatro.jokers.flash_card import FlashCardJoker
+from games.balatro.jokers.canio import CanioJoker
+from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
 from games.balatro.jokers.golden_joker import GoldenJoker
 from games.balatro.jokers.rocket import RocketJoker
@@ -63,6 +65,8 @@ _BLIND_START_INERT_JOKER_TYPES = (
     SeanceJoker,
     EightBallJoker,
     FlashCardJoker,
+    CanioJoker,
+    GlassJoker,
     GrosMichelJoker,
     GoldenJoker,
     RocketJoker,

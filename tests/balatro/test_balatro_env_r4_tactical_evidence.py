@@ -1854,6 +1854,12 @@ def _deal_hanged_man_with_joker(key):
     start = pristine_red_white_reset(0)
     start.public.shop_inflation_observed = True
     assert (start.public.hand_size, start.public.round_reset_discards) == (8, 4)
+    if key == "j_glass":
+        # A previously unlocked profile with an exact offer and Glass in the deck.
+        start.require_playing_card_order()[0].enhancement = "Glass"
+        start.public.joker_generation_pools["2"].append(
+            {"key": key, "rarity": 2, "cost": 6, "unlocked": True}
+        )
     item, = (
         entry for pool in start.public.joker_generation_pools.values()
         for entry in pool if entry["key"] == key
@@ -1889,12 +1895,18 @@ def test_env_r4_hanged_man_glass_differs_from_ordinary_removal_only_by_shatter_c
         expected = control.serialize()
         assert expected["public"]["glass_cards_destroyed"] == 0
         expected["public"]["glass_cards_destroyed"] = 1
+        if key == "j_glass":
+            expected["public"]["jokers"][0]["x_mult"] += 0.75
         assert actual.serialize() == expected
 
     shattered, removed = remove(glass), remove(ordinary)
     compare(shattered, removed)
-    for action in (apply_supported_ordinary_play, apply_supported_tactical_discard):
-        compare(action(shattered, (0,)), action(removed, (0,)))
+    compare(apply_supported_tactical_discard(shattered, (0,)), apply_supported_tactical_discard(removed, (0,)))
+    if key == "j_glass":
+        assert apply_supported_ordinary_play(shattered, (0,)).public.score == 26
+        assert apply_supported_ordinary_play(removed, (0,)).public.score == 15
+    else:
+        compare(apply_supported_ordinary_play(shattered, (0,)), apply_supported_ordinary_play(removed, (0,)))
 
 
 @pytest.mark.parametrize("key", [
@@ -2893,7 +2905,8 @@ def test_env_r4_held_hanged_man_keeps_debuffed_physical_survivor(boss, destroy_o
 
 @pytest.mark.parametrize("boss", ["The Plant", "The Pillar", "The Club"])
 @pytest.mark.parametrize("destroy_original", [False, True])
-def test_env_r4_hanged_man_shatters_only_selected_debuffed_glass(boss, destroy_original):
+@pytest.mark.parametrize("destruction", [False, True])
+def test_env_r4_hanged_man_shatters_only_selected_debuffed_glass(boss, destroy_original, destruction):
     from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
     from games.balatro.env.dna_copy import append_playing_card_copy
     from games.balatro.env.play_transition import apply_supported_ordinary_play
@@ -2908,6 +2921,13 @@ def test_env_r4_hanged_man_shatters_only_selected_debuffed_glass(boss, destroy_o
     )
     run.require_joker_order_state().acquire(joker, run.public.jokers)
     run.public.jokers.append(joker)
+    if destruction:
+        for key, rarity, cost in (("j_glass", 2, 6), ("j_caino", 4, 20)):
+            extra = materialize_generated_shop_joker_for_acquisition(
+                GeneratedShopJokerItem(key, rarity, cost, None, cost, True)
+            )
+            run.require_joker_order_state().acquire(extra, run.public.jokers)
+            run.public.jokers.append(extra)
     queen = run.public.hand[0]
     assert (queen.rank, queen.suit) == identity and queen.debuffed
     queen.enhancement = "Glass"
@@ -2939,7 +2959,9 @@ def test_env_r4_hanged_man_shatters_only_selected_debuffed_glass(boss, destroy_o
         assert restored.pillar_debuff_snapshot == expected
 
     played = apply_supported_ordinary_play(restored, (survivor,))
-    assert played.public.score == 25
+    if destruction:
+        assert [j.x_mult for j in restored.public.jokers[1:]] == [1.75, 1.0]
+    assert played.public.score == (43 if destruction else 25)
     assert played.public.glass_cards_destroyed == 1
     assert played.rng_snapshot() == run.rng_snapshot()
 

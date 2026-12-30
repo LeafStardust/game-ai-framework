@@ -50,13 +50,19 @@ def project_destroyed_playing_cards(state, cards) -> tuple:
         return ()
 
     _remove_destroyed_from_owned_deck(state, destroyed)
+    apply_destroyed_card_effects(state, destroyed)
+    return tuple(destroyed)
+
+
+def apply_destroyed_card_effects(state, destroyed) -> None:
+    """Apply one removal event to distinct physical cards after the owner updates its zones."""
     rules = hand_rules_for_state(state)
     glass_destroyed = sum(
         getattr(card, "enhancement", None) == "Glass"
         for card in destroyed
     )
     face_destroyed = sum(
-        card_is_face(card, rules)
+        not getattr(card, "debuffed", False) and card_is_face(card, rules)
         for card in destroyed
     )
 
@@ -67,15 +73,12 @@ def project_destroyed_playing_cards(state, cards) -> tuple:
         )
 
     for joker in getattr(state, "jokers", []) or []:
+        if getattr(joker, "debuffed", False):
+            continue
         class_name = type(joker).__name__
         if class_name == "GlassJoker" and glass_destroyed:
             on_destroyed = getattr(joker, "on_glass_destroyed", None)
             if callable(on_destroyed):
                 on_destroyed(glass_destroyed)
         elif class_name == "CanioJoker" and face_destroyed:
-            joker.x_mult = (
-                float(getattr(joker, "x_mult", 1.0) or 1.0)
-                + face_destroyed
-            )
-
-    return tuple(destroyed)
+            joker.on_faces_destroyed(face_destroyed)

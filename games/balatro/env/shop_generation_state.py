@@ -89,7 +89,7 @@ def _visible_joker_record(run: HeadlessRunState, item) -> dict:
         "cost": base_cost,
         # Ordinary shop generation cannot create a locked non-Legendary Joker.
         # Visibility therefore proves this dynamic predicate was true.
-        "unlocked": True,
+        "unlocked": rarity != 4,
         "no_pool_flag": "gros_michel_extinct" if center_key == "j_gros_michel" else None,
         "yes_pool_flag": "gros_michel_extinct" if center_key == "j_cavendish" else None,
     }
@@ -248,6 +248,16 @@ def resolved_joker_generation_pools(run: HeadlessRunState) -> dict[str, list[dic
     from games.balatro.env.ppo_training_profile import uses_ppo_generation_profile
 
     pools = _validate_observed_joker_generation_pools(run)
+    # Glass Joker is locked on a new profile. A retained unlocked record
+    # can come from an observed pool or a sale. Never infer the unlock
+    # merely from owning a Glass card.
+    glass = next((entry for entry in pools["2"] if entry["key"] == "j_glass"), None)
+    if glass is not None:
+        deck = run.public.owned_deck
+        if deck is None or glass.get("unlocked") is None:
+            raise HeadlessTransitionError("Glass Joker requires exact unlock and permanent deck state")
+        if not glass["unlocked"] or not any(card.enhancement == "Glass" for card in deck):
+            pools = {**pools, "2": [entry for entry in pools["2"] if entry is not glass]}
     if not uses_ppo_generation_profile(run):
         return pools
 

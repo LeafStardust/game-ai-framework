@@ -68,7 +68,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Generated shop acquisition.
   - [ ] Effects. Seeded payout for each scored face, including Pareidolia and retriggers.
 - `j_caino`
-  - [ ] Generated shop acquisition.
+  - [ ] Use The Soul with a free slot and an exact Canio draw. Verify discovery, X1, the $10 sell value, duplicate suppression and restoration. Reject a full inventory and ordinary shop purchase.
   - [ ] Effects. Destroyed face-card growth, Glass shatter, and distinguishing removal from ordinary discard.
 - `j_campfire`
   - [x] Generated shop acquisition for the supported variant.
@@ -176,7 +176,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Generated shop acquisition.
   - [ ] Effects. Round-end sell value for owned Jokers and consumables, including sell and Temperance.
 - `j_glass`
-  - [ ] Generated shop acquisition.
+  - [ ] Glass Joker stays locked on a fresh profile. With an unlocked pool entry and Glass in the permanent deck, verify a $6 offer, purchase, discovery, X1 observation, $3 sale and eligibility after the last Glass leaves. Reject unsupported editions and malformed growth.
   - [ ] Effects. Growth from destroyed Glass, including shatter versus other removal and exact timing.
 - `j_gluttenous_joker`
   - [x] Generated shop acquisition for the supported variant.
