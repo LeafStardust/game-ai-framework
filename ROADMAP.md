@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52715570189](https://github.com/LeafStardust/game-ai-framework/actions/runs/52715570189)
-verified implementation `fb188f29` with 5,276 passed and 1,618 deselected.
+GitHub Actions [run 52717441783](https://github.com/LeafStardust/game-ai-framework/actions/runs/52717441783)
+verified implementation `86b5a732` with 5,279 passed and 1,618 deselected.
 
 ## Objective
 
@@ -149,8 +149,8 @@ from CI evidence, and record any genuinely blocked cases under Held work.
    snapshots of generated rewards within the admitted Red/White mechanics.
 3. **Editions (verified within scope).** Base Joker editions and Negative slot capacity.
 4. **Tarot.** Verified within the admitted Red/White scope. See held work for dependencies.
-5. **Spectral (active).** Finish targeted effects, copying, destruction, and held use.
-6. **Planets and poker hands.** Verify leveling, hand unlocks, and interactions.
+5. **Spectral.** Verified within the admitted Red/White scope. See held work for dependencies.
+6. **Planets and poker hands (active).** Verify leveling, hand unlocks, and interactions.
 7. **Jokers.** Complete acquisition, effects, and lifecycle callbacks.
 8. **Booster packs.** Finish generation, entry, selection, and exit.
 9. **Vouchers.** Finish redemption and persistent effects.
@@ -168,7 +168,19 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 5 of 13, Spectral.** Familiar, Grim, Incantation and Immolate
+**Section 6 of 13, Planets and poker hands.** First verify Planet X,
+Ceres and Eris after the first accepted secret hand. At seed 48 with
+controlled copies, the hand becomes visible but the matching Planet
+stays out of the generation pool. Fix publication in the canonical pool
+owner (functions/common_events.lua 2009). Preserve duplicate suppression,
+pool order, Telescope eligibility, counters, restore and RNG. Then check
+hand classification, levels, Observatory and pack entry using the
+[Planet checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands).
+Training stays paused.
+
+### Section 5 evidence and boundaries
+
+Familiar, Grim, Incantation and Immolate
 now resolve removal in both Spectral packs and Omen Globe Arcana packs.
 At seed 4 each creation effect removes the Glass King and brings Canio
 to X2. At seed 15 Immolate shatters two Glass faces, pays $20 and brings
@@ -217,9 +229,12 @@ CI 52706850150 verified 5e848a7e (5,217 passed and 1,618 deselected).
 - Sigil and Ouija (4d820f2e, CI 52714909672), 5,261 passed and 1,618 deselected.
 - Ankh, Hex and Ectoplasm (fb188f29, CI 52715570189), 5,276 passed and 1,618 deselected.
 
-Next, verify the held Wraith inventory checks and Trance targeting
-correction at 86b5a732. Review all regular Spectral sources, then
-move to the secret-hand Planet pool in Section 6. Training stays paused.
+- Wraith and restored Trance (86b5a732, CI 52717441783), 5,279 passed and 1,618 deselected.
+
+All 16 regular Spectrals restore from both Seance and Sixth Sense.
+The Soul and Black Hole are special pack outcomes. Held Wraith is
+shop-only. The mixed-inventory test verifies that restored Trance
+requires a target, keeps the other item and consumes no RNG.
 
 ### Section 4 evidence and boundaries
 
@@ -1248,6 +1263,13 @@ seeded lifecycle fixtures were kept on their original decision paths.
 </details>
 
 ## Held work
+
+- Section 7 still needs the Hologram creation callback, removal of
+  Jokers with editions, and remaining Rare and Legendary outcomes.
+  Held Wraith during play or another open pack needs every eligible
+  outcome to work without disclosing the next draw. Keep unverified
+  Boss interactions with Section 12 and empty-hand continuation
+  after Immolate with Section 13.
 
 - Automatic Charm entry requires the unkeyed pack variant. Keep both
   explicit variants available. Active-hand Judgement needs every eligible

@@ -387,7 +387,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] At Ante 1, use held Aura during a blind with seeds 22, 54 and 69 for Polychrome, Holographic and Foil. Check the same public options before the private roll, one committed aura draw, consumption, restore and scoring. Reject cards with editions, hidden cards or multiple targets without advancing RNG. CI 52713367026 passed.
 - **Wraith**. Rare pool, zero cash, slot and unsupported roll guards, held and pack use.
   - [x] Guarded immediate use: Generate a supported Rare Joker and set cash to zero.
-  - [ ] Unsupported Joker outcomes and editions.
+  - [ ] Section 7 covers remaining Rare Joker acquisition and edition variants for Wraith.
 - **Sigil**. Shared suit with exact seed, retained original suit and identity, hidden Stone bases and held use.
   - [x] Guarded immediate use: Convert hand suits to one seeded suit.
   - [x] At Ante 1 seed 4 and Ante 2 seed 12, use held Sigil during an ordinary blind and in both pack types. Check one shared suit, retained original identities, Stone, altered or removed originals, restore and the next play. CI 52714909672 passed.
@@ -397,7 +397,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Ectoplasm**. Editionless Joker pool, Negative capacity, cumulative hand penalty, sale and held use.
   - [x] Guarded immediate use: Apply Negative and increase the hand-size penalty.
   - [x] Use held Ectoplasm on a base Joker in the shop, an ordinary blind (seed 38) and both open pack hands (Ante 2 seed 6). Check Negative pricing, one extra Joker slot and the cumulative hand penalty, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.
-  - [ ] Capacity limits, pricing, and Joker variants.
+  - [ ] Section 7 covers Negative on Joker types beyond the base Joker and the resulting sale or removal.
 - **Immolate**. Seeded order and count, Glass and destruction callbacks, money and held use.
   - [x] Guarded immediate use: Destroy up to five seeded hand cards and pay $20.
   - [x] Seed 15 removes the King, Queen, Ten, Nine and Eight. Give the King and Queen Glass, leave another Glass in hand, then check the $20 reward, two shatters, Canio X3, unchanged Glass Joker, restored order, short hands and the next deal. CI 52692946792 passed.
@@ -405,7 +405,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Ankh**. Seeded copy target, copied state, edition rules, capacity and destruction order.
   - [x] Guarded immediate use: Copy a supported unedited Joker and destroy other non-Eternal Jokers.
   - [x] Use held Ankh on a base Joker in the shop, an ordinary blind (seed 1) and both open pack hands (Ante 2 seed 22). Check independent copies, other removals and slot limits, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.
-  - [ ] Edition and removal variants and full-area cases.
+  - [ ] Section 7 covers edited removal callbacks beyond the admitted inventory. Ankh at capacity is blocked by card.lua 1582-1586.
 - **Deja Vu**. Red Seal replacement, order with other repeats and held use.
   - [x] Guarded immediate use: Apply or replace Red Seal.
   - [x] At Ante 2, seed 56 generates Deja Vu. In both Arcana and Spectral packs, replace the King's Gold Seal with Red. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
@@ -413,7 +413,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Hex**. Seeded Polychrome target, selection eligibility, destruction order, and held use.
   - [x] Guarded immediate use: Apply Polychrome and destroy other non-Eternal Jokers.
   - [x] Use held Hex on a base Joker in the shop, an ordinary blind (seed 26) and both open pack hands (Ante 2 seed 13). Check Polychrome pricing and destruction order, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.
-  - [ ] Edited removals and unsupported lifecycles.
+  - [ ] Section 7 covers additional Polychrome targets and edited removal callbacks.
 - **Trance**. Blue Seal replacement, final hand Planet, capacity and held use.
   - [x] Guarded immediate use: Apply or replace Blue Seal.
   - [x] At Ante 2, seed 21 generates Trance. In both Arcana and Spectral packs, replace the King's Purple Seal with Blue. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
@@ -428,14 +428,14 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] At Ante 1 seed 3, copy one visible card during play. Check two independent copies, restore, playing or discarding from a ten-card hand and refilling only below capacity. Reject hidden or unsupported sources, excess copies, Pillar history and Hologram callbacks. CI 52713756618 passed.
 - **The Soul**. Legendary pool, uniqueness, pricing and capacity, unsupported outcomes, and acquisition sources.
   - [x] The Soul can generate unedited Triboulet or Canio. Seed 8 in Arcana verifies Canio discovery, capacity, sell value and restore. CI 52686719604.
-  - [ ] Remaining Legendary outcomes and editions.
+  - [ ] Section 7 covers Yorick, Chicot, Perkeo and Legendary editions. The Soul remains a special pack offer.
 - **Black Hole**. All twelve hands, hidden-hand state, order versus other levels, and all use paths.
   - [x] Guarded immediate use: Level all twelve hands.
-  - [ ] Audit remaining acquisition paths and interactions.
+  - [x] Black Hole levels all twelve hands in Spectral and Mega Celestial packs and cannot enter the regular held pool. CI 52717441783 passed.
 - [x] Restore regular Spectral rewards from Sixth Sense and Seance after Glass removal. Require the exact center, observed price, capacity and discovery, including a mixed inventory. Reject missing or extra fields, invalid prices and special centers. Compare enabled actions and RNG after restore and leave unsupported held use unavailable. CI 52689592084 passed.
 - [x] In an ordinary blind, check that a face-up Stone can receive a seal without exposing its base. Reject multiple or missing targets, unknown facing, invalid price, capacity, usage and discovery. Under The Mark, expose only face-up slots and preserve the other consumable after use. CI 52706850150 passed.
 - [x] At Ante 1, seed 48 with 160 of 300 chips, one hand and no discards, compare the frozen planner with and without Deja Vu. Expect a Red Seal on a King, then 304 chips after restore versus 284 without the seal. CI 52706850150 passed.
-- [ ] Restore all 16 regular Spectrals from both Seance and Sixth Sense. Keep The Soul and Black Hole out of held inventory. Verify Wraith in the shop at seed 62, including DNA acquisition, price and discovery checks, and keep unsupported active and pack use unavailable.
+- [x] Restore all 16 regular Spectrals from both Seance and Sixth Sense. Keep The Soul and Black Hole out of held inventory. Verify Wraith in the shop at seed 62, including DNA acquisition, price and discovery checks, and keep unsupported active and pack use unavailable. CI 52717441783 passed.
 
 ## Planets and poker hands
 
@@ -461,8 +461,12 @@ For each Planet, verify the hand-to-center mapping, base values and per-level Ch
   - [x] Level Straight Flush through supported Mega Celestial picks and held Planet use.
 - **Planet X**. Five equal ranks, first hidden-hand unlock and exclusion when Flush Five qualifies.
   - [x] Level Five of a Kind through supported Mega Celestial picks and held Planet use.
+  - [ ] Play five Aces split between Hearts and Clubs from seed 48. Verify that only Planet X joins the pool on the first accepted play. Check canonical order, restore, suppression while held and return after use.
 - **Ceres**. Full House with shared suit, Wild and debuff, first unlock and pool publication.
   - [x] Level Flush House through supported Mega Celestial picks and held Planet use.
+  - [ ] Play three Heart Aces and two Heart Kings from seed 48. Verify that only Ceres joins the pool. Contrast a mixed-suit Full House, a Wild and a debuffed Wild.
 - **Eris**. Five equal ranks and shared suit, Wild and debuff, precedence and first unlock.
   - [x] Level Flush Five through supported Mega Celestial picks and held Planet use.
-- [ ] Verify secret-hand unlocks, Observatory, and pack entry.
+  - [ ] Play five Heart Aces from seed 48. Verify that Flush Five outranks Five of a Kind and only Eris joins the pool. Check visibility, counters, restore and Telescope.
+- [ ] At a fresh Red/White reset, show the nine ordinary hands with zero plays and hide only Five of a Kind, Flush House and Flush Five. Check the public observation and restore against game.lua 2002-2013. Before the first play, use a forced secret Planet. Verify a level increase without revealing the hand or adding the Planet to ordinary generation.
+- [ ] Check Observatory and pack entry.
