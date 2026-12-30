@@ -2,8 +2,18 @@ import pytest
 
 from games.balatro.env.arcana_pack_generation import generate_arcana_pack, generate_mega_arcana_pack
 from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.transition import HeadlessTransitionError
+
+
+def _held_target_fields(frame):
+    values = frame.encoded_observation().values
+    names = PUBLIC_OBSERVATION_SCHEMA.feature_names
+    return tuple(
+        values[names.index(f"pack.held_arcana_selection.{field}")]
+        for field in ("slot", "count", "first", "second")
+    )
 
 
 @pytest.mark.parametrize(("omen_globe", "centers", "streams"), [
@@ -385,7 +395,7 @@ def test_paid_arcana_restores_staged_held_multi_target_selection(center, count, 
         assert staged.public.consumables == opened.public.consumables
         assert not staged.consumable_usage_counts
         assert staged.rng_snapshot() == opened.rng_snapshot()
-        assert replay.frame.encoded_observation().values[-4:] == (
+        assert _held_target_fields(replay.frame) == (
             (1.0, float(count))
             + tuple(float(index + 1) for index in targets[:step])
             + (0.0,) * (2 - step)
@@ -828,7 +838,7 @@ def test_held_targeted_tarot_uses_ethereal_temporary_hand_without_spending_pack_
                 result.public, pack_choices=tuple(result.pack_choices), pack_choices_remaining=1,
                 held_arcana_target_selection=result.held_arcana_target_selection,
             )
-            assert frame.encoded_observation().values[-4:] == (
+            assert _held_target_fields(frame) == (
                 (1.0, float(count)) + tuple(float(index + 1) for index in targets[:i]) + (0.0,) * (2 - i)
             )
             assert result.public.consumables and not result.consumable_usage_counts

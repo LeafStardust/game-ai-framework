@@ -1379,6 +1379,12 @@ def test_gift_card_egg_sale_temperance_dagger_discount_and_restore():
         sell_joker_exact(retained, 0)
 
 
+def _held_sell_costs(run):
+    values = encode_public_observation(EnvStateFrame(run.public)).values
+    names = PUBLIC_OBSERVATION_SCHEMA.feature_names
+    return tuple(values[names.index(f"consumables.{slot}.sell_cost")] for slot in range(3))
+
+
 @pytest.mark.parametrize("kind", ["Tarot", "Planet", "Spectral"])
 def test_gift_card_preserves_held_bonus_and_public_sale_value(kind):
     from games.balatro.env.round_end import apply_round_end_sell_growth
@@ -1395,7 +1401,7 @@ def test_gift_card_preserves_held_bonus_and_public_sale_value(kind):
     apply_round_end_sell_growth(run)
     restored = HeadlessRunState.restore(run.serialize())
     assert restored.public.consumables[0].gift_bonus == 1
-    assert encode_public_observation(EnvStateFrame(restored.public)).values[-3:] == (
+    assert _held_sell_costs(restored) == (
         3 if kind == "Spectral" else 2, 0, 0,
     )
     from games.balatro.env.discount_voucher_redemption import redeem_exact_discount_voucher
@@ -1406,7 +1412,7 @@ def test_gift_card_preserves_held_bonus_and_public_sale_value(kind):
     clearance.public.shop_vouchers = [GeneratedShopVoucherItem("v_liquidation", 10, 7)]
     discounted = redeem_exact_discount_voucher(clearance, 0)
     sold = HeadlessRunState.restore(sell_joker_exact(discounted, 0).serialize())
-    assert encode_public_observation(EnvStateFrame(sold.public)).values[-3:] == (2, 0, 0)
+    assert _held_sell_costs(sold) == (2, 0, 0)
     if kind == "Planet":
         used = use_planet_exact(sold, 0)
     elif kind == "Tarot":
@@ -1415,7 +1421,7 @@ def test_gift_card_preserves_held_bonus_and_public_sale_value(kind):
         return
     assert not used.public.consumables
     fresh = generate_forced_held_consumables(used, "c_venus")
-    assert encode_public_observation(EnvStateFrame(fresh.public)).values[-3:] == (1, 0, 0)
+    assert _held_sell_costs(fresh) == (1, 0, 0)
 
 
 @pytest.mark.parametrize("bad", [False, -1, 0, 1.0])
