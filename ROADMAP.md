@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52727286839](https://github.com/LeafStardust/game-ai-framework/actions/runs/52727286839)
-verified implementation `5c1c1c58` with 5,354 passed and 1,618 deselected.
+GitHub Actions [run 52743748031](https://github.com/LeafStardust/game-ai-framework/actions/runs/52743748031)
+verified implementation `be9ed1d5` with 5,361 passed and 1,618 deselected.
 
 ## Objective
 
@@ -168,15 +168,20 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Begin with Constellation (j_constellation).
-The shop baseline is 59 of 150. Held and immediate Planet use already
-add 0.1 X Mult to a materialized Constellation. Its shop acquisition,
-sale, snapshot and full scoring lifecycle are still guarded. Verify those
-in the existing [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-with a genuine generated offer before counting it. Check the first and
-second Planet, Black Hole, ordering, debuff and restore. Then resume
-alphabetical review with 8 Ball and Abstract Joker effects and Acrobat
-as the next unchecked shop acquisition. Training stays paused.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 60 of 150.
+Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
+in order. Verify the unlocked profile fixture for The Hanged Man before
+counting Acrobat or Arrowhead. Recheck 8 Ball, Abstract and Acrobat
+(`6e25eda3`) and Ancient Joker and Arrowhead (`389646a6`) on green CI.
+Astronomer pricing is next, followed by Banner and Baron. Training stays paused.
+
+### Section 7 evidence and boundaries
+
+CI 52743748031 verified `be9ed1d5` (5,361 passed and 1,618 deselected).
+Seed 24 offers Constellation for $6. Held and immediate Planets add X0.1
+per use. Black Hole and debuffed uses leave growth unchanged. Tests cover
+purchase, discovery, duplicate suppression, Joker order, visible X Mult,
+restore between uses, invalid growth and sale.
 
 ### Section 6 evidence and boundaries
 
@@ -1304,8 +1309,7 @@ seeded lifecycle fixtures were kept on their original decision paths.
 
 ## Held work
 
-- Constellation acquisition and restore belong to Section 7. Section 8
-  covers paid Celestial variants and remaining entry paths. Section 9
+- Section 8 covers paid Celestial variants and remaining entry paths. Section 9
   covers Telescope and Observatory redemption. Automatic Meteor entry
   needs the unkeyed variant in Section 10. Keep additional Boss and
   unverified phase interactions guarded.

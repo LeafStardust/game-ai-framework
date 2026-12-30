@@ -1,6 +1,6 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 59 of 150 Jokers.**
+**Generated shop acquisition verified for 60 of 150 Jokers.**
 
 Glass Joker requires an unlocked offer. Canio and Triboulet have separate Legendary acquisition through The Soul. Neither counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -28,8 +28,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Keep Arrowhead locked by default. Buy the unlocked seed 32 offer for $7 and check discovery, restore, sale and pool return.
   - [ ] Effects. Add 50 Chips for each scoring Spade and each retrigger. Check Wild, off-suit, non-scoring and debuffed cards.
 - `j_astronomer`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Free individual Planets and Celestial packs, including repricing and removal.
+  - [ ] Buy the unlocked seed 17 Astronomer for $8. Verify default lock, discovery, restore, sale and pool return.
+  - [ ] Effects. Check existing and newly generated Planets and Celestial packs, held Planets, coupons, discounts and restoration of prices after sale. Check Crimson Heart debuff and cleanup. Keep Tarot and other packs unchanged. Pack opening belongs to Section 8.
 - `j_banner`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Remaining discards at scoring, including zero and resource modifiers.
@@ -106,9 +106,9 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Round-end payout per owned 9 and updates after acquisition, destruction, or conversion.
 - `j_constellation`
-  - [ ] Buy an unedited generated Uncommon with a free slot. Verify its price, discovery, initial X1, duplicate suppression and sale. Check full slots and insufficient money.
+  - [x] Buy an unedited generated Uncommon with a free slot. Verify its price, discovery, initial X1, duplicate suppression and sale. Check full slots and insufficient money.
   - [x] Two held Planets on an already materialized Constellation give X1.1 then X1.2. Immediate Planet use also grows it. Black Hole leaves it unchanged. CI 52723236736.
-  - [ ] Score before and after growth, including Joker order and debuff. Save between uses, verify public Mult and restore, then sell and verify removal. The current snapshot test expects a guarded rejection until the lifecycle is supported.
+  - [x] Score before and after growth, including Joker order and debuff. Save between uses, verify public Mult and restore, then sell and verify removal. CI 52743748031.
 - `j_crafty`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Flush predicate and Chips, including Wild and qualifying stronger hands.
