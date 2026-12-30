@@ -694,6 +694,8 @@ class ShopTransitionEngine:
         if state.phase != "SHOP" or not state.shop_active:
             return ()
         actions: list[EnvAction] = []
+        from games.balatro.env.shop_consumable_generation_state import shop_planet_purchase_is_exact
+        from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
         from games.balatro.env.consumable_use import ConsumableTransitionEngine
         from games.balatro.env.joker_sale import can_sell_joker_exact
 
@@ -714,7 +716,10 @@ class ShopTransitionEngine:
             actions.extend(
                 EnvAction.from_alias("BUY_CONSUMABLE", {"slot": slot})
                 for slot, item in enumerate(state.shop_consumables)
-                if self._is_affordable(state, item)
+                if self._is_affordable(state, item) and (
+                    type(item) is not GeneratedShopConsumableItem or item.card_type != "Planet"
+                    or shop_planet_purchase_is_exact(run, item)
+                )
             )
         actions.extend(
             EnvAction.from_alias("BUY_VOUCHER", {"slot": slot})
@@ -815,6 +820,15 @@ class ShopTransitionEngine:
             self._apply_joker_acquisition_effects(state, state.jokers[-1])
             return next_run
         if action.alias == "BUY_CONSUMABLE":
+            from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+            offer = state.shop_consumables[slot]
+            if type(offer) is GeneratedShopConsumableItem and offer.card_type == "Planet":
+                from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+
+                state.money -= self._price(offer)
+                state.shop_consumables.pop(slot)
+                return generate_forced_held_consumables(next_run, offer.center_key)
             self._buy(state, state.shop_consumables, state.consumables, slot)
             item = state.consumables[-1]
             original_price = getattr(item, "coupon_original_price", None)

@@ -444,6 +444,39 @@ def forced_held_consumable_price(run: HeadlessRunState, center: str) -> int:
     )
 
 
+def shop_planet_purchase_is_exact(run: HeadlessRunState, item: GeneratedShopConsumableItem) -> bool:
+    """Require the generated offer's original price, eligibility and discovery."""
+    center = item.center_key
+    if not isinstance(center, str) or center not in PLANET_BY_CENTER:
+        return False
+    try:
+        require_held_consumable_generation_authority(run, "Planet")
+        price = forced_held_consumable_price(run, center)
+    except HeadlessTransitionError:
+        return False
+    hand = _SECRET_PLANET_HAND_TYPES.get(center)
+    if hand is not None:
+        counts = run.public.hand_play_counts
+        played = counts.get(hand) if isinstance(counts, dict) else None
+        if type(played) is not int or played < 1:
+            return False
+    state = run.public
+    visible = (
+        record["key"] for card in (*state.shop_consumables, *state.consumables)
+        if (record := _visible_consumable_record(card)) is not None
+    )
+    return (
+        type(item.base_cost) is int and item.base_cost == 3
+        and item.discovered is run.generated_center_discovered(center)
+        and type(item.price) is int
+        and (
+            (item.coupon_original_price is None and item.price == price)
+            or (type(item.coupon_original_price) is int and item.coupon_original_price == price and item.price == 0)
+        )
+        and sum(key == center for key in visible) == 1
+    )
+
+
 def generate_forced_held_consumables(
     run: HeadlessRunState, center: str, count: int = 1,
 ) -> HeadlessRunState:
