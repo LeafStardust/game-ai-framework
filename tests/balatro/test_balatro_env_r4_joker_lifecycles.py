@@ -1569,3 +1569,97 @@ def test_half_joker_counts_kickers_and_stones():
     assert apply_supported_ordinary_play(run, (0, 1, 2, 4)).public.score == 32 * 2
     run.public.hand[4].enhancement = "Stone"
     assert apply_supported_ordinary_play(run, (0, 1, 2, 4)).public.score == 82 * 2
+
+
+def _hallucination_run(seed, tag):
+    from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
+
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    owned = _buy(_shop(42))
+    run.public.jokers = owned.public.jokers
+    run.joker_order_state = owned.joker_order_state
+    run.draw_pile = run.require_playing_card_order()
+    if tag == "paid":
+        run.public.phase = "SHOP"
+        run.public.shop_active = True
+        run.public.money = 12
+        pack = "p_arcana_normal_1"
+        run.public.shop_boosters = [GeneratedShopBoosterItem(
+            pack, "Arcana", "Arcana Pack", 4, 4, 3, 1, 1, run.generated_center_discovered(pack),
+        )]
+    else:
+        if tag == "ethereal":
+            run.public.ante = 2
+        run.tags = ["tag_" + tag]
+    return run
+
+
+@pytest.mark.parametrize(("tag", "seed", "reward"), [
+    ("buffoon", 4, "c_high_priestess"), ("standard", 4, "c_high_priestess"),
+    ("meteor", 4, "c_high_priestess"), ("charm", 4, "c_high_priestess"),
+    ("paid", 4, "c_high_priestess"), ("ethereal", 4, None),
+    ("ethereal", 0, "c_wheel_of_fortune"), ("buffoon", 0, None),
+    ("charm", 11, "c_devil"),
+])
+def test_hallucination_reserves_after_visible_choices(tag, seed, reward):
+    from games.balatro.env.pack import open_pending_tag_pack_exact
+
+    run = _hallucination_run(seed, tag)
+
+    def open_pack(source):
+        if tag == "paid":
+            action = EnvAction.from_alias("OPEN_PACK", {"slot": 0})
+            engine = ShopTransitionEngine()
+            assert action in engine.legal_actions(source)
+            return engine.step(source, action)
+        options = {tag + "_variant": 1} if tag in ("charm", "meteor") else {}
+        return open_pending_tag_pack_exact(source, **options)
+
+    disabled = run.copy()
+    disabled.public.jokers[0].debuffed = True
+    control = open_pack(disabled)
+    opened = HeadlessRunState.restore(open_pack(run).serialize())
+    assert opened.pack_choices == control.pack_choices
+    assert opened.pack_choices_remaining == control.pack_choices_remaining
+    node = f"halu{run.public.ante}"
+    assert node in opened.rng.nodes and node not in run.rng.nodes and node not in control.rng.nodes
+    assert not control.public.consumables
+    assert [item.center_key for item in opened.public.consumables] == ([reward] if reward else [])
+    if seed == 11:
+        assert opened.pack_choices[0] == "c_high_priestess"
+        assert reward not in opened.pack_choices
+
+
+@pytest.mark.parametrize("slots", [0, 1, 2])
+def test_hallucination_tag_pack_reservations_stop_before_rolling_without_room(slots):
+    from copy import deepcopy
+    from games.balatro.env.pack import open_pending_tag_pack_exact
+
+    run = _hallucination_run(4, "buffoon")
+    run.public.consumable_slots = slots
+    single = open_pending_tag_pack_exact(run)
+    run.public.jokers.append(deepcopy(run.public.jokers[0]))
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    opened = open_pending_tag_pack_exact(run)
+    assert [item.center_key for item in opened.public.consumables] == ["c_high_priestess", "c_hermit"][:slots]
+    if slots < 2:
+        assert opened.rng_snapshot() == single.rng_snapshot()
+    assert ("halu1" in opened.rng.nodes) == bool(slots)
+
+
+def test_hallucination_unknown_odds_or_metadata_block_pack_without_mutation():
+    from games.balatro.env.pack import open_pending_tag_pack_exact
+    from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
+
+    run = _hallucination_run(4, "paid")
+    run.public.jokers[0].debuffed = 0
+    action = EnvAction.from_alias("OPEN_PACK", {"slot": 0})
+    assert action not in ShopTransitionEngine().legal_actions(run)
+    run = _hallucination_run(4, "standard")
+    run.public.jokers.append(OopsAll6sJoker())
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="Hallucination"):
+        open_pending_tag_pack_exact(run)
+    assert run.rng_snapshot() == before and run.tags == ["tag_standard"] and not run.pack_choices

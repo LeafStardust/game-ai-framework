@@ -53,6 +53,7 @@ from games.balatro.env.shop_pricing import vanilla_card_cost
 from games.balatro.env.standard_pack_generation import generate_mega_standard_pack
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
+from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.hallucination import HallucinationJoker
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price, ShopTransitionEngine
 from games.balatro.jokers.juggler import JugglerJoker
@@ -105,7 +106,6 @@ def _validate_paid_offer(run: HeadlessRunState, slot: int, family: str) -> Gener
             or (item.family, item.base_cost, item.pack_size, item.choices, item.label)
             != (center.family, center.base_cost, center.pack_size, center.choices, center.label)
             or getattr(state.blind, "type", None) not in {BlindType.SMALL, BlindType.BIG}
-            or any(isinstance(joker, HallucinationJoker) for joker in state.jokers)
         ):
             raise HeadlessTransitionError("paid Arcana requires exact offer and ordinary cash-out state")
     price = vanilla_card_cost(
@@ -134,6 +134,7 @@ def _validate_paid_offer(run: HeadlessRunState, slot: int, family: str) -> Gener
 def can_open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> bool:
     try:
         _validate_paid_offer(run, slot, "Buffoon")
+        _active_hallucinations(run)
     except (TypeError, HeadlessTransitionError):
         return False
     return True
@@ -175,7 +176,7 @@ def open_paid_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
     next_run.public.shop_boosters.pop(slot)
     _enter_pack(next_run, "TAROT_PACK", item.center_key, item.choices)
     next_run.pack_choices.extend(generated.centers)
-    return next_run
+    return _resolve_pack_open(next_run)
 
 
 def open_pending_tag_pack_exact(
@@ -197,7 +198,6 @@ def open_pending_tag_pack_exact(
             or PACK_TAG_KEYS.intersection(run.tags) or "tag_juggle" in run.tags
             or type(run.generated_center_discovered(center.center_key)) is not bool
             or run.tag_profile_state is None
-            or any(isinstance(joker, HallucinationJoker) for joker in state.jokers)
         ):
             raise HeadlessTransitionError("Charm or Meteor opening requires an exact single pending pack and callbacks")
         staged = run.copy()
@@ -212,7 +212,7 @@ def open_pending_tag_pack_exact(
             phase = "TAROT_PACK"
         _enter_pack(next_run, phase, center.center_key, center.choices)
         next_run.pack_choices.extend(generated.centers)
-        return next_run
+        return _resolve_pack_open(next_run)
     tag = next((tag for tag in run.tags if tag in PACK_TAG_KEYS), None)
     center = PACK_TAG_CENTERS.get(tag)
     if (
@@ -227,25 +227,21 @@ def open_pending_tag_pack_exact(
     if "tag_ethereal" in pending_packs and len(pending_packs) > 1:
         raise HeadlessTransitionError("Mixed Ethereal and other Tag packs are not owned")
     if tag == "tag_ethereal":
-        if type(state.ante) is not int or state.ante < 2 or any(
-            isinstance(joker, HallucinationJoker) for joker in state.jokers
-        ):
+        if type(state.ante) is not int or state.ante < 2:
             raise HeadlessTransitionError("Ethereal requires exact Ante and pack callbacks")
         generated = generate_normal_spectral_pack(run)
         next_run = draw_retained_spectral_pack_hand(generated.run)
         next_run.tags.remove(tag)
         _enter_pack(next_run, "SPECTRAL_PACK", center, 1)
         next_run.pack_choices.extend(generated.centers)
-        return next_run
+        return _resolve_pack_open(next_run)
     if tag == "tag_standard":
-        if any(isinstance(joker, HallucinationJoker) for joker in state.jokers):
-            raise HeadlessTransitionError("Standard Pack opening with Hallucination is unowned")
         generated = generate_mega_standard_pack(run)
         next_run = generated.run
         next_run.tags.remove(tag)
         _enter_pack(next_run, "STANDARD_PACK", center, 2)
         next_run.pack_choices.extend(generated.offers)
-        return next_run
+        return _resolve_pack_open(next_run)
 
     if (
         not shop_pricing_vouchers_are_exact(state)
@@ -273,28 +269,8 @@ def _open_buffoon(
     run: HeadlessRunState, center_key: str, pack_size: int, picks: int,
 ) -> HeadlessRunState:
     state = run.public
-    hallucinations = [joker for joker in state.jokers if type(joker) is HallucinationJoker]
-    if hallucinations:
-        require_held_tarot_authority(run)
-        if any(
-            getattr(joker, "center", None) != "j_hallucination"
-            or getattr(joker, "edition", None) is not None
-            or type(joker.debuffed) is not bool
-            for joker in hallucinations
-        ):
-            raise HeadlessTransitionError("Buffoon opening requires exact Hallucination state")
     next_run = run.copy()
     _enter_pack(next_run, "BUFFOON_PACK", center_key, picks)
-    reserved_tarots = 0
-    available = state.consumable_slots - len(state.consumables) if hallucinations else 0
-    for joker in hallucinations:
-        if (
-            not joker.debuffed
-            and reserved_tarots < available
-            and next_run.rng.random(f"halu{state.ante}") < 0.5
-        ):
-            reserved_tarots += 1
-
     for _ in range(pack_size):
         descriptor = generate_ordinary_shop_joker_descriptor(next_run, key_append="buf")
         option = GeneratedShopJokerItem(
@@ -307,9 +283,49 @@ def _open_buffoon(
         )
         next_run = suppress_visible_shop_jokers_from_generation_pool(descriptor.run, (option,))
         next_run.pack_choices.append(option)
-    for _ in range(reserved_tarots):
-        next_run = generate_held_tarot(next_run, key_append="hal")
-    return next_run
+    return _resolve_pack_open(next_run)
+
+
+def _active_hallucinations(run: HeadlessRunState) -> int:
+    jokers = run.public.jokers
+    effects = [
+        joker for joker in jokers
+        if isinstance(joker, HallucinationJoker) or getattr(joker, "center", None) == "j_hallucination"
+    ]
+    if not effects:
+        return 0
+    require_held_tarot_authority(run)
+    if any(
+        type(joker) is not HallucinationJoker
+        or getattr(joker, "center", None) != "j_hallucination"
+        or getattr(joker, "edition", None) is not None
+        or type(getattr(joker, "debuffed", None)) is not bool
+        for joker in effects
+    ) or any(isinstance(joker, OopsAll6sJoker) for joker in jokers):
+        raise HeadlessTransitionError("Pack opening requires exact Hallucination state and odds")
+    return sum(not joker.debuffed for joker in effects)
+
+
+def _resolve_pack_open(opened: HeadlessRunState) -> HeadlessRunState:
+    """Resolve open_booster on the isolated pack, before the first choice."""
+    effects = _active_hallucinations(opened)
+    if not effects:
+        return opened
+    state = opened.public
+    available = state.consumable_slots - len(state.consumables)
+    reserved = 0
+    for _ in range(effects):
+        if reserved == available:
+            break
+        if opened.rng.random(f"halu{state.ante}") < 0.5:
+            reserved += 1
+
+    # The queued Tarot is created after the pack cards (card.lua 1725-1797,
+    # 2335-2346). Visible Arcana choices are occupied only until the pack closes.
+    occupied = frozenset(opened.pack_choices) if state.phase == "TAROT_PACK" else frozenset()
+    for _ in range(reserved):
+        opened = generate_held_tarot(opened, key_append="hal", occupied=occupied)
+    return opened
 
 
 def generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
