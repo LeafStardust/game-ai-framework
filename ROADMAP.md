@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52723781677](https://github.com/LeafStardust/game-ai-framework/actions/runs/52723781677)
-verified implementation `97c4d530` with 5,328 passed and 1,618 deselected.
+GitHub Actions [run 52725955833](https://github.com/LeafStardust/game-ai-framework/actions/runs/52725955833)
+verified implementation `ddf4eacc` with 5,340 passed and 1,618 deselected.
 
 ## Objective
 
@@ -168,11 +168,11 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 6 of 13, Planets and poker hands.** Verify shop Planet
-acquisition and tactical use, the two historical voucher replays,
-held Planet use during packs and public Royal Flush labeling in CI.
-Check the [Planet checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands)
-before proceeding to Section 7. Training stays paused.
+**Section 6 of 13, Planets and poker hands.** Verify held Planet
+use during packs and public Royal Flush labeling. Check the
+[Planet checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands)
+against the actual CI logs. Keep automatic variants and unsupported
+Joker lifecycles guarded. Training stays paused.
 
 ### Section 6 evidence and boundaries
 
@@ -195,6 +195,14 @@ CI 52723781677 verified 97c4d530 with 5,328 passed and 1,618 deselected.
 Meteor opens either authoritative Mega Celestial variant. Both picks,
 Black Hole, skip, public offers and restore are covered. Automatic
 selection remains unavailable without Lua's unkeyed variant result.
+
+CI 52725955833 verified ddf4eacc with 5,340 passed and 1,618 deselected.
+At seed 48, a normal or Coupon purchase of Neptune restores as a usable
+Planet. Spending Mercury from the second tactical slot levels Pair
+without spending a hand. The two historical voucher replays use the
+exact action and slot sequences from 97c4d530. Overstock still finishes
+at 612 and Hieroglyph at 708. These check transitions under the original
+actions. Current policy choices can differ.
 
 ### Section 5 evidence and boundaries
 
