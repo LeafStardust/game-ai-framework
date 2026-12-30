@@ -16,11 +16,16 @@ fails closed before RNG advances.
 
 from __future__ import annotations
 
+from games.balatro.blinds.blind import BlindType
+from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.card import BalatroCard
 from games.balatro.env.card_order import (
     EXACT_PLAYING_CARD_EDITIONS,
     EXACT_PLAYING_CARD_SEALS,
     EXACT_RANK_SUIT_PRESERVING_ENHANCEMENTS,
+    MAX_DNA_DECK_CARDS,
+    VANILLA_BASE_CREATION_ORDER,
+    seal_from_roll,
     has_bounded_base_copy_order,
     surviving_base_identities,
 )
@@ -234,6 +239,32 @@ def _require_complete_owned_deck(
         )
 
 
+def _deal_certificates(run: HeadlessRunState, count: int) -> None:
+    """Create permanent cards after the normal opening draw and before sorting."""
+    from games.balatro.env.dna_copy import append_new_playing_card_to_hand
+    from games.balatro.env.observation_encoding import MAX_HAND_CARDS
+
+    state = run.public
+    order = run.require_playing_card_order()
+    if (
+        state.boss_name is not None or getattr(state.blind, "type", None) not in (BlindType.SMALL, BlindType.BIG)
+        or state.owned_deck is None or not run.has_bounded_base_copy_order(order)
+        or len(order) + count > MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
+        or len(state.hand) + count > MAX_HAND_CARDS
+    ):
+        raise HeadlessTransitionError("Certificate requires an exact bounded ordinary opening draw")
+    retain_original_suit_nominals(order, run.removed_original_cards)
+    for _ in range(count):
+        index = run.rng.pseudorandom_element_index(len(VANILLA_BASE_CREATION_ORDER), "cert_fr")
+        rank, suit = VANILLA_BASE_CREATION_ORDER[index]
+        card = BalatroCard(
+            rank, suit, seal=seal_from_roll(run.rng.random("certsl")),
+            original_suit_nominal=_SUIT_NOMINAL[suit] / 10.0,
+            facing_observed=True, played_this_ante_observed=True,
+        )
+        append_new_playing_card_to_hand(run, card)
+
+
 def deal_supported_round_start(run: HeadlessRunState) -> HeadlessRunState:
     """Shuffle and deal an exact supported round-start card collection.
 
@@ -289,6 +320,16 @@ def deal_supported_round_start(run: HeadlessRunState) -> HeadlessRunState:
     dealt = [draw_pile.pop() for _ in range(deal_count)]
     for card in dealt:
         _mark_drawn_card_face_up(next_run, card)
+
+    certificates = [joker for joker in next_state.jokers if type(joker) is CertificateJoker]
+    if any(type(joker.debuffed) is not bool for joker in certificates):
+        raise HeadlessTransitionError("Certificate debuff state is not exact")
+    active = sum(not joker.debuffed for joker in certificates)
+    if active:
+        next_state.hand = dealt
+        _deal_certificates(next_run, active)
+        next_order = next_run.require_playing_card_order()
+        infer_base_original_suit = False
 
     creation_index = {id(card): index for index, card in enumerate(next_order)}
     next_run.draw_pile = draw_pile

@@ -49,6 +49,8 @@ from games.balatro.jokers.business_card import BusinessCardJoker
 from games.balatro.jokers.card_sharp import CardSharpJoker
 from games.balatro.jokers.cartomancer import CartomancerJoker
 from games.balatro.jokers.cavendish import CavendishJoker
+from games.balatro.jokers.dagger import DaggerJoker
+from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -98,6 +100,8 @@ INVENTORY_ONLY_JOKER_REMOVAL_TYPES = tuple(
         CardSharpJoker,
         CartomancerJoker,
         CavendishJoker,
+        DaggerJoker,
+        CertificateJoker,
         CanioJoker,
         GlassJoker,
         GrosMichelJoker,

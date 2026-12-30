@@ -30,8 +30,8 @@ class DaggerJoker(Joker):
                 int(
                     getattr(
                         target,
-                        "sell_value",
-                        getattr(target, "sell_cost", 0),
+                        "sell_cost",
+                        getattr(target, "sell_value", 0),
                     )
                     or 0
                 ),

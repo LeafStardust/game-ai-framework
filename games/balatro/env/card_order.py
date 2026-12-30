@@ -56,6 +56,19 @@ VANILLA_BASE_CREATION_ORDER = tuple(
     for suit in sorted(_VANILLA_SUIT_CODE, key=_VANILLA_SUIT_CODE.get)
     for rank in sorted(_VANILLA_RANK_CODE, key=_VANILLA_RANK_CODE.get)
 )
+
+
+def seal_from_roll(roll: float) -> str:
+    """Vanilla Certificate and Standard packs use the same descending cutoffs."""
+    if roll > 0.75:
+        return "Red"
+    if roll > 0.5:
+        return "Blue"
+    if roll > 0.25:
+        return "Gold"
+    return "Purple"
+
+
 _VANILLA_BASE_IDENTITIES = frozenset(VANILLA_BASE_CREATION_ORDER)
 
 BASE_DECK_CARD_COUNT = len(VANILLA_BASE_CREATION_ORDER)

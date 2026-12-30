@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from games.balatro.card import BalatroCard
-from games.balatro.env.card_order import VANILLA_BASE_CREATION_ORDER, VANILLA_ENHANCED_POOL
+from games.balatro.env.card_order import VANILLA_BASE_CREATION_ORDER, VANILLA_ENHANCED_POOL, seal_from_roll
 from games.balatro.env.shop_generation import edition_from_roll, require_exact_normal_shop_ante
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import expected_joker_edition_rate_for_vouchers
@@ -43,14 +43,6 @@ def generate_mega_standard_pack(run: HeadlessRunState) -> GeneratedMegaStandardP
 
         seal = None
         if rng.random(f"stdseal{ante}") > 0.8:
-            roll = rng.random(f"stdsealtype{ante}")
-            if roll > 0.75:
-                seal = "Red"
-            elif roll > 0.5:
-                seal = "Blue"
-            elif roll > 0.25:
-                seal = "Gold"
-            else:
-                seal = "Purple"
+            seal = seal_from_roll(rng.random(f"stdsealtype{ante}"))
         offers.append(BalatroCard(rank, suit, enhancement=enhancement, edition=edition, seal=seal))
     return GeneratedMegaStandardPack(generated, tuple(offers))

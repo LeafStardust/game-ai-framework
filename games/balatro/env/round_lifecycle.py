@@ -55,6 +55,8 @@ from games.balatro.jokers.business_card import BusinessCardJoker
 from games.balatro.jokers.card_sharp import CardSharpJoker
 from games.balatro.jokers.cartomancer import CartomancerJoker
 from games.balatro.jokers.cavendish import CavendishJoker
+from games.balatro.jokers.dagger import DaggerJoker
+from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -96,6 +98,7 @@ _BLIND_START_INERT_JOKER_TYPES = (
     BusinessCardJoker,
     CardSharpJoker,
     CavendishJoker,
+    CertificateJoker,
     CanioJoker,
     GlassJoker,
     GrosMichelJoker,
@@ -190,6 +193,7 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
     state = run.public
     supported_types = (
         *_BLIND_START_INERT_JOKER_TYPES,
+        DaggerJoker,
         CartomancerJoker,
         BurglarJoker,
         ChicotJoker,
@@ -213,7 +217,31 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
 
     reserved_tarots = 0
     queued_destructions = []
-    for joker in next_state.jokers:
+    for position, joker in enumerate(next_state.jokers):
+        if any(joker is pending for pending in queued_destructions):
+            continue
+        if type(joker) is DaggerJoker:
+            next_run.require_joker_order_state()
+            if (
+                type(joker.mult) is not int or joker.mult < 0 or joker.mult % 2
+                or type(joker.debuffed) is not bool or type(getattr(joker, "getting_sliced", False)) is not bool
+            ):
+                raise HeadlessTransitionError("Ceremonial Dagger requires exact growth and debuff")
+            if joker.debuffed or getattr(joker, "getting_sliced", False) or position + 1 >= len(next_state.jokers):
+                continue
+            target = next_state.jokers[position + 1]
+            if any(type(getattr(target, flag, False)) is not bool for flag in ("eternal", "getting_sliced")):
+                raise HeadlessTransitionError("Ceremonial Dagger requires exact target flags")
+            if (
+                getattr(target, "eternal", False) or getattr(target, "getting_sliced", False)
+                or any(target is pending for pending in queued_destructions)
+            ):
+                continue
+            if type(getattr(target, "sell_cost", None)) is not int or target.sell_cost < 0:
+                raise HeadlessTransitionError("Ceremonial Dagger requires an exact sell price")
+            context = JokerContext(state=next_state, trigger="BLIND_SELECTED", data={})
+            queued_destructions.append(joker.apply(context).data["destroy_joker"])
+            continue
         if type(joker) is CartomancerJoker:
             if joker.debuffed is False:
                 if type(next_state.consumable_slots) is not int or next_state.consumable_slots < 0:

@@ -715,3 +715,93 @@ def test_cavendish_extinction_is_independent_of_gros_michel(seed, debuffed, rema
     assert len(result.public.jokers) == remaining and result.gros_michel_extinct
     assert "j_gros_michel" not in eligible_joker_keys_from_state(result, 1)
     assert result.rng_snapshot() == expected.snapshot()
+
+
+def test_ceremonial_dagger_uses_total_egg_sale_price_without_selling_it():
+    owned = _buy(_shop(441))
+    assert owned.public.money == 6 and owned.generated_center_discovered("j_ceremonial")
+    assert sell_joker_exact(owned, 0).public.money == 9
+    dagger, = owned.public.jokers
+    egg, = _buy(_shop(60)).public.jokers
+    campfire, = _buy(_shop(85)).public.jokers
+    assert (egg.sell_cost, egg.sell_value) == (2, 0)
+    start = _active([dagger, egg, campfire])
+    assert [joker.center for joker in start.public.jokers] == ["j_ceremonial", "j_campfire"]
+    assert start.public.jokers[0].mult == 4 and start.public.jokers[1].x_mult == 1.0
+    assert start.public.money == 4 and dagger.mult == 0
+    saved = HeadlessRunState.restore(start.serialize())
+    values = encode_public_observation(EnvStateFrame(saved.public)).values
+    assert values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.0.mult")] == 4
+    assert apply_supported_ordinary_play(saved, (0, 1)).public.score == 192
+    saved.public.jokers[0].mult = 3
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        saved.serialize()
+
+
+@pytest.mark.parametrize("victim", ["burglar", "dagger"])
+def test_dagger_victim_cannot_trigger_later_at_blind_selection(victim):
+    dagger, = _buy(_shop(441)).public.jokers
+    target, = (_buy(_shop(60), 1) if victim == "burglar" else _buy(_shop(441))).public.jokers
+    flat, = _buy(_shop(225)).public.jokers
+    run = _active([dagger, target, flat])
+    assert [joker.center for joker in run.public.jokers] == ["j_ceremonial", "j_joker"]
+    assert run.public.jokers[0].mult == 6
+    assert (run.public.hands_remaining, run.public.discards_remaining) == (4, 4)
+
+
+def test_dagger_never_searches_past_a_protected_neighbor():
+    dagger, = _buy(_shop(441)).public.jokers
+    flat, = _buy(_shop(225)).public.jokers
+    assert _active([flat, dagger]).public.jokers[1].mult == 0
+    target, = _buy(_shop(60)).public.jokers
+    target.eternal = True
+    protected = _active([dagger, target, flat])
+    assert len(protected.public.jokers) == 3 and protected.public.jokers[0].mult == 0
+    target.eternal = False
+    target.sell_cost = True
+    with pytest.raises(HeadlessTransitionError, match="sell price"):
+        _active([dagger, target])
+
+
+@pytest.mark.parametrize(("seed", "rank", "suit", "seal", "position"), [
+    (0, "A", "Diamonds", "Gold", 1), (2, "10", "Clubs", "Red", 2),
+    (3, "10", "Diamonds", "Purple", 3), (4, "9", "Clubs", "Blue", 3),
+])
+def test_certificate_creates_a_permanent_ninth_card_once(seed, rank, suit, seal, position):
+    owned = _buy(_unlocked_shop(45, "j_certificate", 6))
+    assert owned.generated_center_discovered("j_certificate") and owned.public.money == 6
+    assert sell_joker_exact(owned, 0).public.money == 9
+    ordinary = _active([], seed)
+    run = _active(owned.public.jokers, seed)
+    expected = BalatroRNG.from_snapshot(ordinary.rng_snapshot())
+    expected.pseudorandom_element_index(52, "cert_fr")
+    expected.random("certsl")
+    assert run.rng_snapshot() == expected.snapshot()
+    assert len(run.public.hand) == 9 and run.public.hand_size == 8
+    assert [(c.rank, c.suit) for c in run.draw_pile] == [(c.rank, c.suit) for c in ordinary.draw_pile]
+    restored = HeadlessRunState.restore(run.serialize())
+    card = restored.public.hand[position]
+    assert (card.rank, card.suit, card.seal) == (rank, suit, seal)
+    assert card.original_suit_nominal == (0.001 if suit == "Diamonds" else 0.002)
+    assert card is restored.require_playing_card_order()[-1] is restored.public.owned_deck[-1]
+    assert card.facing_observed and card.played_this_ante_observed and not card.played_this_ante
+    played = apply_supported_ordinary_play(restored, (0, 1))
+    assert len(played.public.hand) == 8 and len(played.public.owned_deck) == 53
+    assert played.rng_snapshot() == expected.snapshot()
+
+
+def test_certificate_debuff_and_unsupported_openings_do_not_roll():
+    from games.balatro.env.deal import _deal_certificates
+
+    owned = _buy(_unlocked_shop(45, "j_certificate", 6))
+    owned.public.jokers[0].debuffed = True
+    run = _active(owned.public.jokers)
+    assert len(run.public.hand) == 8 and "cert_fr" not in run.rng.nodes
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="bounded ordinary"):
+        _deal_certificates(run, 31)
+    run.public.blind = Blind(BlindType.BOSS, 9999)
+    run.public.boss_name = "The Plant"
+    with pytest.raises(HeadlessTransitionError, match="bounded ordinary"):
+        _deal_certificates(run, 1)
+    assert run.rng_snapshot() == before and len(run.public.owned_deck) == 52

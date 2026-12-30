@@ -86,6 +86,8 @@ from games.balatro.jokers.business_card import BusinessCardJoker
 from games.balatro.jokers.card_sharp import CardSharpJoker
 from games.balatro.jokers.cartomancer import CartomancerJoker
 from games.balatro.jokers.cavendish import CavendishJoker
+from games.balatro.jokers.dagger import DaggerJoker
+from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -129,6 +131,7 @@ class GeneratedShopJokerItem:
 # Counters are mandatory for these centers. Other admitted centers keep
 # the original item and debuff payload.
 JOKER_GROWTH_FIELDS = {
+    "j_ceremonial": "mult",
     "j_green_joker": "mult", "j_flash": "mult", "j_runner": "chips",
     "j_egg": "sell_value", "j_rocket": "dollars", "j_castle": "chips",
     "j_campfire": "x_mult", "j_madness": "x_mult", "j_vampire": "x_mult",
@@ -140,6 +143,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_blueprint", "j_bootstraps", "j_brainstorm",
     "j_burglar", "j_burnt", "j_business",
     "j_card_sharp", "j_cartomancer", "j_cavendish",
+    "j_certificate",
     "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
@@ -494,6 +498,16 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 1
         expected_base_cost = 4
         label = "Cavendish"
+    elif item.center_key == "j_ceremonial":
+        joker_type = DaggerJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Ceremonial Dagger"
+    elif item.center_key == "j_certificate":
+        joker_type = CertificateJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Certificate"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

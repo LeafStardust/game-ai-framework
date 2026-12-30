@@ -90,11 +90,11 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Check fresh exclusion and seed 40 offer after Gros Michel extinction. Verify $4 purchase, discovery, restore, sale and pool return.
   - [ ] Effects. Check X3, one in 1000 round-end extinction at seed 400, survival, debuff and preservation of the Gros Michel flag.
 - `j_ceremonial`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Destroy right neighbor on blind selection and add twice its sell value. Cover empty and protected targets.
+  - [ ] Buy the seed 441 Ceremonial Dagger for $6. Check discovery, restore, visible permanent Mult and sale.
+  - [ ] Effects. At blind selection destroy only the immediate right neighbor for twice its sell price. Check Egg value, no sale events, empty or protected slots, queued removal, order, resource changes and stale metadata.
 - `j_certificate`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Blind entry card with seeded rank, suit, and seal, including physical insertion and acquisition callbacks.
+  - [ ] Verify fresh lock, seed 45 unlocked purchase for $6, discovery, sale and restore.
+  - [ ] Effects. After the first ordinary draw add a sealed card to hand and the permanent deck. Check all four seals, original suit, hand sorting, physical identity, unchanged draw pile, capacity, debuff and no second creation on redraw. Keep Boss and unverified acquisition callbacks guarded.
 - `j_chaos`
   - [ ] Generated shop acquisition.
   - [ ] Effects. First free reroll each shop, multiple copies, paid balance, prices on removal, and reset.

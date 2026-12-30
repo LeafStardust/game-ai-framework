@@ -41,6 +41,8 @@ from games.balatro.jokers.business_card import BusinessCardJoker
 from games.balatro.jokers.card_sharp import CardSharpJoker
 from games.balatro.jokers.cartomancer import CartomancerJoker
 from games.balatro.jokers.cavendish import CavendishJoker
+from games.balatro.jokers.dagger import DaggerJoker
+from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -194,6 +196,12 @@ def generated_joker_tactical_callbacks_are_exact(
             if joker.active is not True:
                 return False
             expected_center = "j_cavendish"
+        elif type(joker) is DaggerJoker:
+            if type(joker.mult) is not int or joker.mult < 0 or joker.mult % 2:
+                return False
+            expected_center = "j_ceremonial"
+        elif type(joker) is CertificateJoker:
+            expected_center = "j_certificate"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:
