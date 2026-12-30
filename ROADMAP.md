@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52777000868](https://github.com/LeafStardust/game-ai-framework/actions/runs/52777000868)
-verified implementation `72631a1f` with 5,561 passed and 1,618 deselected.
+GitHub Actions [run 52778889658](https://github.com/LeafStardust/game-ai-framework/actions/runs/52778889658)
+verified implementation `3f783d6c` with 5,579 passed and 1,618 deselected.
 
 ## Objective
 
@@ -169,13 +169,20 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 95 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 97 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Check CI for Hologram (4631f4e5), Ice Cream (3f783d6c) and
-The Idol. Invisible Joker is the next implementation. Verify two active
-round ends, early and ready sale, candidate order and copy metadata. Training stays paused.
+in order. Review CI for The Idol (8c670695) and Invisible Joker (a2839eaf).
+Verify Joker, Jolly Joker and Juggler, then Loyalty Card. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52778889658 verified `3f783d6c` (5,579 passed and 1,618 deselected).
+Hologram gains X0.25 per permanent card from DNA, Certificate, each
+supported creation Spectral, Cryptid and Standard Pack picks. Conversions,
+moves and destruction do not add growth. Ice Cream starts at +100 Chips
+and loses five after each hand, even when The Psychic blocks scoring.
+Blueprint scores the current bonus without a second decrement. The final
++5 resolves before removal and pool return. No sale reward is issued.
 
 CI 52777000868 verified `72631a1f` (5,561 passed and 1,618 deselected).
 Hit the Road gains X0.5 for each eligible discarded Jack. The Hook

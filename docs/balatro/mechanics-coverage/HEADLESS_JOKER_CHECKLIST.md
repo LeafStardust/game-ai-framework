@@ -1,6 +1,6 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 95 of 150 Jokers.**
+**Generated shop acquisition verified for 97 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -15,6 +15,8 @@ CI 52775120581 verified Hallucination across supported paid and Tag pack opening
 CI 52776355490 verified Hiker growth, permanent card identity, redraw after sale and copy timing.
 
 CI 52777000868 verified Hit the Road, including The Hook and both cash-out paths.
+
+CI 52778889658 verified Hologram and Ice Cream plus the updated later-shop mask.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -236,12 +238,12 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Check fresh lock and seed 62 unlocked offer for $8, discovery, sale and restore.
   - [x] Effects. Add X0.5 per discarded Jack, once per card. At seed 4 discard two Jacks then one. Verify X2 then X2.5, restore, Blueprint scoring and reset after ordinary and Boss rounds. Exclude Stone, debuffed and rank-changed Jacks. Check The Hook and reject malformed growth.
 - `j_hologram`
-  - [ ] Buy seed 35 slot 0 for $7. Check discovery, sale and restore.
-  - [ ] Effects. Add X0.25 per permanent addition. Check DNA, Certificate, Spectral cards and packs. Moving, converting or removing cards must not count.
-  - [ ] Verify seed 48 DNA adds one before scoring, Certificate adds one before Play, Cryptid adds two and Familiar, Grim and Incantation add three, two and four. Opening a Standard Pack adds zero, each pick adds one. Check debuff, invalid saved growth and restored observation.
+  - [x] Buy seed 35 slot 0 for $7. Check discovery, sale and restore.
+  - [x] Effects. Add X0.25 per permanent addition. Check DNA, Certificate, Spectral cards and packs. Moving, converting or removing cards must not count.
+  - [x] Verify seed 48 DNA adds one before scoring, Certificate adds one before Play, Cryptid adds two and Familiar, Grim and Incantation add three, two and four. Opening a Standard Pack adds zero, each pick adds one. Check debuff, invalid saved growth and restored observation.
 - `j_ice_cream`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 25 slot 1 costs $5. Play a Pair for +100 Chips, save at 95, then play again. Verify Blueprint uses the same bonus, a discard costs nothing, The Psychic still causes decay and the last +5 removes only Ice Cream. Check pool return, sale, invalid counters and the later PPO shop mask.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 25 slot 1 costs $5. Play a Pair for +100 Chips, save at 95, then play again. Verify Blueprint uses the same bonus, a discard costs nothing, The Psychic still causes decay and the last +5 removes only Ice Cream. Check pool return, sale, invalid counters and the later PPO shop mask.
 - `j_idol`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Fresh lock, then seed 119 slot 1 for $6 when unlocked. Verify initial target and round resets from permanent non-Stone cards, fallback when none qualify, rank, suit and Wild matches, debuff, Red Seal, copies, hidden deck order, observation and restore.
