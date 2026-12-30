@@ -14,6 +14,7 @@ from games.balatro.env.voucher_capabilities import expected_shop_discount_percen
 class GeneratedHeldSpectral:
     center_key: str
     price: int
+    gift_bonus: int = 0
 
     category = "SPECTRAL"
     base_cost = 4

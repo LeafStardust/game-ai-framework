@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from copy import deepcopy
-from dataclasses import asdict, fields
+from dataclasses import asdict, fields, replace
 from typing import Any, Mapping
 
 from games.balatro.blinds.blind import Blind, BlindType
@@ -23,8 +23,10 @@ from games.balatro.env.shop_items import (
     GeneratedShopJokerItem,
     materialize_generated_shop_joker_for_acquisition,
     owned_joker_metadata,
+    restore_joker_gift,
     restore_joker_growth,
 )
+from games.balatro.env.shop_pricing import gift_bonus
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
 from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, require_valid_held_spectrals
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -197,7 +199,10 @@ def _shop_item_payload(item: Any, expected_kind: str, *, owned: bool = False) ->
             f"headless snapshot requires exact generated {expected_kind} metadata"
         )
     _validate_shop_item(item, expected_kind, owned=owned)
+    if expected_kind == "CONSUMABLE" and gift_bonus(item):
+        raise HeadlessTransitionError("shop offers cannot carry a Gift Card bonus")
     payload = asdict(item)
+    payload.pop("gift_bonus", None)
     if payload.get("coupon_original_price") is None:
         payload.pop("coupon_original_price", None)
     return {
@@ -253,7 +258,7 @@ def _validate_shop_item(item: Any, kind: str, *, owned: bool = False) -> None:
 
 def _restore_shop_item(value: Any, expected_kind: str, *, owned: bool = False) -> Any:
     item_type = _SHOP_ITEM_TYPES[expected_kind]
-    expected_fields = {field.name for field in fields(item_type)}
+    expected_fields = {field.name for field in fields(item_type)} - {"gift_bonus"}
     optional_fields = expected_fields & {"coupon_original_price"}
     if (
         not isinstance(value, Mapping)
@@ -286,28 +291,36 @@ def _validate_held_snapshot_item(item: GeneratedShopConsumableItem) -> None:
 
 
 def _held_snapshot_payload(item: Any) -> dict[str, Any]:
+    bonus = gift_bonus(item)
+    extra = {"gift_bonus": bonus} if bonus else {}
     if type(item) is GeneratedHeldSpectral:
-        return {"type": "SPECTRAL", "fields": asdict(item)}
+        return {"type": "SPECTRAL", "fields": {"center_key": item.center_key, "price": item.price}, **extra}
     if type(item) is PlanetCard:
         center = getattr(item, "center_key", None)
         prototype = PLANET_BY_CENTER.get(center) if isinstance(center, str) else None
         price = getattr(item, "price", None)
         if prototype is None or vars(item) != {
             **vars(prototype), "center_key": center, "base_cost": 3,
-            "price": price, "discovered": True,
+            "price": price, "discovered": True, **extra,
         } or type(item.chips) is not int or type(item.mult) is not int:
             raise HeadlessTransitionError("invalid held Planet snapshot identity")
         metadata = GeneratedShopConsumableItem("Planet", center, item.base_cost, price, item.discovered)
     elif type(item) is GeneratedShopConsumableItem and item.card_type == "Tarot":
-        metadata = item
+        metadata = replace(item, gift_bonus=0)
     else:
         raise HeadlessTransitionError("headless snapshot does not support this held consumable")
     payload = _shop_item_payload(metadata, "CONSUMABLE")
     _validate_held_snapshot_item(metadata)
-    return payload
+    return {**payload, **extra}
 
 
 def _restore_held_snapshot_item(value: Any) -> PlanetCard | GeneratedShopConsumableItem | GeneratedHeldSpectral:
+    bonus = 0
+    if isinstance(value, Mapping) and "gift_bonus" in value:
+        value = dict(value)
+        bonus = value.pop("gift_bonus")
+        if type(bonus) is not int or bonus <= 0:
+            raise HeadlessTransitionError("invalid held Gift Card bonus")
     if isinstance(value, Mapping) and value.get("type") == "SPECTRAL":
         record = value.get("fields")
         if (
@@ -315,15 +328,17 @@ def _restore_held_snapshot_item(value: Any) -> PlanetCard | GeneratedShopConsuma
             or set(record) != {"center_key", "price"}
         ):
             raise HeadlessTransitionError("invalid held Spectral record")
-        return GeneratedHeldSpectral(record["center_key"], record["price"])
+        return GeneratedHeldSpectral(record["center_key"], record["price"], gift_bonus=bonus)
     metadata = _restore_shop_item(value, "CONSUMABLE")
     _validate_held_snapshot_item(metadata)
     if metadata.card_type == "Tarot":
-        return metadata
+        return replace(metadata, gift_bonus=bonus)
     card = deepcopy(PLANET_BY_CENTER[metadata.center_key])
     card.center_key = metadata.center_key
     card.base_cost = metadata.base_cost
     card.price = metadata.price
+    if bonus:
+        card.gift_bonus = bonus
     card.discovered = metadata.discovered
     return card
 
@@ -370,6 +385,8 @@ def _owned_joker_payload(joker: Any, run: HeadlessRunState) -> dict[str, Any]:
         "debuffed": getattr(joker, "debuffed", False),
     }
     field = JOKER_GROWTH_FIELDS.get(metadata.center_key)
+    if gift_bonus(joker):
+        payload["gift_bonus"] = joker.gift_bonus
     if field is not None:
         payload[field] = getattr(joker, field)
     return payload
@@ -386,6 +403,8 @@ def _restore_owned_joker(payload: Any, private: Mapping[str, Any]) -> Joker:
         raise HeadlessTransitionError("unsupported owned Joker snapshot")
     field = JOKER_GROWTH_FIELDS.get(metadata.center_key)
     expected = {"item", "debuffed"}
+    if "gift_bonus" in payload:
+        expected.add("gift_bonus")
     if field is not None:
         expected.add(field)
     if set(payload) != expected:
@@ -396,6 +415,8 @@ def _restore_owned_joker(payload: Any, private: Mapping[str, Any]) -> Joker:
     )
     if field is not None:
         restore_joker_growth(joker, payload[field])
+    if "gift_bonus" in payload:
+        restore_joker_gift(joker, payload["gift_bonus"])
     joker.debuffed = payload["debuffed"]
     return joker
 

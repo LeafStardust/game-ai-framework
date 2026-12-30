@@ -39,7 +39,7 @@ from games.balatro.env.dna_copy import append_new_playing_card_to_hand, append_p
 from games.balatro.env.round_zones import require_exact_selecting_hand_zones, require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
 from games.balatro.env.shop_generation import edition_from_roll
-from games.balatro.env.shop_pricing import shop_inflation_is_exact, vanilla_card_cost, vanilla_card_sell_cost
+from games.balatro.env.shop_pricing import held_joker_sell_cost, shop_inflation_is_exact, vanilla_card_cost
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_joker_generation import (
     acquire_generated_owned_joker,
@@ -581,7 +581,7 @@ def _wheel_joker_pool(run: HeadlessRunState) -> list:
         or getattr(joker, "debuffed", False) is not False
         or type(getattr(joker, "cost", None)) is not int
         or type(getattr(joker, "sell_cost", None)) is not int
-        or joker.sell_cost != vanilla_card_sell_cost(joker.cost)
+        or joker.sell_cost != held_joker_sell_cost(joker)
         for joker in pool
     ):
         raise HeadlessTransitionError("Wheel requires an exact editionless base Joker pool")
@@ -594,14 +594,14 @@ def _set_pack_joker_edition(state, joker, edition: str | None, name: str) -> Non
         or type(getattr(joker, "base_cost", None)) is not int
         or type(getattr(joker, "cost", None)) is not int
         or type(getattr(joker, "sell_cost", None)) is not int
-        or joker.sell_cost != vanilla_card_sell_cost(joker.cost)
+        or joker.sell_cost != held_joker_sell_cost(joker)
     ):
         raise HeadlessTransitionError(f"{name} target Joker variant or sell value is not exact")
     joker.cost = vanilla_card_cost(
         joker.base_cost, edition=edition,
         inflation=state.shop_inflation, discount_percent=state.shop_discount_percent,
     )
-    joker.sell_cost = vanilla_card_sell_cost(joker.cost)
+    joker.sell_cost = held_joker_sell_cost(joker)
     joker.edition = edition
 
 
@@ -839,6 +839,11 @@ def _supported_generation_tarot(run: HeadlessRunState, key: str) -> None:
 def _validate_economy_tarot(run: HeadlessRunState, key: str) -> None:
     if type(run.public.money) is not int:
         raise HeadlessTransitionError("economy Tarot requires exact money")
+    if key == "c_temperance":
+        from games.balatro.env.shop_pricing import require_current_gift_price
+
+        for joker in run.public.jokers:
+            require_current_gift_price(joker)
     if key == "c_temperance" and any(
         type(getattr(joker, "sell_cost", None)) is not int or joker.sell_cost < 0
         for joker in run.public.jokers

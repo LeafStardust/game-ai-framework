@@ -917,3 +917,19 @@ def test_env_r2_boss_egg_growth_uses_pre_defeat_debuff(debuffed, expected):
     assert result.public.jokers[0].sell_cost == expected
     assert result.public.jokers[0].debuffed is False
     assert egg.sell_cost == 5
+
+
+@pytest.mark.parametrize("debuffed", [True, False])
+def test_env_r2_boss_gift_card_uses_pre_defeat_debuff(debuffed):
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = _finish(_boss_round("Crimson Heart"), hands=0)
+    gift = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_gift", 2, 6, None, 6, True)
+    )
+    gift.debuffed = debuffed
+    run.public.jokers = [gift]
+    run.public.blind.prepped = False
+    result = cash_out_supported_boss(run)
+    assert result.public.jokers[0].sell_cost == (3 if debuffed else 4)
+    assert result.public.jokers[0].debuffed is False and gift.sell_cost == 3

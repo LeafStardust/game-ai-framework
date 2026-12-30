@@ -37,9 +37,17 @@ from games.balatro.env.state import EnvStateFrame, RunStatus, TurnOwner
 
 _THREE_DISCARD_VERSION = "balatro-red-white-ppo-training-v7"
 _THREE_DISCARD_PROGRESS_VERSION = "balatro-red-white-ppo-progress-reward-training-v8"
-PPO_TRAINING_CONTRACT_VERSION = "balatro-red-white-ppo-training-v9"
+_V17_VERSION = "balatro-red-white-ppo-training-v9"
+_V17_PROGRESS_VERSION = "balatro-red-white-ppo-progress-reward-training-v10"
+_V17_OBSERVATION = "balatro-red-white-public-observation-v17"
+_V17_WIDTH = 3462
+_V17_VERSIONS = (
+    (0, _THREE_DISCARD_VERSION), (1, _THREE_DISCARD_PROGRESS_VERSION),
+    (0, _V17_VERSION), (1, _V17_PROGRESS_VERSION),
+)
+PPO_TRAINING_CONTRACT_VERSION = "balatro-red-white-ppo-training-v11"
 PPO_PROGRESS_TRAINING_CONTRACT_VERSION = (
-    "balatro-red-white-ppo-progress-reward-training-v10"
+    "balatro-red-white-ppo-progress-reward-training-v12"
 )
 PPO_TRAINING_RUN_SCHEMA = "balatro-red-white-ppo-run-v3"
 PPO_POLICY_OUTPUT_SCHEMA = "balatro-red-white-ppo-policy-output-v3"
@@ -156,9 +164,9 @@ class PPOTrainingContract:
                 "reward_contract": PPO_PROGRESS_REWARD_CONTRACT,
             },
         )
-        historical = (
-            {**registered[0], "version": _THREE_DISCARD_VERSION},
-            {**registered[1], "version": _THREE_DISCARD_PROGRESS_VERSION},
+        historical = tuple(
+            {**registered[index], "version": version, "observation_version": _V17_OBSERVATION, "observation_size": _V17_WIDTH}
+            for index, version in _V17_VERSIONS
         )
         if asdict(self) not in registered + historical:
             raise PPOContractError("PPO training contract has drifted")
@@ -181,7 +189,7 @@ class PPOTrainingContract:
         value["policy_hidden_sizes"] = list(self.policy_hidden_sizes)
         value["rollout_batch_size"] = self.rollout_batch_size
         # v7/v8 did not encode the reset. Keep their exact checkpoint digests.
-        if self.version in (PPO_TRAINING_CONTRACT_VERSION, PPO_PROGRESS_TRAINING_CONTRACT_VERSION):
+        if self.version not in (_THREE_DISCARD_VERSION, _THREE_DISCARD_PROGRESS_VERSION):
             value["initial_discards"] = self.initial_discards
         return value
 
@@ -202,11 +210,12 @@ PPO_PROGRESS_TRAINING_CONTRACT = PPOTrainingContract(
 
 
 _CURRENT_TRAINING_CONTRACTS = (PPO_TRAINING_CONTRACT, PPO_PROGRESS_TRAINING_CONTRACT)
-PPO_THREE_DISCARD_TRAINING_CONTRACT = replace(PPO_TRAINING_CONTRACT, version=_THREE_DISCARD_VERSION)
-_HISTORICAL_TRAINING_CONTRACTS = (
-    PPO_THREE_DISCARD_TRAINING_CONTRACT,
-    replace(PPO_PROGRESS_TRAINING_CONTRACT, version=_THREE_DISCARD_PROGRESS_VERSION),
+_HISTORICAL_TRAINING_CONTRACTS = tuple(
+    replace(_CURRENT_TRAINING_CONTRACTS[index], version=version,
+            observation_version=_V17_OBSERVATION, observation_size=_V17_WIDTH)
+    for index, version in _V17_VERSIONS
 )
+PPO_THREE_DISCARD_TRAINING_CONTRACT = _HISTORICAL_TRAINING_CONTRACTS[0]
 
 
 def ppo_training_contract_for_digest(contract_sha256: str) -> PPOTrainingContract:
@@ -300,9 +309,11 @@ def ppo_training_contract_for_run(training_run: PPOTrainingRun) -> PPOTrainingCo
 
 
 def require_current_rollout_contract(training_run: PPOTrainingRun) -> PPOTrainingContract:
-    """Historical runs can be read, but cannot collect under different reset rules."""
+    """Collection requires the current observation and reset contracts."""
     contract = ppo_training_contract_for_run(training_run)
     if contract not in _CURRENT_TRAINING_CONTRACTS:
+        if contract.initial_discards == PRISTINE_RED_WHITE_DISCARDS:
+            raise PPOContractError("historical observation contract cannot collect new episodes")
         raise PPOContractError("historical three-discard contract cannot collect four-discard episodes")
     return contract
 

@@ -20,6 +20,7 @@ from games.balatro.env.ppo_contract import (
     PPO_TRAINING_CONTRACT,
     PPOContractError,
     PPOPolicyOutput,
+    ppo_training_contract_for_run,
     PPOTrainingRun,
 )
 
@@ -144,14 +145,14 @@ class PPOActorCritic:
     def __init__(self, training_run: PPOTrainingRun):
         if not isinstance(training_run, PPOTrainingRun):
             raise TypeError("training_run must be PPOTrainingRun")
-        contract = PPO_TRAINING_CONTRACT
+        contract = ppo_training_contract_for_run(training_run)
         if contract.activation != "tanh" or contract.policy_hidden_sizes != (512, 256):
             raise PPOContractError("PPO model architecture disagrees with its contract")
         self.training_run_sha256 = training_run.sha256
         rng = np.random.default_rng(_seed64(training_run.learner_seed_hex, "parameters"))
         sizes = (contract.observation_size, *contract.policy_hidden_sizes)
         self.parameters: dict[str, np.ndarray] = {
-            "w1": self._initial_first_layer(rng, sizes[1]),
+            "w1": self._initial_first_layer(rng, sizes[1], contract.observation_size),
             "b1": np.zeros(sizes[1], dtype=np.float64),
             "w2": self._xavier(rng, sizes[1], sizes[2]),
             "b2": np.zeros(sizes[2], dtype=np.float64),
@@ -169,16 +170,17 @@ class PPOActorCritic:
         cls,
         rng: np.random.Generator,
         hidden_size: int,
+        width: int,
     ) -> np.ndarray:
         """Extend the v3 initializer without perturbing existing feature weights.
 
         Observation v4 adds two present/value pairs to each of six Joker slots.
         Later versions append deck, discard, pack, and Tag features.
         Existing deterministic corpora retain their exact untrained policy while
-        the zero-initialized new rows remain trainable. Older checkpoints still
-        fail closed because their first-layer shape is smaller.
+        the zero-initialized new rows remain trainable. Registered v17 checkpoints retain
+        their original input width when restored for historical comparison.
         """
-        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v17":
+        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v18":
             raise PPOContractError("PPO model observation initializer is not versioned")
         feature_names = PUBLIC_OBSERVATION_SCHEMA.feature_names
         added_suffixes = (
@@ -195,7 +197,7 @@ class PPOActorCritic:
         if len(added_indices) != 24:
             raise PPOContractError("PPO v4 Joker observation expansion drifted")
         if (
-            len(feature_names) != 3462
+            len(feature_names) != 3465
             or feature_names[2480] != "owned_deck.52.present"
             or feature_names[3320] != "pack.jokers.0.present"
             or feature_names[3337] != "tags.pending_double_count"
@@ -209,12 +211,13 @@ class PPOActorCritic:
             or feature_names[3455:3458] != (
                 "pack.arcana_selection.option", "pack.arcana_selection.first", "pack.arcana_selection.second",
             )
-            or feature_names[3458:] != (
+            or feature_names[3462:] != tuple(f"consumables.{i}.sell_cost" for i in range(3))
+            or feature_names[3458:3462] != (
                 "pack.held_arcana_selection.slot", "pack.held_arcana_selection.count",
                 "pack.held_arcana_selection.first", "pack.held_arcana_selection.second",
             )
         ):
-            raise PPOContractError("PPO v17 observation expansion drifted")
+            raise PPOContractError("PPO v18 observation expansion drifted")
         legacy_indices = tuple(
             index for index in range(2480) if index not in added_indices
         )
@@ -222,7 +225,7 @@ class PPOActorCritic:
             raise PPOContractError("PPO v3 observation width drifted")
 
         legacy = cls._xavier(rng, len(legacy_indices), hidden_size)
-        result = np.zeros((len(feature_names), hidden_size), dtype=np.float64)
+        result = np.zeros((width, hidden_size), dtype=np.float64)
         result[np.asarray(legacy_indices, dtype=np.int64)] = legacy
         return result
 
@@ -261,7 +264,7 @@ class PPOActorCritic:
         values = _finite_array(observations, "observations", ndim=2)
         masks = np.asarray(action_masks)
         expected = (values.shape[0], PPO_TRAINING_CONTRACT.action_size)
-        if values.shape[1] != PPO_TRAINING_CONTRACT.observation_size:
+        if values.shape[1] != self.parameters["w1"].shape[0]:
             raise PPOContractError("PPO model observation shape mismatch")
         if masks.shape != expected or masks.dtype != np.bool_:
             raise PPOContractError("PPO model action-mask shape/type mismatch")
@@ -274,6 +277,8 @@ class PPOActorCritic:
     ) -> PPOPolicyOutput:
         if not isinstance(observation, EncodedPublicObservation):
             raise TypeError("observation must be EncodedPublicObservation")
+        if self.parameters["w1"].shape[0] != PPO_TRAINING_CONTRACT.observation_size:
+            raise PPOContractError("historical models cannot infer under the active observation schema")
         if observation.schema_version != PPO_TRAINING_CONTRACT.observation_version:
             raise PPOContractError("PPO model observation schema mismatch")
         if not isinstance(action_mask, ActionMask):

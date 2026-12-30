@@ -320,3 +320,25 @@ def test_env_r3_wraith_fails_closed_without_advancing_rng(seed, slots, center):
     before = run.rng_snapshot()
     assert ConsumableTransitionEngine().legal_actions(run) == ()
     assert run.rng_snapshot() == before
+
+
+def test_env_r3_wraith_spends_only_the_gifted_spectral_and_does_not_transfer_its_bonus():
+    from games.balatro.env.round_end import apply_round_end_sell_growth
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+    from games.balatro.env.joker_order import JokerOrderState
+
+    run = _judgement_run(1)
+    _set_held_spectral(run, "c_wraith")
+    gift = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_gift", 2, 6, None, 6, True)
+    )
+    run.public.jokers = [gift]
+    run.joker_order_state = JokerOrderState([gift], [gift])
+    apply_round_end_sell_growth(run)
+    assert run.public.consumables[0].gift_bonus == 1
+    result = ShopTransitionEngine().step(
+        run, EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    )
+    assert result.public.consumables == []
+    assert [(j.center, j.sell_cost) for j in result.public.jokers] == [("j_gift", 4), ("j_dna", 4)]
+    assert not hasattr(result.public.jokers[1], "gift_bonus")

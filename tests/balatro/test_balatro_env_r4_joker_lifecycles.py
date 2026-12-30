@@ -1297,3 +1297,132 @@ def test_four_fingers_overlapping_straight_flush_and_removal():
     assert apply_supported_ordinary_play(run, (0, 1, 3, 7)).public.score == 16
     sold = _active(sell_joker_exact(owned, 0).public.jokers, 9)
     assert apply_supported_ordinary_play(sold, (0, 1, 3, 4, 7)).public.score == 16
+
+
+def test_gift_card_generated_purchase_and_stacked_growth_leave_shop_offers_unchanged():
+    from games.balatro.env.round_end import apply_round_end_sell_growth
+
+    shop = _shop(66)
+    assert [(item.center_key, item.price) for item in shop.public.shop_jokers] == [
+        ("j_gift", 6), ("j_dna", 8),
+    ]
+    bought = _buy(shop)
+    assert bought.public.money == 6 and bought.generated_center_discovered("j_gift")
+    assert "j_gift" not in eligible_joker_keys_from_state(bought, 2)
+    assert sell_joker_exact(bought, 0).public.money == 9
+    assert "j_gift" in eligible_joker_keys_from_state(sell_joker_exact(bought, 0), 2)
+    acquired = _buy(_shop(66)).public.jokers[0]
+    bought.public.jokers.append(acquired)
+    bought.joker_order_state = JokerOrderState(list(bought.public.jokers), list(bought.public.jokers))
+    before = bought.rng_snapshot()
+    offers = tuple(bought.public.shop_jokers)
+    apply_round_end_sell_growth(bought)
+    assert [joker.sell_cost for joker in bought.public.jokers] == [5, 5]
+    acquired.debuffed = True
+    apply_round_end_sell_growth(bought)
+    assert [joker.sell_cost for joker in bought.public.jokers] == [6, 6]
+    assert bought.rng_snapshot() == before and tuple(bought.public.shop_jokers) == offers
+
+
+def test_gift_card_ordinary_clear_precedes_blue_seal_and_requires_a_win():
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+
+    run = _active(_buy(_shop(66)).public.jokers)
+    run.public.phase = "ROUND_EVAL"
+    run.public.last_played_hand = "PAIR"
+    run.public.hand[0].seal = "Blue"
+    run.public.score = 0
+    with pytest.raises(HeadlessTransitionError, match="uncleared"):
+        cash_out_baseline_ordinary_blind(run)
+    run.public.score = run.public.blind.requirement
+    result = cash_out_baseline_ordinary_blind(run)
+    assert result.public.jokers[0].sell_cost == 4
+    assert result.public.consumables[0].center_key == "c_mercury"
+    assert not hasattr(result.public.consumables[0], "gift_bonus")
+    assert run.public.jokers[0].sell_cost == 3 and not run.public.consumables
+
+
+def test_gift_card_egg_sale_temperance_dagger_discount_and_restore():
+    from games.balatro.env.round_end import apply_round_end_sell_growth
+
+    run = _buy(_shop(66))
+    egg, = _buy(_shop(60)).public.jokers
+    run.public.jokers.append(egg)
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    for round_index in (1, 2):
+        apply_round_end_sell_growth(run)
+        run = HeadlessRunState.restore(run.serialize())
+        gift, egg = run.public.jokers
+        assert (egg.sell_value, egg.gift_bonus, egg.sell_cost) == (
+            3 * round_index, round_index, 2 + 4 * round_index,
+        )
+        assert gift.sell_cost == 3 + round_index
+    temperance = generate_forced_held_consumables(run, "c_temperance")
+    use = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    assert ShopTransitionEngine().step(temperance, use).public.money == 6 + 5 + 10
+    sold = sell_joker_exact(run, 0)
+    assert sold.public.money == 11
+    retained = HeadlessRunState.restore(sold.serialize())
+    assert sell_joker_exact(retained, 0).public.money == 21
+    dagger = _buy(_shop(441)).public.jokers
+    assert _active(dagger + retained.public.jokers).public.jokers[0].mult == 20
+    discounted = reprice_exact_generated_shop(retained, discount_percent=50)
+    assert discounted.public.jokers[0].sell_cost == 9
+    apply_round_end_sell_growth(discounted)
+    assert discounted.public.jokers[0].sell_cost == 12
+    retained.public.jokers[0].sell_cost += 1
+    stale = generate_forced_held_consumables(retained, "c_temperance")
+    assert use not in ShopTransitionEngine().legal_actions(stale)
+    with pytest.raises(HeadlessTransitionError, match="stale Gift Card"):
+        _active(dagger + retained.public.jokers)
+    with pytest.raises(HeadlessTransitionError):
+        sell_joker_exact(retained, 0)
+
+
+@pytest.mark.parametrize("kind", ["Tarot", "Planet", "Spectral"])
+def test_gift_card_preserves_held_bonus_and_public_sale_value(kind):
+    from games.balatro.env.round_end import apply_round_end_sell_growth
+    from games.balatro.env.spectral_inventory import generate_held_spectral
+
+    run = _buy(_shop(66))
+    if kind == "Spectral":
+        generate_held_spectral(run)
+    else:
+        run = generate_forced_held_consumables(run, "c_hermit" if kind == "Tarot" else "c_mercury")
+    original = run.serialize()
+    assert "gift_bonus" not in original["public"]["consumables"][0]
+    assert HeadlessRunState.restore(original).serialize() == original
+    apply_round_end_sell_growth(run)
+    restored = HeadlessRunState.restore(run.serialize())
+    assert restored.public.consumables[0].gift_bonus == 1
+    assert encode_public_observation(EnvStateFrame(restored.public)).values[-3:] == (
+        3 if kind == "Spectral" else 2, 0, 0,
+    )
+    from games.balatro.env.discount_voucher_redemption import redeem_exact_discount_voucher
+
+    restored.public.money = 25
+    restored.public.shop_vouchers = [GeneratedShopVoucherItem("v_clearance_sale", 10, 10)]
+    clearance = redeem_exact_discount_voucher(restored, 0)
+    clearance.public.shop_vouchers = [GeneratedShopVoucherItem("v_liquidation", 10, 7)]
+    discounted = redeem_exact_discount_voucher(clearance, 0)
+    sold = HeadlessRunState.restore(sell_joker_exact(discounted, 0).serialize())
+    assert encode_public_observation(EnvStateFrame(sold.public)).values[-3:] == (2, 0, 0)
+    if kind == "Planet":
+        used = use_planet_exact(sold, 0)
+    elif kind == "Tarot":
+        used = ShopTransitionEngine().step(sold, EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0}))
+    else:
+        return
+    assert not used.public.consumables
+    fresh = generate_forced_held_consumables(used, "c_venus")
+    assert encode_public_observation(EnvStateFrame(fresh.public)).values[-3:] == (1, 0, 0)
+
+
+@pytest.mark.parametrize("bad", [False, -1, 0, 1.0])
+def test_gift_card_rejects_invalid_snapshot_bonuses(bad):
+    run = generate_forced_held_consumables(_buy(_shop(66)), "c_hermit")
+    for area in ("jokers", "consumables"):
+        payload = run.serialize()
+        payload["public"][area][0]["gift_bonus"] = bad
+        with pytest.raises(HeadlessTransitionError, match="Gift Card bonus"):
+            HeadlessRunState.restore(payload)

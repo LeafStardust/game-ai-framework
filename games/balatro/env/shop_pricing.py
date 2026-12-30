@@ -93,6 +93,35 @@ def consumable_or_pack_cost(state, kind: str, base_cost: int) -> int:
     return 0 if kind in ("Planet", "Celestial") and astronomer_active(state) else price
 
 
+def gift_bonus(card) -> int:
+    """Gift Card value stays with the owned physical item after the source leaves."""
+    value = getattr(card, "gift_bonus", 0)
+    if type(value) is not int or value < 0:
+        raise HeadlessTransitionError("invalid Gift Card bonus")
+    return value
+
+
+def held_consumable_sell_cost(item) -> int:
+    return vanilla_card_sell_cost(item.price, extra_value=gift_bonus(item))
+
+
+def held_joker_sell_cost(joker) -> int:
+    if getattr(joker, "center", None) == "j_egg":
+        return held_egg_sell_cost(joker, joker.cost)
+    return vanilla_card_sell_cost(joker.cost, extra_value=gift_bonus(joker))
+
+
+def require_current_gift_price(joker) -> None:
+    if not hasattr(joker, "gift_bonus"):
+        return
+    if (
+        not gift_bonus(joker) or type(getattr(joker, "cost", None)) is not int
+        or type(getattr(joker, "sell_cost", None)) is not int
+        or joker.sell_cost != held_joker_sell_cost(joker)
+    ):
+        raise HeadlessTransitionError("stale Gift Card sell price")
+
+
 def held_egg_sell_cost(joker, cost: int) -> int:
     """Price an owned Egg using only its exact accumulated round-end growth."""
     if (
@@ -104,7 +133,7 @@ def held_egg_sell_cost(joker, cost: int) -> int:
         or joker.sell_value % 3
     ):
         raise HeadlessTransitionError("Egg pricing requires exact owned sell-value state for growth")
-    return vanilla_card_sell_cost(cost, extra_value=joker.sell_value)
+    return vanilla_card_sell_cost(cost, extra_value=joker.sell_value + gift_bonus(joker))
 
 
 def reprice_held_egg(joker, *, inflation: int, discount_percent: int) -> None:

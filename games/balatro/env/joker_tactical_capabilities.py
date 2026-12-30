@@ -63,6 +63,7 @@ from games.balatro.jokers.hallucination import HallucinationJoker
 from games.balatro.jokers.gluttonous_joker import GluttonousJoker
 from games.balatro.jokers.golden_joker import GoldenJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
+from games.balatro.jokers.gift_card import GiftCardJoker
 from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.green_joker import GreenJoker
 from games.balatro.jokers.greedy_joker import GreedyJoker
@@ -122,7 +123,7 @@ _COPIERS = frozenset({"j_blueprint", "j_brainstorm"})
 # game.lua blueprint_compat=false. The original still acts in its own slot.
 INCOMPATIBLE_COPY_CENTERS = frozenset({
     "j_chicot", "j_credit_card", "j_delayed_grat", "j_four_fingers",
-    "j_astronomer", "j_chaos", "j_cloud_9", "j_drunkard", "j_egg", "j_golden", "j_juggler",
+    "j_astronomer", "j_chaos", "j_cloud_9", "j_drunkard", "j_egg", "j_gift", "j_golden", "j_juggler",
     "j_midas_mask", "j_rocket", "j_shortcut", "j_sixth_sense", "j_splash", "j_to_the_moon",
 })
 # Only score callbacks that are exact through the shared copier projection.
@@ -294,6 +295,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_joker"
         elif type(joker) is DeviousJoker:
             expected_center = "j_devious"
+        elif type(joker) is GiftCardJoker:
+            expected_center = "j_gift"
         elif type(joker) is EggJoker:
             expected_center = "j_egg"
         elif type(joker) is DietColaJoker:

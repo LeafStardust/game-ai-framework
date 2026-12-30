@@ -91,6 +91,9 @@ def _validate_owned_joker_identity(
     ):
         raise HeadlessTransitionError("Joker sale requires exact retained Campfire state")
 
+    from games.balatro.env.shop_pricing import require_current_gift_price
+
+    require_current_gift_price(joker)
     sell_cost = getattr(joker, "sell_cost", None)
     if isinstance(sell_cost, bool) or not isinstance(sell_cost, int) or sell_cost < 0:
         raise HeadlessTransitionError("Joker sale requires exact nonnegative sell_cost")

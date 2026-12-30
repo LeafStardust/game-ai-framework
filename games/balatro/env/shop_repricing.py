@@ -97,7 +97,7 @@ def reprice_exact_generated_shop(
     from games.balatro.env.shop_items import GeneratedShopJokerItem, owned_joker_metadata
     from games.balatro.consumable import PlanetCard
     from games.balatro.env.shop_pricing import (
-        consumable_or_pack_cost, reprice_held_egg, vanilla_card_cost, vanilla_card_sell_cost,
+        consumable_or_pack_cost, held_joker_sell_cost, reprice_held_egg, vanilla_card_cost,
     )
     from games.balatro.jokers.egg import EggJoker
     from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
@@ -193,7 +193,7 @@ def reprice_exact_generated_shop(
                 metadata.base_cost, edition=metadata.edition, inflation=next_state.shop_inflation,
                 discount_percent=discount_percent,
             )
-            joker.sell_cost = vanilla_card_sell_cost(joker.cost)
+            joker.sell_cost = held_joker_sell_cost(joker)
     for index, item in enumerate(next_state.consumables):
         if type(item) is GeneratedHeldSpectral:
             next_state.consumables[index] = reprice_held_spectral(

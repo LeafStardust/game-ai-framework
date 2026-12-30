@@ -44,6 +44,7 @@ from games.balatro.jokers.madness import MadnessJoker
 from games.balatro.jokers.dna import DNAJoker
 from games.balatro.jokers.faceless_joker import FacelessJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
+from games.balatro.jokers.gift_card import GiftCardJoker
 from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.green_joker import GreenJoker
 from games.balatro.jokers.constellation import ConstellationJoker
@@ -101,6 +102,7 @@ _ROUND_END_INERT_JOKER_TYPES = (
     DNAJoker,
     FacelessJoker,
     DietColaJoker,
+    GiftCardJoker,
     EggJoker,
     ConstellationJoker,
     AncientJoker,
@@ -230,6 +232,44 @@ def apply_round_end_blue_seals(run: HeadlessRunState) -> HeadlessRunState:
         for joker in state.jokers
     )
     return generate_held_planets_for_hand(run, state.last_played_hand, min(room, len(seals) * (1 + mime)))
+
+
+def apply_round_end_sell_growth(run: HeadlessRunState) -> None:
+    """Process owned sale values before held Blue Seals generate new cards."""
+    from dataclasses import replace
+
+    from games.balatro.consumable import PlanetCard
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+    from games.balatro.env.shop_items import owned_joker_metadata, restore_joker_gift
+    from games.balatro.env.shop_pricing import gift_bonus, held_consumable_sell_cost
+    from games.balatro.env.spectral_inventory import GeneratedHeldSpectral
+
+    state = run.public
+    context = JokerContext(state=state, trigger="ROUND_ENDED", data={})
+    for joker in state.jokers:
+        if type(joker) is GiftCardJoker:
+            joker.apply(context)
+    increment = context.data.get("gift_bonus", 0)
+    if increment:
+        for joker in state.jokers:
+            owned_joker_metadata(joker, run)
+        for card in state.consumables:
+            if not (
+                type(card) is GeneratedHeldSpectral
+                or type(card) is GeneratedShopConsumableItem and card.card_type == "Tarot"
+                or type(card) is PlanetCard and hasattr(card, "price")
+            ):
+                raise HeadlessTransitionError("Gift Card requires exact held consumables")
+            held_consumable_sell_cost(card)
+        for joker in state.jokers:
+            restore_joker_gift(joker, gift_bonus(joker) + increment)
+        for index, card in enumerate(state.consumables):
+            bonus = gift_bonus(card) + increment
+            if type(card) is PlanetCard:
+                card.gift_bonus = bonus
+            else:
+                state.consumables[index] = replace(card, gift_bonus=bonus)
+    apply_round_end_egg_growth(run)
 
 
 def apply_round_end_egg_growth(run: HeadlessRunState) -> None:
@@ -439,8 +479,9 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
 
     money += _held_gold_dollars(run)
     interest = _round_end_interest_dollars(run, money, interest_cap)
-    round_end_run = apply_round_end_blue_seals(run.copy())
-    apply_round_end_egg_growth(round_end_run)
+    round_end_run = run.copy()
+    apply_round_end_sell_growth(round_end_run)
+    round_end_run = apply_round_end_blue_seals(round_end_run)
     round_end_run = apply_round_end_joker_extinction(round_end_run)
     joker_dollars = _round_end_joker_dollars(round_end_run)
     payout = blind_reward + hands_remaining + joker_dollars + interest

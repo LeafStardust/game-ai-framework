@@ -12,6 +12,7 @@ from games.balatro.env.ppo_contract import (
     PPO_TRAINING_CONTRACT,
     PPOContractError,
     PPORolloutEpisode,
+    ppo_training_contract_for_run,
     PPOTrainingRun,
 )
 from games.balatro.env.ppo_model import PPOBatch, compute_gae
@@ -46,7 +47,7 @@ class _Transition:
         }
 
     @classmethod
-    def from_dict(cls, value: object) -> "_Transition":
+    def from_dict(cls, value: object, width: int) -> "_Transition":
         fields = {
             "observation",
             "action_mask",
@@ -69,7 +70,7 @@ class _Transition:
             "old_log_probability", "old_value", "advantage", "return_value"
         ))
         if (
-            observation.shape != (PPO_TRAINING_CONTRACT.observation_size,)
+            observation.shape != (width,)
             or not np.all(np.isfinite(observation))
         ):
             raise PPOContractError("PPO carryover observation is malformed")
@@ -259,8 +260,9 @@ class PPOBatchAssembler:
         if any(not isinstance(stream, list) for stream in streams):
             raise PPOContractError("PPO batch assembler carryover streams are malformed")
         assembler._next_episode_indices = list(indices)
+        width = ppo_training_contract_for_run(training_run).observation_size
         assembler._streams = [
-            [_Transition.from_dict(value) for value in stream]
+            [_Transition.from_dict(value, width) for value in stream]
             for stream in streams
         ]
         for stream_index, stream in enumerate(assembler._streams):

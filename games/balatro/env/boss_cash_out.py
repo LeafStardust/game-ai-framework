@@ -18,7 +18,7 @@ from games.balatro.env.card_history import clear_played_this_ante_for_new_ante
 from games.balatro.env.round_end import (
     _held_gold_dollars,
     apply_round_end_blue_seals,
-    apply_round_end_egg_growth,
+    apply_round_end_sell_growth,
     apply_round_end_joker_extinction,
     _unsupported_round_end_jokers,
     _round_end_joker_dollars,
@@ -137,8 +137,9 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
             "Boss cash-out does not own Voucher interest-cap semantics"
         )
     money += _held_gold_dollars(run)
-    round_end_run = apply_round_end_blue_seals(run.copy())
-    apply_round_end_egg_growth(round_end_run)
+    round_end_run = run.copy()
+    apply_round_end_sell_growth(round_end_run)
+    round_end_run = apply_round_end_blue_seals(round_end_run)
     round_end_run = apply_round_end_joker_extinction(round_end_run)
     for joker in round_end_run.public.jokers:
         if type(joker) is CampfireJoker:

@@ -20,6 +20,7 @@ from games.balatro.jokers.madness import MadnessJoker
 from games.balatro.jokers.dna import DNAJoker
 from games.balatro.jokers.faceless_joker import FacelessJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
+from games.balatro.jokers.gift_card import GiftCardJoker
 from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.green_joker import GreenJoker
 from games.balatro.jokers.to_the_moon import ToTheMoonJoker
@@ -77,6 +78,7 @@ INVENTORY_ONLY_JOKER_REMOVAL_TYPES = tuple(
         DNAJoker,
         FacelessJoker,
         DietColaJoker,
+        GiftCardJoker,
         EggJoker,
         GreenJoker,
         ToTheMoonJoker,

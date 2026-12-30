@@ -549,3 +549,58 @@ def test_env_ppo_training_session_restore_rejects_schema_and_run_drift():
         PPOTrainingSession.restore(
             PPOTrainingRun.from_seed("OTHER"), _factory(), checkpoint
         )
+
+
+@pytest.mark.parametrize("digest", [
+    "9d3340812333b5c3bc0e0db1ba5175269885228c34b5d0870d8ff47539b6028a",
+    "ac2b9fc42d84899936bf05aa3e44188b62c72095eae3c6809ceae355647b1880",
+])
+def test_env_ppo_v17_four_discard_session_is_read_only_after_gift_card(digest):
+    import numpy as np
+    from games.balatro.env.ppo_contract import ppo_training_contract_for_digest
+    from games.balatro.env.ppo_model import PPOActorCritic
+
+    old = ppo_training_contract_for_digest(digest)
+    assert old.observation_size == 3462 and old.initial_discards == 4
+    assert old.observation_version == "balatro-red-white-public-observation-v17"
+    run = PPOTrainingRun.from_seed("GIFT", contract=old)
+    saved = PPOTrainingSession(run, _factory()).serialize()
+    restored = PPOTrainingSession.restore(run, _factory(), saved)
+    with pytest.raises(PPOContractError, match="historical observation"):
+        restored.advance(maximum_episodes=1)
+    with pytest.raises(PPOContractError, match="historical observation"):
+        restored.advance_parallel(maximum_episodes=1, maximum_batches=1, wave_collector=pytest.fail)
+    assert restored.serialize() == saved
+    model = restored.learner.model
+    mask = np.ones((1, old.action_size), dtype=bool)
+    model.evaluate_batch(np.zeros((1, 3462)), mask)
+    with pytest.raises(PPOContractError, match="observation shape"):
+        model.evaluate_batch(np.zeros((1, 3465)), mask)
+    fresh = PPOActorCritic(PPOTrainingRun.from_seed("GIFT"))
+    assert np.array_equal(fresh.parameters["w1"][:3462], model.parameters["w1"])
+    assert not np.any(fresh.parameters["w1"][3462:])
+
+
+def test_env_ppo_v17_carryover_uses_saved_width_and_rejects_mixed_transitions():
+    from games.balatro.env.ppo_batch import PPOBatchAssembler
+    from games.balatro.env.ppo_contract import ppo_training_contract_for_digest
+
+    old = ppo_training_contract_for_digest(
+        "9d3340812333b5c3bc0e0db1ba5175269885228c34b5d0870d8ff47539b6028a"
+    )
+    run = PPOTrainingRun.from_seed("GIFT", contract=old)
+    payload = PPOBatchAssembler(run).serialize()
+    payload["next_episode_indices"][0] = old.parallel_environments
+    payload["streams"][0] = [
+        dict(
+            observation=[0.0] * old.observation_size,
+            action_mask=[True] + [False] * (old.action_size - 1),
+            action_index=0, episode_index=0, decision_index=i,
+            old_log_probability=0.0, old_value=0.0, advantage=0.0, return_value=0.0,
+        )
+        for i in range(3)
+    ]
+    assert PPOBatchAssembler.restore(run, payload).serialize() == payload
+    payload["streams"][0][1]["observation"].extend([0.0] * 3)
+    with pytest.raises(PPOContractError, match="carryover observation"):
+        PPOBatchAssembler.restore(run, payload)

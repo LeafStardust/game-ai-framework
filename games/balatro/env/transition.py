@@ -784,7 +784,10 @@ class ShopTransitionEngine:
             actions.extend(
                 EnvAction.from_alias("BUY_CONSUMABLE", {"slot": slot})
                 for slot, item in enumerate(state.shop_consumables)
-                if self._is_affordable(state, item) and (
+                if self._is_affordable(state, item)
+                and (type(item) is not GeneratedShopConsumableItem or (
+                    type(item.gift_bonus) is int and item.gift_bonus == 0
+                )) and (
                     type(item) is not GeneratedShopConsumableItem or item.card_type != "Planet"
                     or shop_planet_purchase_is_exact(run, item)
                 )

@@ -28,6 +28,7 @@ from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.dna import DNAJoker
 from games.balatro.jokers.faceless_joker import FacelessJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
+from games.balatro.jokers.gift_card import GiftCardJoker
 from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.green_joker import GreenJoker
 from games.balatro.jokers.to_the_moon import ToTheMoonJoker
@@ -120,6 +121,7 @@ _BLIND_START_INERT_JOKER_TYPES = (
     DNAJoker,
     FacelessJoker,
     DietColaJoker,
+    GiftCardJoker,
     EggJoker,
     GreenJoker,
     ToTheMoonJoker,
@@ -248,6 +250,9 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
                 continue
             if type(getattr(target, "sell_cost", None)) is not int or target.sell_cost < 0:
                 raise HeadlessTransitionError("Ceremonial Dagger requires an exact sell price")
+            from games.balatro.env.shop_pricing import require_current_gift_price
+
+            require_current_gift_price(target)
             context = JokerContext(state=next_state, trigger="BLIND_SELECTED", data={})
             queued_destructions.append(joker.apply(context).data["destroy_joker"])
             continue

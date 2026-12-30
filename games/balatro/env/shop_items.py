@@ -17,6 +17,8 @@ from games.balatro.env.joker_tactical_capabilities import (
 )
 from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor
 from games.balatro.env.shop_pricing import (
+    gift_bonus,
+    held_joker_sell_cost,
     held_egg_sell_cost,
     price_base_shop_joker_descriptor,
     vanilla_card_sell_cost,
@@ -62,6 +64,7 @@ from games.balatro.jokers.madness import MadnessJoker
 from games.balatro.jokers.dna import DNAJoker
 from games.balatro.jokers.faceless_joker import FacelessJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
+from games.balatro.jokers.gift_card import GiftCardJoker
 from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.green_joker import GreenJoker
 from games.balatro.jokers.mail_in_rebate import MAIL_REBATE_RANKS, MailInRebateJoker
@@ -158,6 +161,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_card_sharp", "j_cartomancer", "j_cavendish",
     "j_certificate",
     "j_chaos",
+    "j_gift",
     "j_chicot",
     "j_credit_card",
     "j_delayed_grat", "j_drivers_license", "j_duo", "j_dusk", "j_erosion", "j_family",
@@ -200,6 +204,13 @@ def restore_joker_growth(joker: Joker, value: object) -> None:
             raise HeadlessTransitionError("invalid Rocket growth")
 
 
+def restore_joker_gift(joker: Joker, value: int) -> None:
+    if type(value) is not int or value <= 0:
+        raise HeadlessTransitionError("invalid owned Gift Card bonus")
+    joker.gift_bonus = value
+    joker.sell_cost = held_joker_sell_cost(joker)
+
+
 def owned_joker_metadata(joker: Joker, run: HeadlessRunState) -> GeneratedShopJokerItem:
     """Require exact reconstruction from the item and any verified growth."""
     center = getattr(joker, "center", None)
@@ -217,6 +228,8 @@ def owned_joker_metadata(joker: Joker, run: HeadlessRunState) -> GeneratedShopJo
         raise HeadlessTransitionError("headless snapshot requires an exact Joker and debuff")
     if center in JOKER_GROWTH_FIELDS:
         restore_joker_growth(rebuilt, getattr(joker, JOKER_GROWTH_FIELDS[center], None))
+    if gift_bonus(joker):
+        restore_joker_gift(rebuilt, joker.gift_bonus)
     runtime = {key: value for key, value in vars(joker).items() if key != "debuffed"}
     for key in ("live_id", "area_index"):
         if runtime.get(key) is None:
@@ -646,6 +659,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 6
         label = "Sixth Sense"
+    elif item.center_key == "j_gift":
+        joker_type = GiftCardJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Gift Card"
     elif item.center_key == "j_egg":
         joker_type = EggJoker
         expected_rarity = 1

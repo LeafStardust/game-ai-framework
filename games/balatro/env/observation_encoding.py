@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v17"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v18"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
 _NORMAL_SPECTRAL_CHOICES = 2
@@ -85,7 +85,7 @@ _JOKER_STATE_FIELDS = (
 )
 _JOKER_METADATA_FIELDS = (
     "center", "center_key", "label", "rarity", "edition", "base_cost", "cost",
-    "sell_cost", "discovered", "eternal", "debuffed", "live_id", "area_index",
+    "sell_cost", "discovered", "eternal", "debuffed", "live_id", "area_index", "gift_bonus",
 )
 _JOKER_CLASS_TO_CENTER: dict[str, str] = {}
 _factory = LiveJokerFactory()
@@ -205,6 +205,7 @@ def _build_feature_names() -> tuple[str, ...]:
         "pack.held_arcana_selection.slot", "pack.held_arcana_selection.count",
         "pack.held_arcana_selection.first", "pack.held_arcana_selection.second",
     ))
+    names.extend(_slot_names("consumables", MAX_CONSUMABLES, ("sell_cost",)))
     return tuple(names)
 
 
@@ -626,6 +627,19 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         values.extend((float(index + 1), float(count)))
         values.extend(float(target + 1) for target in selected)
         values.extend((0.0,) * (2 - len(selected)))
+    # Append to the frozen v17 prefix. Missing price metadata is not a free card.
+    from games.balatro.env.shop_pricing import held_consumable_sell_cost
+    from games.balatro.env.transition import HeadlessTransitionError
+
+    for card in state.consumables:
+        if not hasattr(card, "price") and not hasattr(card, "gift_bonus"):
+            values.append(-1.0)
+            continue
+        try:
+            values.append(float(held_consumable_sell_cost(card)))
+        except (AttributeError, HeadlessTransitionError) as error:
+            raise PublicObservationEncodingError("invalid held consumable sale price") from error
+    values.extend([0.0] * (MAX_CONSUMABLES - len(state.consumables)))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")
