@@ -210,3 +210,45 @@ def test_env_r2_clearance_reprices_owned_negative_joker_without_changing_capacit
     assert redeemed.public.joker_slots == 6
     assert (owned.cost, owned.sell_cost) == (7, 3)
     assert redeemed.rng_snapshot() == run.rng_snapshot()
+
+
+def test_env_r2_discount_reprices_held_growth_jokers_without_erasing_counters():
+    from games.balatro.env.shop_items import materialize_generated_shop_joker_for_acquisition
+    from games.balatro.env.joker_order import JokerOrderState
+    from games.balatro.env.round_end import apply_round_end_egg_growth
+
+    run = _run()
+    run.public.shop_vouchers = [GeneratedShopVoucherItem("v_clearance_sale", 10, 10)]
+    run.public.jokers = [
+        materialize_generated_shop_joker_for_acquisition(item) for item in (
+            GeneratedShopJokerItem("j_constellation", 2, 6, None, 6, True),
+            GeneratedShopJokerItem("j_egg", 1, 4, None, 4, True),
+        )
+    ]
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    run.public.jokers[0].x_mult = 1.1
+    apply_round_end_egg_growth(run)
+    first = redeem_exact_discount_voucher(run, 0)
+    assert [(j.cost, j.sell_cost) for j in first.public.jokers] == [(4, 2), (3, 4)]
+    first.public.shop_vouchers = [GeneratedShopVoucherItem("v_liquidation", 10, 7)]
+    second = redeem_exact_discount_voucher(first, 0)
+    constellation, egg = HeadlessRunState.restore(second.serialize()).public.jokers
+    assert (constellation.cost, constellation.sell_cost, constellation.x_mult) == (3, 1, 1.1)
+    assert (egg.cost, egg.sell_cost, egg.sell_value) == (2, 4, 3)
+    assert [(j.cost, j.sell_cost) for j in run.public.jokers] == [(6, 3), (4, 5)]
+    assert run.rng_snapshot() == second.rng_snapshot()
+
+
+def test_env_r2_discount_rejects_unowned_sell_value_instead_of_resetting_it():
+    from games.balatro.env.shop_items import materialize_generated_shop_joker_for_acquisition
+
+    run = _run()
+    run.public.shop_vouchers = [GeneratedShopVoucherItem("v_clearance_sale", 10, 10)]
+    owned = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_constellation", 2, 6, None, 6, True)
+    )
+    run.public.jokers = [owned]
+    owned.sell_cost += 1
+    with pytest.raises(HeadlessTransitionError):
+        redeem_exact_discount_voucher(run, 0)
+    assert run.public.money == 30 and owned.sell_cost == 4
