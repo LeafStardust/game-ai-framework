@@ -417,7 +417,8 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] At Ante 1, seed 0 generates Medium. In the first ordinary blind, target the Ace from the public hand. Check the action, inventory, RNG and restore, then discard the card and check one seeded Tarot with room and no reward at capacity. CI 52706850150 passed.
 - **Cryptid**. Two distinct physical copies, propagated modifiers, capacity, callbacks and held use.
   - [x] Guarded immediate use: Add two permanent copies of a supported card.
-  - [ ] Unsupported sources and acquisition callbacks.
+  - [ ] Spend held Cryptid at Ante 2 seed 4 in Arcana and Spectral packs. Copy a visible enhanced card twice with seal and edition. Preserve both pack choices and RNG, restore distinct identities and return 54 cards to the deck.
+  - [ ] At Ante 1 seed 3, copy one visible card during play. Check two independent copies, restore, playing or discarding from a ten-card hand and refilling only below capacity. Reject hidden or unsupported sources, excess copies, Pillar history and Hologram callbacks.
 - **The Soul**. Legendary pool, uniqueness, pricing and capacity, unsupported outcomes, and acquisition sources.
   - [x] The Soul can generate unedited Triboulet or Canio. Seed 8 in Arcana verifies Canio discovery, capacity, sell value and restore. CI 52686719604.
   - [ ] Remaining Legendary outcomes and editions.

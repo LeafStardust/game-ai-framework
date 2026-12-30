@@ -246,3 +246,64 @@ def test_active_aura_illegal_target_never_draws_or_spends(bad):
         apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
     assert run.rng_snapshot() == before
     assert run.public.consumables and not run.consumable_usage_counts
+
+
+@pytest.mark.parametrize("enhancement", ["Bonus", "Stone"])
+def test_active_cryptid_copies_two_physical_cards_and_refills_only_below_capacity(enhancement):
+    run = _dealt(3)
+    assert run.public.consumables[0].center_key == "c_cryptid"
+    source = run.public.hand[0]
+    source.enhancement, source.seal, source.edition = enhancement, "Red", "Foil"
+    before = run.serialize()
+
+    def decide(view):
+        item, = view.consumables
+        assert not item.get_target_cards(view)
+        assert item.get_unscored_target_cards(view) == [[c] for c in view.hand]
+        return _choose(view)
+
+    used, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert run.serialize() == before and evidence.selected_hand_indices == (0,)
+    restored = HeadlessRunState.restore(used.serialize())
+    state = restored.public
+    assert restored.rng_snapshot() == run.rng_snapshot()
+    assert restored.consumable_usage_counts == {"c_cryptid": 1} and not state.consumables
+    assert len(state.hand) == 10 and len(state.owned_deck) == 54
+    assert len({id(c) for c in state.owned_deck}) == 54
+    assert state.hand[0] == state.hand[8] == state.hand[9] == source
+    for i in (-1, -2):
+        assert state.hand[i] is restored.require_playing_card_order()[i] is state.owned_deck[i]
+    played = apply_supported_ordinary_play(restored, (8,))
+    assert len(played.public.hand) == 9 and len(played.draw_pile) == len(restored.draw_pile)
+    discarded = apply_supported_tactical_discard(restored, (0, 8, 9))
+    assert len(discarded.public.hand) == 8 and len(discarded.draw_pile) == len(restored.draw_pile) - 1
+    assert len(HeadlessRunState.restore(discarded.serialize()).public.owned_deck) == 54
+
+
+@pytest.mark.parametrize("bad", ["hidden", "history", "pillar", "hologram", "size"])
+def test_active_cryptid_rejects_inexact_targets_without_partial_copies(bad):
+    from games.balatro.env.dna_copy import append_playing_card_copy
+    from games.balatro.jokers.hologram import HologramJoker
+
+    run = _dealt(3)
+    if bad == "history":
+        run.public.hand[0].played_this_ante_observed = False
+    elif bad == "hidden":
+        run.public.hand[0].face_down = True
+    elif bad == "pillar":
+        run.pillar_debuff_snapshot = ((False,) * 52, ())
+    elif bad == "hologram":
+        run.public.jokers.append(HologramJoker())
+    else:
+        for _ in range(13):
+            append_playing_card_copy(run, run.public.hand[0])
+    before = len(run.public.owned_deck), run.rng_snapshot()
+
+    def decide(view):
+        assert (0,) not in getattr(view.consumables[0], "unscored_groups", ())
+        return _choose(view)
+
+    with pytest.raises(HeadlessTransitionError):
+        apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert (len(run.public.owned_deck), run.rng_snapshot()) == before
+    assert run.public.consumables and not run.consumable_usage_counts

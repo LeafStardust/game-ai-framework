@@ -794,6 +794,28 @@ def test_held_pack_aura_draws_only_on_commit_and_survives_pack_exit(seed, editio
     assert (king.rank, king.enhancement, king.edition) == ("K", "Glass", edition)
 
 
+@pytest.mark.parametrize("arcana", [False, True])
+def test_held_cryptid_preserves_picks_and_returns_two_copies(arcana):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _held_spectral_pack(4, arcana)
+    assert run.public.consumables[0].center_key == "c_cryptid"
+    card = run.public.hand[1]
+    card.enhancement, card.edition, card.seal = "Glass", "Foil", "Red"
+    engine = PackTransitionEngine()
+    use = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 1})
+    assert use in engine.legal_actions(run)
+    result = HeadlessRunState.restore(engine.step(run, use).serialize())
+    assert not result.public.consumables and result.rng_snapshot() == run.rng_snapshot()
+    assert result.pack_choices == run.pack_choices and result.pack_choices_remaining == 1
+    assert result.public.hand[-1] == result.public.hand[-2] == card
+    closed = HeadlessRunState.restore(engine.step(result, EnvAction.from_alias("SKIP_PACK")).serialize())
+    assert len({id(c) for c in closed.require_playing_card_order()}) == 54
+    assert len(closed.draw_pile) == 54 and len(run.public.owned_deck) == 52
+
+
 def test_held_seal_second_slot_uses_existing_mask_and_keeps_first_tarot():
     from games.balatro.env.action_encoding import action_from_index, action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction

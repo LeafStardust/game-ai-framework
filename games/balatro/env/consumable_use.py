@@ -73,7 +73,7 @@ from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
-from games.balatro.spectrals import Aura, BlackHole, DejaVu, Medium, Talisman, Trance
+from games.balatro.spectrals import Aura, BlackHole, Cryptid, DejaVu, Medium, Talisman, Trance
 from games.balatro.tarots import (
     Chariot, Death, Devil, Emperor, Empress, Fool, HangedMan, Hermit, Hierophant, HighPriestess,
     Judgement, Justice, Lovers, Magician, Moon, Star, Strength, Sun, Temperance, Tower,
@@ -256,7 +256,7 @@ SEAL_SPECTRALS = {
     "c_trance": Trance,
     "c_medium": Medium,
 }
-HELD_TARGETED_SPECTRALS = {**SEAL_SPECTRALS, "c_aura": Aura}
+HELD_TARGETED_SPECTRALS = {**SEAL_SPECTRALS, "c_aura": Aura, "c_cryptid": Cryptid}
 
 
 def use_pack_seal_spectral_exact(
@@ -314,10 +314,15 @@ def use_pack_cryptid_exact(
     run: HeadlessRunState, option_index: int, target_index: int,
 ) -> HeadlessRunState:
     """Copy one visible card twice into the temporary hand and permanent deck."""
+    _require_pack_spectral_offer(run, option_index, "c_cryptid", "Cryptid")
+    require_retained_spectral_pack_zones(run)
+    return _apply_cryptid(run, target_index)
+
+
+def _require_cryptid_target(run: HeadlessRunState, target_index: int) -> None:
     from games.balatro.env.observation_encoding import MAX_HAND_CARDS
 
-    _require_pack_spectral_offer(run, option_index, "c_cryptid", "Cryptid")
-    _require_pack_hand_target(run, target_index, "Cryptid")
+    _require_visible_hand_target(run, target_index, "Cryptid")
     state = run.public
     order = run.require_playing_card_order()
     if (
@@ -343,6 +348,9 @@ def use_pack_cryptid_exact(
     ):
         raise HeadlessTransitionError("Cryptid acquisition callbacks are not owned")
 
+
+def _apply_cryptid(run: HeadlessRunState, target_index: int) -> HeadlessRunState:
+    _require_cryptid_target(run, target_index)
     next_run = run.copy()
     copied_source = next_run.public.hand[target_index]
     for _ in range(2):
@@ -919,7 +927,12 @@ def validate_held_pack_aura_target(run: HeadlessRunState, index: int, target: in
 def _spend_targeted_spectral(
     run: HeadlessRunState, index: int, key: str, target: int,
 ) -> HeadlessRunState:
-    result = _apply_aura(run, target) if key == "c_aura" else _apply_seal(run, key, target)
+    if key == "c_aura":
+        result = _apply_aura(run, target)
+    elif key == "c_cryptid":
+        result = _apply_cryptid(run, target)
+    else:
+        result = _apply_seal(run, key, target)
     result.public.consumables.pop(index)
     return result
 
@@ -1210,7 +1223,9 @@ class _ObservedHeldConsumable(Consumable):
                 for i, card in zip(group, cards, strict=True)
             ):
                 continue
-            if isinstance(self.effect, Aura):
+            if isinstance(self.effect, Cryptid):
+                choices.append(cards)
+            elif isinstance(self.effect, Aura):
                 if cards[0].edition is None:
                     choices.append(cards)
             elif any(card.face_down or card.is_stone for card in cards):
@@ -1242,16 +1257,26 @@ def expose_held_spectrals_to_tactical_policy(run: HeadlessRunState, observation)
         except HeadlessTransitionError:
             continue
         effect = HELD_TARGETED_SPECTRALS[item.center_key]()
-        visible = [
-            (i, card) for i, card in enumerate(observation.hand)
-            if _face_up_consumable_target(card) and (not isinstance(effect, Aura) or card.edition is None)
-        ]
-        if visible:
+        previews = []
+        commitments = []
+        for i, card in enumerate(observation.hand):
+            if not _face_up_consumable_target(card):
+                continue
+            if isinstance(effect, Aura) and card.edition is not None:
+                continue
+            if isinstance(effect, Cryptid):
+                try:
+                    _require_cryptid_target(run, i)
+                except HeadlessTransitionError:
+                    continue
+            if card.is_stone or isinstance(effect, (Aura, Cryptid)):
+                commitments.append((i,))
+            else:
+                previews.append((i,))
+        if previews or commitments:
             observation.consumables[index] = _ObservedHeldConsumable(
-                effect,
-                tuple((i,) for i, card in visible if not card.is_stone and not isinstance(effect, Aura)),
-                item.price, item.discovered,
-                unscored_groups=tuple((i,) for i, card in visible if card.is_stone or isinstance(effect, Aura)),
+                effect, tuple(previews), item.price, item.discovered,
+                unscored_groups=tuple(commitments),
             )
 
 
