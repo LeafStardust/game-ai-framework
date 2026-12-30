@@ -205,11 +205,15 @@ def _observation_feature(observation, name):
 
 
 def _restore_three_discard_start(environment, *, seed):
-    """Replay a recorded mechanics scenario from its original round allowance."""
+    """Restore the original allowance and public hand history of three-discard fixtures."""
     environment.reset(seed=seed)
     snapshot = environment.serialize()
     public = snapshot["run"]["public"]
     assert public["round_reset_discards"] == 4
+    # These historical snapshots exposed hands only after play. Keep the original
+    # policy inputs without changing fresh runs or rewriting any checkpoint.
+    assert len(public["visible_poker_hands"]["$tuple"]) == 9
+    public["visible_poker_hands"] = {"$tuple": []}
     public["round_reset_discards"] = PPO_THREE_DISCARD_TRAINING_CONTRACT.initial_discards
     public["discards_remaining"] = public["round_reset_discards"]
     environment.restore(snapshot)
