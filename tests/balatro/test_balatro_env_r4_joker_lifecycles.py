@@ -509,7 +509,10 @@ def test_copy_chain_follows_physical_order_without_replacing_inventory():
     assert apply_supported_ordinary_play(_active([brainstorm, flat, blueprint]), (0, 1)).public.score == 192
     drunkard, = _buy(_shop(2)).public.jokers
     assert apply_supported_ordinary_play(_active([blueprint, drunkard]), (0, 1)).public.score == 64
-    for lineup in ([blueprint, brainstorm], [blueprint, _buy(_shop(107), 1).public.jokers[0]]):
+    # Mime has exact copy coverage. Keep a cycle and a still unsupported
+    # opening-draw callback as the two negative controls.
+    certificate, = _buy(_unlocked_shop(45, "j_certificate", 6)).public.jokers
+    for lineup in ([blueprint, brainstorm], [blueprint, certificate]):
         invalid = _active(lineup)
         before = invalid.rng_snapshot()
         with pytest.raises(HeadlessTransitionError, match="callbacks"):
