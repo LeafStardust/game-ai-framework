@@ -1426,3 +1426,72 @@ def test_gift_card_rejects_invalid_snapshot_bonuses(bad):
         payload["public"][area][0]["gift_bonus"] = bad
         with pytest.raises(HeadlessTransitionError, match="Gift Card bonus"):
             HeadlessRunState.restore(payload)
+
+
+@pytest.mark.parametrize("seed, index", [(9, 1), (147, 2)])
+def test_gluttonous_and_greedy_trigger_only_on_scoring_suits(seed, index):
+    run = _active(_buy(_shop(seed)).public.jokers, 4)
+    hand = (0, 1, 2)
+    assert apply_supported_ordinary_play(run, hand).public.score == (30 + 30) * 6
+    if index == 1:
+        assert apply_supported_ordinary_play(run, (1, 3, 4)).public.score == 24 * 2
+    else:
+        assert apply_supported_ordinary_play(run, (0, 1, 4)).public.score == 30 * 2
+    run.public.hand[index].seal = "Red"
+    assert apply_supported_ordinary_play(run, hand).public.score == (30 + 40) * 9
+    run.public.hand[0].enhancement = "Wild"
+    assert apply_supported_ordinary_play(run, hand).public.score == (30 + 40) * 12
+    run.public.hand[index].debuffed = True
+    assert BalatroScorer().score(
+        PokerHand.THREE_OF_A_KIND, run.public, run.public.hand[:3], include_card_chips=True,
+    ).total == (30 + 20) * 6
+
+
+def test_golden_cashout_adds_four_after_interest():
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+
+    run = _active(_buy(_shop(141)).public.jokers)
+    run.public.phase = "ROUND_EVAL"
+    run.public.score = run.public.blind.requirement
+    run.public.money = 4
+    reward = run.public.blind.reward + run.public.hands_remaining
+    assert cash_out_baseline_ordinary_blind(run).public.money == 4 + reward + 4
+    run.public.jokers[0].debuffed = True
+    assert cash_out_baseline_ordinary_blind(run).public.money == 4 + reward
+    run.public.jokers.clear()
+    run.joker_order_state = JokerOrderState([], [])
+    assert cash_out_baseline_ordinary_blind(run).public.money == 4 + reward
+
+
+def test_green_joker_updates_before_scoring_and_once_per_manual_discard():
+    run = _active(_buy(_shop(98), 1).public.jokers)
+    first = apply_supported_ordinary_play(run, (0, 1))
+    assert first.public.score == 32 * 3 and first.public.jokers[0].mult == 1
+    second = apply_supported_ordinary_play(HeadlessRunState.restore(first.serialize()), (0,))
+    assert second.public.jokers[0].mult == 2
+    for indices, expected in (((0, 1), 1), ((0,), 0), ((0,), 0)):
+        second = apply_supported_tactical_discard(second, indices)
+        assert second.public.jokers[0].mult == expected
+
+
+@pytest.mark.parametrize("seed, debuffed, extinct", [(0, False, True), (48, False, False), (0, True, False)])
+def test_gros_michel_extinction_roll_and_cavendish_pool(seed, debuffed, extinct):
+    owned = _buy(_shop(37)).public.jokers
+    assert apply_supported_ordinary_play(_active(owned), (0, 1)).public.score == 32 * 17
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    start = pristine_red_white_reset(seed)
+    start.public.shop_inflation_observed = True
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=start, center_key="j_gros_michel", rarity=1, base_cost=5, edition=None, resamples=0,
+    ))
+    run.public.jokers[0].debuffed = debuffed
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    if not debuffed:
+        assert (expected.random("gros_michel") < 1 / 6) == extinct
+    result = apply_round_end_joker_extinction(run)
+    assert result.rng_snapshot() == expected.snapshot()
+    assert result.gros_michel_extinct is extinct
+    assert len(result.public.jokers) == int(not extinct)
+    assert ("j_cavendish" in eligible_joker_keys_from_state(result, 1)) == extinct
+    assert "j_gros_michel" not in eligible_joker_keys_from_state(result, 1)

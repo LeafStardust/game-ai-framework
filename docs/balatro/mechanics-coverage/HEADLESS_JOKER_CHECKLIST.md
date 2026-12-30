@@ -194,40 +194,40 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Gain X0.75 per shattered Glass after scoring or during The Hanged Man. Sixth Sense counts a Glass six once, even when the Glass roll also succeeds. CI 52686719604.
 - `j_gluttenous_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Mult per scored Club, including Wild, debuff, and retriggers.
+  - [ ] Effects. Buy at seed 9. Play three Jacks at seed 4 with one Club. Check +3 Mult, Red Seal, a Wild second suit, a debuffed Club and a non-scoring kicker.
 - `j_golden`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Round-end $4 payout, disable state, and cash-out order.
+  - [ ] Effects. Buy seed 141. Compare $4 ordinary payout with a debuffed copy and an empty row. Verify payout does not contribute to same-round interest.
 - `j_greedy_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Mult per scored Diamond, including Wild, debuff, and retriggers.
+  - [ ] Effects. Buy at seed 147. Play three Jacks at seed 4 with one Diamond. Check +3 Mult, Red Seal, a second Wild, a debuffed Diamond and a non-scoring kicker.
 - `j_green_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Grow on played hands and lose Mult on discards, with floor and event order.
+  - [ ] Effects. Buy seed 98. Score a Pair at +1 immediately, restore and Play again for +2. Lose one per discard action with a floor at zero.
 - `j_gros_michel`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Flat Mult, seeded extinction, removal, and later Cavendish eligibility.
+  - [ ] Effects. Buy seed 37. Verify +15 Mult, extinction at seed 0, survival at 48, debuff with no roll, removal and Cavendish pool entry.
 - `j_hack`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Retrigger scored 2?5, including order with Red Seal and other repeat sources.
+  - [ ] Buy seed 337 for $6. Check discovery, save, sale and pool return.
+  - [ ] Effects. At seed 1 repeat the scored 2s. Check 3, 4, 5, an off-rank, a kicker, Stone, Red and Gold Seals, Dusk and Blueprint.
 - `j_half`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Three or fewer cards played, counting non-scoring cards and Stone.
+  - [ ] Effects. Buy seed 12. Compare three and four played cards on the same Pair. Count non-scoring cards and Stone toward the limit.
 - `j_hallucination`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seeded roll at pack open, Tarot capacity and generation, and multiple open paths.
+  - [ ] Effects. Check opening rolls with an active Joker, vacancy, full slots and debuff on paid and Tag Buffoon packs. Verify Tarot creation order, restore and separate unsupported opening paths.
 - `j_hanging_chad`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. First scoring card retriggers twice, including order with other repeat effects.
+  - [ ] Check fresh lock, seed 13 unlocked purchase for $4, discovery, save, sale and pool return.
+  - [ ] Effects. Retrigger the first scoring card twice. Check an earlier non-scoring kicker, a debuffed first card, Red Seal, Hack and copied effects.
 - `j_hiker`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Permanent Chips on the scoring physical card, repeat triggers, copies and restore.
+  - [ ] Buy seed 35 slot 1 for $5. Verify discovery, sale and restore.
+  - [ ] Effects. Gain +5 permanent Chips per scoring trigger. Check same-hand repeats, identity after redraw, copies, Stone, debuff and save.
 - `j_hit_the_road`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Growth from discarded Jacks per round and reset, including debuffs and rank changes.
+  - [ ] Check fresh lock and seed 62 unlocked offer for $8, discovery, sale and restore.
+  - [ ] Effects. Add X0.5 per discarded Jack, once per card. Test multiple discards, Stone, debuff, rank changes, restored scoring and round reset.
 - `j_hologram`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Growth only when playing cards enter the permanent deck and once per added card.
+  - [ ] Buy seed 35 slot 0 for $7. Check discovery, sale and restore.
+  - [ ] Effects. Add X0.25 per permanent addition. Check DNA, Certificate, Spectral cards and packs. Moving, converting or removing cards must not count.
 - `j_ice_cream`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Chips decay on hands, timing relative to scoring, and removal at depletion.

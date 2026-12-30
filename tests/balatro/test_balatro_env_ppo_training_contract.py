@@ -15,10 +15,7 @@ from games.balatro.env.transition import ShopTransitionEngine
 from games.balatro.env.observation_encoding import (
     BOSS_NAMES,
     JOKER_CENTER_KEYS,
-    MAX_SHOP_BOOSTERS,
-    PACK_CENTER_KEYS,
     PUBLIC_OBSERVATION_SCHEMA,
-    TAG_KEYS,
     VOUCHER_KEYS,
 )
 from games.balatro.env.ppo_campaign import (
@@ -38,7 +35,6 @@ from games.balatro.env.ppo_contract import (
     PPOTrainingRun,
     select_ppo_action,
 )
-from games.balatro.env.ppo_model import PPOActorCritic
 from games.balatro.env.ppo_rollout import collect_complete_ppo_episode
 from games.balatro.env.seeded_evaluation import FIXED_SEEDED_EPISODES
 from games.balatro.env.state import EnvStateFrame, RunStatus, TurnOwner
@@ -380,37 +376,23 @@ def test_env_ppo_rollout_acquires_exact_tarot_merchant(
     ) == wrathful_center
 
 
-def _legacy_lifecycle_inference(run):
-    """Preserve the legacy fixture paths as new actions become legal."""
-    infer = PPOActorCritic(run).infer
-    skip = action_index(EnvAction.from_alias("SKIP_BLIND"))
-    added_tags = {TAG_KEYS.index(tag) + 1 for tag in ("tag_skip", "tag_juggle", "tag_coupon")}
-    arcana_centers = {i + 1 for i, key in enumerate(PACK_CENTER_KEYS) if key.startswith("p_arcana_")}
-    pack_actions = tuple(
-        action_index(EnvAction.from_alias("OPEN_PACK", {"slot": slot}))
-        for slot in range(MAX_SHOP_BOOSTERS)
-    )
-
-    def policy(observation, mask):
-        values = list(mask.values)
-        if values[skip] and _observation_feature(observation, "state.blind.tag") in added_tags:
-            values[skip] = False
-        for slot, index in enumerate(pack_actions):
-            if values[index] and _observation_feature(observation, f"shop.boosters.{slot}.center") in arcana_centers:
-                values[index] = False
-        return infer(observation, replace(mask, values=tuple(values)))
-
-    return policy
-
-
 @pytest.fixture(scope="module")
 def episode_45_with_generated_joker_lifecycles():
-    run = _three_discard_run()
+    # Decisions recorded at 06ef8b51. Keep the old path while checking
+    # every action against the current environment's legal mask.
+    select = EnvAction.from_alias("SELECT_BLIND")
+    leave = EnvAction.from_alias("END_SHOP")
+    sell = EnvAction.from_alias("SELL_JOKER", {"joker_index": 0})
+    first = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
+    second = EnvAction.from_alias("BUY_JOKER", {"slot": 1})
     return _replay_three_discard_episode(
         make_ppo_training_environment(5),
-        run,
+        _three_discard_run(),
         episode_index=45,
-        policy=_legacy_lifecycle_inference(run),
+        policy=_fixed_action_policy((
+            select, first, leave, select, sell, second, sell, leave,
+            select, leave, select, first, sell, leave, select,
+        )),
     )
 
 
@@ -454,6 +436,11 @@ def test_env_ppo_rollout_crosses_exact_generated_droll_and_odd_todd_lifecycles(
         13,
     )
     assert (after_sale.ante, after_sale.phase, after_sale.money) == (1, "SHOP", 15)
+
+    for step, center in ((2, "j_droll"), (6, "j_odd_todd")):
+        assert _observation_feature(
+            episode.boundaries[step].observation, "jokers.0.center"
+        ) == float(JOKER_CENTER_KEYS.index(center) + 1)
 
     before_odd_todd = episode.boundaries[5]
     after_odd_todd = episode.boundaries[6]
