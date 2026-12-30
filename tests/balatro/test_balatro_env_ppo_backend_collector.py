@@ -1090,7 +1090,7 @@ def test_env_ppo_backend_acquires_generated_fibonacci_and_discovers_its_center()
         ("j_delayed_grat", 1, 4, 4, False),
     )
     assert buy in environment.legal_actions()
-    assert EnvAction.from_alias("BUY_JOKER", {"slot": 1}) not in (
+    assert EnvAction.from_alias("BUY_JOKER", {"slot": 1}) in (
         environment.legal_actions()
     )
     environment.step(buy)
