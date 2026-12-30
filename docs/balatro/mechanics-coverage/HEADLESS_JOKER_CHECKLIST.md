@@ -1,10 +1,12 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 64 of 150 Jokers.**
+**Generated shop acquisition verified for 85 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
-Glass Joker requires an unlocked offer. Canio and Triboulet have separate Legendary acquisition through The Soul. Neither counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
+CI 52758147439 verified Banner through Dusk for the checked cases below. Chicot is a Soul draw.
+
+Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
 The 58-item shop acquisition baseline is from `be2f431d` for Red Deck / White Stake. The [baseline CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.
 
@@ -34,42 +36,42 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Check existing and newly generated Planets and Celestial packs, held Planets, coupons, discounts and restoration of prices after sale. Check Crimson Heart debuff and cleanup. Keep Tarot and other packs unchanged. Pack opening belongs to Section 8.
 - `j_banner`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Compare four, zero and five discards with Drunkard. Verify +30 Chips per remaining discard on the same pair.
+  - [x] Effects. Compare four, zero and five discards with Drunkard. Verify +30 Chips per remaining discard on the same pair.
 - `j_baron`
-  - [ ] Buy seed 62 Baron for $8. Check discovery, restore, sale and pool return.
-  - [ ] Effects. Held Kings give X1.5 each. Check played Kings, held order, Red Seal, Mime, Steel and debuffs.
+  - [x] Buy seed 62 Baron for $8. Check discovery, restore, sale and pool return.
+  - [x] Effects. Held Kings give X1.5 each. Check played Kings, held order, Red Seal, Mime, Steel and debuffs.
 - `j_baseball`
-  - [ ] Buy seed 39 Baseball Card for $8. Check discovery, restore, sale and pool return.
-  - [ ] Effects. Each Uncommon gives X1.5 in Joker order. Check numeric rarity, invalid metadata, Common, Rare, debuffs and copied effects.
+  - [x] Buy seed 39 Baseball Card for $8. Check discovery, restore, sale and pool return.
+  - [x] Effects. Each Uncommon gives X1.5 in Joker order. Check numeric rarity, invalid metadata, Common, Rare, debuffs and copied effects.
 - `j_blackboard`
-  - [ ] Buy seed 214 Blackboard for $6. Check discovery, restore, sale and pool return.
-  - [ ] Effects. All held cards must count as Spades or Clubs. Check a remaining red card, empty hand, Wild and debuff.
+  - [x] Buy seed 214 Blackboard for $6. Check discovery, restore, sale and pool return.
+  - [x] Effects. All held cards must count as Spades or Clubs. Check a remaining red card, empty hand, Wild and debuff.
 - `j_bloodstone`
-  - [ ] Verify fresh lock and buy the unlocked seed 112 Bloodstone for $7. Check discovery, restore, sale and pool return.
-  - [ ] Effects. Roll once per scored Heart and retrigger. Check seeded success and miss, Wild, non-scoring and debuffed cards, and restored RNG.
+  - [x] Verify fresh lock and buy the unlocked seed 112 Bloodstone for $7. Check discovery, restore, sale and pool return.
+  - [x] Effects. Roll once per scored Heart and retrigger. Check seeded success and miss, Wild, non-scoring and debuffed cards, and restored RNG.
 - `j_blue_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Compare +2 Chips per card left before redraw at the opening hand and after a discard. Check a shortened deck.
+  - [x] Effects. Compare +2 Chips per card left before redraw at the opening hand and after a discard. Check a shortened deck.
 - `j_blueprint`
-  - [ ] Verify fresh lock, unlocked seed 230 purchase for $10, restore, discovery and sale.
-  - [ ] Effects. Copy the right neighbor. Test order changes, compatible scoring, incompatible and missing neighbors, copy chains and cycles. Guard unverified callbacks.
+  - [x] Verify fresh lock, unlocked seed 230 purchase for $10, restore, discovery and sale.
+  - [x] Effects. Copy the right neighbor. Test order changes, compatible scoring, incompatible and missing neighbors, copy chains and cycles. Guard unverified callbacks.
 - `j_bootstraps`
-  - [ ] Verify fresh lock, unlocked seed 110 purchase for $7, restore, discovery and sale.
-  - [ ] Effects. Apply +2 Mult for each full $5 including pending scoring payouts. Check below and at a threshold and debt.
+  - [x] Verify fresh lock, unlocked seed 110 purchase for $7, restore, discovery and sale.
+  - [x] Effects. Apply +2 Mult for each full $5 including pending scoring payouts. Check below and at a threshold and debt.
 - `j_brainstorm`
-  - [ ] Verify fresh lock, unlocked seed 66 purchase for $10, restore, discovery and sale.
-  - [ ] Effects. Copy the leftmost Joker. Check self, debuff, incompatible targets, chains with Blueprint, order and cycles.
+  - [x] Verify fresh lock, unlocked seed 66 purchase for $10, restore, discovery and sale.
+  - [x] Effects. Copy the leftmost Joker. Check self, debuff, incompatible targets, chains with Blueprint, order and cycles.
 - `j_bull`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Apply +2 Chips per dollar, including pending payouts from Gold Seals. Check zero and debt.
+  - [x] Effects. Apply +2 Chips per dollar, including pending payouts from Gold Seals. Check zero and debt.
 - `j_burglar`
-  - [ ] Buy the seed 60 Burglar for $6. Check discovery, restore, sale and pool return.
-  - [ ] Effects. Add three hands and remove discards on Blind selection. Check reset counters, The Water and The Needle order.
+  - [x] Buy the seed 60 Burglar for $6. Check discovery, restore, sale and pool return.
+  - [x] Effects. Add three hands and remove discards on Blind selection. Check reset counters, The Water and The Needle order.
 - `j_burnt`
-  - [ ] Check fresh lock and unlocked seed 66 Burnt Joker for $8. Verify restore, discovery and sale.
-  - [ ] Effects. Level the first manually discarded poker hand immediately. Check later discards, round counters, invalid levels, Hook exclusion and no Planet growth.
+  - [x] Check fresh lock and unlocked seed 66 Burnt Joker for $8. Verify restore, discovery and sale.
+  - [x] Effects. Level the first manually discarded poker hand immediately. Check later discards, round counters, invalid levels, Hook exclusion and no Planet growth.
 - `j_business`
-  - [ ] Buy the seed 70 Business Card for $4. Check discovery, restore, sale and pool return.
+  - [x] Buy the seed 70 Business Card for $4. Check discovery, restore, sale and pool return.
   - [ ] Effects. Seed each scored face and retrigger independently. Check non-scoring faces, debuffs, pending dollars and Bull. Keep Pareidolia guarded until supported.
 - `j_caino`
   - [x] Use The Soul with a free slot and an exact Canio draw. Verify discovery, X1, the $10 sell value, duplicate suppression and restoration. Reject a full inventory and ordinary shop purchase.
@@ -78,75 +80,75 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Check Joker sales, debuff, destruction, save and Boss reset. Keep consumable sales open until the agent has that action.
 - `j_card_sharp`
-  - [ ] Buy the seed 277 Card Sharp for $6. Verify purchase, restore, discovery and sale.
-  - [ ] Effects. Triple the second and subsequent plays of the same hand in the round. Check a different hand and round reset.
+  - [x] Buy the seed 277 Card Sharp for $6. Verify purchase, restore, discovery and sale.
+  - [x] Effects. Triple the second and subsequent plays of the same hand in the round. Check a different hand and round reset.
 - `j_cartomancer`
-  - [ ] Check fresh lock and seed 337 unlocked offer for $6. Verify discovery, restore and sale.
-  - [ ] Effects. Generate one Tarot on Blind selection. Check suppression, full slots, restore, no duplicate event and guarded removal order.
+  - [x] Check fresh lock and seed 337 unlocked offer for $6. Verify discovery, restore and sale.
+  - [x] Effects. Generate one Tarot on Blind selection. Check suppression, full slots, restore, no duplicate event and guarded removal order.
 - `j_castle`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Verify seeded target rotation, matching, non-matching, Wild, Stone and debuffed discards, cumulative Chips and restored scoring.
 - `j_cavendish`
-  - [ ] Check fresh exclusion and seed 40 offer after Gros Michel extinction. Verify $4 purchase, discovery, restore, sale and pool return.
-  - [ ] Effects. Check X3, one in 1000 round-end extinction at seed 400, survival, debuff and preservation of the Gros Michel flag.
+  - [x] Check fresh exclusion and seed 40 offer after Gros Michel extinction. Verify $4 purchase, discovery, restore, sale and pool return.
+  - [x] Effects. Check X3, one in 1000 round-end extinction at seed 400, survival, debuff and preservation of the Gros Michel flag.
 - `j_ceremonial`
-  - [ ] Buy the seed 441 Ceremonial Dagger for $6. Check discovery, restore, visible permanent Mult and sale.
-  - [ ] Effects. At blind selection destroy only the immediate right neighbor for twice its sell price. Check Egg value, no sale events, empty or protected slots, queued removal, order, resource changes and stale metadata.
+  - [x] Buy the seed 441 Ceremonial Dagger for $6. Check discovery, restore, visible permanent Mult and sale.
+  - [x] Effects. At blind selection destroy only the immediate right neighbor for twice its sell price. Check Egg value, no sale events, empty or protected slots, queued removal, order, resource changes and stale metadata.
 - `j_certificate`
-  - [ ] Verify fresh lock, seed 45 unlocked purchase for $6, discovery, sale and restore.
+  - [x] Verify fresh lock, seed 45 unlocked purchase for $6, discovery, sale and restore.
   - [ ] Effects. After the first ordinary draw add a sealed card to hand and the permanent deck. Check all four seals, original suit, hand sorting, physical identity, unchanged draw pile, capacity, debuff and no second creation on redraw. Keep Boss and unverified acquisition callbacks guarded.
 - `j_chaos`
-  - [ ] Verify seed 105 purchase for $4, discovery, restore and sale.
-  - [ ] Effects. Track free rerolls separately from the paid price. Check zero cash, multiple copies, after a paid reroll, D6, removal, stale counters, Flash Card and the next shop.
+  - [x] Verify seed 105 purchase for $4, discovery, restore and sale.
+  - [x] Effects. Track free rerolls separately from the paid price. Check zero cash, multiple copies, after a paid reroll, D6, removal, stale counters, Flash Card and the next shop.
 - `j_chicot`
-  - [ ] The Soul only. Check seed 1, vacancy, price, discovery, restore, sale, pool return and rejection as an ordinary offer.
-  - [ ] Effects. Verify queued disable after Blind resource changes. Check Water, Needle, score requirements, hidden draw constraints and unsupported duplicate requests.
+  - [x] The Soul only. Check seed 1, vacancy, price, discovery, restore, sale, pool return and rejection as an ordinary offer.
+  - [x] Effects. Verify queued disable after Blind resource changes. Check Water, Needle, score requirements, hidden draw constraints and unsupported duplicate requests.
 - `j_clever`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Add 80 Chips for Two Pair, including a Full House. No bonus for a single Pair.
+  - [x] Effects. Add 80 Chips for Two Pair, including a Full House. No bonus for a single Pair.
 - `j_cloud_9`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Pay $1 for each 9 in the permanent deck. Check creation, removal, rank changes and Stone.
+  - [x] Effects. Pay $1 for each 9 in the permanent deck. Check creation, removal, rank changes and Stone.
 - `j_constellation`
   - [x] Buy an unedited generated Uncommon with a free slot. Verify its price, discovery, initial X1, duplicate suppression and sale. Check full slots and insufficient money.
   - [x] Two held Planets on an already materialized Constellation give X1.1 then X1.2. Immediate Planet use also grows it. Black Hole leaves it unchanged. CI 52723236736.
   - [x] Score before and after growth, including Joker order and debuff. Save between uses, verify public Mult and restore, then sell and verify removal. CI 52743748031.
 - `j_crafty`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Check +80 Chips with a natural Flush and a Wild card. Reject a mixed hand.
+  - [x] Effects. Check +80 Chips with a natural Flush and a Wild card. Reject a mixed hand.
 - `j_crazy`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Check +12 Mult with a natural Straight, Shortcut gaps, invalid gaps and Ace wrap.
+  - [x] Effects. Check +12 Mult with a natural Straight, Shortcut gaps, invalid gaps and Ace wrap.
 - `j_credit_card`
-  - [ ] Buy the seed 41 Credit Card for $1. Check cost before ownership, discovery, save and sale while in debt.
-  - [ ] Effects. Allow $20 debt per active copy. Compare exact limit and one dollar short for Jokers, consumables, packs, rerolls and vouchers. Check stacking, debuff and free offers below the limit.
+  - [x] Buy the seed 41 Credit Card for $1. Check cost before ownership, discovery, save and sale while in debt.
+  - [x] Effects. Allow $20 debt per active copy. Compare exact limit and one dollar short for Jokers, consumables, packs, rerolls and vouchers. Check stacking, debuff and free offers below the limit.
 - `j_delayed_grat`
-  - [ ] Buy seed 116 Delayed Gratification for $4. Check discovery, sale, pool return and restore.
-  - [ ] Effects. Pay $2 per remaining discard only if none were used. Check zero, ordinary reset and debuff.
+  - [x] Buy seed 116 Delayed Gratification for $4. Check discovery, sale, pool return and restore.
+  - [x] Effects. Pay $2 per remaining discard only if none were used. Check zero, ordinary reset and debuff.
 - `j_devious`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Add 100 Chips for Straight. Check natural, invalid gap, Ace wrap and Shortcut.
+  - [x] Effects. Add 100 Chips for Straight. Check natural, invalid gap, Ace wrap and Shortcut.
 - `j_diet_cola`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 54 sale grants Double Tag once. Check the pending queue, destruction and repeat sale rejection.
+  - [x] Effects. Seed 54 sale grants Double Tag once. Check the pending queue, destruction and repeat sale rejection.
 - `j_dna`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 66 copies the first single played card into hand, preserving seal and enhancement, physical identity and deck size. Check later plays and first multi-card Play.
+  - [x] Effects. Seed 66 copies the first single played card into hand, preserving seal and enhancement, physical identity and deck size. Check later plays and first multi-card Play.
 - `j_drivers_license`
-  - [ ] Verify fresh lock, unlocked seed 147 purchase for $7, discovery, sale and restore.
-  - [ ] Effects. Triple Mult at 16 enhanced owned cards. Compare 15 and 16 including Stone and a removed or replaced enhancement.
+  - [x] Verify fresh lock, unlocked seed 147 purchase for $7, discovery, sale and restore.
+  - [x] Effects. Triple Mult at 16 enhanced owned cards. Compare 15 and 16 including Stone and a removed or replaced enhancement.
 - `j_droll`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Add 10 Mult for a Flush including Wild. Compare mixed suits and a Straight Flush.
+  - [x] Effects. Add 10 Mult for a Flush including Wild. Compare mixed suits and a Straight Flush.
 - `j_drunkard`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Verify seed 2 purchase alters the reset allowance. Check sale, next round and Boss overrides.
+  - [x] Effects. Verify seed 2 purchase alters the reset allowance. Check sale, next round and Boss overrides.
 - `j_duo`
-  - [ ] Verify fresh lock and unlocked seed 66 purchase for $8, discovery, sale and restore.
-  - [ ] Effects. Double Mult for a Pair and stronger hands containing a Pair. No bonus on High Card.
+  - [x] Verify fresh lock and unlocked seed 66 purchase for $8, discovery, sale and restore.
+  - [x] Effects. Double Mult for a Pair and stronger hands containing a Pair. No bonus on High Card.
 - `j_dusk`
-  - [ ] Buy the seed 104 Dusk for $5. Check discovery, sale, pool return and restore.
-  - [ ] Effects. Retrigger each scoring card once on the last hand. Check Red Seal stacking, Gold Seal payouts and a non-scoring kicker.
+  - [x] Buy the seed 104 Dusk for $5. Check discovery, sale, pool return and restore.
+  - [x] Effects. Retrigger each scoring card once on the last hand. Check Red Seal stacking, Gold Seal payouts and a non-scoring kicker.
 - `j_egg`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Buy Egg at seed 60. Verify $2 initial sale, $5 after one round, $8 after two, no growth when debuffed, restore and current Temperance payout.
@@ -178,8 +180,11 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Buy seed 92 for $7. Verify discovery, pool exclusion, sale and restore.
   - [ ] Effects. Check four-card Straight and Flush, overlapping Straight Flush subsets, invalid hands and ordinary rules after removal.
 - `j_gift`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Round-end sell value for owned Jokers and consumables, including sell and Temperance.
+  - [ ] Seed 66 offers Gift Card in slot 0 for $6. Check the purchase mask, discovery, initial $3 sale, duplicate suppression, save and sale. Keep the offer guarded until all recipients retain value.
+  - [ ] At ordinary and Boss round end, each active copy adds $1 to itself and every other owned Joker and held consumable. Check repeated rounds, two copies, debuff, no change to shop offers and no payout on a loss.
+  - [ ] With Egg, keep its own +$3 separate from the gift. Verify a $2 Egg reaches $6, then $10. Check discounts, sale after Gift Card leaves, Temperance and Ceremonial Dagger against the current sell price.
+  - [ ] Preserve the bonus for held Tarot, Planet and Spectral cards through repricing and save/restore. Check removal on use, new items starting at zero and rejection of stale or invalid values. Consumable selling has no headless action yet.
+  - [ ] Verify the agent can observe each current sell price without changing historical checkpoint meanings. Compare pre-Gift snapshots and round trips with nonzero bonuses.
 - `j_glass`
   - [x] Generated shop acquisition. Glass Joker stays locked on a fresh profile. With an unlocked pool entry and Glass in the permanent deck, verify a $6 offer, purchase, discovery, X1 observation, $3 sale and eligibility after the last Glass leaves. Reject unsupported editions and malformed growth.
   - [x] Gain X0.75 per shattered Glass after scoring or during The Hanged Man. Sixth Sense counts a Glass six once, even when the Glass roll also succeeds. CI 52686719604.

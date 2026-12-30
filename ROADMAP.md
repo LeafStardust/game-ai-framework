@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52747596269](https://github.com/LeafStardust/game-ai-framework/actions/runs/52747596269)
-verified implementation `fe12e90a` with 5,383 passed and 1,618 deselected.
+GitHub Actions [run 52758147439](https://github.com/LeafStardust/game-ai-framework/actions/runs/52758147439)
+verified implementation `5bbf1cfd` with 5,475 passed and 1,618 deselected.
 
 ## Objective
 
@@ -168,14 +168,23 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 64 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 85 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Recheck Banner through Blue Joker (c5963a24), the copy and
-money Jokers (fc15cd68) and Burglar through Business Card (20850d4e)
-against CI. Resume implementation with Campfire, Card Sharp, Cartomancer,
-Castle and Cavendish. Training stays paused.
+in order. Check CI for Egg through The Family (`1efdf906`) and Fibonacci
+through Four Fingers (`89020832`). Erosion is the next unverified shop
+purchase. Continue with Gift Card's round-end sale value after these
+checks. Keep unverified offers masked. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52758147439 verified `5bbf1cfd` (5,475 passed and 1,618 deselected).
+Banner through Dusk added 21 ordinary purchases. Chicot is a separate
+Legendary draw from The Soul. Credit Card changes affordability and Chaos
+grants a free reroll. Dusk stacks with Red Seal and copied triggers.
+The PPO regressions retain the previous legal purchase sequences and check
+each action against the current mask. Training and checkpoints are unchanged.
+Keep Campfire consumable sales, Business Card with Pareidolia, Castle's
+remaining discard checks and Certificate Boss draws open.
 
 CI 52747596269 verified `fe12e90a` (5,383 passed and 1,618 deselected).
 8 Ball and Abstract now have scoring checks. Acrobat triples only the final
