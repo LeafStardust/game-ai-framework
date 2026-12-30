@@ -112,6 +112,7 @@ from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
+from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -184,6 +185,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_hanging_chad",
     "j_hiker",
     "j_idol",
+    "j_luchador",
     "j_ancient", "j_arrowhead", "j_astronomer",
     "j_acrobat",
     "j_joker", "j_abstract", "j_banner", "j_blue_joker", "j_bull",
@@ -668,6 +670,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 5
         label = "Loyalty Card"
+    elif item.center_key == "j_luchador":
+        joker_type = LuchadorJoker
+        expected_rarity = 2
+        expected_base_cost = 5
+        label = "Luchador"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

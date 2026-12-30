@@ -147,6 +147,20 @@ def initialize_red_white_resources(state: BalatroState) -> None:
     state.discards_remaining = state.round_reset_discards
 
 
+def enter_round_eval_on_clear(run: HeadlessRunState) -> bool:
+    """Settle a winning Play or an immediate requirement reduction once."""
+    state = run.public
+    if state.score < state.blind.requirement:
+        return False
+    if run.unused_discards is not None:
+        discards = state.discards_remaining
+        if type(discards) is not int or discards < 0:
+            raise HeadlessTransitionError("exact unused discards on clear are required")
+        run.unused_discards += discards
+    state.phase = "ROUND_EVAL"
+    return True
+
+
 def apply_round_resource_baseline(run: HeadlessRunState) -> HeadlessRunState:
     """Apply vanilla hands/discards baseline and consume one-shot bonuses.
 

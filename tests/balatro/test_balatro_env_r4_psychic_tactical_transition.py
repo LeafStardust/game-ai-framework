@@ -69,10 +69,14 @@ def test_env_r4_psychic_discard_rejects_private_resource_adjustments_atomically(
     assert serialize_headless_run_state(run) == before
 
 
-def test_env_r4_psychic_discard_rejects_inactive_or_modified_blind():
-    disabled = _psychic_run(seed="R4-PSYCHIC-DISCARD-DISABLED")
-    disabled.public.blind.disabled = True
-    with pytest.raises(HeadlessTransitionError, match="active Boss"):
+def test_env_r4_psychic_discard_accepts_clean_disable_but_rejects_stale_or_modified_blind():
+    from games.balatro.env.boss_disable import disable_supported_boss
+
+    disabled = disable_supported_boss(_psychic_run(seed="R4-PSYCHIC-DISCARD-DISABLED"))
+    redrawn = apply_supported_tactical_discard(disabled, (0,))
+    assert redrawn.public.blind.disabled and len(redrawn.public.hand) == 8
+    disabled.public.blind_score += 1
+    with pytest.raises(HeadlessTransitionError, match="resolved Boss disable"):
         apply_supported_tactical_discard(disabled, (0,))
 
     modified = _psychic_run(seed="R4-PSYCHIC-DISCARD-MODIFIED")

@@ -21,6 +21,7 @@ from games.balatro.env.boss_debuffs import (
 from games.balatro.env.boss_draw import clear_cerulean_bell_forced_selection
 from games.balatro.env.boss_resources import disable_resource_boss
 from games.balatro.env.boss_selection import FACING_BOSS_NAMES
+from games.balatro.blinds.blind import BlindType
 from games.balatro.env.crimson_heart import disable_crimson_heart
 from games.balatro.env.joker_sale import clear_verdant_leaf_debuff
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -42,6 +43,33 @@ _SUPPORTED_SIMPLE_DISABLE_BOSSES = frozenset({
     "The Arm",
     "The Serpent",
 })
+
+
+def require_disabled_boss_tactics(run: HeadlessRunState) -> None:
+    """Admit ordinary actions only after the Boss inverse has fully settled."""
+    from games.balatro.env.voucher_capabilities import expected_red_deck_tactical_hand_size
+
+    state = run.public
+    blind = state.blind
+    if (
+        getattr(blind, "type", None) is not BlindType.BOSS or blind.disabled is not True
+        or state.boss_name not in (
+            _SUPPORTED_SIMPLE_DISABLE_BOSSES | _STATIC_SUIT_BOSSES | FACING_BOSS_NAMES
+            | _REQUIREMENT_DISABLE_DIVISORS.keys()
+            | {"The Water", "The Needle", "The Manacle", "The Pillar", "The Plant",
+               "Verdant Leaf", "Cerulean Bell"}
+        )
+        or blind.modifiers or blind.tag_key is not None
+        or type(blind.requirement) is not int or blind.requirement <= 0
+        or state.blind_score != blind.requirement
+        or run.boss_hands_sub is not None or run.boss_discards_sub is not None
+        or run.boss_hand_size_sub is not None or run.pillar_debuff_snapshot is not None
+        or run.wheel_flipped
+        or state.hand_size != expected_red_deck_tactical_hand_size(state, ouija_uses=run.ouija_uses)
+        or any(card.debuffed or card.forced_selection for card in run.require_playing_card_order())
+        or any(card.face_down for card in state.hand)
+    ):
+        raise HeadlessTransitionError("expected active Boss or a fully resolved Boss disable")
 
 
 def _mark_disabled(run: HeadlessRunState) -> HeadlessRunState:

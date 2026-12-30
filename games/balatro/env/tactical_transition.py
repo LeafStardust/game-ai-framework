@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, USE_CONSUMABLE, BalatroAction
+from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS, SELL_JOKER, USE_CONSUMABLE, BalatroAction
 from games.balatro.blinds.blind import BlindType
 from games.balatro.env.boss_facing import (
     draw_fish_post_discard_cards,
@@ -30,6 +30,7 @@ from games.balatro.env.round_zones import (
 from games.balatro.env.tactical_evidence import (
     PublicTacticalTransitionEvidence,
     build_public_tactical_transition_evidence,
+    visible_luchador_index,
     visible_consumable_index,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -243,7 +244,11 @@ def _require_active_mark_discard_state(run: HeadlessRunState) -> None:
 
 def _require_baseline_discard_callbacks_exact(run: HeadlessRunState) -> None:
     state = run.public
-    if state.boss_name == "The Manacle":
+    if getattr(state.blind, "disabled", False):
+        from games.balatro.env.boss_disable import require_disabled_boss_tactics
+
+        require_disabled_boss_tactics(run)
+    elif state.boss_name == "The Manacle":
         require_active_manacle_state(run)
     elif state.boss_name == "The Needle":
         _require_active_needle_discard_state(run)
@@ -334,11 +339,12 @@ def apply_supported_tactical_discard(
     # Normal non-Serpent redraw fills the hand to capacity from the retained
     # physical deck tail. Each primitive draw also restores vanilla hand sort and
     # canonicalizes the public deck without exposing hidden draw order.
-    if next_state.boss_name == "The Fish":
+    active_boss = None if getattr(next_state.blind, "disabled", False) else next_state.boss_name
+    if active_boss == "The Fish":
         next_run = draw_fish_post_discard_cards(next_run)
-    elif next_state.boss_name == "The Wheel":
+    elif active_boss == "The Wheel":
         next_run = draw_wheel_post_discard_cards(next_run)
-    elif next_state.boss_name == "The Mark":
+    elif active_boss == "The Mark":
         next_run = draw_mark_post_discard_cards(next_run)
     else:
         while len(next_run.public.hand) < next_run.public.hand_size and next_run.draw_pile:
@@ -396,6 +402,10 @@ def _apply_decided_tactical_action(
     observation,
     action: BalatroAction,
 ) -> HeadlessRunState:
+    if action.name == SELL_JOKER:
+        from games.balatro.env.joker_sale import sell_luchador_during_boss
+
+        return sell_luchador_during_boss(run, visible_luchador_index(observation, action))
     if action.name == USE_CONSUMABLE and not action.cards:
         from games.balatro.env.consumable_use import use_tactical_no_target_consumable_exact
 

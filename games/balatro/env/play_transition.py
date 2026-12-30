@@ -125,6 +125,7 @@ from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
+from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -229,6 +230,7 @@ def _require_plain_base_cards(
     # and all tactical Jokers exclude Stone's base rank/suit/face identity.
     allow_stone = (
         run.public.blind.type in (BlindType.SMALL, BlindType.BIG)
+        or run.public.blind.disabled
         or _boss_name(run.public) in REQUIREMENT_ONLY_BOSS_NAMES
         or allow_static_suit_debuffs
         or _boss_name(run.public) == "The Plant"
@@ -312,6 +314,8 @@ def _require_plain_base_cards(
 
 
 def _boss_name(state) -> str:
+    if getattr(state.blind, "disabled", False):
+        return ""
     return str(getattr(state, "boss_name", "") or "")
 
 
@@ -425,6 +429,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 TheIdolJoker,
                 InvisibleJoker,
                 LoyaltyCardJoker,
+                LuchadorJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
@@ -433,6 +438,11 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
             for joker in state.jokers
         )
     )
+    if getattr(state.blind, "disabled", False):
+        from games.balatro.env.boss_disable import require_disabled_boss_tactics
+
+        require_disabled_boss_tactics(run)
+        supported_boss = True
     if not (ordinary or supported_boss or plant_with_supported_scoring_jokers):
         raise HeadlessTransitionError(
             "R4 baseline Play does not yet support active Boss "
@@ -448,8 +458,6 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError(
             "R4 baseline Play does not yet own additional blind modifiers"
         )
-    if bool(getattr(state.blind, "disabled", False)):
-        raise HeadlessTransitionError("R4 baseline Play requires an active blind")
     if getattr(state.blind, "tag_key", None) is not None:
         raise HeadlessTransitionError("R4 baseline Play does not yet own blind-tag callbacks")
     if state.jokers:
@@ -654,7 +662,7 @@ def apply_supported_ordinary_play(
         next_run = apply_arm_debuff_hand_level(next_run, hand_name)
         next_state = next_run.public
         selected = list(next_run.played_pile)
-    else:
+    elif not next_state.blind.disabled:
         boss_hand = boss_hand_is_debuffed(next_state, poker_hand, selected)
         if not boss_hand.resolvable:
             raise HeadlessTransitionError(
@@ -668,7 +676,8 @@ def apply_supported_ordinary_play(
             joker.apply(JokerContext(state=next_state, trigger="HAND_PLAYED"))
 
     if not hand_scores_zero:
-        record_accepted_boss_hand(next_state, poker_hand)
+        if not next_state.blind.disabled:
+            record_accepted_boss_hand(next_state, poker_hand)
         generated: list[str] | None = (
             [] if any(type(joker) is SeanceJoker for joker in next_state.jokers) else None
         )
@@ -789,14 +798,9 @@ def apply_supported_ordinary_play(
     next_state.discard_pile.extend(next_run.played_pile)
     next_run.played_pile.clear()
 
-    requirement = int(next_state.blind.requirement)
-    if next_state.score >= requirement:
-        if next_run.unused_discards is not None:
-            discards = next_state.discards_remaining
-            if type(discards) is not int or discards < 0:
-                raise HeadlessTransitionError("Play requires exact unused discards on clear")
-            next_run.unused_discards += discards
-        next_state.phase = "ROUND_EVAL"
+    from games.balatro.env.round_lifecycle import enter_round_eval_on_clear
+
+    if enter_round_eval_on_clear(next_run):
         return next_run
 
     if next_state.hands_remaining < 1:

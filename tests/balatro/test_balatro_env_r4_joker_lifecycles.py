@@ -2226,3 +2226,125 @@ def test_loyalty_card_debuff_blocks_scoring_and_unsupported_headless_play():
     with pytest.raises(HeadlessTransitionError, match="Joker callbacks"):
         apply_supported_ordinary_play(run, (0,))
     assert joker.hands == 6
+
+
+def _luchador_boss(name, start, requirement=600):
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    run = pristine_red_white_reset(0)
+    run.public.shop_inflation_observed = True
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=run, center_key="j_luchador", rarity=2, base_cost=5, edition=None, resamples=0,
+    ))
+    run.public.boss_name = name
+    run.public.blind = Blind(BlindType.BOSS, requirement=requirement, reward=5)
+    return start(run)
+
+
+@pytest.mark.parametrize("by_index", [True, False])
+def test_luchador_ordinary_sale_and_tactical_psychic_sale_through_cashout(by_index):
+    from types import SimpleNamespace
+    from games.balatro.actions import BalatroAction, SELL_JOKER
+    from games.balatro.env.blind_start import start_supported_start_inert_boss
+    from games.balatro.env.boss_cash_out import cash_out_supported_boss
+    from games.balatro.env.tactical_transition import apply_planned_tactical_step_with_evidence
+
+    shop = _buy(_shop(100))
+    assert shop.public.money == 7 and shop.generated_center_discovered("j_luchador")
+    assert sell_joker_exact(shop, 0).public.money == 9
+    boss = _luchador_boss("The Psychic", start_supported_start_inert_boss)
+    assert not boss.public.blind.disabled and apply_supported_ordinary_play(boss, (0,)).public.score == 0
+    def decide(state):
+        return SimpleNamespace(action=BalatroAction(SELL_JOKER, target=0 if by_index else state.jokers[0]))
+
+    engine = SimpleNamespace(decide=decide)
+    sold, evidence = apply_planned_tactical_step_with_evidence(boss, engine)
+    assert evidence.action.name == SELL_JOKER and evidence.action.target == 0
+    assert evidence.selected_hand_indices == () and not evidence.before.blind.disabled
+    assert evidence.after.blind.disabled and not evidence.after.jokers
+    restored = HeadlessRunState.restore(sold.serialize())
+    assert restored.public.money == boss.public.money + 2
+    assert restored.rng_snapshot() == boss.rng_snapshot()
+    assert "j_luchador" in eligible_joker_keys_from_state(restored, 2)
+    assert not restored.require_joker_order_state().physical_order
+    played = apply_supported_ordinary_play(restored, (0,))
+    assert played.public.score == 16
+    redrawn = apply_supported_tactical_discard(played, (0,))
+    assert len(redrawn.public.hand) == 8 and redrawn.public.discards_remaining == 3
+    redrawn.public.score = redrawn.public.blind.requirement - 1
+    cleared = apply_supported_ordinary_play(redrawn, (0,))
+    assert cash_out_supported_boss(cleared).public.phase == "SHOP"
+    assert not boss.public.blind.disabled and len(boss.public.jokers) == 1
+
+
+@pytest.mark.parametrize(("name", "method"), [
+    ("The Water", "resource_boss"), ("The Needle", "resource_boss"),
+    ("The Manacle", "resource_boss"), ("The Head", "static_suit_debuff_boss"),
+    ("The Plant", "plant"), ("The Pillar", "pillar"), ("Verdant Leaf", "verdant_leaf"),
+    ("Cerulean Bell", "cerulean_bell"), ("The House", "deterministic_facing_boss"),
+    ("The Wheel", "wheel"), ("The Fish", "fish"), ("The Mark", "deterministic_facing_boss"),
+])
+def test_luchador_resolves_card_resource_and_facing_inverses_before_next_play(name, method):
+    from games.balatro.env import blind_start, boss_facing
+    from games.balatro.env.joker_sale import sell_luchador_during_boss
+
+    owner = boss_facing if method in ("deterministic_facing_boss", "wheel", "fish") else blind_start
+    run = _luchador_boss(name, getattr(owner, "start_supported_" + method))
+    sold = sell_luchador_during_boss(run, 0)
+    state = sold.public
+    assert state.blind.disabled and (state.hands_remaining, state.discards_remaining) == (4, 4)
+    assert state.hand_size == len(state.hand) == 8
+    assert not any(c.debuffed or c.forced_selection for c in sold.require_playing_card_order())
+    assert not any(c.face_down for c in state.hand)
+    assert apply_supported_ordinary_play(sold, (0,)).public.score > 0
+    assert len(apply_supported_tactical_discard(sold, (0,)).public.hand) == 8
+
+
+@pytest.mark.parametrize(("name", "requirement"), [("The Wall", 1200), ("Violet Vessel", 1800)])
+def test_luchador_can_clear_reduced_requirement_without_spending_a_hand(name, requirement):
+    from games.balatro.env.blind_start import start_supported_requirement_only_boss
+    from games.balatro.env.boss_cash_out import cash_out_supported_boss
+    from games.balatro.env.joker_sale import sell_luchador_during_boss
+
+    run = _luchador_boss(name, start_supported_requirement_only_boss, requirement)
+    run.public.score = 600
+    run.unused_discards = 3
+    sold = sell_luchador_during_boss(run, 0)
+    assert sold.public.phase == "ROUND_EVAL"
+    assert sold.public.blind_score == sold.public.blind.requirement == 600
+    assert sold.unused_discards == 7 and sold.public.hands_remaining == 4
+    assert cash_out_supported_boss(sold).public.phase == "SHOP"
+    assert run.unused_discards == 3 and run.public.blind_score == requirement
+
+
+@pytest.mark.parametrize("problem", ["Amber Acorn", "Crimson Heart", "debuff", "index", "extra"])
+def test_luchador_rejects_inexact_sale_without_state_or_rng_change(problem):
+    from games.balatro.env.blind_start import start_supported_start_inert_boss
+    from games.balatro.env.joker_sale import sell_luchador_during_boss
+
+    run = _luchador_boss("The Psychic", start_supported_start_inert_boss)
+    if problem == "debuff":
+        run.public.jokers[0].debuffed = True
+    elif problem == "extra":
+        run.public.blind.modifiers = ["unknown"]
+    elif problem != "index":
+        run.public.boss_name = problem
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError):
+        sell_luchador_during_boss(run, False if problem == "index" else 0)
+    assert run.rng_snapshot() == before and run.public.money == 4
+    assert len(run.public.jokers) == 1 and not run.public.blind.disabled
+
+
+def test_luchador_target_must_belong_to_current_visible_observation():
+    from types import SimpleNamespace
+    from games.balatro.actions import BalatroAction, SELL_JOKER
+    from games.balatro.env.blind_start import start_supported_start_inert_boss
+    from games.balatro.env.tactical_transition import apply_planned_tactical_step
+
+    boss = _luchador_boss("The Psychic", start_supported_start_inert_boss)
+    target = boss.public.jokers[0]
+    engine = SimpleNamespace(decide=lambda state: SimpleNamespace(action=BalatroAction(SELL_JOKER, target=target)))
+    with pytest.raises(HeadlessTransitionError, match="public observation"):
+        apply_planned_tactical_step(boss, engine)
+    assert boss.public.jokers == [target] and not boss.public.blind.disabled

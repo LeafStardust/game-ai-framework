@@ -311,6 +311,39 @@ def clear_verdant_leaf_debuff(run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
+def sell_luchador_during_boss(run: HeadlessRunState, joker_index: int) -> HeadlessRunState:
+    """Sell a visible Luchador and resolve its active Boss inverse exactly once."""
+    from games.balatro.env.boss_disable import disable_supported_boss, require_disabled_boss_tactics
+    from games.balatro.env.round_lifecycle import enter_round_eval_on_clear
+    from games.balatro.env.round_zones import require_exact_selecting_hand_zones
+    from games.balatro.env.shop_items import owned_joker_metadata
+    from games.balatro.jokers.luchador import LuchadorJoker
+
+    state = run.public
+    if (
+        state.phase != "SELECTING_HAND" or state.shop_active
+        or state.boss_name in (None, "Amber Acorn", "Crimson Heart")
+        or getattr(state.blind, "disabled", None) is not False
+        or state.blind.modifiers or state.blind.tag_key is not None
+        or type(state.blind.requirement) is not int or type(state.score) is not int
+        or not 0 <= state.score < state.blind.requirement
+    ):
+        raise HeadlessTransitionError("Luchador requires an exact active visible Boss")
+    require_exact_selecting_hand_zones(run)
+    price = _validate_owned_joker_identity(run, joker_index)
+    sold = state.jokers[joker_index]
+    if type(sold) is not LuchadorJoker:
+        raise HeadlessTransitionError("tactical sale requires Luchador")
+    owned_joker_metadata(sold, run)
+    context = JokerContext(state=state, trigger="SOLD", data={"sold_joker": sold})
+    if not sold.apply(context).data.get("boss_blind_disabled"):
+        raise HeadlessTransitionError("Luchador requires an active effect")
+    result = disable_supported_boss(_sell_owned_joker(run, joker_index, price))
+    require_disabled_boss_tactics(result)
+    enter_round_eval_on_clear(result)
+    return result
+
+
 def sell_static_joker_during_verdant(
     run: HeadlessRunState,
     joker_index: int,
