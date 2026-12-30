@@ -251,7 +251,19 @@ def episode_39_with_overstock():
         make_ppo_training_environment(7),
         run,
         episode_index=39,
-        policy=PPOActorCritic(run).infer,
+        # Buying a Planet now exposes its playable identity. Replay the original
+        # decisions so this fixture still reaches the recorded Overstock cash-out.
+        policy=_fixed_action_policy([
+            EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("BUY_CONSUMABLE", {"slot": 0}),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("BUY_VOUCHER", {"slot": 0}),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
+        ]),
     )
 
 

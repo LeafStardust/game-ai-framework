@@ -1431,6 +1431,8 @@ def use_tactical_targeted_consumable_exact(
     run: HeadlessRunState, index: int, target_indices: tuple[int, ...],
 ) -> HeadlessRunState:
     item = _require_held_consumable(run, index)
+    if type(item) is PlanetCard:
+        raise HeadlessTransitionError("held Planet does not accept playing-card targets")
     if type(item) is GeneratedHeldSpectral:
         if len(target_indices) != 1:
             raise HeadlessTransitionError("Held Spectral requires exactly one target")
@@ -1453,6 +1455,8 @@ def _require_tactical_no_target_tarot(run: HeadlessRunState, index: int) -> None
 
 def use_tactical_no_target_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
     item = _require_held_consumable(run, index)
+    if type(item) is PlanetCard and run.public.phase == "SELECTING_HAND":
+        return use_planet_exact(run, index)
     if type(item) is GeneratedHeldSpectral and run.public.phase == "SELECTING_HAND":
         return _spend_hand_spectral(run, index, item)
     return use_tactical_no_target_tarot_exact(run, index)

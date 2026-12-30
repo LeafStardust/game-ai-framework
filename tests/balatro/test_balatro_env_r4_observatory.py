@@ -1,12 +1,16 @@
 """Observatory resolves once per matching Planet after the Joker area."""
 
+from types import SimpleNamespace
+
 import pytest
 
+from games.balatro.actions import USE_CONSUMABLE, BalatroAction
 from games.balatro.env.blind_start import start_supported_nonboss_blind
 from games.balatro.env.consumable_use import use_planet_exact
 from games.balatro.env.episode_backend import pristine_red_white_reset
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+from games.balatro.env.tactical_transition import apply_planned_tactical_step_with_evidence
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.jokers.flat_mult import FlatMultJoker
 
@@ -62,3 +66,40 @@ def test_observatory_requires_telescope_and_exact_held_identity():
     run.public.consumables[0].hand_type = "FLUSH"
     with pytest.raises(HeadlessTransitionError, match="held consumable"):
         apply_supported_ordinary_play(run, (0, 1))
+
+
+def _choose_held_planet(run, *, target=False):
+    def decide(state):
+        return SimpleNamespace(action=BalatroAction(
+            USE_CONSUMABLE, target=state.consumables[1], cards=state.hand[:1] if target else [],
+        ))
+
+    return apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+
+
+def test_active_planet_uses_public_slot_without_spending_a_hand_or_random_draw():
+    run = _run(["c_pluto", "c_mercury"], observatory=False)
+    before = run.serialize()
+    result, evidence = _choose_held_planet(run)
+    assert run.serialize() == before
+    assert evidence.selected_hand_indices == ()
+    assert evidence.action.target is evidence.before.consumables[1]
+    assert evidence.action.target.name == "Mercury"
+    restored = HeadlessRunState.restore(result.serialize())
+    assert [card.name for card in restored.public.consumables] == ["Pluto"]
+    assert restored.public.hands_remaining == run.public.hands_remaining
+    assert restored.public.discards_remaining == run.public.discards_remaining
+    assert restored.rng_snapshot() == run.rng_snapshot()
+    assert restored.public.last_tarot_planet == "c_mercury"
+    assert restored.public.hand_levels["PAIR"] == 2
+    assert apply_supported_ordinary_play(restored, (0, 1)).public.score == (25 + 22) * 3
+
+
+def test_active_planet_rejects_card_targets_and_mismatched_identity():
+    run = _run(["c_pluto", "c_mercury"])
+    with pytest.raises(HeadlessTransitionError, match="Planet"):
+        _choose_held_planet(run, target=True)
+    run.public.consumables[1].hand_type = "FLUSH"
+    with pytest.raises(HeadlessTransitionError, match="identity"):
+        _choose_held_planet(run)
+    assert len(run.public.consumables) == 2 and not run.consumable_usage_counts
