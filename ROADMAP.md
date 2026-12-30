@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52792473008](https://github.com/LeafStardust/game-ai-framework/actions/runs/52792473008)
-verified implementation `110b41fd` with 5,657 passed and 1,618 deselected.
+GitHub Actions [run 52801446512](https://github.com/LeafStardust/game-ai-framework/actions/runs/52801446512)
+verified implementation `4072f8d9` with 5,728 passed and 1,618 deselected.
 
 ## Objective
 
@@ -169,14 +169,37 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 104 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 112 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Resolve the historical three-discard cash-out regression from
-Merry Andy (`a816da30`). Verify the later Midas Mask through Misprint
-and Mr. Bones changes on the corrected branch before checking them off.
-Continue Mystic Summit and Obelisk. Training stays paused.
+in order. Resume Perkeo from The Soul. Verify the acquisition guard and
+historical contract checks in `e1556980` and the saved-width checks
+in `26c99943`. Keep Perkeo unavailable until extra Negative copies can
+be observed, targeted and restored. Photograph, Popcorn, Raised Fist
+and Ramen follow. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52801446512 verified `4072f8d9` (5,728 passed and 1,618 deselected).
+Merry Andy through Pareidolia added eight verified ordinary purchases.
+Fresh Red Deck starts at four discards. Wasteful and Merry Andy raise
+that to eight. Historical three-discard starts round-trip unchanged.
+Once the starting counters cease to prove the baseline, the save records
+it separately. Later counters alone never establish the starting value.
+
+Copied Mime retriggers held cards. Misprint rolls per scoring slot.
+Mr. Bones saves a failed last hand at 25% or more without changing the
+score or requirement. A saved round pays no blind reward. Mystic Summit
+uses zero remaining discards. Obelisk compares previous hand counts,
+resets on a tie for first and grows only once before copies score.
+Both held and pack Wraith can draw Obelisk. Vagabond remains guarded.
+
+Odd Todd and Onyx Agate count individual scoring triggers. Oops! All 6s
+doubles supported odds per active copy. Guaranteed rolls still consume
+RNG. Wheel of Fortune with unsupported editions stays guarded. Revisit
+Reserved Parking and Space Joker at their audits. The Order covers both
+Ace endpoints, Four Fingers and Shortcut. Pareidolia covers Business
+Card, Faceless Joker, Midas Mask, Canio, The Plant and The Mark.
+The Hanged Man can select a visible Stone without previewing its rank.
 
 CI 52792473008 verified `110b41fd` (5,657 passed and 1,618 deselected).
 Matador pays $8 on a supported Boss trigger, including a rejected
@@ -184,7 +207,8 @@ hand. A debuffed kicker alone pays nothing. Blueprint independently
 copies the payout and Bull sees only earlier rewards. The Arm uses
 the hand level before reduction. A disabled Boss gives no trigger.
 CI 52793681602 on the later Merry Andy change recorded 5,664 passed,
-1,618 deselected and nine setup errors from historical discard replays.
+1,618 deselected and nine setup errors from historical discard replays. The later
+Merry Andy through Pareidolia checkpoint resolves those errors.
 
 CI 52791669955 verified `c87093c6` (5,649 passed and 1,618 deselected).
 Marble Joker adds a permanent Stone before the opening shuffle.
@@ -198,8 +222,7 @@ scoring activation. Seed 10 with Red Seal grows twice and pays $40.
 Blueprint copies the multiplier without adding growth. Losing the last
 permanent Lucky card removes Lucky Cat from the eligible pool. Lusty
 Joker, Mad Joker, Madness and Mail-In Rebate have focused effect tests.
-Earlier effect boxes remain open for Business Card, Campfire, Castle,
-Certificate and Faceless Joker. Revisit them before closing section 7.
+Revisit Campfire, Castle and Certificate before closing Section 7.
 
 CI 52784463840 verified `02ad4fa2` (5,627 passed and 1,618 deselected).
 Selling a visible Luchador during supported Boss play restores the
@@ -284,7 +307,7 @@ Egg through Four Fingers added five ordinary purchases. Erosion uses
 permanent deck size, The Family accepts larger matching groups and
 Flower Pot counts printed suits on debuffed scoring cards. Fortune
 Teller uses verified Tarot history. Four Fingers accepts overlapping
-Straight and Flush subsets. Faceless Joker with Pareidolia remains open.
+Straight and Flush subsets. The later Pareidolia checks cover Faceless Joker.
 The two updated PPO fixtures verify Erosion alongside Crafty and Golden
 Joker. Neither scripted purchase changed.
 
@@ -294,7 +317,7 @@ Legendary draw from The Soul. Credit Card changes affordability and Chaos
 grants a free reroll. Dusk stacks with Red Seal and copied triggers.
 The PPO regressions retain the previous legal purchase sequences and check
 each action against the current mask. Training and checkpoints are unchanged.
-Keep Campfire consumable sales, Business Card with Pareidolia, Castle's
+Keep Campfire consumable sales, Castle's
 remaining discard checks and Certificate Boss draws open.
 
 CI 52747596269 verified `fe12e90a` (5,383 passed and 1,618 deselected).
@@ -363,7 +386,7 @@ shatter. In a Spectral pack, using a held Hanged Man still adds 0.75
 to Glass Joker's X Mult for each Glass card it destroys.
 See card.lua 1292-1370, 2079-2081 and 2672-2717 and
 functions/common_events.lua 362. Original suit order survives the next
-deal. Creation with Hologram remains unavailable.
+deal. CI 52778889658 later verified Hologram creation callbacks.
 CI 52692946792 verified 9007737e (5,185 passed and 1,618 deselected).
 
 Held Talisman, Deja Vu, Trance and Medium now target one visible
@@ -1304,8 +1327,8 @@ removal outcomes. CI run `47353059031` logged 4,075 passed and 1,621 deselected.
 Standard Tag opens the fixed free Mega Standard Pack. Each copy offers five
 cards and two picks, and Double copies open sequentially. Supported Base
 and Gold picks enter the draw pile and permanent deck in creation order.
-Snapshots preserve the open pack and remaining picks. Other modifiers,
-Hallucination opening, and Hologram acquisition callbacks stay guarded.
+Snapshots preserve the open pack and remaining picks. See Section 7 for
+subsequent Hallucination and Hologram checks on supported pack paths.
 CI run `47309364340` logged 4,067 passed and 1,621 deselected.
 
 Observation v12 appends five ordered face-up Standard Pack card slots to
@@ -1442,7 +1465,7 @@ seeded lifecycle fixtures were kept on their original decision paths.
   needs the unkeyed variant in Section 10. Keep additional Boss and
   unverified phase interactions guarded.
 
-- Section 7 still needs the Hologram creation callback, removal of
+- Section 7 still needs removal of
   Jokers with editions, and remaining Rare and Legendary outcomes.
   Held Wraith during play or another open pack needs every eligible
   outcome to work without disclosing the next draw. Keep unverified

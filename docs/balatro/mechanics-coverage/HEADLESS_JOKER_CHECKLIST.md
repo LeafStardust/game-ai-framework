@@ -1,6 +1,6 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 104 of 150 Jokers.**
+**Generated shop acquisition verified for 112 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -31,6 +31,8 @@ CI 52785481044 verified Lucky Cat through Mail-In Rebate for the checked cases b
 CI 52791669955 verified Marble Joker acquisition and pre-shuffle Stone creation.
 
 CI 52792473008 verified Matador acquisition, scored debuffs, rejected hands and payout order.
+
+CI 52801446512 verified the checked cases from Merry Andy through Pareidolia, including earlier face effects.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -98,7 +100,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Level the first manually discarded poker hand immediately. Check later discards, round counters, invalid levels, Hook exclusion and no Planet growth.
 - `j_business`
   - [x] Buy the seed 70 Business Card for $4. Check discovery, restore, sale and pool return.
-  - [ ] Effects. Seed each scored face and retrigger independently. Check non-scoring faces, debuffs, pending dollars and Bull. Keep Pareidolia guarded until supported.
+  - [x] Effects. Seed each scored face and retrigger independently. Check non-scoring faces, debuffs, pending dollars and Bull.
 - `j_caino`
   - [x] Use The Soul with a free slot and an exact Canio draw. Verify discovery, X1, the $10 sell value, duplicate suppression and restoration. Reject a full inventory and ordinary shop purchase.
   - [x] Gain X1 per eligible destroyed face. A Glass face counts once. Ordinary discard and debuffed faces do not count. CI 52686719604.
@@ -186,7 +188,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. At seed 1 score a pair of 2s with and without Red Seal. Check 10, odd cards, a non-scoring even card and a Stone card hiding an even rank.
 - `j_faceless`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. At seed 4 compare discarding two and three Jacks for $0 and $5. Check Stone, debuff and separate actions. Keep Pareidolia guarded until supported.
+  - [x] Effects. At seed 4 compare discarding two and three Jacks for $0 and $5. Check Stone, debuff and separate actions.
 - `j_family`
   - [x] Verify fresh lock, [The Family price and rarity](https://teemo.dev/game-design/balatro/wiki/jokers/the-family/), unlocked seed 39 purchase for $8, discovery, restore, duplicate suppression and sale.
   - [x] Effects. At seed 45 compare three and four Aces. Verify X4 on four with and without a kicker and on a five-card group. Check copied scoring.
@@ -305,44 +307,44 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition.
   - [x] Effects. Seed 29 slot 0 costs $7 once unlocked. Check $8 exactly once when a played hand triggers a Boss, including rejected hands and multiple debuffed cards. Compare an inert Boss and a Luchador-disabled Boss. Verify Blueprint and economic timing.
 - `j_merry_andy`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 115 slot 1 costs $7 once unlocked. Check +3 discards and -1 hand size through acquisition, redraw, sale, restoration and round reset. Verify The Water and The Manacle.
-  - [ ] At Boss cash-out, verify Red Deck starts from four discards. Wasteful raises that to five and Merry Andy to eight in combination. Reject stale counters without rewriting restored snapshots.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 115 slot 1 costs $7 once unlocked. Check +3 discards and -1 hand size through acquisition, redraw, sale, restoration and round reset. Verify The Water and The Manacle.
+  - [x] At Boss cash-out, verify Red Deck starts from four discards. Wasteful raises that to five and Merry Andy to eight in combination. Reject stale counters without rewriting restored snapshots.
 - `j_midas_mask`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. The Stone and Vampire-order regressions cover physical identity. Verify conversion of played scoring faces and kickers, exclusions for debuffs and Stone, save and later sale. Keep Pareidolia open pending its acquisition.
+  - [x] Effects. The Stone and Vampire-order regressions cover physical identity. Verify conversion of played scoring faces and kickers, exclusions for debuffs and Stone, save and later sale.
 - `j_mime`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Verify held Steel and Raised Fist with Red Seal in hand order. Check held Gold, Blue Seal capacity at round end, Blueprint, debuffed cards and removal. Existing held-card and end-of-round tests cover the basic payouts.
+  - [x] Effects. Verify held Steel and Raised Fist with Red Seal in hand order. Check held Gold, Blue Seal capacity at round end, Blueprint, debuffed cards and removal. Existing held-card and end-of-round tests cover the basic payouts.
 - `j_misprint`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Buy an eligible $4 Common Misprint. Verify the exact seeded +0 through +23 Mult, independent copy rolls, save and replay, no roll on rejected hands and no further rolls after sale.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Buy an eligible $4 Common Misprint. Verify the exact seeded +0 through +23 Mult, independent copy rolls, save and replay, no roll on rejected hands and no further rolls after sale.
 - `j_mr_bones`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 253 slot 0 costs $5. On the last hand check just below, exactly at and just above 25%, plus a normal clear, a debuff and duplicate copies. Only the first active save consumes a Joker.
-  - [ ] Preserve the actual score and requirement. Verify no blind reward on a save, normal interest and held payouts, pool return, save/restore, advancement once, Boss cleanup, Ante 8 outcome and terminal evidence. Keep unsupported end-of-round combinations guarded.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 253 slot 0 costs $5. On the last hand check just below, exactly at and just above 25%, plus a normal clear, a debuff and duplicate copies. Only the first active save consumes a Joker.
+  - [x] Preserve the actual score and requirement. Verify no blind reward on a save, normal interest and held payouts, pool return, save/restore, advancement once, Boss cleanup, Ante 8 outcome and terminal evidence. Keep unsupported end-of-round combinations guarded.
 - `j_mystic_summit`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 11 slot 0 costs $5. Compare +15 Mult at zero discards with one remaining, including The Water, copies, removal and round reset.
+  - [x] Effects. Seed 11 slot 0 costs $5. Compare +15 Mult at zero discards with one remaining, including The Water, copies, removal and round reset.
 - `j_obelisk`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 220 slot 0 costs $8. Verify the first hand, X0.2 growth before scoring a less-played hand, reset on any most-played tie, copies, rejected hands, sale, restore and stale history.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 220 slot 0 costs $8. Verify the first hand, X0.2 growth before scoring a less-played hand, reset on any most-played tie, copies, rejected hands, sale, restore and stale history.
 - `j_odd_todd`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 91 slot 1 costs $4. Verify +31 Chips on each odd rank and Ace, no face, even, debuffed, Stone or kicker bonus, with Red Seal and copies.
+  - [x] Effects. Seed 91 slot 1 costs $4. Verify +31 Chips on each odd rank and Ace, no face, even, debuffed, Stone or kicker bonus, with Red Seal and copies.
 - `j_onyx_agate`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 45 slot 0 costs $7. Verify +7 Mult per scored Club including Wild, skip a debuffed Club and kicker, and check Red Seal, copies, restore and sale.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 45 slot 0 costs $7. Verify +7 Mult per scored Club including Wild, skip a debuffed Club and kicker, and check Red Seal, copies, restore and sale.
 - `j_oops`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 51 slot 0 costs $4. Check normal odds with one and two active copies, debuff, sale, guaranteed outcomes and exact RNG consumption. Include Lucky, Glass, Bloodstone, Business Card, 8 Ball, Hallucination, both banana extinctions and The Wheel Boss.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 51 slot 0 costs $4. Check normal odds with one and two active copies, debuff, sale, guaranteed outcomes and exact RNG consumption. Include Lucky, Glass, Bloodstone, Business Card, 8 Ball, Hallucination, both banana extinctions and The Wheel Boss.
   - [ ] Wheel of Fortune Tarot stays unavailable when the eligible pool contains Oops. Admit it only with verified Joker edition changes. Revisit Reserved Parking and Space Joker rolls at their audits.
 - `j_order`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 66 slot 1 costs $8. Verify X3 on Straights and Straight Flushes, high and low Ace, invalid wraps, Four Fingers, Shortcut, Blueprint, sale and restore.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 66 slot 1 costs $8. Verify X3 on Straights and Straight Flushes, high and low Ace, invalid wraps, Four Fingers, Shortcut, Blueprint, sale and restore.
 - `j_pareidolia`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 374 slot 0 costs $5. Check ranks and Stone for scoring, discard, destruction, Gold conversion and Boss targeting, including The Plant and The Mark. Revisit Business Card, Faceless Joker and Midas Mask.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 374 slot 0 costs $5. Check ranks and Stone for scoring, discard, destruction, Gold conversion and Boss targeting, including The Plant and The Mark. Revisit Business Card, Faceless Joker and Midas Mask.
 - `j_perkeo`
   - [ ] Legendary acquisition from The Soul only. Verify vacancy, discovery, restore and sale. Keep it excluded from ordinary shop purchases.
   - [ ] Effects. At shop exit, an empty inventory consumes no roll. Otherwise each active trigger selects from the held cards using the perkeo stream. Verify original identity, Negative copy, capacity, sale value, ordering, Blueprint and repeated shop exits.
@@ -471,7 +473,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Generated shop acquisition.
   - [ ] Effects. Flush predicate and XMult, including Wild and qualifying stronger hands.
 - `j_triboulet`
-  - [ ] Generated shop acquisition.
+  - [ ] The Soul only. Verify vacancy, discovery, save and sale. Exclude this Legendary from ordinary shop purchases.
   - [x] The Soul effect verified for unedited Triboulet in [CI](https://github.com/LeafStardust/game-ai-framework/actions/runs/47530396024). Available from guarded Ethereal pack entry when The Soul resolves to this variant.
   - [ ] Effects. Scored Kings and Queens, including repeats, debuffs, and Stone exclusion.
 - `j_trio`
@@ -505,7 +507,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Mult per scored Spade, including Wild, debuff, and retriggers.
 - `j_yorick`
-  - [ ] Generated shop acquisition.
+  - [ ] The Soul only. Verify vacancy, discovery, save and sale. Exclude this Legendary from ordinary shop purchases.
   - [ ] Effects. Growth after each complete discard-card quota, including carryover and bulk discards.
 - `j_zany`
   - [x] Generated shop acquisition for the supported variant.
