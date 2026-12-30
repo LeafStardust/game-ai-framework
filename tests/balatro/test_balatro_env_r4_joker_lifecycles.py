@@ -1744,3 +1744,58 @@ def test_hiker_malformed_bonus_rejected_before_score(bad):
     with pytest.raises(HeadlessTransitionError):
         apply_supported_ordinary_play(run, (0,))
     assert run.public.score == 0
+
+
+def _hit_the_road():
+    return _buy(_unlocked_shop(62, "j_hit_the_road", 8, 3))
+
+
+def test_hit_the_road_restored_discard_growth_scoring_and_reset():
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+
+    owned = _hit_the_road()
+    assert owned.public.money == 4 and owned.generated_center_discovered("j_hit_the_road")
+    assert "j_hit_the_road" not in eligible_joker_keys_from_state(owned, 3)
+    assert sell_joker_exact(owned, 0).public.money == 8
+    run = _active(owned.public.jokers, 4)
+    first = apply_supported_tactical_discard(run, (0, 1))
+    assert first.public.jokers[0].x_mult == 2.0
+    second = apply_supported_tactical_discard(HeadlessRunState.restore(first.serialize()), (0,))
+    result = HeadlessRunState.restore(second.serialize())
+    assert result.public.jokers[0].x_mult == 2.5
+    assert apply_supported_ordinary_play(result, (0,)).public.score == 37
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    copied = _active(blueprint + result.public.jokers)
+    assert apply_supported_ordinary_play(copied, (0, 1)).public.score == 64 * 2.5 * 2.5
+    result.public.phase = "ROUND_EVAL"
+    result.public.score = result.public.blind.requirement
+    assert cash_out_baseline_ordinary_blind(result).public.jokers[0].x_mult == 1.0
+    assert result.public.jokers[0].x_mult == 2.5
+
+
+def test_hit_the_road_uses_current_active_ranks_and_hook_before_scoring():
+    from games.balatro.blinds.blind import Blind, BlindType
+    from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+
+    run = _active(_hit_the_road().public.jokers, 4)
+    held = generate_forced_held_consumables(run, "c_strength")
+    changed = use_held_targeted_tarot_exact(held, 0, (1,))
+    assert apply_supported_tactical_discard(changed, (0, 1, 2)).public.jokers[0].x_mult == 2.0
+    run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    run.public.boss_name = "The Hook"
+    hooked = apply_supported_ordinary_play(run, (4,))
+    assert [card.rank for card in hooked.discard_pile] == ["J", "6", "7"]
+    assert hooked.public.jokers[0].x_mult == 1.5 and hooked.public.score == 18
+    run.public.boss_name = "The Goad"
+    for card in run.public.hand + run.public.deck:
+        card.debuffed = card.suit == "Spades"
+    run.public.hand[1].enhancement = "Stone"
+    assert apply_supported_tactical_discard(run, (0, 1, 2)).public.jokers[0].x_mult == 1.5
+
+
+@pytest.mark.parametrize("value", [True, 0.5, 1.25, float("inf")])
+def test_hit_the_road_rejects_unreachable_growth(value):
+    saved = _hit_the_road().serialize()
+    saved["public"]["jokers"][0]["x_mult"] = value
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(saved)

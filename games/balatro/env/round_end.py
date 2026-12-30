@@ -44,6 +44,7 @@ from games.balatro.jokers.madness import MadnessJoker
 from games.balatro.jokers.dna import DNAJoker
 from games.balatro.jokers.faceless_joker import FacelessJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
+from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.gift_card import GiftCardJoker
 from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.green_joker import GreenJoker
@@ -232,6 +233,17 @@ def apply_round_end_blue_seals(run: HeadlessRunState) -> HeadlessRunState:
         for joker in state.jokers
     )
     return generate_held_planets_for_hand(run, state.last_played_hand, min(room, len(seals) * (1 + mime)))
+
+
+def apply_round_end_effects(run: HeadlessRunState) -> HeadlessRunState:
+    """Resolve shared winning-round effects before removing any Boss debuffs."""
+    result = run.copy()
+    for joker in result.public.jokers:
+        if type(joker) is HitTheRoadJoker and not joker.debuffed:
+            joker.apply(JokerContext(state=result.public, trigger="ROUND_ENDED"))
+    apply_round_end_sell_growth(result)
+    result = apply_round_end_blue_seals(result)
+    return apply_round_end_joker_extinction(result)
 
 
 def apply_round_end_sell_growth(run: HeadlessRunState) -> None:
@@ -479,10 +491,7 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
 
     money += _held_gold_dollars(run)
     interest = _round_end_interest_dollars(run, money, interest_cap)
-    round_end_run = run.copy()
-    apply_round_end_sell_growth(round_end_run)
-    round_end_run = apply_round_end_blue_seals(round_end_run)
-    round_end_run = apply_round_end_joker_extinction(round_end_run)
+    round_end_run = apply_round_end_effects(run)
     joker_dollars = _round_end_joker_dollars(round_end_run)
     payout = blind_reward + hands_remaining + joker_dollars + interest
 

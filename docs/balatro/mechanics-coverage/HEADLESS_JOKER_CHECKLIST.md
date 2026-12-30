@@ -226,7 +226,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] With seed 48, DNA copies an Ace before Hiker adds Chips. Preserve prior Chips on copies, through Tarot conversion and removal of the Joker. Show visible bonuses, hide face-down values and reject negative, non-integer or off-step bonuses. Keep newly generated Standard Pack cards at zero.
 - `j_hit_the_road`
   - [ ] Check fresh lock and seed 62 unlocked offer for $8, discovery, sale and restore.
-  - [ ] Effects. Add X0.5 per discarded Jack, once per card. Test multiple discards, Stone, debuff, rank changes, restored scoring and round reset.
+  - [ ] Effects. Add X0.5 per discarded Jack, once per card. At seed 4 discard two Jacks then one. Verify X2 then X2.5, restore, Blueprint scoring and reset after ordinary and Boss rounds. Exclude Stone, debuffed and rank-changed Jacks. Check The Hook and reject malformed growth.
 - `j_hologram`
   - [ ] Buy seed 35 slot 0 for $7. Check discovery, sale and restore.
   - [ ] Effects. Add X0.25 per permanent addition. Check DNA, Certificate, Spectral cards and packs. Moving, converting or removing cards must not count.

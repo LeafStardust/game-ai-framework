@@ -119,6 +119,7 @@ from games.balatro.jokers.four_fingers import FourFingersJoker
 from games.balatro.jokers.hack import HackJoker
 from games.balatro.jokers.hanging_chad import HangingChadJoker
 from games.balatro.jokers.hiker import HikerJoker
+from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -413,6 +414,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 HackJoker,
                 HangingChadJoker,
                 HikerJoker,
+                HitTheRoadJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,

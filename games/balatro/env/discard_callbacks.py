@@ -10,6 +10,7 @@ from games.balatro.joker import JokerContext
 from games.balatro.jokers.burnt_joker import BurntJoker
 from games.balatro.jokers.castle import CastleJoker
 from games.balatro.jokers.faceless_joker import FacelessJoker
+from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.green_joker import GreenJoker
 from games.balatro.jokers.mail_in_rebate import MailInRebateJoker
 
@@ -45,7 +46,8 @@ def apply_discard_callbacks(
 
     jokers = [
         joker for joker in run.public.jokers
-        if type(joker) in (CastleJoker, FacelessJoker, GreenJoker, MailInRebateJoker)
+        if type(joker) in (CastleJoker, FacelessJoker, GreenJoker, HitTheRoadJoker, MailInRebateJoker)
+        and not joker.debuffed
     ]
     if jokers and cards:
         context = JokerContext(

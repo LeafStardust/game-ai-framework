@@ -58,6 +58,7 @@ from games.balatro.jokers.four_fingers import FourFingersJoker
 from games.balatro.jokers.hack import HackJoker
 from games.balatro.jokers.hanging_chad import HangingChadJoker
 from games.balatro.jokers.hiker import HikerJoker
+from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -139,6 +140,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_hack",
     "j_hanging_chad",
     "j_hiker",
+    "j_hit_the_road",
     "j_business", "j_card_sharp", "j_cavendish",
     "j_bull", "j_caino", "j_constellation", "j_glass", "j_joker",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad", "j_devious", "j_crazy",
@@ -256,6 +258,11 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_hanging_chad"
         elif type(joker) is HikerJoker:
             expected_center = "j_hiker"
+        elif type(joker) is HitTheRoadJoker:
+            value = getattr(joker, "x_mult", None)
+            if type(value) is not float or not value >= 1.0 or value % 0.5 or math.ulp(value) > 0.5:
+                return False
+            expected_center = "j_hit_the_road"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:

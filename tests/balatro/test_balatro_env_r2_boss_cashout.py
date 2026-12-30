@@ -933,3 +933,20 @@ def test_env_r2_boss_gift_card_uses_pre_defeat_debuff(debuffed):
     result = cash_out_supported_boss(run)
     assert result.public.jokers[0].sell_cost == (3 if debuffed else 4)
     assert result.public.jokers[0].debuffed is False and gift.sell_cost == 3
+
+
+@pytest.mark.parametrize("debuffed", [False, True])
+def test_hit_the_road_reset_precedes_crimson_heart_release(debuffed):
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = _finish(_boss_round("Crimson Heart"), hands=0)
+    road = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_hit_the_road", 3, 8, None, 8, True)
+    )
+    road.x_mult = 2.5
+    road.debuffed = debuffed
+    run.public.jokers = [road]
+    run.public.blind.prepped = False
+    result = cash_out_supported_boss(run)
+    assert result.public.jokers[0].x_mult == (2.5 if debuffed else 1.0)
+    assert not result.public.jokers[0].debuffed and road.x_mult == 2.5
