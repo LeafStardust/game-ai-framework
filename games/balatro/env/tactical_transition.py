@@ -374,10 +374,13 @@ def _planned_tactical_decision(run: HeadlessRunState, decision_engine):
     if not callable(decide_method):
         raise TypeError("decision_engine must provide decide(state)")
 
-    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy
+    from games.balatro.env.consumable_use import (
+        expose_held_seals_to_tactical_policy, expose_held_tarot_to_tactical_policy,
+    )
 
     observation = public_tactical_observation(run)
     expose_held_tarot_to_tactical_policy(run, observation)
+    expose_held_seals_to_tactical_policy(run, observation)
     decision = decide_method(observation)
     action = getattr(decision, "action", None)
     if not isinstance(action, BalatroAction):
@@ -402,9 +405,9 @@ def _apply_decided_tactical_action(
     if action.name == PLAY_CARDS:
         return apply_supported_ordinary_play(run, indices)
     if action.name == USE_CONSUMABLE:
-        from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
+        from games.balatro.env.consumable_use import use_tactical_targeted_consumable_exact
 
-        return use_held_targeted_tarot_exact(run, visible_consumable_index(observation, action), indices)
+        return use_tactical_targeted_consumable_exact(run, visible_consumable_index(observation, action), indices)
     raise HeadlessTransitionError(
         f"tactical decision engine returned unsupported action {action.name!r}"
     )

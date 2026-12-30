@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from games.balatro.blinds.blind import BlindType
 from games.balatro.card import BalatroCard
-from games.balatro.consumable import Consumable, ConsumableContext, PlanetCard, TarotCard
+from games.balatro.consumable import Consumable, ConsumableContext, PlanetCard, SpectralCard, TarotCard
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.boss_debuffs import (
     STATIC_SUIT_DEBUFF_BOSS_NAMES,
@@ -266,17 +266,22 @@ def use_pack_seal_spectral_exact(
         raise HeadlessTransitionError("Seal Spectral requires an exact Ethereal pack offer")
     key = run.pack_choices[option_index]
     _require_pack_spectral_offer(run, option_index, key, "Seal Spectral")
-    return _apply_pack_seal(run, key, target_index)
+    require_retained_spectral_pack_zones(run)
+    return _apply_seal(run, key, target_index)
 
 
-def _apply_pack_seal(run: HeadlessRunState, key: str, target_index: int) -> HeadlessRunState:
+def _apply_seal(
+    run: HeadlessRunState, key: str, target_index: int, *, held_index: int | None = None,
+) -> HeadlessRunState:
     effect = SEAL_SPECTRALS.get(key)
     if effect is None:
         raise HeadlessTransitionError("Selected Spectral does not apply a seal")
-    _require_pack_hand_target(run, target_index, "Seal Spectral")
+    _require_visible_hand_target(run, target_index, "Seal Spectral")
 
     next_run = run.copy()
     state = next_run.public
+    if held_index is not None:
+        state.consumables.pop(held_index)
     effect().use(ConsumableContext(state=state, cards=[state.hand[target_index]]))
     _record_consumable_use(next_run, key, "spectral")
     return next_run
@@ -906,9 +911,8 @@ def use_held_pack_targeted_consumable_exact(
     if type(item) is GeneratedHeldSpectral:
         if second_target_index is not None or third_target_index is not None:
             raise HeadlessTransitionError("Seal Spectral requires exactly one target")
-        next_run = _apply_pack_seal(run, item.center_key, target_index)
-        next_run.public.consumables.pop(index)
-        return next_run
+        require_retained_spectral_pack_zones(run)
+        return _apply_seal(run, item.center_key, target_index, held_index=index)
     next_run = use_pack_targeted_tarot_exact(
         run, item.center_key, target_index,
         second_target_index=second_target_index, third_target_index=third_target_index,
@@ -1099,19 +1103,19 @@ def use_held_targeted_tarot_exact(
     return _restore_consumed_center(next_run, consumed)
 
 
-def _face_up_tarot_target(card: BalatroCard) -> bool:
+def _face_up_consumable_target(card: BalatroCard) -> bool:
     return card.facing_observed and not card.face_down
 
 
-def _visible_tarot_target(card: BalatroCard) -> bool:
-    return _face_up_tarot_target(card) and not card.is_stone
+def _previewable_consumable_target(card: BalatroCard) -> bool:
+    return _face_up_consumable_target(card) and not card.is_stone
 
 
 @dataclass
-class _ObservedHeldTarot(Consumable):
+class _ObservedHeldConsumable(Consumable):
     """Separate safe previews from actions that need a fresh observation after use."""
 
-    effect: TarotCard
+    effect: TarotCard | SpectralCard
     target_groups: tuple[tuple[int, ...], ...]
     price: int = 3
     discovered: bool | None = None
@@ -1138,7 +1142,7 @@ class _ObservedHeldTarot(Consumable):
         indices = tuple(positions.get(id(card), -1) for card in context.cards)
         return (
             indices in self.target_groups
-            and all(_visible_tarot_target(card) for card in context.cards)
+            and all(_previewable_consumable_target(card) for card in context.cards)
             and self.effect.can_use(context)
         )
 
@@ -1155,14 +1159,16 @@ class _ObservedHeldTarot(Consumable):
             context.data["copy"] = created
             return context
         if self.target_groups != ((),) and not self.can_use(context):
-            raise HeadlessTransitionError("preview requires currently visible Tarot targets")
+            raise HeadlessTransitionError("preview requires currently visible consumable targets")
+        if isinstance(self.effect, SpectralCard):
+            return self.effect.use(context)
         return _apply_held_tarot_card_effect(self.effect, context)
 
     def get_target_cards(self, state) -> list[list[BalatroCard]]:
         return [
             [state.hand[index] for index in group]
             for group in self.target_groups
-            if all(index < len(state.hand) and _visible_tarot_target(state.hand[index]) for index in group)
+            if all(index < len(state.hand) and _previewable_consumable_target(state.hand[index]) for index in group)
         ]
 
 
@@ -1175,13 +1181,58 @@ class _ObservedHeldTarot(Consumable):
             cards = [state.hand[index] for index in group]
             if not all(
                 (card.face_down and state.unplayed_cards is not None)
-                if i in self.concealed_positions else _face_up_tarot_target(card)
+                if i in self.concealed_positions else _face_up_consumable_target(card)
                 for i, card in zip(group, cards, strict=True)
             ):
                 continue
             if any(card.face_down or card.is_stone for card in cards):
                 choices.append(cards)
         return choices
+
+
+def _require_active_seal(run: HeadlessRunState, item: GeneratedHeldSpectral) -> None:
+    from games.balatro.env.play_transition import require_supported_play_context
+    from games.balatro.env.spectral_inventory import require_valid_held_spectrals
+
+    if (
+        item.center_key not in SEAL_SPECTRALS
+        or run.public.deck_name != "RED" or run.public.stake_name != "WHITE"
+        or run.consumable_usage_observed is not True
+    ):
+        raise HeadlessTransitionError("active seal requires a supported held Spectral")
+    require_valid_held_spectrals(run)
+    require_supported_play_context(run)
+
+
+def expose_held_seals_to_tactical_policy(run: HeadlessRunState, observation) -> None:
+    """Use public positions only. Stone can be selected without previewing its base."""
+    for index, item in enumerate(run.public.consumables):
+        if type(item) is not GeneratedHeldSpectral or item.center_key not in SEAL_SPECTRALS:
+            continue
+        try:
+            _require_active_seal(run, _require_held_consumable(run, index))
+        except HeadlessTransitionError:
+            continue
+        visible = [(i, card) for i, card in enumerate(observation.hand) if _face_up_consumable_target(card)]
+        if visible:
+            observation.consumables[index] = _ObservedHeldConsumable(
+                SEAL_SPECTRALS[item.center_key](),
+                tuple((i,) for i, card in visible if not card.is_stone),
+                item.price, item.discovered,
+                unscored_groups=tuple((i,) for i, card in visible if card.is_stone),
+            )
+
+
+def use_tactical_targeted_consumable_exact(
+    run: HeadlessRunState, index: int, target_indices: tuple[int, ...],
+) -> HeadlessRunState:
+    item = _require_held_consumable(run, index)
+    if type(item) is GeneratedHeldSpectral:
+        if len(target_indices) != 1:
+            raise HeadlessTransitionError("Seal Spectral requires exactly one target")
+        _require_active_seal(run, item)
+        return _apply_seal(run, item.center_key, target_indices[0], held_index=index)
+    return use_held_targeted_tarot_exact(run, index, target_indices)
 
 
 def _require_tactical_no_target_tarot(run: HeadlessRunState, index: int) -> None:
@@ -1224,7 +1275,7 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
             except HeadlessTransitionError:
                 continue
             effect = _TACTICAL_NO_TARGET_TAROTS[item.center_key]()
-            observation.consumables[index] = _ObservedHeldTarot(
+            observation.consumables[index] = _ObservedHeldConsumable(
                 effect, ((),), item.price, item.discovered,
                 fool_copy=fool_copy,
             )
@@ -1243,7 +1294,7 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
             continue
         supports_backs = _supports_concealed_tarot(run, item.center_key)
         validate_without_trial = item.center_key in _ENHANCEMENT_TAROTS or supports_backs
-        selectable = _face_up_tarot_target if validate_without_trial else _visible_tarot_target
+        selectable = _face_up_consumable_target if validate_without_trial else _previewable_consumable_target
         concealed = ()
         if observation.unplayed_cards is not None and supports_backs:
             concealed = tuple(i for i, card in enumerate(observation.hand) if card.face_down)
@@ -1286,7 +1337,7 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
             else:
                 groups.append(indices)
         if groups or unscored:
-            observation.consumables[index] = _ObservedHeldTarot(
+            observation.consumables[index] = _ObservedHeldConsumable(
                 effect, tuple(groups), item.price, item.discovered,
                 unscored_groups=tuple(unscored), concealed_positions=concealed,
             )

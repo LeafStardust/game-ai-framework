@@ -1,0 +1,163 @@
+"""Held seal Spectrals through the same public action boundary as Play and Discard."""
+
+from copy import deepcopy
+from types import SimpleNamespace
+
+import pytest
+
+from games.balatro.actions import USE_CONSUMABLE, BalatroAction
+from games.balatro.consumable import ConsumableContext
+from games.balatro.env.blind_start import start_supported_nonboss_blind
+from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.play_transition import apply_supported_ordinary_play
+from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, generate_held_spectral
+from games.balatro.env.tactical_transition import (
+    apply_planned_tactical_step_with_evidence,
+    apply_supported_tactical_discard,
+)
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+
+
+def _dealt(seed):
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    if seed == 8:
+        run.public.hand_levels["PAIR"] = 1000
+    generate_held_spectral(run)
+    return start_supported_nonboss_blind(run)
+
+
+def _choose(state, slot=0, indices=(0,)):
+    return SimpleNamespace(action=BalatroAction(
+        USE_CONSUMABLE, target=state.consumables[slot], cards=[state.hand[i] for i in indices],
+    ))
+
+
+def _use(seed, key, rank, seal):
+    run = _dealt(seed)
+    assert run.public.consumables == [GeneratedHeldSpectral(key, 4)]
+    run.public.last_tarot_planet = "c_fool"
+    if seal == "Red":
+        run.public.hand[0].seal = "Gold"
+    run = HeadlessRunState.restore(run.serialize())
+    before = run.serialize()
+
+    def decide(state):
+        item, = state.consumables
+        assert state.hand[0].rank == rank
+        assert item.category == "SPECTRAL"
+        assert item.price == 4 and item.discovered
+        assert item.get_target_cards(state) == [[card] for card in state.hand]
+        assert item.can_use(ConsumableContext(state=state, cards=[state.hand[0]]))
+        assert not item.can_use(ConsumableContext(state=state, cards=state.hand[:2]))
+        preview = deepcopy(state)
+        preview.consumables[0].use(ConsumableContext(state=preview, cards=[preview.hand[0]]))
+        assert preview.hand[0].seal == seal
+        assert state.hand[0].seal == ("Gold" if seal == "Red" else None)
+        return _choose(state)
+
+    used, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert run.serialize() == before
+    assert evidence.selected_hand_indices == (0,)
+    assert evidence.action.target is evidence.before.consumables[0]
+    assert evidence.action.cards[0] is evidence.before.hand[0]
+    assert evidence.before.hand[0].seal == ("Gold" if seal == "Red" else None)
+    assert evidence.after.hand[0].seal == seal and not evidence.after.consumables
+    restored = HeadlessRunState.restore(used.serialize())
+    assert restored.rng_snapshot() == run.rng_snapshot()
+    assert restored.public.money == run.public.money
+    assert restored.public.last_tarot_planet == "c_fool"
+    assert restored.consumable_usage_counts == {key: 1}
+    assert restored.consumable_usage_totals["spectral"] == restored.consumable_usage_totals["all"] == 1
+    assert not restored.public.consumables
+    assert [c.seal for c in restored.public.hand] == [seal] + [None] * 7
+    sealed, = [c for c in restored.require_playing_card_order() if c.seal]
+    assert sealed is restored.public.hand[0]
+    return restored
+
+
+def test_talisman_pays_only_when_the_queen_scores():
+    used = _use(2, "c_talisman", "Q", "Gold")
+    scored = apply_supported_ordinary_play(used, (0,))
+    kicker = apply_supported_ordinary_play(used, (0, 3, 4))
+    assert scored.public.money == used.public.money + 3
+    assert kicker.public.last_played_hand == "PAIR"
+    assert kicker.public.money == used.public.money
+
+
+def test_deja_vu_replaces_gold_and_scores_the_jack_twice():
+    used = _use(32, "c_deja_vu", "J", "Red")
+    scored = apply_supported_ordinary_play(used, (0,))
+    assert scored.public.score == 5 + 10 * 2
+    assert scored.public.money == used.public.money
+
+
+@pytest.mark.parametrize("full", [False, True])
+@pytest.mark.parametrize("seed,key,rank,seal,reward", [
+    (8, "c_trance", "K", "Blue", "c_mercury"),
+    (0, "c_medium", "A", "Purple", "c_empress"),
+])
+def test_held_seal_respects_capacity_at_reward_time(seed, key, rank, seal, reward, full):
+    used = _use(seed, key, rank, seal)
+    if full:
+        used = generate_forced_held_consumables(used, "c_hermit", used.public.consumable_slots)
+    if seal == "Blue":
+        cleared = apply_supported_ordinary_play(used, (2, 3))
+        assert cleared.public.last_played_hand == "PAIR"
+        result = cash_out_baseline_ordinary_blind(cleared)
+    else:
+        result = apply_supported_tactical_discard(used, (0,))
+    restored = HeadlessRunState.restore(result.serialize())
+    expected = ["c_hermit"] * used.public.consumable_slots if full else [reward]
+    assert [item.center_key for item in restored.public.consumables] == expected
+
+
+@pytest.mark.parametrize("bad", ["price", "capacity", "usage", "discovery", "facing", "missing", "multiple"])
+def test_held_seal_denies_unsupported_use_before_consumption(bad):
+    run = _dealt(2)
+    state = run.public
+    if bad == "price":
+        state.consumables[0] = GeneratedHeldSpectral("c_talisman", 3)
+    elif bad == "capacity":
+        state.consumable_slots = 0
+    elif bad == "usage":
+        run.consumable_usage_observed = False
+    elif bad == "discovery":
+        run.generation_discovery["c_talisman"] = False
+    elif bad == "facing":
+        state.hand[0].facing_observed = False
+    indices = {"missing": (), "multiple": (0, 1)}.get(bad, (0,))
+
+    def decide(view):
+        groups = getattr(view.consumables[0], "target_groups", ())
+        assert indices not in groups
+        return _choose(view, indices=indices)
+
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError):
+        apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert run.rng_snapshot() == before
+    assert state.consumables and not run.consumable_usage_counts
+    assert all(card.seal is None for card in state.hand)
+
+
+def test_held_seal_on_stone_does_not_expose_or_preview_its_base():
+    run = _dealt(2)
+    run.public.hand[0].enhancement = "Stone"
+
+    def decide(view):
+        item, = view.consumables
+        stone = view.hand[0]
+        assert stone.rank == "?"
+        assert item.get_unscored_target_cards(view) == [[stone]]
+        assert not item.can_use(ConsumableContext(state=view, cards=[stone]))
+        return _choose(view)
+
+    used, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert evidence.after.hand[0].rank == "?"
+    assert evidence.after.hand[0].seal == "Gold"
+    restored = HeadlessRunState.restore(used.serialize())
+    assert restored.public.hand[0].rank == "Q" and restored.public.hand[0].is_stone
+    assert restored.public.hand[0].seal == "Gold"

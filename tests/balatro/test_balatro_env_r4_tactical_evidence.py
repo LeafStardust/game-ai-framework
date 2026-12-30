@@ -553,7 +553,39 @@ def test_env_r4_held_lovers_preserves_exact_boss_state(boss, ante, requirement, 
         assert played.rng_snapshot() == control.rng_snapshot() != run.rng_snapshot()
 
 
-def _held_tarot_facing_boss_run(boss, center, *, opening=False):
+def test_env_r4_mark_held_seal_only_exposes_face_up_targets_and_preserves_tarot():
+    from games.balatro.env.spectral_inventory import generate_held_spectral
+
+    run = _held_tarot_facing_boss_run("The Mark", "c_lovers", seed=14)
+    generate_held_spectral(run)
+    assert run.public.consumables[1].center_key == "c_talisman"
+    run = HeadlessRunState.restore(run.serialize())
+    hidden = next(i for i, card in enumerate(run.public.hand) if card.face_down)
+    visible = next(i for i, card in enumerate(run.public.hand) if not card.face_down)
+
+    def choose(view, index):
+        item = view.consumables[1]
+        assert view.hand[hidden].rank == "?"
+        assert item.target_groups == tuple((i,) for i, card in enumerate(view.hand) if not card.face_down)
+        assert not item.get_unscored_target_cards(view)
+        return SimpleNamespace(action=BalatroAction(USE_CONSUMABLE, target=item, cards=[view.hand[index]]))
+
+    before = run.serialize()
+    with pytest.raises(HeadlessTransitionError, match="visible"):
+        apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=lambda v: choose(v, hidden)))
+    used, evidence = apply_planned_tactical_step_with_evidence(
+        run, SimpleNamespace(decide=lambda v: choose(v, visible)),
+    )
+    assert run.serialize() == before
+    assert evidence.after.hand[hidden].rank == "?"
+    assert evidence.after.hand[visible].seal == "Gold"
+    restored = HeadlessRunState.restore(used.serialize())
+    assert restored.rng_snapshot() == run.rng_snapshot()
+    assert [item.center_key for item in restored.public.consumables] == ["c_lovers"]
+    assert restored.public.hand[hidden].seal is None
+
+
+def _held_tarot_facing_boss_run(boss, center, *, opening=False, seed=0):
     from games.balatro.env.blind_progression import BlindProgressionState
     from games.balatro.env.boss_selection import BOSS_KEY_BY_NAME
     from games.balatro.env.boss_facing import (
@@ -565,7 +597,7 @@ def _held_tarot_facing_boss_run(boss, center, *, opening=False):
     from games.balatro.env.play_transition import apply_supported_ordinary_play
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
 
-    run = pristine_red_white_reset(0)
+    run = pristine_red_white_reset(seed)
     run.public.ante = 2
     run.public.boss_name = boss
     run.public.blind = Blind(BlindType.BOSS, 1600, reward=5)

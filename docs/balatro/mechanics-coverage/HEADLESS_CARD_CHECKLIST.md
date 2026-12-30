@@ -424,6 +424,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] Guarded immediate use: Level all twelve hands.
   - [ ] Audit remaining acquisition paths and interactions.
 - [x] Restore regular Spectral rewards from Sixth Sense and Seance after Glass removal. Require the exact center, observed price, capacity and discovery, including a mixed inventory. Reject missing or extra fields, invalid prices and special centers. Compare enabled actions and RNG after restore and leave unsupported held use unavailable. CI 52689592084 passed.
+- [ ] In an ordinary blind, check that a face-up Stone can receive a seal without exposing its base. Reject multiple or missing targets, unknown facing, invalid price, capacity, usage and discovery. Under The Mark, expose only face-up slots and preserve the other consumable after use.
 - [ ] Audit held-use parity across the Spectral pool. Wraith already has guarded held use.
 
 ## Planets and poker hands
