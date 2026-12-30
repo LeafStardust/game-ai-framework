@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52758147439](https://github.com/LeafStardust/game-ai-framework/actions/runs/52758147439)
-verified implementation `5bbf1cfd` with 5,475 passed and 1,618 deselected.
+GitHub Actions [run 52762387026](https://github.com/LeafStardust/game-ai-framework/actions/runs/52762387026)
+verified implementation `5b82f301` with 5,495 passed and 1,618 deselected.
 
 ## Objective
 
@@ -168,14 +168,31 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 85 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 90 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Check CI for Egg through The Family (`1efdf906`) and Fibonacci
-through Four Fingers (`89020832`). Erosion is the next unverified shop
-purchase. Continue with Gift Card's round-end sale value after these
-checks. Keep unverified offers masked. Training stays paused.
+in order. Verify owned Joker discount repricing (`2ada182b`) in CI.
+Continue Gift Card at round end. Preserve native Egg growth and each
+recipient's bonus through sale, restore and repricing. Keep purchase
+guarded until held consumable values and agent observations are exact. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52762387026 verified `5b82f301` (5,495 passed and 1,618 deselected).
+Egg through Four Fingers added five ordinary purchases. Erosion uses
+permanent deck size, The Family accepts larger matching groups and
+Flower Pot counts printed suits on debuffed scoring cards. Fortune
+Teller uses verified Tarot history. Four Fingers accepts overlapping
+Straight and Flush subsets. Faceless Joker with Pareidolia remains open.
+The two updated PPO fixtures verify Erosion alongside Crafty and Golden
+Joker. Neither scripted purchase changed.
+
+Gift Card preflight only. Observation v17 still has 3,462 inputs. The
+held slots expose price but no sell value. A temporary three-field expansion
+broke v7-v10 contract lookup. In isolation, pinning those contracts to
+v17, restoring model and carryover widths from the run contract and
+rejecting historical collection preserved four synthetic learners including
+three pending transitions. Mixed-width carryover was rejected. This was
+not a test of original weights. No schema migration has shipped.
 
 CI 52758147439 verified `5bbf1cfd` (5,475 passed and 1,618 deselected).
 Banner through Dusk added 21 ordinary purchases. Chicot is a separate

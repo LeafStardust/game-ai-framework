@@ -1,10 +1,12 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 85 of 150 Jokers.**
+**Generated shop acquisition verified for 90 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
 CI 52758147439 verified Banner through Dusk for the checked cases below. Chicot is a Soul draw.
+
+CI 52762387026 verified Egg through Four Fingers for the checked cases below.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -151,34 +153,34 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Retrigger each scoring card once on the last hand. Check Red Seal stacking, Gold Seal payouts and a non-scoring kicker.
 - `j_egg`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy Egg at seed 60. Verify $2 initial sale, $5 after one round, $8 after two, no growth when debuffed, restore and current Temperance payout.
+  - [x] Effects. Buy Egg at seed 60. Verify $2 initial sale, $5 after one round, $8 after two, no growth when debuffed, restore and current Temperance payout.
 - `j_erosion`
-  - [ ] Buy seed 17 for $6, verify discovery, restore, pool removal and sale. Reject missing deck authority.
-  - [ ] Effects. Compare a 52-card deck, a Certificate addition and a Hanged Man removal. Gain +4 Mult per missing card, never a penalty for extra cards.
+  - [x] Buy seed 17 for $6, verify discovery, restore, pool removal and sale. Reject missing deck authority.
+  - [x] Effects. Compare a 52-card deck, a Certificate addition and a Hanged Man removal. Gain +4 Mult per missing card, never a penalty for extra cards.
 - `j_even_steven`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. At seed 1 score a pair of 2s with and without Red Seal. Check 10, odd cards, a non-scoring even card and a Stone card hiding an even rank.
+  - [x] Effects. At seed 1 score a pair of 2s with and without Red Seal. Check 10, odd cards, a non-scoring even card and a Stone card hiding an even rank.
 - `j_faceless`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. At seed 4 compare discarding two and three Jacks for $0 and $5. Check Stone, debuff and separate actions. Keep Pareidolia guarded until supported.
 - `j_family`
-  - [ ] Verify fresh lock, [The Family price and rarity](https://teemo.dev/game-design/balatro/wiki/jokers/the-family/), unlocked seed 39 purchase for $8, discovery, restore, duplicate suppression and sale.
-  - [ ] Effects. At seed 45 compare three and four Aces. Verify X4 on four with and without a kicker and on a five-card group. Check copied scoring.
+  - [x] Verify fresh lock, [The Family price and rarity](https://teemo.dev/game-design/balatro/wiki/jokers/the-family/), unlocked seed 39 purchase for $8, discovery, restore, duplicate suppression and sale.
+  - [x] Effects. At seed 45 compare three and four Aces. Verify X4 on four with and without a kicker and on a five-card group. Check copied scoring.
 - `j_fibonacci`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy at seed 122. Score A, 2, 3, 5 and 8 for +8 Mult per trigger. Compare Stone, a non-scoring card and a Red Seal.
+  - [x] Effects. Buy at seed 122. Score A, 2, 3, 5 and 8 for +8 Mult per trigger. Compare Stone, a non-scoring card and a Red Seal.
 - `j_flash`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy at seed 82. Check +2 Mult after paid and free rerolls, restore and scoring in the next round.
+  - [x] Effects. Buy at seed 82. Check +2 Mult after paid and free rerolls, restore and scoring in the next round.
 - `j_flower_pot`
-  - [ ] Verify fresh lock, [price and rarity](https://teemo.dev/game-design/balatro/wiki/jokers/flower-pot/), unlocked seed 171 purchase for $6, discovery, restore and sale.
-  - [ ] Effects. Use seed 45 four Aces. Require four distinct scoring cards. Check X3, missing suits, Wild assignment, debuffed printed suits, Stone and kickers.
+  - [x] Verify fresh lock, [price and rarity](https://teemo.dev/game-design/balatro/wiki/jokers/flower-pot/), unlocked seed 171 purchase for $6, discovery, restore and sale.
+  - [x] Effects. Use seed 45 four Aces. Require four distinct scoring cards. Check X3, missing suits, Wild assignment, debuffed printed suits, Stone and kickers.
 - `j_fortune_teller`
-  - [ ] Buy at seed 59 for $6. Verify discovery, pool return, save, sale and rejection of missing or conflicting usage counts.
-  - [ ] Effects. Use a Tarot before purchase and one afterward. Verify +1 Mult each, restored scoring, and no growth from Planets or Spectrals.
+  - [x] Buy at seed 59 for $6. Verify discovery, pool return, save, sale and rejection of missing or conflicting usage counts.
+  - [x] Effects. Use a Tarot before purchase and one afterward. Verify +1 Mult each, restored scoring, and no growth from Planets or Spectrals.
 - `j_four_fingers`
-  - [ ] Buy seed 92 for $7. Verify discovery, pool exclusion, sale and restore.
-  - [ ] Effects. Check four-card Straight and Flush, overlapping Straight Flush subsets, invalid hands and ordinary rules after removal.
+  - [x] Buy seed 92 for $7. Verify discovery, pool exclusion, sale and restore.
+  - [x] Effects. Check four-card Straight and Flush, overlapping Straight Flush subsets, invalid hands and ordinary rules after removal.
 - `j_gift`
   - [ ] Seed 66 offers Gift Card in slot 0 for $6. Check the purchase mask, discovery, initial $3 sale, duplicate suppression, save and sale. Keep the offer guarded until all recipients retain value.
   - [ ] At ordinary and Boss round end, each active copy adds $1 to itself and every other owned Joker and held consumable. Check repeated rounds, two copies, debuff, no change to shop offers and no payout on a loss.
