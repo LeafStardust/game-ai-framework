@@ -112,6 +112,7 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
         reroll_cost=run.reroll_cost,
         d6_reroll_count=run.d6_reroll_count,
         boss_hand_size_sub=run.boss_hand_size_sub,
+        ouija_uses=run.ouija_uses,
         blind_ante=(
             None
             if run.blind_progression_state is None

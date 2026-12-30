@@ -75,7 +75,7 @@ from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.planets import PLANET_CARDS
 from games.balatro.spectrals import (
-    Aura, BlackHole, Cryptid, DejaVu, Familiar, Grim, Immolate, Incantation, Medium, Talisman, Trance,
+    Aura, BlackHole, Cryptid, DejaVu, Familiar, Grim, Immolate, Incantation, Medium, Ouija, Sigil, Talisman, Trance,
 )
 from games.balatro.tarots import (
     Chariot, Death, Devil, Emperor, Empress, Fool, HangedMan, Hermit, Hierophant, HighPriestess,
@@ -419,7 +419,9 @@ def _apply_immolate(run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
+_CONVERSION_SPECTRALS = {"c_sigil": Sigil, "c_ouija": Ouija}
 HELD_HAND_SPECTRALS = {
+    **_CONVERSION_SPECTRALS,
     "c_familiar": Familiar, "c_grim": Grim, "c_incantation": Incantation, "c_immolate": Immolate,
 }
 
@@ -502,12 +504,20 @@ def use_pack_conversion_spectral_exact(run: HeadlessRunState, option_index: int)
     _require_pack_spectral_offer(run, option_index, key, "Conversion Spectral")
     if key not in {"c_sigil", "c_ouija"}:
         raise HeadlessTransitionError("Selected Spectral does not convert the hand")
-    if run.original_card_changes:
-        raise HeadlessTransitionError("Conversion Spectral does not yet own retained original-card changes")
     require_retained_spectral_pack_zones(run)
+    _require_conversion_spectral(run, key)
+    return _apply_conversion_spectral(run, key)
+
+
+def _require_conversion_spectral(run: HeadlessRunState, key: str) -> None:
     state = run.public
     if len(state.hand) < 2 or type(state.hand_size) is not int or state.hand_size < 1:
         raise HeadlessTransitionError("Conversion Spectral requires at least two cards and exact hand capacity")
+    if key == "c_ouija" and state.hand_size <= 1:
+        raise HeadlessTransitionError("Ouija must leave positive hand capacity")
+    order = run.require_playing_card_order()
+    if not run.has_bounded_base_copy_order(order) or any(card.live_id is not None for card in order):
+        raise HeadlessTransitionError("conversion requires exact original and copy history")
     if run.pillar_debuff_snapshot is not None or any(
         card.face_down or not card.facing_observed or card.debuffed or card.forced_selection
         or card.rank not in _OUIJA_RANKS or card.suit not in _SPECTRAL_CREATION_SUITS
@@ -520,10 +530,11 @@ def use_pack_conversion_spectral_exact(run: HeadlessRunState, option_index: int)
     ):
         raise HeadlessTransitionError("Conversion Spectral hand variants are not exact")
 
+
+def _apply_conversion_spectral(run: HeadlessRunState, key: str) -> HeadlessRunState:
     next_run = run.copy()
     next_state = next_run.public
     retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
-    next_run.removed_original_cards = ()
     if key == "c_sigil":
         suit = _SPECTRAL_CREATION_SUITS[next_run.rng.pseudorandom_element_index(len(_SPECTRAL_CREATION_SUITS), "sigil")]
         for card in next_state.hand:
@@ -533,6 +544,7 @@ def use_pack_conversion_spectral_exact(run: HeadlessRunState, option_index: int)
         for card in next_state.hand:
             card.rank = rank
         next_state.hand_size -= 1
+    next_run.record_original_card_changes()
     _record_consumable_use(next_run, key, "spectral")
     return next_run
 
@@ -1274,14 +1286,16 @@ def _require_held_hand_effect(run: HeadlessRunState, item: GeneratedHeldSpectral
     if run.public.phase == "SELECTING_HAND":
         _require_active_spectral(run, item)
         if run.public.blind.type not in {BlindType.SMALL, BlindType.BIG}:
-            raise HeadlessTransitionError("held destruction requires an ordinary blind")
+            raise HeadlessTransitionError("held hand effect requires an ordinary blind")
     elif run.public.phase in {"TAROT_PACK", "SPECTRAL_PACK"}:
         require_retained_spectral_pack_zones(run)
     else:
         raise HeadlessTransitionError("held Spectral requires a hand")
     if not run.has_bounded_base_copy_order(run.require_playing_card_order()):
-        raise HeadlessTransitionError("held removal requires retained card order")
-    if key == "c_immolate":
+        raise HeadlessTransitionError("held hand effect requires retained card order")
+    if key in _CONVERSION_SPECTRALS:
+        _require_conversion_spectral(run, key)
+    elif key == "c_immolate":
         _require_immolate(run)
     else:
         _require_creation_spectral(run, key)
@@ -1290,7 +1304,12 @@ def _require_held_hand_effect(run: HeadlessRunState, item: GeneratedHeldSpectral
 def _spend_hand_spectral(run: HeadlessRunState, index: int, item: GeneratedHeldSpectral) -> HeadlessRunState:
     _require_held_hand_effect(run, item)
     key = item.center_key
-    result = _apply_immolate(run) if key == "c_immolate" else _apply_creation_spectral(run, key)
+    if key in _CONVERSION_SPECTRALS:
+        result = _apply_conversion_spectral(run, key)
+    elif key == "c_immolate":
+        result = _apply_immolate(run)
+    else:
+        result = _apply_creation_spectral(run, key)
     result.public.consumables.pop(index)
     return result
 

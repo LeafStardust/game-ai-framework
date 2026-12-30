@@ -136,6 +136,7 @@ def boss_cash_out_vouchers_are_exact(
     boss_hand_size_sub: object,
     blind_ante: object,
     d6_reroll_count: int | None = None,
+    ouija_uses: int = 0,
 ) -> bool:
     """Return whether owned Vouchers are exact at Boss cash-out/shop entry."""
     if not isinstance(state, BalatroState):
@@ -155,9 +156,9 @@ def boss_cash_out_vouchers_are_exact(
     expected_planet_rate = expected_planet_rate_for_vouchers(state)
     expected_reroll_cost = expected_base_reroll_cost_for_vouchers(state)
     expected_hand_size = (
-        expected_red_deck_tactical_hand_size(state)
+        expected_red_deck_tactical_hand_size(state, ouija_uses=ouija_uses)
         if owned & EXACT_HAND_SIZE_VOUCHER_KEYS
-        else expected_red_deck_hand_size_for_vouchers(state)
+        else expected_red_deck_hand_size_for_vouchers(state, ouija_uses=ouija_uses)
     )
     expected_round_resources = expected_red_deck_round_resources_for_vouchers(state)
     expected_interest_cap = expected_interest_cap_for_vouchers(state)
@@ -294,7 +295,7 @@ def expected_base_reroll_cost_for_vouchers(state: BalatroState) -> int | None:
     return 5
 
 
-def expected_red_deck_hand_size_for_vouchers(state: BalatroState) -> int | None:
+def expected_red_deck_hand_size_for_vouchers(state: BalatroState, *, ouija_uses: int = 0) -> int | None:
     """Return persistent Red Deck hand size after Vouchers and Ectoplasm."""
     if not isinstance(state, BalatroState):
         raise TypeError("state must be BalatroState")
@@ -304,14 +305,16 @@ def expected_red_deck_hand_size_for_vouchers(state: BalatroState) -> int | None:
     next_penalty = state.ectoplasm_hand_size_penalty
     if type(next_penalty) is not int or next_penalty < 1:
         return None
-    previous_penalties = (next_penalty - 1) * next_penalty // 2
+    if type(ouija_uses) is not int or ouija_uses < 0:
+        return None
+    previous_penalties = (next_penalty - 1) * next_penalty // 2 + ouija_uses
     capacity = 8 + int("v_paint_brush" in owned) + int("v_palette" in owned) - previous_penalties
     return capacity if capacity > 0 else None
 
 
-def expected_red_deck_tactical_hand_size(state: BalatroState) -> int | None:
+def expected_red_deck_tactical_hand_size(state: BalatroState, *, ouija_uses: int = 0) -> int | None:
     """Compose persistent Voucher capacity with audited Juggler ownership."""
-    base = expected_red_deck_hand_size_for_vouchers(state)
+    base = expected_red_deck_hand_size_for_vouchers(state, ouija_uses=ouija_uses)
     if base is None:
         return None
     jugglers = [joker for joker in state.jokers if type(joker) is JugglerJoker]

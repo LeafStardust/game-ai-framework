@@ -390,10 +390,10 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [ ] Unsupported Joker outcomes and editions.
 - **Sigil**. Shared suit with exact seed, retained original suit and identity, hidden Stone bases and held use.
   - [x] Guarded immediate use: Convert hand suits to one seeded suit.
-  - [ ] Unsupported targets and suit interactions.
+  - [ ] At Ante 1 seed 4 and Ante 2 seed 12, use held Sigil during an ordinary blind and in both pack types. Check one shared suit, retained original identities, Stone, altered or removed originals, restore and the next play.
 - **Ouija**. Shared rank, cumulative capacity loss and bounds, retained identity and held use.
   - [x] Guarded immediate use: Convert hand ranks and reduce hand size.
-  - [ ] Unsupported targets and capacity interactions.
+  - [ ] At Ante 1 seed 6 and Ante 2 seed 10, use held Ouija during an ordinary blind and in both packs. Check one shared rank, original history, repeated capacity loss, restore and the next deal. Reject a zero-capacity result before drawing.
 - **Ectoplasm**. Editionless Joker pool, Negative capacity, cumulative hand penalty, sale and held use.
   - [x] Guarded immediate use: Apply Negative and increase the hand-size penalty.
   - [ ] Capacity limits, pricing, and Joker variants.

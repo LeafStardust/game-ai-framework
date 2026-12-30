@@ -550,6 +550,14 @@ class HeadlessRunState:
     def has_bounded_base_copy_order(self, cards: list[BalatroCard]) -> bool:
         return has_bounded_base_copy_order(cards, self.removed_original_cards, self.original_card_changes)
 
+    @property
+    def ouija_uses(self) -> int:
+        """Each committed Ouija permanently takes one hand slot."""
+        count = self.consumable_usage_counts.get("c_ouija", 0)
+        if type(count) is not int or count < 0 or (count and not self.consumable_usage_observed):
+            raise HeadlessTransitionError("Ouija requires exact use history")
+        return count
+
     def record_original_card_changes(self) -> None:
         """Record new faces after a verified in-place change to the base deck."""
         order = self.playing_card_order

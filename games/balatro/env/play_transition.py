@@ -399,7 +399,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
             "R4 baseline Play does not yet own Voucher action-time interactions"
         )
     if boss_name != "The Manacle":
-        expected_hand_size = expected_red_deck_tactical_hand_size(state)
+        expected_hand_size = expected_red_deck_tactical_hand_size(state, ouija_uses=run.ouija_uses)
         if expected_hand_size is None or state.hand_size != expected_hand_size:
             raise HeadlessTransitionError(
                 "R4 baseline Play requires exact Red Deck Voucher hand size"

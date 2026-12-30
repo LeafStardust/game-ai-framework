@@ -24,7 +24,7 @@ _RESOURCE_BOSS_NAMES = frozenset({"The Water", "The Needle", "The Manacle"})
 def require_active_water_state(run: HeadlessRunState) -> None:
     """Require the exact active Red/White Water discard removal."""
     state = run.public
-    expected_hand_size = expected_red_deck_tactical_hand_size(state)
+    expected_hand_size = expected_red_deck_tactical_hand_size(state, ouija_uses=run.ouija_uses)
     if (
         state.boss_name != "The Water"
         or state.blind is None
@@ -72,7 +72,7 @@ def require_active_needle_state(run: HeadlessRunState) -> None:
 def require_active_manacle_state(run: HeadlessRunState) -> None:
     """Require the exact active Red/White Manacle one-slot reduction."""
     state = run.public
-    expected_hand_size = expected_red_deck_tactical_hand_size(state)
+    expected_hand_size = expected_red_deck_tactical_hand_size(state, ouija_uses=run.ouija_uses)
     if (
         state.boss_name != "The Manacle"
         or state.blind is None

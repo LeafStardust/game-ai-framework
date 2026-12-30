@@ -849,6 +849,57 @@ def test_spending_held_destruction_in_a_pack_matches_the_offer_without_taking_a_
     assert len(closed.draw_pile) == (51 + count if count else 47)
 
 
+@pytest.mark.parametrize("arcana", [False, True])
+@pytest.mark.parametrize("seed,key,field,value,capacity", [
+    (12, "c_sigil", "suit", "Hearts", 8),
+    (10, "c_ouija", "rank", "3", 7),
+])
+def test_held_pack_conversion_survives_pack_return_and_next_deal(seed, key, field, value, capacity, arcana):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _held_spectral_pack(seed, arcana)
+    assert run.public.consumables[0].center_key == key
+    run.public.hand[1].enhancement = "Stone"
+    engine = PackTransitionEngine()
+    use = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    expected = run.copy()
+    expected.rng.random(key[2:])
+    used = HeadlessRunState.restore(engine.step(run, use).serialize())
+    assert used.rng_snapshot() == expected.rng_snapshot()
+    assert not used.public.consumables and used.pack_choices == run.pack_choices
+    assert used.pack_choices_remaining == 1 and used.public.hand[1].is_stone
+    assert all(getattr(c, field) == value for c in used.public.hand)
+    closed = HeadlessRunState.restore(engine.step(used, EnvAction.from_alias("SKIP_PACK")).serialize())
+    closed.public.phase = "DRAW_TO_HAND"
+    closed.draw_pile.clear()
+    dealt = deal_supported_round_start(closed)
+    assert len(dealt.public.hand) == capacity
+    assert dealt.original_card_changes == used.original_card_changes
+
+
+def test_ouija_stacks_with_previous_conversions_and_keeps_original_removal_history():
+    from games.balatro.env.transition import HeadlessRunState
+    from games.balatro.env.voucher_capabilities import expected_red_deck_tactical_hand_size
+
+    run = use_pack_creation_spectral_exact(_targeted_spectral_pack("c_grim", 4), 1)
+    removed = run.removed_original_cards
+    assert removed == (("K", "Spades"),)
+    for center in ("c_sigil", "c_ouija", "c_ouija"):
+        run.pack_choices[1] = center
+        run = HeadlessRunState.restore(use_pack_conversion_spectral_exact(run, 1).serialize())
+        assert run.removed_original_cards == removed
+        assert len(run.require_playing_card_order()) == 53
+    assert run.public.hand_size == 6 and run.ouija_uses == 2
+    assert expected_red_deck_tactical_hand_size(run.public, ouija_uses=run.ouija_uses) == 6
+    run.public.hand_size = 1
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="positive hand capacity"):
+        use_pack_conversion_spectral_exact(run, 1)
+    assert run.rng_snapshot() == before
+
+
 def test_held_seal_second_slot_uses_existing_mask_and_keeps_first_tarot():
     from games.balatro.env.action_encoding import action_from_index, action_index, legal_action_mask
     from games.balatro.env.actions import EnvAction

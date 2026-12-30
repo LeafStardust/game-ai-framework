@@ -377,3 +377,50 @@ def test_active_held_destruction_fails_closed_before_selecting_a_victim(seed, re
         apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=lambda v: _choose(v, indices=())))
     assert run.rng_snapshot() == before and run.public.consumables
     assert not run.removed_original_cards
+
+
+@pytest.mark.parametrize("seed,key,field,value,changed,capacity", [
+    (4, "c_sigil", "suit", "Spades", 6, 8),
+    (6, "c_ouija", "rank", "7", 8, 7),
+])
+def test_active_conversion_retains_stone_and_refills_to_current_capacity(seed, key, field, value, changed, capacity):
+    run = _dealt(seed)
+    assert run.public.consumables[0].center_key == key
+    source = run.public.hand[0]
+    source.enhancement, source.edition, source.seal = "Stone", "Foil", "Gold"
+    before = run.serialize()
+
+    def decide(view):
+        item, = view.consumables
+        assert item.get_unscored_target_cards(view) == [[]] and not item.get_target_cards(view)
+        return _choose(view, indices=())
+
+    used, evidence = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    assert evidence.before.hand[0].rank == evidence.after.hand[0].rank == "?"
+    assert run.serialize() == before and not used.public.consumables
+    restored = HeadlessRunState.restore(used.serialize())
+    assert restored.consumable_usage_counts == {key: 1}
+    assert len(restored.original_card_changes) == changed
+    assert restored.public.hand_size == capacity and len(restored.public.hand) == 8
+    assert all(getattr(c, field) == value for c in restored.public.hand)
+    stone = restored.public.hand[0]
+    assert stone.is_stone and stone.edition == "Foil" and stone.seal == "Gold"
+    assert len(apply_supported_ordinary_play(restored, (1, 2)).public.hand) == capacity
+    assert len(apply_supported_tactical_discard(restored, (1, 2)).public.hand) == capacity
+
+
+def test_ouija_capacity_combines_vouchers_and_ectoplasm_without_trusting_missing_history():
+    from games.balatro.env.voucher_capabilities import expected_red_deck_tactical_hand_size
+
+    run = _dealt(6)
+    used, _ = apply_planned_tactical_step_with_evidence(
+        run, SimpleNamespace(decide=lambda v: _choose(v, indices=())),
+    )
+    state = used.public
+    state.vouchers = ["v_paint_brush", "v_palette"]
+    state.ectoplasm_hand_size_penalty = 3
+    assert expected_red_deck_tactical_hand_size(state, ouija_uses=used.ouija_uses) == 8 + 2 - 3 - 1
+    assert expected_red_deck_tactical_hand_size(state, ouija_uses=True) is None
+    used.consumable_usage_observed = False
+    with pytest.raises(HeadlessTransitionError, match="Ouija"):
+        apply_supported_ordinary_play(used, (0,))
