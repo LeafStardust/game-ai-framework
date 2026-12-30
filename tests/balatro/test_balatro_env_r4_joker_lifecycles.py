@@ -2893,3 +2893,75 @@ def test_mr_bones_consumption_restores_generated_pool_and_rejects_invalid_debuff
     active.public.jokers[0].debuffed = True
     with pytest.raises(HeadlessTransitionError, match="Joker callbacks"):
         apply_supported_ordinary_play(active, (0,))
+
+
+def test_mystic_summit_exact_zero_with_water_copies_reset_and_sale():
+    from games.balatro.env.blind_start import start_supported_resource_boss
+
+    summit = _buy(_shop(11))
+    assert summit.public.money == 7 and sell_joker_exact(summit, 0).public.money == 9
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + summit.public.jokers)
+    run.public.discards_remaining = 1
+    assert apply_supported_ordinary_play(run, (0,)).public.score == 16
+    run.public.discards_remaining = 0
+    assert apply_supported_ordinary_play(run, (0,)).public.score == 16 * 31
+    assert apply_supported_ordinary_play(apply_round_resource_baseline(run), (0,)).public.score == 16
+    summit.public.phase = "BLIND_SELECT"
+    summit.public.shop_active = False
+    summit.public.blind = Blind(BlindType.BOSS, requirement=20000)
+    summit.public.boss_name = "The Water"
+    water = start_supported_resource_boss(summit)
+    assert water.public.discards_remaining == 0
+    control = water.copy()
+    control.public.jokers = []
+    control.joker_order_state = JokerOrderState([], [])
+    chips = apply_supported_ordinary_play(control, (0,)).public.score
+    assert apply_supported_ordinary_play(water, (0,)).public.score == chips * 16
+
+
+def test_obelisk_purchase_sale_history_before_increment_and_physical_copy():
+    owned = _buy(_shop(220))
+    assert owned.public.money == 4 and owned.generated_center_discovered("j_obelisk")
+    assert "j_obelisk" not in eligible_joker_keys_from_state(owned, 3)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 8 and "j_obelisk" in eligible_joker_keys_from_state(sold, 3)
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + owned.public.jokers)
+    first = apply_supported_ordinary_play(run, (0,))
+    assert first.public.jokers[1].x_mult == 1.0 and first.public.score == 16
+    run.public.hand_play_counts["PAIR"] = 1
+    tied = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+    assert tied.public.jokers[1].x_mult == 1.2 and tied.public.score == 23
+    reset = apply_supported_ordinary_play(tied, (0,))
+    assert reset.public.jokers[1].x_mult == 1.0 and reset.public.hand_play_counts["HIGH_CARD"] == 2
+    assert run.public.jokers[1].x_mult == 1.0
+
+
+def test_obelisk_repeated_growth_replays_and_rejection_keeps_multiplier():
+    owned = _buy(_shop(220)).public.jokers
+    run = _active(owned)
+    run.public.hand_play_counts["PAIR"] = 5
+    expected = 1.0
+    for _ in range(3):
+        expected += 0.2
+        run = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+        assert run.public.jokers[0].x_mult == expected
+    active = _owned_joker_boss(run.public.jokers, "The Psychic")
+    active.public.hand_play_counts.update(run.public.hand_play_counts)
+    rejected = apply_supported_ordinary_play(active, (0,))
+    assert rejected.public.jokers[0].x_mult == expected and rejected.public.score == 0
+    assert rejected.public.hand_play_counts["HIGH_CARD"] == 4
+
+
+def test_obelisk_unprovable_history_and_invalid_growth_fail_closed():
+    run = _active(_buy(_shop(220)).public.jokers)
+    invalid = run.serialize()
+    invalid["public"]["jokers"][0]["x_mult"] = 1.1
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(invalid)
+    for value in (-1, False, 0.5):
+        run.public.hand_play_counts["PAIR"] = value
+        with pytest.raises(HeadlessTransitionError, match="Obelisk"):
+            apply_supported_ordinary_play(run, (0,))
+        assert run.public.jokers[0].x_mult == 1.0

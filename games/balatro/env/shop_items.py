@@ -117,6 +117,7 @@ from games.balatro.jokers.matador import MatadorJoker
 from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.misprint import MisprintJoker
 from games.balatro.jokers.mr_bones import MrBonesJoker
+from games.balatro.jokers.obelisk import ObeliskJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -172,6 +173,7 @@ JOKER_GROWTH_FIELDS = {
     "j_ice_cream": "chips",
     "j_loyalty_card": "hands",
     "j_invisible": "rounds",
+    "j_obelisk": "x_mult",
     "j_lucky_cat": "x_mult",
     "j_constellation": "x_mult",
     "j_glass": "x_mult", "j_caino": "x_mult",
@@ -222,6 +224,7 @@ def restore_joker_growth(joker: Joker, value: object) -> None:
         # Once float spacing exceeds one increment the next trigger is lossy.
         step = {
             "j_campfire": 0.25, "j_madness": 0.5, "j_vampire": 0.1,
+            "j_obelisk": ObeliskJoker.INCREMENT,
             "j_lucky_cat": 0.25,
             "j_hit_the_road": 0.5, "j_hologram": 0.25,
         }
@@ -708,6 +711,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 5
         label = "Mr. Bones"
+    elif item.center_key == "j_obelisk":
+        joker_type = ObeliskJoker
+        expected_rarity = 3
+        expected_base_cost = 8
+        label = "Obelisk"
     elif item.center_key == "j_luchador":
         joker_type = LuchadorJoker
         expected_rarity = 2

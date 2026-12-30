@@ -131,6 +131,7 @@ from games.balatro.jokers.matador import MatadorJoker
 from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.misprint import MisprintJoker
 from games.balatro.jokers.mr_bones import MrBonesJoker
+from games.balatro.jokers.obelisk import ObeliskJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -441,6 +442,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 MerryAndyJoker,
                 MisprintJoker,
                 MrBonesJoker,
+                ObeliskJoker,
                 LuchadorJoker,
                 LuckyCatJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
@@ -751,6 +753,24 @@ def apply_supported_ordinary_play(
                     reserved_tarots += 1
 
             joker_data["reserve_eight_ball_tarot"] = reserve_eight_ball_tarot
+        if any(type(joker) is ObeliskJoker for joker in next_state.jokers):
+            counts = next_state.hand_play_counts
+            visible = next_state.visible_poker_hands
+            if (
+                counts.keys() != {hand.value for hand in PokerHand}
+                or any(type(n) is not int or n < 0 for n in counts.values())
+                or any(name not in counts for name in visible)
+                or any(n and name not in visible for name, n in counts.items())
+            ):
+                raise HeadlessTransitionError("Obelisk requires exact visible hand history")
+            # The hand counter already includes this play. A tie after
+            # increment means the chosen hand was behind and should grow.
+            joker_data["obelisk_resets"] = all(
+                counts[name] < counts[hand_name] for name in visible if name != hand_name
+            )
+            for joker in next_state.jokers:
+                if type(joker) is ObeliskJoker:
+                    joker.apply(JokerContext(state=next_state, trigger="BEFORE_SCORE", data=joker_data))
         joker_data["matador_triggered"] = matador_triggered
         scoring_state = next_state
         if any(type(joker) in (BlueprintJoker, BrainstormJoker) for joker in next_state.jokers):

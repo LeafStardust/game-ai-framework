@@ -81,6 +81,7 @@ from games.balatro.jokers.marble_joker import MarbleJoker
 from games.balatro.jokers.matador import MatadorJoker
 from games.balatro.jokers.misprint import MisprintJoker
 from games.balatro.jokers.mr_bones import MrBonesJoker
+from games.balatro.jokers.obelisk import ObeliskJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.hack import HackJoker
@@ -212,6 +213,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     MatadorJoker,
     MisprintJoker,
     MrBonesJoker,
+    ObeliskJoker,
     LuchadorJoker,
     LuckyCatJoker,
     HackJoker,

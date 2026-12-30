@@ -40,7 +40,7 @@ from games.balatro.env.shop_inventory_generation import (
     generate_progression_normal_shop_inventory,
 )
 from games.balatro.env.state import BackendStep, EnvStateFrame, RunStatus, TurnOwner
-from games.balatro.env.tactical_transition import apply_planned_tactical_step
+from games.balatro.env.tactical_transition import MAX_TACTICAL_ACTIONS, apply_planned_tactical_step
 from games.balatro.env.terminal_win import require_ante_8_win_boundary
 from games.balatro.env.round_lifecycle import initialize_red_white_resources
 from games.balatro.env.transition import (
@@ -55,7 +55,6 @@ from games.balatro.state import BalatroState
 
 
 PPO_HEADLESS_BACKEND_SCHEMA = "balatro-red-white-ppo-headless-backend-v3"
-_MAX_TACTICAL_ACTIONS = 4096
 _PROGRESS_POTENTIAL_ROUNDS = 24.0
 _PROGRESS_REWARD_GAMMA = 0.99
 _SUPPORTED_REWARD_CONTRACTS = frozenset({
@@ -313,7 +312,7 @@ class PPOHeadlessBackend:
         next_run = run
         tactical_actions = self._tactical_actions
         while next_run.public.phase == "SELECTING_HAND":
-            if tactical_actions >= _MAX_TACTICAL_ACTIONS:
+            if tactical_actions >= MAX_TACTICAL_ACTIONS:
                 raise HeadlessTransitionError(
                     "tactical settlement exceeded its exact action cap"
                 )

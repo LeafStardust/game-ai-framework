@@ -329,19 +329,19 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 220 slot 0 costs $8. Verify the first hand, X0.2 growth before scoring a less-played hand, reset on any most-played tie, copies, rejected hands, sale, restore and stale history.
 - `j_odd_todd`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Scored odd ranks and Ace, excluding concealed Stone rank, with retriggers.
+  - [ ] Effects. Seed 91 slot 1 costs $4. Verify +31 Chips on each odd rank and Ace, no face, even, debuffed, Stone or kicker bonus, with Red Seal and copies.
 - `j_onyx_agate`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Mult per scored Club, including Wild, debuff, and retriggers.
+  - [ ] Effects. Unlocked seed 45 slot 0 costs $7. Verify +7 Mult per scored Club including Wild, skip a debuffed Club and kicker, and check Red Seal, copies, restore and sale.
 - `j_oops`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Probability multiplier across seeded effects, stacking, removal and guaranteed outcomes.
+  - [ ] Effects. Unlocked seed 51 slot 0 costs $4. Audit each probability owner before admission. Compare normal odds with one and two active copies, debuff, sale, guaranteed outcomes and exact RNG consumption. Include Lucky, Glass, Joker triggers, Tarot and Boss checks.
 - `j_order`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Straight predicate and XMult, including Ace wrap and Shortcut.
+  - [ ] Effects. Unlocked seed 66 slot 1 costs $8. Verify X3 on Straights and Straight Flushes, high and low Ace, invalid wraps, Four Fingers, Shortcut, Blueprint, sale and restore.
 - `j_pareidolia`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Effective face status in scoring, discard, destruction, and Bosses, including Stone.
+  - [ ] Effects. Seed 374 slot 0 costs $5. Check ranks and Stone for scoring, discard, destruction, Gold conversion and Boss targeting, including The Plant and The Mark. Revisit Business Card, Faceless Joker and Midas Mask.
 - `j_perkeo`
   - [ ] Generated shop acquisition.
   - [ ] Effects. At shop exit select a held consumable and make a Negative copy. Verify RNG, capacity and selling.

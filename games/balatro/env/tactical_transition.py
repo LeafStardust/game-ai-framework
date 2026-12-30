@@ -39,6 +39,9 @@ from games.balatro.env.voucher_capabilities import (
 )
 
 
+MAX_TACTICAL_ACTIONS = 4096
+
+
 # Pinned vanilla has no direct Blind callback in
 # ``discard_cards_from_highlighted``. These Bosses also use the ordinary
 # capacity-limited draw after a discard. Fish is included because its existing
