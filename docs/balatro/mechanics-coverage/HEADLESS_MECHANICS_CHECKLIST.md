@@ -20,8 +20,8 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 3. Editions | Base Joker editions and Negative slot capacity verified within scope. | [Editions](HEADLESS_CARD_CHECKLIST.md#editions) |
 | 4. Tarot | Verified for admitted sources, targets and Boss contexts. Automatic Charm and active-hand Judgement remain guarded. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
 | 5. Spectral | Verified within the admitted scope. All 16 regular rewards restore. The Soul and Black Hole are special offers. See held work for Joker and Boss dependencies. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
-| 6. Planets and poker hands | **Active.** Verified through Meteor, Planet purchases, tactical use and historical voucher replays. Verify held use in packs and public hand labels. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
-| 7. Jokers | 59 of 150 have verified generated shop acquisition for supported variants. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
+| 6. Planets and poker hands | Verified within the admitted scope. All 12 hands, Planet acquisition and use, Observatory, and known Meteor variants are covered. See held work for dependencies. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
+| 7. Jokers | **Active.** 59 of 150 have verified generated shop acquisition for supported variants. Constellation is next. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
 | 8. Booster packs | Supported entry, choices, and skip paths are tracked by pack family. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
 | 9. Vouchers | Redemption and persistent consequences are tracked per Voucher. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
 | 10. Tags | Supported outcomes have evidence. Remaining generation, queue, and stacking cases are open. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
@@ -61,7 +61,7 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 **Implemented.** [Generation](../../../games/balatro/env/consumable_generation.py) and shop acquisition own admitted pools. [Strategic use](../../../games/balatro/env/consumable_use.py) supports guarded held Planets, The Hermit, Temperance, The Fool, The Emperor, The High Priestess, Judgement, Wheel of Fortune, Wraith and the supported Joker effects of Ankh, Hex and Ectoplasm.
 
-[Tactical use](../../../games/balatro/env/tactical_transition.py) supports the four seal Spectrals, Aura and Cryptid on a face-up card. Nine regular Spectrals have guarded no-target uses during ordinary blinds. The frozen planner can apply a Red Seal before playing its final hand. A Stone target is selectable without exposing its base.
+[Tactical use](../../../games/balatro/env/tactical_transition.py) supports held Planets without a target and the four seal Spectrals, Aura and Cryptid on a face-up card. Nine regular Spectrals have guarded no-target uses during ordinary blinds. The frozen planner can apply a Red Seal before playing its final hand. A Stone target is selectable without exposing its base.
 
 **Boundaries and evidence.** Held Wraith is shop-only. Keep unsupported Joker outcomes and unverified Boss interactions unavailable. Generation or purchase does not verify use.
 

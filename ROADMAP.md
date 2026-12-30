@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52725955833](https://github.com/LeafStardust/game-ai-framework/actions/runs/52725955833)
-verified implementation `ddf4eacc` with 5,340 passed and 1,618 deselected.
+GitHub Actions [run 52727286839](https://github.com/LeafStardust/game-ai-framework/actions/runs/52727286839)
+verified implementation `5c1c1c58` with 5,354 passed and 1,618 deselected.
 
 ## Objective
 
@@ -150,8 +150,8 @@ from CI evidence, and record any genuinely blocked cases under Held work.
 3. **Editions (verified within scope).** Base Joker editions and Negative slot capacity.
 4. **Tarot.** Verified within the admitted Red/White scope. See held work for dependencies.
 5. **Spectral.** Verified within the admitted Red/White scope. See held work for dependencies.
-6. **Planets and poker hands (active).** Verify leveling, hand unlocks, and interactions.
-7. **Jokers.** Complete acquisition, effects, and lifecycle callbacks.
+6. **Planets and poker hands.** Verified within the admitted Red/White scope. See held work for dependencies.
+7. **Jokers (active).** Complete acquisition, effects, and lifecycle callbacks.
 8. **Booster packs.** Finish generation, entry, selection, and exit.
 9. **Vouchers.** Finish redemption and persistent effects.
 10. **Tags.** Finish generation, skip effects, and pending or stacked effects.
@@ -168,11 +168,15 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 6 of 13, Planets and poker hands.** Verify held Planet
-use during packs and public Royal Flush labeling. Check the
-[Planet checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands)
-against the actual CI logs. Keep automatic variants and unsupported
-Joker lifecycles guarded. Training stays paused.
+**Section 7 of 13, Jokers.** Begin with Constellation (j_constellation).
+The shop baseline is 59 of 150. Held and immediate Planet use already
+add 0.1 X Mult to a materialized Constellation. Its shop acquisition,
+sale, snapshot and full scoring lifecycle are still guarded. Verify those
+in the existing [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
+with a genuine generated offer before counting it. Check the first and
+second Planet, Black Hole, ordering, debuff and restore. Then resume
+alphabetical review with 8 Ball and Abstract Joker effects and Acrobat
+as the next unchecked shop acquisition. Training stays paused.
 
 ### Section 6 evidence and boundaries
 
@@ -203,6 +207,16 @@ without spending a hand. The two historical voucher replays use the
 exact action and slot sequences from 97c4d530. Overstock still finishes
 at 612 and Hieroglyph at 708. These check transitions under the original
 actions. Current policy choices can differ.
+
+CI 52726813102 verified 56e74380 with 5,346 passed and 1,618 deselected.
+A held Planet spends no pack pick in any of the five supported families.
+Restore keeps the offers, hand and remaining choices. A pending Arcana
+selection blocks use until resolved.
+
+CI 52727286839 verified 5c1c1c58 with 5,354 passed and 1,618 deselected.
+Royal Flush is a public display label. Neptune and the underlying
+Straight Flush category stay unchanged. The structural cards determine
+the label before Splash or Stone scoring. Hidden faces stay private.
 
 ### Section 5 evidence and boundaries
 
@@ -1289,6 +1303,12 @@ seeded lifecycle fixtures were kept on their original decision paths.
 </details>
 
 ## Held work
+
+- Constellation acquisition and restore belong to Section 7. Section 8
+  covers paid Celestial variants and remaining entry paths. Section 9
+  covers Telescope and Observatory redemption. Automatic Meteor entry
+  needs the unkeyed variant in Section 10. Keep additional Boss and
+  unverified phase interactions guarded.
 
 - Section 7 still needs the Hologram creation callback, removal of
   Jokers with editions, and remaining Rare and Legendary outcomes.

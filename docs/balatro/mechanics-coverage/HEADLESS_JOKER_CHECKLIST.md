@@ -106,8 +106,9 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Round-end payout per owned 9 and updates after acquisition, destruction, or conversion.
 - `j_constellation`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Growth on qualifying Planet use, use order, and retained state.
+  - [ ] Buy an unedited generated Uncommon with a free slot. Verify its price, discovery, initial X1, duplicate suppression and sale. Check full slots and insufficient money.
+  - [x] Two held Planets on an already materialized Constellation give X1.1 then X1.2. Immediate Planet use also grows it. Black Hole leaves it unchanged. CI 52723236736.
+  - [ ] Score before and after growth, including Joker order and debuff. Save between uses, verify public Mult and restore, then sell and verify removal. The current snapshot test expects a guarded rejection until the lifecycle is supported.
 - `j_crafty`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Flush predicate and Chips, including Wild and qualifying stronger hands.
