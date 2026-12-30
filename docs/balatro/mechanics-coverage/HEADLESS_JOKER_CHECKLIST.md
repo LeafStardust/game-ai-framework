@@ -61,14 +61,14 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Apply +2 Chips per dollar, including pending payouts from Gold Seals. Check zero and debt.
 - `j_burglar`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. On blind selection add hands and remove discards. Check reset and Boss resource order.
+  - [ ] Buy the seed 60 Burglar for $6. Check discovery, restore, sale and pool return.
+  - [ ] Effects. Add three hands and remove discards on Blind selection. Check reset counters, The Water and The Needle order.
 - `j_burnt`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. First discard only, classify the discarded hand and level it before later scoring.
+  - [ ] Check fresh lock and unlocked seed 66 Burnt Joker for $8. Verify restore, discovery and sale.
+  - [ ] Effects. Level the first manually discarded poker hand immediately. Check later discards, round counters, invalid levels, Hook exclusion and no Planet growth.
 - `j_business`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seeded payout for each scored face, including Pareidolia and retriggers.
+  - [ ] Buy the seed 70 Business Card for $4. Check discovery, restore, sale and pool return.
+  - [ ] Effects. Seed each scored face and retrigger independently. Check non-scoring faces, debuffs, pending dollars and Bull. Keep Pareidolia guarded until supported.
 - `j_caino`
   - [x] Use The Soul with a free slot and an exact Canio draw. Verify discovery, X1, the $10 sell value, duplicate suppression and restoration. Reject a full inventory and ordinary shop purchase.
   - [x] Gain X1 per eligible destroyed face. A Glass face counts once. Ordinary discard and debuffed faces do not count. CI 52686719604.

@@ -21,7 +21,7 @@ def _shop_state() -> BalatroState:
     return state
 
 
-def test_balatro_env_r1_burglar_purchase_remains_fail_closed_until_its_acquisition_lifecycle_is_owned():
+def test_balatro_env_r1_burglar_purchase_without_generated_metadata_remains_fail_closed():
     state = _shop_state()
     burglar = BurglarJoker()
     burglar.cost = 6

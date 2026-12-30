@@ -1932,6 +1932,7 @@ def _deal_hanged_man_with_joker(key):
     unlocked = {
         "j_glass": (2, 6), "j_acrobat": (2, 6), "j_arrowhead": (2, 7),
         "j_astronomer": (2, 8), "j_bloodstone": (2, 7), "j_bootstraps": (2, 7),
+        "j_burnt": (3, 8),
         "j_blueprint": (3, 10), "j_brainstorm": (3, 10),
     }
     if key == "j_glass":
@@ -1983,7 +1984,13 @@ def test_env_r4_hanged_man_glass_differs_from_ordinary_removal_only_by_shatter_c
 
     shattered, removed = remove(glass), remove(ordinary)
     compare(shattered, removed)
-    compare(apply_supported_tactical_discard(shattered, (0,)), apply_supported_tactical_discard(removed, (0,)))
+    if key == "j_burglar":
+        for run in (shattered, removed):
+            assert run.public.discards_remaining == 0
+            with pytest.raises(HeadlessTransitionError, match="remaining discard"):
+                apply_supported_tactical_discard(run, (0,))
+    else:
+        compare(apply_supported_tactical_discard(shattered, (0,)), apply_supported_tactical_discard(removed, (0,)))
     if key == "j_glass":
         assert apply_supported_ordinary_play(shattered, (0,)).public.score == 26
         assert apply_supported_ordinary_play(removed, (0,)).public.score == 15

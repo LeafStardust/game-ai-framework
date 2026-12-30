@@ -133,6 +133,7 @@ class BalatroScorer:
         {
             "AncientJoker",
             "ArrowheadJoker",
+            "BusinessCardJoker",
             "BloodstoneJoker",
             "EvenStevenJoker",
             "FibonacciJoker",

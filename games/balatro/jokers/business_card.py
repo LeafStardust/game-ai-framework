@@ -14,6 +14,12 @@ class BusinessCardJoker(Joker):
         if card is None or not card_is_face(card, rules):
             return context
 
+        roll = context.data.get("business_roll")
+        if roll is not None:
+            if roll("business") < 0.5:
+                context.score.scored_card_dollars += 2
+            return context
+
         if not bool(context.data.get("resolve_random_effects", True)):
             return context
 

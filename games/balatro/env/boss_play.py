@@ -184,7 +184,7 @@ def _apply_hook_forced_discards(
     from games.balatro.env.discard_callbacks import apply_discard_callbacks
 
     indices = [visible_rank[id(card)] for card in forced]
-    next_run = apply_discard_callbacks(next_run, forced)
+    next_run = apply_discard_callbacks(next_run, forced, hook=True)
     next_state = next_run.public
     forced = [next_state.hand[index] for index in indices]
     forced_ids = {id(card) for card in forced}

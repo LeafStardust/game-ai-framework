@@ -4,6 +4,7 @@ from dataclasses import replace
 
 import pytest
 
+from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.blind_progression import BlindProgressionState, finalize_won_round_progression
 from games.balatro.env.blind_start import start_supported_nonboss_blind
@@ -545,3 +546,75 @@ def test_money_jokers_include_pending_scored_dollars_once(money, gold, bootstrap
         result = apply_supported_ordinary_play(run, (0, 1))
         assert result.public.score == score
         assert result.public.money == money + (3 if gold else 0)
+
+
+@pytest.mark.parametrize(("seed", "slot", "key", "rarity", "cost"), [
+    (60, 1, "j_burglar", 2, 6), (66, 1, "j_burnt", 3, 8), (70, 0, "j_business", 1, 4),
+])
+def test_generated_burglar_burnt_and_business_shops(seed, slot, key, rarity, cost):
+    shop = _unlocked_shop(seed, key, cost, rarity) if key == "j_burnt" else _shop(seed)
+    assert shop.public.shop_jokers[slot].center_key == key
+    owned = _buy(shop, slot)
+    assert owned.generated_center_discovered(key) and owned.public.money == 12 - cost
+    assert key not in eligible_joker_keys_from_state(owned, rarity)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 12 - cost + cost // 2 and not sold.public.jokers
+    assert key in eligible_joker_keys_from_state(sold, rarity)
+    if key == "j_burglar":
+        selected = _active(owned.public.jokers)
+        assert (selected.public.hands_remaining, selected.public.discards_remaining) == (7, 0)
+        assert (selected.public.round_reset_hands, selected.public.round_reset_discards) == (4, 4)
+        with pytest.raises(HeadlessTransitionError, match="remaining discard"):
+            apply_supported_tactical_discard(selected, (0,))
+
+
+def test_burnt_levels_only_the_first_voluntary_discard_before_next_play():
+    burnt = _buy(_unlocked_shop(66, "j_burnt", 8, 3), 1)
+    constellation = _buy(_shop(24), 1)
+    run = _active(burnt.public.jokers + constellation.public.jokers)
+    first = apply_supported_tactical_discard(run, (2, 3))
+    assert first.public.hand_levels["PAIR"] == 2
+    assert first.public.jokers[1].x_mult == 1.0
+    saved = HeadlessRunState.restore(first.serialize())
+    assert apply_supported_ordinary_play(saved, (0, 1)).public.score == (32 + 15) * 3
+    second = apply_supported_tactical_discard(saved, (0, 1))
+    assert second.public.hand_levels == first.public.hand_levels
+    assert run.public.hand_levels["PAIR"] == 1
+    run.public.hand_levels["PAIR"] = True
+    with pytest.raises(HeadlessTransitionError, match="discarded hand level"):
+        apply_supported_tactical_discard(run, (2, 3))
+
+
+def test_hook_forced_discards_preserve_burnt_first_discard():
+    run = _active(_buy(_unlocked_shop(66, "j_burnt", 8, 3), 1).public.jokers)
+    run.public.blind = Blind(BlindType.BOSS, 9999)
+    run.public.boss_name = "The Hook"
+    run.public.blind_score = 9999
+    forced = apply_supported_ordinary_play(run, (0, 1))
+    assert len(forced.discard_pile) == 4 and forced.public.discards_used == 0
+    assert forced.public.hand_levels == run.public.hand_levels
+    assert apply_supported_tactical_discard(forced, (0,)).public.hand_levels["HIGH_CARD"] == 2
+
+
+def test_business_card_reserves_money_per_scored_face_and_retrigger():
+    run = _active(_buy(_shop(70)).public.jokers + _buy(_shop(1)).public.jokers)
+    assert "business" not in apply_supported_ordinary_play(run, (0, 1, 2)).rng.nodes
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    assert expected.random("business") >= 0.5
+    miss = apply_supported_ordinary_play(run, (2,))
+    assert miss.public.money == 4 and miss.rng_snapshot() == expected.snapshot()
+    assert expected.random("business") < 0.5
+    pair = apply_supported_ordinary_play(run, (2, 3))
+    assert pair.public.money == 6 and pair.public.score == (30 + 12) * 2
+    assert pair.rng_snapshot() == expected.snapshot()
+    run.public.hand[2].seal = "Red"
+    red = apply_supported_ordinary_play(run, (2,))
+    assert red.public.money == 6 and red.public.score == 25 + 12
+    assert red.rng_snapshot() == expected.snapshot()
+    run.public.hand[2].debuffed = True
+    rolls = []
+    BalatroScorer().score(
+        PokerHand.HIGH_CARD, run.public, run.public.hand[2:3], include_card_chips=True,
+        joker_data={"business_roll": lambda key: rolls.append(key) or 0.0},
+    )
+    assert not rolls
