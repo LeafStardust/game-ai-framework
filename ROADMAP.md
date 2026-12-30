@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52706850150](https://github.com/LeafStardust/game-ai-framework/actions/runs/52706850150)
-verified implementation `5e848a7e` with 5,217 passed and 1,618 deselected.
+GitHub Actions [run 52715570189](https://github.com/LeafStardust/game-ai-framework/actions/runs/52715570189)
+verified implementation `fb188f29` with 5,276 passed and 1,618 deselected.
 
 ## Objective
 
@@ -199,11 +199,27 @@ Without the seal the same play ends at 284. This regression covers
 one deterministic decision.
 CI 52706850150 verified 5e848a7e (5,217 passed and 1,618 deselected).
 
-Next, check held Aura in both open pack types and during active play.
-Use the [Spectral checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals).
-Only expose visible editionless targets. Keep the private edition roll
-out of previews and use the existing Aura effect at commitment.
-Training stays paused.
+- Held Aura applies one private edition roll to a visible editionless
+  card. Cryptid creates two physical copies with the source modifiers.
+  Both work in Arcana and Spectral packs and supported active hands.
+- Held Familiar, Grim, Incantation, Immolate, Sigil and Ouija work in
+  both pack types and ordinary blinds with exact history. Sigil and
+  Ouija preserve earlier changes and removals. Each Ouija reduces
+  permanent hand size by one alongside Ectoplasm and vouchers.
+- Held Ankh, Hex and Ectoplasm require support for every possible
+  Joker target before selection. Shop, pack and ordinary blind tests
+  cover supported inventories. Ankh at capacity is blocked by the
+  pinned check_use guard (card.lua 1582-1586).
+
+- Aura (e6adc153, CI 52713367026), 5,229 passed and 1,618 deselected.
+- Cryptid (e9546044, CI 52713756618), 5,238 passed and 1,618 deselected.
+- Familiar, Grim, Incantation and Immolate (43c1a152, CI 52714347906), 5,253 passed and 1,618 deselected.
+- Sigil and Ouija (4d820f2e, CI 52714909672), 5,261 passed and 1,618 deselected.
+- Ankh, Hex and Ectoplasm (fb188f29, CI 52715570189), 5,276 passed and 1,618 deselected.
+
+Next, verify the held Wraith inventory checks and Trance targeting
+correction at 86b5a732. Review all regular Spectral sources, then
+move to the secret-hand Planet pool in Section 6. Training stays paused.
 
 ### Section 4 evidence and boundaries
 

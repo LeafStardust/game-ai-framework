@@ -368,43 +368,43 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Familiar**. Seeded destruction, three enhanced faces, identity, Glass and removal/acquisition callbacks.
   - [x] Guarded immediate use: Destroy one card and create three enhanced face cards.
   - [x] In a pre-blind pack at seed 4, use Familiar with a Glass King and a surviving Glass card. Check the one removed King, 3 created faces, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks. CI 52692946792 passed.
-  - [ ] Use held Familiar at Ante 1 seed 41 during an ordinary blind and Ante 2 seed 1 inside both packs. Check one removal and three new faces, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw.
+  - [x] Use held Familiar at Ante 1 seed 41 during an ordinary blind and Ante 2 seed 1 inside both packs. Check one removal and three new faces, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw. CI 52714347906 passed.
 - **Grim**. Seeded destruction, two enhanced Aces, identity, Glass and removal/acquisition callbacks.
   - [x] Guarded immediate use: Destroy one card and create two enhanced Aces.
   - [x] In a pre-blind pack at seed 4, use Grim with a Glass King and a surviving Glass card. Check the one removed King, 2 created Aces, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks. CI 52692946792 passed.
-  - [ ] Use held Grim at Ante 1 seed 23 during an ordinary blind and Ante 2 seed 2 inside both packs. Check one removal and two new Aces, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw.
+  - [x] Use held Grim at Ante 1 seed 23 during an ordinary blind and Ante 2 seed 2 inside both packs. Check one removal and two new Aces, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw. CI 52714347906 passed.
 - **Incantation**. Seeded destruction, four enhanced numbered cards, identity, Glass and callbacks.
   - [x] Guarded immediate use: Destroy one card and create four enhanced numbered cards.
   - [x] In a pre-blind pack at seed 4, use Incantation with a Glass King and a surviving Glass card. Check the one removed King, 4 created number cards, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks. CI 52692946792 passed.
-  - [ ] Use held Incantation at Ante 1 seed 11 during an ordinary blind and Ante 2 seed 8 inside both packs. Check one removal and four new number cards, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw.
+  - [x] Use held Incantation at Ante 1 seed 11 during an ordinary blind and Ante 2 seed 8 inside both packs. Check one removal and four new number cards, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw. CI 52714347906 passed.
 - **Talisman**. Gold Seal replacement, Gold payout timing, target legality and held use.
   - [x] Guarded immediate use: Apply or replace Gold Seal.
   - [x] At Ante 2, seed 14 generates Talisman. In both Arcana and Spectral packs, replace the King's Red Seal with Gold. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.
   - [x] At Ante 1, seed 2 generates Talisman. In the first ordinary blind, target the Queen from the public hand. Check the action, inventory, RNG and restore, then score the card once for $3, with no payout when it does not score. CI 52706850150 passed.
 - **Aura**. Editionless targets, seeded edition weights, Joker-only edition exclusions and held use.
   - [x] Guarded immediate use: Apply a seeded edition to one editionless card.
-  - [ ] Spend held Aura on a visible editionless card in Arcana and Spectral packs at Ante 2. Check Holographic at seed 0, Foil at 48 and Polychrome at 78. Preserve seal, enhancement, pack choices and picks. Verify the permanent card after closing and restoring.
-  - [ ] At Ante 1, use held Aura during a blind with seeds 22, 54 and 69 for Polychrome, Holographic and Foil. Check the same public options before the private roll, one committed aura draw, consumption, restore and scoring. Reject cards with editions, hidden cards or multiple targets without advancing RNG.
+  - [x] Spend held Aura on a visible editionless card in Arcana and Spectral packs at Ante 2. Check Holographic at seed 0, Foil at 48 and Polychrome at 78. Preserve seal, enhancement, pack choices and picks. Verify the permanent card after closing and restoring. CI 52713367026 passed.
+  - [x] At Ante 1, use held Aura during a blind with seeds 22, 54 and 69 for Polychrome, Holographic and Foil. Check the same public options before the private roll, one committed aura draw, consumption, restore and scoring. Reject cards with editions, hidden cards or multiple targets without advancing RNG. CI 52713367026 passed.
 - **Wraith**. Rare pool, zero cash, slot and unsupported roll guards, held and pack use.
   - [x] Guarded immediate use: Generate a supported Rare Joker and set cash to zero.
   - [ ] Unsupported Joker outcomes and editions.
 - **Sigil**. Shared suit with exact seed, retained original suit and identity, hidden Stone bases and held use.
   - [x] Guarded immediate use: Convert hand suits to one seeded suit.
-  - [ ] At Ante 1 seed 4 and Ante 2 seed 12, use held Sigil during an ordinary blind and in both pack types. Check one shared suit, retained original identities, Stone, altered or removed originals, restore and the next play.
+  - [x] At Ante 1 seed 4 and Ante 2 seed 12, use held Sigil during an ordinary blind and in both pack types. Check one shared suit, retained original identities, Stone, altered or removed originals, restore and the next play. CI 52714909672 passed.
 - **Ouija**. Shared rank, cumulative capacity loss and bounds, retained identity and held use.
   - [x] Guarded immediate use: Convert hand ranks and reduce hand size.
-  - [ ] At Ante 1 seed 6 and Ante 2 seed 10, use held Ouija during an ordinary blind and in both packs. Check one shared rank, original history, repeated capacity loss, restore and the next deal. Reject a zero-capacity result before drawing.
+  - [x] At Ante 1 seed 6 and Ante 2 seed 10, use held Ouija during an ordinary blind and in both packs. Check one shared rank, original history, repeated capacity loss, restore and the next deal. Reject a zero-capacity result before drawing. CI 52714909672 passed.
 - **Ectoplasm**. Editionless Joker pool, Negative capacity, cumulative hand penalty, sale and held use.
   - [x] Guarded immediate use: Apply Negative and increase the hand-size penalty.
-  - [ ] Use held Ectoplasm on a base Joker in the shop, an ordinary blind (seed 38) and both open pack hands (Ante 2 seed 6). Check Negative pricing, one extra Joker slot and the cumulative hand penalty, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing.
+  - [x] Use held Ectoplasm on a base Joker in the shop, an ordinary blind (seed 38) and both open pack hands (Ante 2 seed 6). Check Negative pricing, one extra Joker slot and the cumulative hand penalty, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.
   - [ ] Capacity limits, pricing, and Joker variants.
 - **Immolate**. Seeded order and count, Glass and destruction callbacks, money and held use.
   - [x] Guarded immediate use: Destroy up to five seeded hand cards and pay $20.
   - [x] Seed 15 removes the King, Queen, Ten, Nine and Eight. Give the King and Queen Glass, leave another Glass in hand, then check the $20 reward, two shatters, Canio X3, unchanged Glass Joker, restored order, short hands and the next deal. CI 52692946792 passed.
-  - [ ] Use held Immolate at Ante 1 seed 7 during an ordinary blind and Ante 2 seed 28 inside both packs. Check five removals and $20, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw.
+  - [x] Use held Immolate at Ante 1 seed 7 during an ordinary blind and Ante 2 seed 28 inside both packs. Check five removals and $20, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw. CI 52714347906 passed.
 - **Ankh**. Seeded copy target, copied state, edition rules, capacity and destruction order.
   - [x] Guarded immediate use: Copy a supported unedited Joker and destroy other non-Eternal Jokers.
-  - [ ] Use held Ankh on a base Joker in the shop, an ordinary blind (seed 1) and both open pack hands (Ante 2 seed 22). Check independent copies, other removals and slot limits, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing.
+  - [x] Use held Ankh on a base Joker in the shop, an ordinary blind (seed 1) and both open pack hands (Ante 2 seed 22). Check independent copies, other removals and slot limits, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.
   - [ ] Edition and removal variants and full-area cases.
 - **Deja Vu**. Red Seal replacement, order with other repeats and held use.
   - [x] Guarded immediate use: Apply or replace Red Seal.
@@ -412,7 +412,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] At Ante 1, seed 32 generates Deja Vu. In the first ordinary blind, give the Jack a Gold Seal and target it from the public hand. Check the action, inventory, RNG and restore, then score the card twice and check that the old Gold Seal pays nothing. CI 52706850150 passed.
 - **Hex**. Seeded Polychrome target, selection eligibility, destruction order, and held use.
   - [x] Guarded immediate use: Apply Polychrome and destroy other non-Eternal Jokers.
-  - [ ] Use held Hex on a base Joker in the shop, an ordinary blind (seed 26) and both open pack hands (Ante 2 seed 13). Check Polychrome pricing and destruction order, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing.
+  - [x] Use held Hex on a base Joker in the shop, an ordinary blind (seed 26) and both open pack hands (Ante 2 seed 13). Check Polychrome pricing and destruction order, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.
   - [ ] Edited removals and unsupported lifecycles.
 - **Trance**. Blue Seal replacement, final hand Planet, capacity and held use.
   - [x] Guarded immediate use: Apply or replace Blue Seal.
@@ -424,8 +424,8 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] At Ante 1, seed 0 generates Medium. In the first ordinary blind, target the Ace from the public hand. Check the action, inventory, RNG and restore, then discard the card and check one seeded Tarot with room and no reward at capacity. CI 52706850150 passed.
 - **Cryptid**. Two distinct physical copies, propagated modifiers, capacity, callbacks and held use.
   - [x] Guarded immediate use: Add two permanent copies of a supported card.
-  - [ ] Spend held Cryptid at Ante 2 seed 4 in Arcana and Spectral packs. Copy a visible enhanced card twice with seal and edition. Preserve both pack choices and RNG, restore distinct identities and return 54 cards to the deck.
-  - [ ] At Ante 1 seed 3, copy one visible card during play. Check two independent copies, restore, playing or discarding from a ten-card hand and refilling only below capacity. Reject hidden or unsupported sources, excess copies, Pillar history and Hologram callbacks.
+  - [x] Spend held Cryptid at Ante 2 seed 4 in Arcana and Spectral packs. Copy a visible enhanced card twice with seal and edition. Preserve both pack choices and RNG, restore distinct identities and return 54 cards to the deck. CI 52713756618 passed.
+  - [x] At Ante 1 seed 3, copy one visible card during play. Check two independent copies, restore, playing or discarding from a ten-card hand and refilling only below capacity. Reject hidden or unsupported sources, excess copies, Pillar history and Hologram callbacks. CI 52713756618 passed.
 - **The Soul**. Legendary pool, uniqueness, pricing and capacity, unsupported outcomes, and acquisition sources.
   - [x] The Soul can generate unedited Triboulet or Canio. Seed 8 in Arcana verifies Canio discovery, capacity, sell value and restore. CI 52686719604.
   - [ ] Remaining Legendary outcomes and editions.
