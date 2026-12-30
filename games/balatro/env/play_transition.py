@@ -116,6 +116,8 @@ from games.balatro.jokers.the_family import TheFamilyJoker
 from games.balatro.jokers.flower_pot import FlowerPotJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.four_fingers import FourFingersJoker
+from games.balatro.jokers.hack import HackJoker
+from games.balatro.jokers.hanging_chad import HangingChadJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -406,6 +408,8 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 CreditCardJoker,
                 DelayedGratificationJoker, DriversLicenseJoker, TheDuoJoker, DuskJoker, ErosionJoker, TheFamilyJoker,
                 FlowerPotJoker, FortuneTellerJoker, FourFingersJoker,
+                HackJoker,
+                HangingChadJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
@@ -698,7 +702,16 @@ def apply_supported_ordinary_play(
                 next_state.jokers, next_state, incompatible_centers=INCOMPATIBLE_COPY_CENTERS,
             )
         for joker in scoring_state.jokers:
-            if type(joker).__name__ == "DuskJoker":
+            # Projected copies retain the source class name. Chad targets the
+            # first scoring card before the scorer filters debuffed cards.
+            name = type(joker).__name__
+            if name in ("HackJoker", "HangingChadJoker"):
+                if "pre_score_scoring_cards" not in joker_data:
+                    joker_data["pre_score_scoring_cards"] = scorer.scoring_cards(
+                        poker_hand, selected, rules=hand_rules_for_state(scoring_state),
+                    )
+                joker_data["scoring_cards"] = joker_data["pre_score_scoring_cards"]
+            if name in ("DuskJoker", "HackJoker", "HangingChadJoker"):
                 joker.apply(JokerContext(state=scoring_state, trigger="HAND_PLAYED", data=joker_data))
         hand_score = scorer.score(
             poker_hand,

@@ -178,12 +178,15 @@ class BalatroScorer:
         return bool(getattr(card, "debuffed", False))
 
     @staticmethod
-    def _played_card_trigger_count(card, extra_retriggers: int = 0) -> int:
+    def _played_card_trigger_count(
+        card, extra_retriggers: int = 0, by_card: dict[int, int] | None = None,
+    ) -> int:
         """Return how many times one scored card resolves its scoring effects."""
-        branch_retriggers = max(
-            0,
-            int(getattr(card, "_projection_extra_retriggers", 0) or 0),
+        # Live projections can also attach this same count to a card.
+        extra = by_card.get(id(card), 0) if by_card is not None else getattr(
+            card, "_projection_extra_retriggers", 0
         )
+        branch_retriggers = max(0, int(extra or 0))
         return (
             1
             + max(0, int(extra_retriggers))
@@ -346,11 +349,12 @@ class BalatroScorer:
                 )
             ]
 
+        by_card = (context_data or {}).get("retrigger_by_card_id")
         lucky_roll = (context_data or {}).get("lucky_roll")
         if not on_scored_jokers:
             for card in active_scoring_cards:
                 for _ in range(
-                    self._played_card_trigger_count(card, extra_retriggers)
+                    self._played_card_trigger_count(card, extra_retriggers, by_card)
                 ):
                     self._apply_scored_card_trigger(
                         score,
@@ -370,10 +374,7 @@ class BalatroScorer:
         )
 
         for card in active_scoring_cards:
-            trigger_count = self._played_card_trigger_count(
-                card,
-                extra_retriggers,
-            )
+            trigger_count = self._played_card_trigger_count(card, extra_retriggers, by_card)
             for _ in range(trigger_count):
                 self._apply_scored_card_trigger(
                     score,

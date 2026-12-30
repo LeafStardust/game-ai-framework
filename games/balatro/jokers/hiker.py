@@ -23,6 +23,7 @@ class HikerJoker(Joker):
             triggers = BalatroScorer._played_card_trigger_count(
                 card,
                 global_retriggers,
+                context.data.get("retrigger_by_card_id"),
             )
             if triggers <= 0:
                 continue

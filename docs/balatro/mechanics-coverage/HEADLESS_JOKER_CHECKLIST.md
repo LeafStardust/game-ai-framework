@@ -215,7 +215,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Buy seed 12. Compare three and four played cards on the same Pair. Count non-scoring cards and Stone toward the limit.
 - `j_hallucination`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Check opening rolls with an active Joker, vacancy, full slots and debuff on paid and Tag Buffoon packs. Verify Tarot creation order, restore and separate unsupported opening paths.
+  - [ ] Effects. Check opening rolls with an active Joker, vacancy, full slots and debuff on paid and Tag Buffoon packs. Verify Tarot creation order and restore.
+  - [ ] At seed 4 open each supported Tag pack and paid Arcana with space. Keep choices identical to the same opening without Hallucination. Exclude visible Tarot choices from the held draw. Two active effects must reserve only available slots. Reject unverified state before publishing a pack or changing RNG.
 - `j_hanging_chad`
   - [ ] Check fresh lock, seed 13 unlocked purchase for $4, discovery, save, sale and pool return.
   - [ ] Effects. Retrigger the first scoring card twice. Check an earlier non-scoring kicker, a debuffed first card, Red Seal, Hack and copied effects.

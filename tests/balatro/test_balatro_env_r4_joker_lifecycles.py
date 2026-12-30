@@ -1495,3 +1495,71 @@ def test_gros_michel_extinction_roll_and_cavendish_pool(seed, debuffed, extinct)
     assert len(result.public.jokers) == int(not extinct)
     assert ("j_cavendish" in eligible_joker_keys_from_state(result, 1)) == extinct
     assert "j_gros_michel" not in eligible_joker_keys_from_state(result, 1)
+
+
+@pytest.mark.parametrize(("seed", "key", "cost", "rarity"), [
+    (337, "j_hack", 6, 2),
+    (13, "j_hanging_chad", 4, 1),
+])
+def test_scoring_retrigger_purchases(seed, key, cost, rarity):
+    shop = _unlocked_shop(seed, key, cost, rarity) if key == "j_hanging_chad" else _shop(seed)
+    assert shop.public.shop_jokers[0].center_key == key
+    owned = _buy(shop)
+    assert owned.public.money == 12 - cost and owned.generated_center_discovered(key)
+    assert key not in eligible_joker_keys_from_state(owned, rarity)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 12 - cost + cost // 2
+    assert key in eligible_joker_keys_from_state(sold, rarity)
+
+
+def test_hack_repeats_only_scoring_low_ranks():
+    hack = _buy(_shop(337)).public.jokers
+    run = _active(hack, 1)
+    play = apply_supported_ordinary_play
+    assert play(run, (5, 6, 7)).public.score == (10 + 8) * 2
+    assert play(run, (5,)).public.score == 5 + 3 * 2
+    assert play(run, (4,)).public.score == 5 + 5 * 2
+    assert play(run, (3,)).public.score == 5 + 7
+    assert play(_active(hack, 4), (7,)).public.score == 5 + 4 * 2
+    run.public.hand[5].enhancement = "Stone"
+    assert play(run, (0, 5)).public.score == 5 + 11 + 50
+
+
+def test_hanging_chad_targets_first_scoring_card_even_when_debuffed():
+    chad = _buy(_unlocked_shop(13, "j_hanging_chad", 4, 1)).public.jokers
+    run = _active(chad, 1)
+    assert apply_supported_ordinary_play(run, (0, 6, 7)).public.score == (10 + 2 * 4) * 2
+    from games.balatro.blinds.blind import Blind, BlindType
+
+    run.public.boss_name = "The Head"
+    run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    for card in run.public.hand + run.public.deck:
+        card.debuffed = card.suit == "Hearts"
+    assert run.public.hand[6].debuffed and not run.public.hand[7].debuffed
+    assert apply_supported_ordinary_play(run, (0, 6, 7)).public.score == (10 + 2) * 2
+
+
+@pytest.mark.parametrize("copy_chad", [False, True])
+def test_hack_and_hanging_chad_stack_with_dusk_blueprint_and_seals(copy_chad):
+    blueprint, = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    hack, = _buy(_shop(337)).public.jokers
+    chad, = _buy(_unlocked_shop(13, "j_hanging_chad", 4, 1)).public.jokers
+    dusk, = _buy(_shop(104), 1).public.jokers
+    pair = [chad, hack] if copy_chad else [hack, chad]
+    run = _active([blueprint, *pair, dusk], 1)
+    run.public.hands_remaining = 1
+    run.public.hand[6].seal = "Gold"
+    run.public.hand[7].seal = "Red"
+    result = apply_supported_ordinary_play(run, (6, 7))
+    first, second = (7, 4) if copy_chad else (6, 5)
+    assert result.public.score == (10 + 2 * (first + second)) * 2
+    assert result.public.money == run.public.money + 3 * first
+    assert all(not hasattr(card, "_projection_extra_retriggers") for card in result.public.hand)
+
+
+def test_half_joker_counts_kickers_and_stones():
+    run = _active(_buy(_shop(12)).public.jokers)
+    assert apply_supported_ordinary_play(run, (0, 1, 2)).public.score == 32 * 22
+    assert apply_supported_ordinary_play(run, (0, 1, 2, 4)).public.score == 32 * 2
+    run.public.hand[4].enhancement = "Stone"
+    assert apply_supported_ordinary_play(run, (0, 1, 2, 4)).public.score == 82 * 2
