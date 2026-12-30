@@ -26,9 +26,7 @@ from games.balatro.env.card_order import (
     MAX_DNA_DECK_CARDS,
     VANILLA_ENHANCED_POOL,
 )
-from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
 from games.balatro.env.joker_removal import (
-    INVENTORY_ONLY_JOKER_REMOVAL_TYPES,
     destroy_inventory_only_joker_exact,
 )
 from games.balatro.env.deal import (
@@ -42,7 +40,8 @@ from games.balatro.env.dna_copy import (
 from games.balatro.env.round_zones import require_exact_selecting_hand_zones, require_retained_spectral_pack_zones
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
 from games.balatro.env.shop_generation import edition_from_roll
-from games.balatro.env.shop_pricing import held_joker_sell_cost, shop_inflation_is_exact, vanilla_card_cost
+from games.balatro.env.joker_copy import copy_inventory_joker
+from games.balatro.env.shop_pricing import held_joker_sell_cost, set_owned_joker_edition, shop_inflation_is_exact
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_joker_generation import (
     acquire_generated_owned_joker,
@@ -59,7 +58,6 @@ from games.balatro.env.shop_consumable_generation_state import (
     restored_consumable_generation_pools,
 )
 from games.balatro.env.transition import (
-    _EXACT_R1_JOKER_ACQUISITION_TYPES,
     HeadlessRunState,
     HeadlessTransitionError,
     ShopTransitionEngine,
@@ -67,11 +65,9 @@ from games.balatro.env.transition import (
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
 from games.balatro.hand import PokerHand
-from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.constellation import ConstellationJoker
-from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
 from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
@@ -588,23 +584,6 @@ def _wheel_joker_pool(run: HeadlessRunState) -> list:
     return pool
 
 
-def _set_pack_joker_edition(state, joker, edition: str | None, name: str) -> None:
-    if (
-        isinstance(joker, EggJoker) or getattr(joker, "debuffed", False)
-        or type(getattr(joker, "base_cost", None)) is not int
-        or type(getattr(joker, "cost", None)) is not int
-        or type(getattr(joker, "sell_cost", None)) is not int
-        or joker.sell_cost != held_joker_sell_cost(joker)
-    ):
-        raise HeadlessTransitionError(f"{name} target Joker variant or sell value is not exact")
-    joker.cost = vanilla_card_cost(
-        joker.base_cost, edition=edition,
-        inflation=state.shop_inflation, discount_percent=state.shop_discount_percent,
-    )
-    joker.sell_cost = held_joker_sell_cost(joker)
-    joker.edition = edition
-
-
 def use_pack_ectoplasm_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
     """Apply a seeded Negative edition and the persistent Ectoplasm penalty."""
     _require_pack_spectral_offer(run, option_index, "c_ectoplasm", "Ectoplasm")
@@ -631,7 +610,7 @@ def _ectoplasm_candidates(run: HeadlessRunState) -> list[int]:
 def _resolve_ectoplasm(next_run: HeadlessRunState, index: int) -> HeadlessRunState:
     next_state = next_run.public
     penalty = next_state.ectoplasm_hand_size_penalty
-    _set_pack_joker_edition(next_state, next_state.jokers[index], "Negative", "Ectoplasm")
+    set_owned_joker_edition(next_state, next_state.jokers[index], "Negative", "Ectoplasm")
     next_state.joker_slots += 1
     next_state.hand_size -= penalty
     next_state.ectoplasm_hand_size_penalty += 1
@@ -655,7 +634,7 @@ def _hex_candidates(run: HeadlessRunState) -> list[int]:
 
 
 def _resolve_hex(next_run: HeadlessRunState, selected: int) -> HeadlessRunState:
-    _set_pack_joker_edition(next_run.public, next_run.public.jokers[selected], "Polychrome", "Hex")
+    set_owned_joker_edition(next_run.public, next_run.public.jokers[selected], "Polychrome", "Hex")
     next_run = _destroy_other_non_eternal_jokers(next_run, selected)
     _record_consumable_use(next_run, "c_hex", "spectral")
     return next_run
@@ -698,21 +677,7 @@ def _ankh_candidates(run: HeadlessRunState) -> list[int]:
 
 def _resolve_ankh(next_run: HeadlessRunState, selected: int) -> HeadlessRunState:
     source = next_run.public.jokers[selected]
-    source_edition = getattr(source, "edition", False)
-    if (
-        not joker_edition_lifecycle_is_exact(
-            type(source), source_edition, center_key=getattr(source, "center", None),
-        )
-        or type(source) not in (*_EXACT_R1_JOKER_ACQUISITION_TYPES, CampfireJoker)
-        or type(source) not in INVENTORY_ONLY_JOKER_REMOVAL_TYPES
-    ):
-        raise HeadlessTransitionError("Ankh selected Joker copy variant is not exact")
-    copied = deepcopy(source)
-    copied.live_id = None
-    if hasattr(copied, "area_index"):
-        copied.area_index = None
-    copied_edition = None if source_edition == "Negative" else source_edition
-    _set_pack_joker_edition(next_run.public, copied, copied_edition, "Ankh")
+    copied = copy_inventory_joker(next_run, source, "Ankh")
     next_run = _destroy_other_non_eternal_jokers(next_run, selected)
     if not ShopTransitionEngine.joker_has_acquisition_capacity(next_run.public, copied):
         raise HeadlessTransitionError("Ankh copy exceeds supported Joker capacity")
@@ -1605,7 +1570,7 @@ def _apply_tarot_effect(
             target = pool[next_run.rng.pseudorandom_element_index(len(pool), stream)]
             edition = edition_from_roll(next_run.rng.random(stream), 25, allow_negative=False)
             if edition is not None:
-                _set_pack_joker_edition(next_run.public, target, edition, "Wheel")
+                set_owned_joker_edition(next_run.public, target, edition, "Wheel")
     elif key in _GENERATION_TAROTS:
         # The used card leaves its slot before creation and remains in use
         # until the queued draws finish, so its center stays suppressed.

@@ -10,10 +10,5 @@ class InvisibleJoker(Joker):
         if context.trigger != "ROUND_ENDED":
             return context
 
-        self.rounds += 1
-
-        if self.rounds >= 2:
-            context.data["invisible_joker_trigger"] = True
-            self.rounds = 0
-
+        self.rounds = min(2, self.rounds + 1)
         return context

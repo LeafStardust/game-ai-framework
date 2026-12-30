@@ -44,6 +44,7 @@ from games.balatro.jokers.madness import MadnessJoker
 from games.balatro.jokers.dna import DNAJoker
 from games.balatro.jokers.faceless_joker import FacelessJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
+from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.gift_card import GiftCardJoker
 from games.balatro.jokers.egg import EggJoker
@@ -239,7 +240,7 @@ def apply_round_end_effects(run: HeadlessRunState) -> HeadlessRunState:
     """Resolve shared winning-round effects before removing any Boss debuffs."""
     result = run.copy()
     for joker in result.public.jokers:
-        if type(joker) is HitTheRoadJoker and not joker.debuffed:
+        if type(joker) in (HitTheRoadJoker, InvisibleJoker) and not joker.debuffed:
             joker.apply(JokerContext(state=result.public, trigger="ROUND_ENDED"))
     apply_round_end_sell_growth(result)
     result = apply_round_end_blue_seals(result)

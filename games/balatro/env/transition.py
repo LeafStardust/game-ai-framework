@@ -75,6 +75,7 @@ from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
+from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.hack import HackJoker
 from games.balatro.jokers.half_joker import HalfJoker
 from games.balatro.jokers.hanging_chad import HangingChadJoker
@@ -198,6 +199,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     HologramJoker,
     IceCreamJoker,
     TheIdolJoker,
+    InvisibleJoker,
     HackJoker,
     HangingChadJoker,
     MimeJoker,

@@ -2005,3 +2005,106 @@ def test_idol_all_stone_fallback_does_not_advance_rng():
     reset_idol_target(run)
     assert run.idol_target == ("A", "Spades")
     assert run.rng_snapshot() == before
+
+
+def _invisible_shop(*companions):
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    run = _buy(_unlocked_shop(281, "j_invisible", 8, 3))
+    for key, rarity, cost in companions:
+        run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+            run=run, center_key=key, rarity=rarity, base_cost=cost, edition=None, resamples=0,
+        ))
+    return run
+
+
+def test_invisible_waits_for_sale_after_two_active_rounds():
+    from games.balatro.env.round_end import apply_round_end_effects
+
+    run = _invisible_shop(("j_joker", 1, 2))
+    assert run.public.money == 4 and run.generated_center_discovered("j_invisible")
+    assert "j_invisible" not in eligible_joker_keys_from_state(run, 3)
+    run.public.jokers[0].debuffed = True
+    assert apply_round_end_effects(run).public.jokers[0].rounds == 0
+    run.public.jokers[0].debuffed = False
+    first = HeadlessRunState.restore(apply_round_end_effects(run).serialize())
+    assert first.public.jokers[0].rounds == 1
+    early = sell_joker_exact(first, 0)
+    assert early.public.money == 8 and len(early.public.jokers) == 1
+    assert early.rng_snapshot() == run.rng_snapshot()
+    ready = HeadlessRunState.restore(apply_round_end_effects(first).serialize())
+    kept = apply_round_end_effects(ready)
+    assert ready.public.jokers[0].rounds == kept.public.jokers[0].rounds == 2
+    assert len(kept.public.jokers) == 2 and "invisible" not in kept.rng.nodes
+    obs = encode_public_observation(EnvStateFrame(kept.public))
+    assert obs.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.0.rounds")] == 2
+    assert len(sell_joker_exact(kept, 0).public.jokers) == 2
+    empty = _invisible_shop()
+    empty.public.jokers[0].rounds = 2
+    sold = sell_joker_exact(empty, 0)
+    assert not sold.public.jokers and "invisible" not in sold.rng.nodes
+
+
+def test_invisible_full_row_uses_seeded_order_and_keeps_growth_and_duplicate_suppression():
+    run = _invisible_shop(("j_joker", 1, 2), ("j_ice_cream", 1, 5), ("j_half", 1, 5), ("j_hack", 2, 6))
+    run.public.jokers[0].rounds = 2
+    run.public.jokers[2].chips = 55
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    assert expected.pseudorandom_element_index(4, "invisible") == 1
+    action = EnvAction.from_alias("SELL_JOKER", {"joker_index": 0})
+    engine = ShopTransitionEngine()
+    assert action in engine.legal_actions(run) and "invisible" not in run.rng.nodes
+    sold = HeadlessRunState.restore(engine.step(run, action).serialize())
+    assert sold.rng_snapshot() == expected.snapshot()
+    assert [j.center for j in sold.public.jokers] == ["j_joker", "j_ice_cream", "j_half", "j_hack", "j_ice_cream"]
+    first, second = sold.public.jokers[1], sold.public.jokers[4]
+    assert first is not second and first.chips == second.chips == 55
+    assert sold.require_joker_order_state().creation_order[-1] is second
+    assert sold.public.money == 8 and len(run.public.jokers) == 5
+    reduced = sell_joker_exact(sold, 4)
+    assert "j_ice_cream" not in eligible_joker_keys_from_state(reduced, 1)
+    assert "j_ice_cream" in eligible_joker_keys_from_state(sell_joker_exact(reduced, 1), 1)
+
+
+@pytest.mark.parametrize(("edition", "kept"), [("Negative", None), ("Foil", "Foil")])
+def test_invisible_copy_strips_negative_and_reprices(edition, kept):
+    from games.balatro.env.shop_pricing import set_owned_joker_edition
+
+    run = _invisible_shop(("j_joker", 1, 2))
+    run.public.jokers[0].rounds = 2
+    set_owned_joker_edition(run.public, run.public.jokers[1], edition, "test")
+    if edition == "Negative":
+        run.public.joker_slots += 1
+    sold = HeadlessRunState.restore(sell_joker_exact(run, 0).serialize())
+    source, copy = sold.public.jokers
+    assert source.edition == edition and copy.edition == kept
+    assert (copy.cost, copy.sell_cost) == ((2, 1) if kept is None else (4, 2))
+    assert sold.public.joker_slots == run.public.joker_slots
+
+
+def test_invisible_rejects_unverified_candidate_before_roll_and_bad_saved_counter():
+    from games.balatro.env.joker_sale import can_sell_joker_exact
+
+    run = _invisible_shop(("j_joker", 1, 2), ("j_ice_cream", 1, 5))
+    run.public.jokers[0].rounds = 2
+    saved = run.serialize()
+    saved["public"]["jokers"][0]["rounds"] = 3
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(saved)
+    run.public.jokers[1].sell_cost += 1
+    assert not can_sell_joker_exact(run, 0)
+    with pytest.raises(HeadlessTransitionError):
+        sell_joker_exact(run, 0)
+    assert "invisible" not in run.rng.nodes and run.public.money == 4
+
+
+def test_invisible_duplicating_another_ready_invisible_resets_only_the_copy():
+    from copy import deepcopy
+
+    run = _invisible_shop()
+    run.public.jokers[0].rounds = 2
+    run.public.jokers.append(deepcopy(run.public.jokers[0]))
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    sold = HeadlessRunState.restore(sell_joker_exact(run, 0).serialize())
+    assert [joker.rounds for joker in sold.public.jokers] == [2, 0]
+    assert "j_invisible" not in eligible_joker_keys_from_state(sold, 3)

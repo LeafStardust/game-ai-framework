@@ -23,6 +23,7 @@ from games.balatro.joker import JokerContext
 from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
 from games.balatro.jokers.drunkard import DrunkardJoker
+from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.juggler import JugglerJoker
 
 
@@ -102,6 +103,48 @@ def _validate_owned_joker_identity(
     return sell_cost
 
 
+def _validate_invisible_sale(run: HeadlessRunState, index: int) -> None:
+    from games.balatro.env.joker_copy import copy_inventory_joker
+    from games.balatro.env.shop_items import owned_joker_metadata
+    from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
+
+    state = run.public
+    sold = state.jokers[index]
+    if type(sold) is not InvisibleJoker:
+        return
+    owned_joker_metadata(sold, run)
+    if sold.debuffed or sold.rounds < 2 or len(state.jokers) == 1:
+        return
+    if (
+        type(state.joker_slots) is not int or len(state.jokers) > state.joker_slots
+        or not shop_pricing_vouchers_are_exact(state) or state.shop_inflation_observed is not True
+    ):
+        raise HeadlessTransitionError("Invisible Joker requires exact slots and pricing")
+    run.require_joker_order_state()
+    # Do not consult private RNG to decide whether the sale is legal.
+    for i, source in enumerate(state.jokers):
+        if i != index:
+            owned_joker_metadata(source, run)
+            copy_inventory_joker(run, source, "Invisible Joker")
+
+
+def _copy_on_invisible_sale(run: HeadlessRunState) -> None:
+    from games.balatro.env.joker_copy import copy_inventory_joker
+    from games.balatro.env.transition import ShopTransitionEngine
+
+    state = run.public
+    if not state.jokers:
+        return
+    index = run.rng.pseudorandom_element_index(len(state.jokers), "invisible")
+    copied = copy_inventory_joker(run, state.jokers[index], "Invisible Joker")
+    if type(copied) is InvisibleJoker:
+        copied.rounds = 0
+    if not ShopTransitionEngine.joker_has_acquisition_capacity(state, copied):
+        raise HeadlessTransitionError("Invisible Joker copy exceeds exact capacity")
+    run.require_joker_order_state().acquire(copied, state.jokers)
+    state.jokers.append(copied)
+
+
 def _sell_owned_joker(
     run: HeadlessRunState,
     joker_index: int,
@@ -116,6 +159,8 @@ def _sell_owned_joker(
         )
         if sold.apply(context).data.get("double_tag"):
             acquire_double_tag(next_run)
+    if type(sold) is InvisibleJoker and not sold.debuffed and sold.rounds == 2:
+        _copy_on_invisible_sale(next_run)
     for joker in next_run.public.jokers:
         if type(joker) is CampfireJoker:
             joker.apply(
@@ -145,6 +190,7 @@ def validate_joker_sale_exact(run: HeadlessRunState, joker_index: int) -> None:
         allow_juggler=True,
         allow_drunkard=True,
     )
+    _validate_invisible_sale(run, joker_index)
     joker = run.public.jokers[joker_index]
     if type(joker) is DietColaJoker:
         if (
@@ -287,6 +333,7 @@ def sell_static_joker_during_verdant(
     if getattr(state.blind, "disabled", False):
         raise HeadlessTransitionError("Verdant Leaf is already disabled")
     sell_cost = _validate_owned_joker_identity(run, joker_index)
+    _validate_invisible_sale(run, joker_index)
     if type(state.jokers[joker_index]) is DietColaJoker:
         raise HeadlessTransitionError("Diet Cola sale during Verdant Leaf is not owned")
 

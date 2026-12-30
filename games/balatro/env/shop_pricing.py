@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 
+from games.balatro.jokers.egg import EggJoker
 from games.balatro.jokers.astronomer import AstronomerJoker
 from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor
 from games.balatro.env.transition import HeadlessTransitionError
@@ -109,6 +110,23 @@ def held_joker_sell_cost(joker) -> int:
     if getattr(joker, "center", None) == "j_egg":
         return held_egg_sell_cost(joker, joker.cost)
     return vanilla_card_sell_cost(joker.cost, extra_value=gift_bonus(joker))
+
+
+def set_owned_joker_edition(state, joker, edition: str | None, name: str) -> None:
+    if (
+        isinstance(joker, EggJoker) or getattr(joker, "debuffed", False)
+        or type(getattr(joker, "base_cost", None)) is not int
+        or type(getattr(joker, "cost", None)) is not int
+        or type(getattr(joker, "sell_cost", None)) is not int
+        or joker.sell_cost != held_joker_sell_cost(joker)
+    ):
+        raise HeadlessTransitionError(f"{name} target Joker variant or sell value is not exact")
+    joker.cost = vanilla_card_cost(
+        joker.base_cost, edition=edition,
+        inflation=state.shop_inflation, discount_percent=state.shop_discount_percent,
+    )
+    joker.sell_cost = held_joker_sell_cost(joker)
+    joker.edition = edition
 
 
 def require_current_gift_price(joker) -> None:
