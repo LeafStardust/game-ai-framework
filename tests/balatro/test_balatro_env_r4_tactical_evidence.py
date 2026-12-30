@@ -1270,22 +1270,65 @@ def test_env_r4_house_stone_commitments_stay_separate_from_visible_previews(cent
     assert offer.get_target_cards(view) == [[hand[7]]]
 
 
-def test_env_r4_plant_lovers_keeps_unaudited_stone_base_changes_unavailable():
-    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
-    from games.balatro.env.public_observation import public_observation_state
+@pytest.mark.parametrize("center,enhancement", [
+    ("c_lovers", "Wild"), ("c_empress", "Mult"), ("c_heirophant", "Bonus"),
+    ("c_magician", "Lucky"), ("c_chariot", "Steel"), ("c_justice", "Glass"),
+    ("c_devil", "Gold"),
+])
+def test_env_r4_plant_stone_replacement_reveals_only_the_committed_target(center, enhancement):
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy
+    from games.balatro.env.public_observation import public_tactical_observation
+    from games.balatro.env.play_transition import apply_supported_ordinary_play
 
-    run = _held_tarot_debuff_boss_run("The Plant", "c_lovers")
-    target = next(i for i, card in enumerate(run.public.hand) if not card.debuffed)
-    run.public.hand[target].enhancement = "Stone"
-    view = public_observation_state(run.public)
-    expose_held_tarot_to_tactical_policy(run, view)
-    offer = view.consumables[0]
-    assert offer.target_groups == tuple((i,) for i in range(len(view.hand)) if i != target)
-    assert not offer.get_unscored_target_cards(view)
-    before = run.rng_snapshot()
-    with pytest.raises(HeadlessTransitionError, match="concealed Stone base"):
-        use_held_targeted_tarot_exact(run, 0, (target,))
-    assert run.rng_snapshot() == before
+    run = _held_tarot_debuff_boss_run("The Plant", center)
+    assert [card.rank for card in run.public.hand[:2]] == ["Q", "10"]
+    for card in run.public.hand[:2]:
+        card.enhancement = "Stone"
+        card.debuffed = False
+    other = run.copy()
+    other.public.hand[:2] = reversed(other.public.hand[:2])
+    choices = []
+
+    def plan(state):
+        return SimpleNamespace(action=BalatroAction(
+            USE_CONSUMABLE, cards=[state.hand[0]], target=state.consumables[0],
+        ))
+
+    for source, rank, debuffed in ((run, "Q", True), (other, "10", False)):
+        view = public_tactical_observation(source)
+        expose_held_tarot_to_tactical_policy(source, view)
+        offer = view.consumables[0]
+        assert all((c.rank, c.suit) == ("?", "?") for c in view.hand[:2])
+        assert (0,) in offer.unscored_groups and (1,) in offer.unscored_groups
+        assert not any(i in (0, 1) for group in offer.target_groups for i in group)
+        choices.append((offer.target_groups, offer.unscored_groups))
+        result, evidence = apply_planned_tactical_step_with_evidence(source, SimpleNamespace(decide=plan))
+        assert evidence.selected_hand_indices == (0,)
+        assert evidence.before.hand[0].rank == "?"
+        restored = HeadlessRunState.restore(result.serialize())
+        assert restored.rng_snapshot() == source.rng_snapshot()
+        assert restored.consumable_usage_counts == {center: 1}
+        revealed, hidden = public_tactical_observation(restored).hand[:2]
+        assert (revealed.rank, revealed.suit, revealed.enhancement, revealed.debuffed) == (
+            rank, "Clubs", enhancement, debuffed,
+        )
+        assert hidden.is_stone and (hidden.rank, hidden.suit) == ("?", "?")
+        played = apply_supported_ordinary_play(restored, (0,))
+        if debuffed:
+            assert played.public.score == 5
+            assert played.rng_snapshot() == restored.rng_snapshot()
+        else:
+            score = {"Mult": 75, "Bonus": 45, "Lucky": 315, "Glass": 30}.get(enhancement, 15)
+            assert played.public.score == score
+            assert played.public.money == (24 if enhancement == "Lucky" else 4)
+            expected = restored.copy().rng
+            if enhancement == "Lucky":
+                expected.random("lucky_mult")
+                expected.random("lucky_money")
+            elif enhancement == "Glass":
+                expected.random("glass")
+            assert played.rng.nodes == expected.nodes
+    assert choices[0] == choices[1]
 
 
 def test_env_r4_house_remaining_is_a_public_collection_not_a_draw_or_position_map():

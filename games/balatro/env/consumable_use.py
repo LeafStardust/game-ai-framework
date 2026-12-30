@@ -1014,7 +1014,9 @@ def _require_held_tarot_targets(
         _require_visible_hand_target(run, target, "Held Tarot")
     cards = [state.hand[target] for target in target_indices]
     effect = ARCANA_TARGETED_TAROTS[item.center_key]()
-    if boss == "The Plant" and item.center_key != "c_tower" and any(card.is_stone for card in cards):
+    # Enhancement changes commit without previewing the Stone's hidden base.
+    # The Plant then checks the new ability on the authoritative card.
+    if boss == "The Plant" and item.center_key not in _ENHANCEMENT_TAROTS and any(card.is_stone for card in cards):
         raise HeadlessTransitionError("Plant held Tarot does not own changes to a concealed Stone base")
     allow_debuffed = boss in STATIC_SUIT_DEBUFF_BOSS_NAMES or boss in {"The Pillar", "The Plant", "Verdant Leaf"}
     if not all(
