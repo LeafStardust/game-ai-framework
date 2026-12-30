@@ -34,6 +34,8 @@ CI 52792473008 verified Matador acquisition, scored debuffs, rejected hands and 
 
 CI 52801446512 verified the checked cases from Merry Andy through Pareidolia, including earlier face effects.
 
+CI 52802539936 verified the Perkeo rejection case and saved PPO contracts v7 through v12.
+
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
 The 58-item shop acquisition baseline is from `be2f431d` for Red Deck / White Stake. The [baseline CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.
@@ -347,8 +349,12 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Seed 374 slot 0 costs $5. Check ranks and Stone for scoring, discard, destruction, Gold conversion and Boss targeting, including The Plant and The Mark. Revisit Business Card, Faceless Joker and Midas Mask.
 - `j_perkeo`
   - [ ] Legendary acquisition from The Soul only. Verify vacancy, discovery, restore and sale. Keep it excluded from ordinary shop purchases.
+  - [x] Until acquisition is supported, ETH-55 masks The Soul when it draws Perkeo. Sigil and Skip stay legal. Rejection leaves the entire save unchanged.
   - [ ] Effects. At shop exit, an empty inventory consumes no roll. Otherwise each active trigger selects from the held cards using the perkeo stream. Verify original identity, Negative copy, capacity, sale value, ordering, Blueprint and repeated shop exits.
-  - [ ] The current action and observation schemas address only three consumables. Check a full inventory, additional usable slots, edition visibility, using or removing a Negative card, restore and historical checkpoint compatibility before allowing this draw.
+  - [x] Preserve the six existing PPO training contract digests and all action v9 column meanings before changing the inventory interface.
+  - [ ] Record Negative on the held card. Check sale value, added capacity and its release when the copy is used or sold. Restore copies as distinct cards even if the original leaves.
+  - [ ] The current interface addresses three consumables. Verify a fourth item and repeated copies remain observable and individually usable for untargeted, single-target and multi-target actions. Never truncate inventory or overwrite earlier slots.
+  - [ ] Version both policy inputs and actions. Check old session restore, masks, carryover and replay without mixing old rollouts into the new contract. Verify each added action round-trips with the selected card and the original target order.
 - `j_photograph`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. First scored face only, including Pareidolia, Stone, debuff, Red Seal, copies and kickers. Check the effect ends on sale.

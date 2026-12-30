@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52801446512](https://github.com/LeafStardust/game-ai-framework/actions/runs/52801446512)
-verified implementation `4072f8d9` with 5,728 passed and 1,618 deselected.
+GitHub Actions [run 52802539936](https://github.com/LeafStardust/game-ai-framework/actions/runs/52802539936)
+verified implementation `e1556980` with 5,736 passed and 1,618 deselected.
 
 ## Objective
 
@@ -171,13 +171,22 @@ to track supported boundaries and open item-level audits.
 
 **Section 7 of 13, Jokers.** Verified generated shop acquisition is 112 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Resume Perkeo from The Soul. Verify the acquisition guard and
-historical contract checks in `e1556980` and the saved-width checks
-in `26c99943`. Keep Perkeo unavailable until extra Negative copies can
-be observed, targeted and restored. Photograph, Popcorn, Raised Fist
-and Ramen follow. Training stays paused.
+in order. Verify saved action widths in `26c99943`. Resume Perkeo from
+The Soul. A fourth consumable exceeds the current inventory interface.
+Keep the draw unavailable until repeated Negative copies are visible,
+usable and restorable. Photograph, Popcorn, Raised Fist and Ramen follow. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52802539936 verified `e1556980` (5,736 passed and 1,618 deselected).
+The Ethereal pack at ETH-55 offers Sigil and The Soul. The Soul draws
+Perkeo, which remains unavailable. Sigil and Skip stay legal. Rejected
+use leaves the full snapshot unchanged. This verifies rejection only.
+
+PPO v7 through v12 retain their exact contract digests, action v9 and
+all 1,416 policy columns. Observation v17 has 3,462 inputs and v18 has
+3,465. No checkpoint was converted. The tests exercise constructed
+historical sessions, not the original training weights.
 
 CI 52801446512 verified `4072f8d9` (5,728 passed and 1,618 deselected).
 Merry Andy through Pareidolia added eight verified ordinary purchases.
