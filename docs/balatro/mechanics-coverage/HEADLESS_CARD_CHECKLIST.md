@@ -425,6 +425,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [ ] Audit remaining acquisition paths and interactions.
 - [x] Restore regular Spectral rewards from Sixth Sense and Seance after Glass removal. Require the exact center, observed price, capacity and discovery, including a mixed inventory. Reject missing or extra fields, invalid prices and special centers. Compare enabled actions and RNG after restore and leave unsupported held use unavailable. CI 52689592084 passed.
 - [ ] In an ordinary blind, check that a face-up Stone can receive a seal without exposing its base. Reject multiple or missing targets, unknown facing, invalid price, capacity, usage and discovery. Under The Mark, expose only face-up slots and preserve the other consumable after use.
+- [ ] At Ante 1, seed 48 with 160 of 300 chips, one hand and no discards, compare the frozen planner with and without Deja Vu. Expect a Red Seal on a King, then 304 chips after restore versus 284 without the seal.
 - [ ] Audit held-use parity across the Spectral pool. Wraith already has guarded held use.
 
 ## Planets and poker hands

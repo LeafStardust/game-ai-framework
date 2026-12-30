@@ -1159,7 +1159,8 @@ class _ObservedHeldConsumable(Consumable):
             context.data["copy"] = created
             return context
         if self.target_groups != ((),) and not self.can_use(context):
-            raise HeadlessTransitionError("preview requires currently visible consumable targets")
+            kind = "Spectral" if isinstance(self.effect, SpectralCard) else "Tarot"
+            raise HeadlessTransitionError(f"preview requires currently visible {kind} targets")
         if isinstance(self.effect, SpectralCard):
             return self.effect.use(context)
         return _apply_held_tarot_card_effect(self.effect, context)

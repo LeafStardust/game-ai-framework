@@ -55,6 +55,9 @@ def _use(seed, key, rank, seal):
         preview = deepcopy(state)
         preview.consumables[0].use(ConsumableContext(state=preview, cards=[preview.hand[0]]))
         assert preview.hand[0].seal == seal
+        preview.hand[0].face_down = True
+        with pytest.raises(HeadlessTransitionError, match="visible Spectral targets"):
+            preview.consumables[0].use(ConsumableContext(state=preview, cards=[preview.hand[0]]))
         assert state.hand[0].seal == ("Gold" if seal == "Red" else None)
         return _choose(state)
 
@@ -161,3 +164,34 @@ def test_held_seal_on_stone_does_not_expose_or_preview_its_base():
     restored = HeadlessRunState.restore(used.serialize())
     assert restored.public.hand[0].rank == "Q" and restored.public.hand[0].is_stone
     assert restored.public.hand[0].seal == "Gold"
+
+
+def test_frozen_planner_uses_deja_vu_before_the_last_two_pair_to_clear():
+    from games.balatro.actions import PLAY_CARDS
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+
+    run = _dealt(48)
+    assert run.public.consumables[0].center_key == "c_deja_vu"
+    run.public.score = 160
+    run.public.hands_remaining = 1
+    run.public.discards_remaining = 0
+    run = HeadlessRunState.restore(run.serialize())
+    assert run.public.blind.requirement == 300
+    assert [card.rank for card in run.public.hand[:4]] == ["A", "A", "K", "K"]
+    control = run.copy()
+    control.public.consumables.clear()
+    lost, plain = apply_planned_tactical_step_with_evidence(control, make_ppo_tactical_decision_engine())
+    assert plain.action.name == PLAY_CARDS and plain.selected_hand_indices == (0, 1, 2, 3)
+    assert (lost.public.score, lost.public.phase) == (284, "GAME_OVER")
+
+    planner = make_ppo_tactical_decision_engine()
+    used, use = apply_planned_tactical_step_with_evidence(run, planner)
+    assert use.action.name == USE_CONSUMABLE
+    target, = use.selected_hand_indices
+    assert target in (2, 3) and used.public.hand[target].seal == "Red"
+    assert used.public.hands_remaining == 1 and used.public.score == 160
+    assert used.rng_snapshot() == run.rng_snapshot()
+    restored = HeadlessRunState.restore(used.serialize())
+    cleared, play = apply_planned_tactical_step_with_evidence(restored, planner)
+    assert play.action.name == PLAY_CARDS and play.selected_hand_indices == plain.selected_hand_indices
+    assert (cleared.public.score, cleared.public.phase) == (304, "ROUND_EVAL")
