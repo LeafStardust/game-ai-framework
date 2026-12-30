@@ -40,6 +40,10 @@ _THREE_DISCARD_VERSION = "balatro-red-white-ppo-training-v7"
 _THREE_DISCARD_PROGRESS_VERSION = "balatro-red-white-ppo-progress-reward-training-v8"
 _V17_VERSION = "balatro-red-white-ppo-training-v9"
 _V17_PROGRESS_VERSION = "balatro-red-white-ppo-progress-reward-training-v10"
+# Training v7 through v12 share the same action indices. A change in the
+# active inventory interface must not reinterpret their policy columns.
+_V9_ACTION = "balatro-red-white-public-action-v9"
+_V9_ACTION_WIDTH = 1416
 _V17_OBSERVATION = "balatro-red-white-public-observation-v17"
 _V17_WIDTH = 3462
 _V17_VERSIONS = (
@@ -127,10 +131,10 @@ class PPOTrainingContract:
         # Keep registered contracts immutable. Further changes require a new version.
         shared = {
             "algorithm": PPO_ALGORITHM,
-            "observation_version": PUBLIC_OBSERVATION_VERSION,
-            "observation_size": len(PUBLIC_OBSERVATION_SCHEMA.feature_names),
-            "action_version": PUBLIC_ACTION_VERSION,
-            "action_size": len(PUBLIC_ACTION_SCHEMA.slots),
+            "observation_version": "balatro-red-white-public-observation-v18",
+            "observation_size": 3465,
+            "action_version": _V9_ACTION,
+            "action_size": _V9_ACTION_WIDTH,
             "action_sample_domain": PPO_ACTION_SAMPLE_DOMAIN,
             "promotion_contract_version": B0_PROMOTION_CONTRACT_VERSION,
             "training_seed_policy": PPO_TRAINING_SEED_POLICY,
@@ -166,7 +170,11 @@ class PPOTrainingContract:
             },
         )
         historical = tuple(
-            {**registered[index], "version": version, "observation_version": _V17_OBSERVATION, "observation_size": _V17_WIDTH}
+            {
+                **registered[index], "version": version,
+                "observation_version": _V17_OBSERVATION, "observation_size": _V17_WIDTH,
+                "action_version": _V9_ACTION, "action_size": _V9_ACTION_WIDTH,
+            }
             for index, version in _V17_VERSIONS
         )
         if asdict(self) not in registered + historical:
@@ -213,7 +221,8 @@ PPO_PROGRESS_TRAINING_CONTRACT = PPOTrainingContract(
 _CURRENT_TRAINING_CONTRACTS = (PPO_TRAINING_CONTRACT, PPO_PROGRESS_TRAINING_CONTRACT)
 _HISTORICAL_TRAINING_CONTRACTS = tuple(
     replace(_CURRENT_TRAINING_CONTRACTS[index], version=version,
-            observation_version=_V17_OBSERVATION, observation_size=_V17_WIDTH)
+            observation_version=_V17_OBSERVATION, observation_size=_V17_WIDTH,
+            action_version=_V9_ACTION, action_size=_V9_ACTION_WIDTH)
     for index, version in _V17_VERSIONS
 )
 PPO_THREE_DISCARD_TRAINING_CONTRACT = _HISTORICAL_TRAINING_CONTRACTS[0]

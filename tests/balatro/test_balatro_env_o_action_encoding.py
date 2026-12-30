@@ -50,6 +50,19 @@ def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 1386
 
 
+def test_env_o_v9_policy_columns_retain_their_meaning():
+    from hashlib import sha256
+    import json
+
+    # Additional inventory actions must not renumber existing policy outputs.
+    columns = [
+        (slot.index, slot.alias, slot.action_id, slot.params)
+        for slot in PUBLIC_ACTION_SCHEMA.slots[:1416]
+    ]
+    encoded = json.dumps(columns, separators=(",", ":")).encode()
+    assert sha256(encoded).hexdigest() == "de3e162d4414b384cf5072df46db6d14ef74f19cfee0bd46abe9f528d2c32a84"
+
+
 def test_env_o_action_indices_round_trip_parameterized_slots():
     for slot in PUBLIC_ACTION_SCHEMA.slots:
         assert action_index(slot.action()) == slot.index

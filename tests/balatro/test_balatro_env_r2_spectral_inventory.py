@@ -472,18 +472,38 @@ def test_pack_soul_acquires_triboulet_from_seeded_legendary_pool():
     assert run.rng_snapshot() == before and not run.public.jokers
 
 
-def test_pack_soul_rejects_full_slots_and_unowned_legendary_acquisition():
+def test_pack_soul_rejects_full_slots():
     run = _generated_pack("ETH-1144")
     run.public.joker_slots = 0
     with pytest.raises(HeadlessTransitionError, match="vacant Joker slot"):
         use_pack_soul_exact(run, 0)
 
-    unsupported = _generated_pack("ETH-55")
-    before = unsupported.rng_snapshot()
+
+def test_ethereal_soul_masks_unsupported_perkeo_without_spending_choice_or_rng():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
+    from games.balatro.env.shop_joker_generation import generate_ordinary_shop_joker_descriptor
+
+    run = pristine_red_white_reset("ETH-55")
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.draw_pile = list(run.require_playing_card_order())
+    run.tags.append("tag_ethereal")
+    offer = open_pending_tag_pack_exact(run)
+    assert offer.pack_choices == ["c_sigil", "c_soul"]
+    before = offer.serialize()
+    draw = generate_ordinary_shop_joker_descriptor(offer, key_append="sou", forced_rarity=4)
+    assert (draw.center_key, draw.edition) == ("j_perkeo", None)
+
+    engine = PackTransitionEngine()
+    sigil = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
+    soul = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1})
+    assert engine.legal_actions(offer) == (sigil, EnvAction.from_alias("SKIP_PACK"))
+    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
+        engine.step(offer, soul)
     with pytest.raises(HeadlessTransitionError, match="generated Joker acquisition is not exact"):
-        use_pack_soul_exact(unsupported, 1)
-    assert unsupported.rng_snapshot() == before
-    assert not unsupported.public.jokers and not unsupported.consumable_usage_counts
+        use_pack_soul_exact(offer, 1)
+    assert offer.serialize() == before
 
 
 def _targeted_spectral_pack(center, seed=15, *, hand_size=8):

@@ -33,6 +33,7 @@ from games.balatro.env.ppo_contract import (
     PPOPolicyOutput,
     PPORolloutEpisode,
     PPOTrainingRun,
+    ppo_training_contract_for_digest,
     select_ppo_action,
 )
 from games.balatro.env.ppo_rollout import collect_complete_ppo_episode
@@ -170,6 +171,27 @@ def _decision(run, frame=None):
         legal_actions=(EnvAction.from_alias("SELECT_BLIND"),),
         policy_output=_policy_output(),
     )
+
+
+# Registered before Perkeo inventory work. These digests are part of saved
+# checkpoints and must still resolve even after the active schema changes.
+@pytest.mark.parametrize(("version", "width", "digest"), [
+    (7, 3462, "4c528eb9cd464a370e7bd33ef8fc053247e324cd10702b625d3fc50a15369f4a"),
+    (8, 3462, "81cbd271f67079c53fc9923f99beec537cecefebdad0796369d80f0544f689e1"),
+    (9, 3462, "9d3340812333b5c3bc0e0db1ba5175269885228c34b5d0870d8ff47539b6028a"),
+    (10, 3462, "ac2b9fc42d84899936bf05aa3e44188b62c72095eae3c6809ceae355647b1880"),
+    (11, 3465, "6366e28ebe4c7fecfc2907d23159f1d666b2100c88294faa4d93f65230136312"),
+    (12, 3465, "c13a35bd2437d2263f5cf6d77368d8519bfd7a2ca9957808ffa07d685249ac1b"),
+])
+def test_saved_ppo_contract_preserves_original_inventory_interface(version, width, digest):
+    contract = ppo_training_contract_for_digest(digest)
+    assert contract.version.endswith(f"-v{version}")
+    assert contract.observation_version == f"balatro-red-white-public-observation-v{17 if version <= 10 else 18}"
+    assert contract.observation_size == width
+    assert contract.action_version == "balatro-red-white-public-action-v9"
+    assert contract.action_size == 1416
+    with pytest.raises(PPOContractError, match="drifted"):
+        replace(contract, action_size=contract.action_size + 1)
 
 
 def test_env_ppo_training_design_is_frozen_and_binds_every_input_contract():
