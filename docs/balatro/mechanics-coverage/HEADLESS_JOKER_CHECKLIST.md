@@ -1,12 +1,14 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 90 of 150 Jokers.**
+**Generated shop acquisition verified for 93 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
 CI 52758147439 verified Banner through Dusk for the checked cases below. Chicot is a Soul draw.
 
 CI 52762387026 verified Egg through Four Fingers for the checked cases below.
+
+CI 52774523322 verified Gift Card through Half Joker and Hanging Chad for the checked cases below.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -182,44 +184,44 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Buy seed 92 for $7. Verify discovery, pool exclusion, sale and restore.
   - [x] Effects. Check four-card Straight and Flush, overlapping Straight Flush subsets, invalid hands and ordinary rules after removal.
 - `j_gift`
-  - [ ] Seed 66 offers Gift Card in slot 0 for $6. Check the purchase mask, discovery, initial $3 sale, duplicate suppression, save and sale. Keep the offer guarded until all recipients retain value.
-  - [ ] At ordinary and Boss round end, each active copy adds $1 to itself and every other owned Joker and held consumable. Check repeated rounds, two copies, debuff, no change to shop offers and no payout on a loss.
+  - [x] Seed 66 offers Gift Card in slot 0 for $6. Check the purchase mask, discovery, initial $3 sale, duplicate suppression, save and sale.
+  - [x] At ordinary and Boss round end, each active copy adds $1 to itself and every other owned Joker and held consumable. Check repeated rounds, two copies, debuff, no change to shop offers and no payout on a loss.
   - [x] CI 52763421663 verified [discount repricing](https://teemo.dev/game-design/balatro/wiki/mechanics/sell-value/) for owned cards. Clearance Sale takes Constellation from $6/$3 to $4/$2 and Liquidation to $3/$1. Keep its Mult, Egg growth, edition, RNG and original state intact. Reject unverifiable owned prices.
-  - [ ] With Egg, keep its own +$3 separate from the gift. Verify a $2 Egg reaches $6, then $10. Check discounts, sale after Gift Card leaves, Temperance and Ceremonial Dagger against the current sell price.
-  - [ ] Preserve the bonus for held Tarot, Planet and Spectral cards through repricing and save/restore. Check removal on use, new items starting at zero and rejection of stale or invalid values. Consumable selling has no headless action yet.
-  - [ ] Reject negative, boolean or misplaced bonuses, stale Joker sale prices and width mismatches. Verify old v7-v10 learner digests, pending transitions and read-only restore. New inputs must start with zero weights and preserve the v17 feature order.
-  - [ ] Verify the agent can observe each current sell price without changing historical checkpoint meanings. Compare pre-Gift snapshots and round trips with nonzero bonuses.
+  - [x] With Egg, keep its own +$3 separate from the gift. Verify a $2 Egg reaches $6, then $10. Check discounts, sale after Gift Card leaves, Temperance and Ceremonial Dagger against the current sell price.
+  - [x] Preserve the bonus for held Tarot, Planet and Spectral cards through repricing and save/restore. Check removal on use, new items starting at zero and rejection of stale or invalid values. Consumable selling has no headless action yet.
+  - [x] Reject negative, boolean or misplaced bonuses, stale Joker sale prices and width mismatches. Verify old v7-v10 learner digests, pending transitions and read-only restore. New inputs must start with zero weights and preserve the v17 feature order.
+  - [x] Verify the agent can observe each current sell price without changing historical checkpoint meanings. Compare pre-Gift snapshots and round trips with nonzero bonuses.
 - `j_glass`
   - [x] Generated shop acquisition. Glass Joker stays locked on a fresh profile. With an unlocked pool entry and Glass in the permanent deck, verify a $6 offer, purchase, discovery, X1 observation, $3 sale and eligibility after the last Glass leaves. Reject unsupported editions and malformed growth.
   - [x] Gain X0.75 per shattered Glass after scoring or during The Hanged Man. Sixth Sense counts a Glass six once, even when the Glass roll also succeeds. CI 52686719604.
 - `j_gluttenous_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy at seed 9. Play three Jacks at seed 4 with one Club. Check +3 Mult, Red Seal, a Wild second suit, a debuffed Club and a non-scoring kicker.
+  - [x] Effects. Buy at seed 9. Play three Jacks at seed 4 with one Club. Check +3 Mult, Red Seal, a Wild second suit, a debuffed Club and a non-scoring kicker.
 - `j_golden`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy seed 141. Compare $4 ordinary payout with a debuffed copy and an empty row. Verify payout does not contribute to same-round interest.
+  - [x] Effects. Buy seed 141. Compare $4 ordinary payout with a debuffed copy and an empty row. Verify payout does not contribute to same-round interest.
 - `j_greedy_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy at seed 147. Play three Jacks at seed 4 with one Diamond. Check +3 Mult, Red Seal, a second Wild, a debuffed Diamond and a non-scoring kicker.
+  - [x] Effects. Buy at seed 147. Play three Jacks at seed 4 with one Diamond. Check +3 Mult, Red Seal, a second Wild, a debuffed Diamond and a non-scoring kicker.
 - `j_green_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy seed 98. Score a Pair at +1 immediately, restore and Play again for +2. Lose one per discard action with a floor at zero.
+  - [x] Effects. Buy seed 98. Score a Pair at +1 immediately, restore and Play again for +2. Lose one per discard action with a floor at zero.
 - `j_gros_michel`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy seed 37. Verify +15 Mult, extinction at seed 0, survival at 48, debuff with no roll, removal and Cavendish pool entry.
+  - [x] Effects. Buy seed 37. Verify +15 Mult, extinction at seed 0, survival at 48, debuff with no roll, removal and Cavendish pool entry.
 - `j_hack`
-  - [ ] Buy seed 337 for $6. Check discovery, save, sale and pool return.
-  - [ ] Effects. At seed 1 repeat the scored 2s. Check 3, 4, 5, an off-rank, a kicker, Stone, Red and Gold Seals, Dusk and Blueprint.
+  - [x] Buy seed 337 for $6. Check discovery, save, sale and pool return.
+  - [x] Effects. At seed 1 repeat the scored 2s. Check 3, 4, 5, an off-rank, a kicker, Stone, Red and Gold Seals, Dusk and Blueprint.
 - `j_half`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy seed 12. Compare three and four played cards on the same Pair. Count non-scoring cards and Stone toward the limit.
+  - [x] Effects. Buy seed 12. Compare three and four played cards on the same Pair. Count non-scoring cards and Stone toward the limit.
 - `j_hallucination`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Check opening rolls with an active Joker, vacancy, full slots and debuff on paid and Tag Buffoon packs. Verify Tarot creation order and restore.
   - [ ] At seed 4 open each supported Tag pack and paid Arcana with space. Keep choices identical to the same opening without Hallucination. Exclude visible Tarot choices from the held draw. Two active effects must reserve only available slots. Reject unverified state before publishing a pack or changing RNG.
 - `j_hanging_chad`
-  - [ ] Check fresh lock, seed 13 unlocked purchase for $4, discovery, save, sale and pool return.
-  - [ ] Effects. Retrigger the first scoring card twice. Check an earlier non-scoring kicker, a debuffed first card, Red Seal, Hack and copied effects.
+  - [x] Check fresh lock, seed 13 unlocked purchase for $4, discovery, save, sale and pool return.
+  - [x] Effects. Retrigger the first scoring card twice. Check an earlier non-scoring kicker, a debuffed first card, Red Seal, Hack and copied effects.
 - `j_hiker`
   - [ ] Buy seed 35 slot 1 for $5. Verify discovery, sale and restore.
   - [ ] Effects. Gain +5 permanent Chips per scoring trigger. Check same-hand repeats, identity after redraw, copies, Stone, debuff and save.

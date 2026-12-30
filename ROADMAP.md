@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52763421663](https://github.com/LeafStardust/game-ai-framework/actions/runs/52763421663)
-verified implementation `2ada182b` with 5,497 passed and 1,618 deselected.
+GitHub Actions [run 52774523322](https://github.com/LeafStardust/game-ai-framework/actions/runs/52774523322)
+verified implementation `7c6adb20` with 5,530 passed and 1,618 deselected.
 
 ## Objective
 
@@ -91,8 +91,9 @@ also covers the first observation and saved allowances.
 CI 52549486962 verified 67da31c5 (4,941 passed and 1,618 deselected).
 
 Historical three-discard results stay separate. PPO training contracts
-v9 and v10 bind the initial allowance. The v7 and v8 contract digests
-from 161c6a12 still resolve for reading and exact fixture replay.
+v11 and v12 bind the four-discard allowance and observation v18.
+The v7 through v10 contracts retain observation v17 and their own
+discard rules for historical reads and fixture replay.
 Historical training sessions cannot collect under the new rules.
 Observation versions and training contract versions are independent.
 Snapshots retain their own counters. The local paired check on seeds 0
@@ -168,21 +169,34 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 90 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 93 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Gift Card is next. Keep the seed 66 slot 0 purchase masked.
-Start with the round-end bonus on owned cards in ordinary and Boss cash-out.
-Keep Egg's native growth distinct. Preserve held Tarot, Planet and Spectral
-bonuses through discounting, sale or use, observation and restore. Verify
-the current agent can see sell values before enabling purchases.
-Training stays paused.
+in order. Review Hallucination pack rewards (17801767), Hiker (74aaff9a)
+and Hit the Road (72631a1f) against CI. Hologram is next to implement.
+Check permanent additions from DNA, Certificate, Spectral effects and
+Standard Packs without counting copies of the run itself. Training stays paused.
 
 ### Section 7 evidence and boundaries
 
+CI 52774523322 verified `7c6adb20` (5,530 passed and 1,618 deselected).
+Gift Card now costs $6 at seed 66. Each active copy adds $1 to each
+held Joker and consumable at round end before Blue Seal rewards.
+Egg keeps its own growth. Discounts, use, sale of Jokers, Temperance,
+Dagger, restore and invalid metadata are covered. A held consumable
+sale action remains outside this checkpoint.
+Observation v18 appends three sell values to the 3,462 inputs of v17.
+The 3,465-input model initializes those weights to zero. Tests restore
+synthetic v7 through v10 learners and pending rows at their saved width,
+reject mixed widths and prevent historical collection. The original
+trained weights were neither modified nor exercised.
+Gluttonous through Gros Michel, Half Joker, Hack and Hanging Chad have
+focused effects tests. Retriggers stack by scoring card with seals,
+Dusk and Blueprint. A debuffed first card never shifts Chad's target.
+
 CI 52763421663 verified `2ada182b` (5,497 passed and 1,618 deselected).
 Clearance Sale and Liquidation reprice verified owned Jokers. Egg retains
-its growth and Constellation retains its multiplier. Gift Card itself
-remains unavailable. A separate local replay checked both discounts,
+its growth and Constellation retains its multiplier. A local replay
+at that checkpoint checked both discounts,
 restore, RNG and sale for all 90 verified ordinary purchases.
 
 CI 52762387026 verified `5b82f301` (5,495 passed and 1,618 deselected).
@@ -193,24 +207,6 @@ Teller uses verified Tarot history. Four Fingers accepts overlapping
 Straight and Flush subsets. Faceless Joker with Pareidolia remains open.
 The two updated PPO fixtures verify Erosion alongside Crafty and Golden
 Joker. Neither scripted purchase changed.
-
-Gift Card preflight only. Observation v17 still has 3,462 inputs. The
-held slots expose price but no sell value. A temporary three-field expansion
-broke v7-v10 contract lookup. In isolation, pinning those contracts to
-v17, restoring model and carryover widths from the run contract and
-rejecting historical collection preserved four synthetic learners including
-three pending transitions. Mixed-width carryover was rejected. This was
-not a test of original weights. No schema migration has shipped.
-For an append-only observation change, preserve the four historical
-digests in ppo_contract.py. In ppo_model.py initialize historical weights
-at their own width and check batch input against the model before matrix
-multiplication. In ppo_batch.py validate restored transitions against
-the saved run's contract. Keep added input rows zero at initialization.
-
-The generic Gift Card callback cannot yet be applied to held inventory.
-The Hermit and Familiar rejected direct mutation of their frozen held
-records. Mercury accepted the extra attribute but its snapshot rejected it.
-Handle immutable items and validated save data before opening the offer.
 
 CI 52758147439 verified `5bbf1cfd` (5,475 passed and 1,618 deselected).
 Banner through Dusk added 21 ordinary purchases. Chicot is a separate
@@ -945,9 +941,8 @@ by Fool, Emperor, High Priestess, Judgement, and Wheel (49066976328).
 Single-card held Arcana passed CI (49067290935). Staged two- and
 three-card targeting, original Hanged Man removals in ordinary blinds and
 paid Arcana, and the following suit-Boss deal passed after correcting
-stale test expectations (49112338752). Action v9 has 1,416 slots and
-observation v17 has 3,462 features. Older PPO checkpoints require migration
-or retraining. Original Hanged Man removals passed across admitted Bosses
+stale test expectations (49112338752). At that checkpoint, action v9 had 1,416 slots
+and observation v17 had 3,462 features. Original Hanged Man removals passed across admitted Bosses
 (49112470313, 49112552708, 49112712216). Retained-copy changes into Boss
 deals and conversions after earlier original removals passed
 (49112952041, 49113184761). Tactical Hermit and Temperance passed
