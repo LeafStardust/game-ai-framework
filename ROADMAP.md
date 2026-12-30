@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52785481044](https://github.com/LeafStardust/game-ai-framework/actions/runs/52785481044)
-verified implementation `6d6c1ac5` with 5,641 passed and 1,618 deselected.
+GitHub Actions [run 52791669955](https://github.com/LeafStardust/game-ai-framework/actions/runs/52791669955)
+verified implementation `c87093c6` with 5,649 passed and 1,618 deselected.
 
 ## Objective
 
@@ -169,14 +169,19 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 102 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 103 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Next is Marble Joker (seed 10, slot 0, $6) at blind selection.
-Verify seeded hidden identity, deck insertion before shuffle,
-normal hand size, Hologram, Blueprint, capacity, restore and sale.
-Then verify Matador and Merry Andy. Training stays paused.
+in order. Check Matador (`110b41fd`), Merry Andy (`a816da30`) and
+Midas Mask through Misprint (`ab6916da`) on CI. Continue Mr. Bones
+at the failed-hand boundary, then Mystic Summit and Obelisk. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52791669955 verified `c87093c6` (5,649 passed and 1,618 deselected).
+Marble Joker adds a permanent Stone before the opening shuffle.
+Seed 0 draws the Seven of Diamonds as a Stone in the opening eight.
+Copies generate separately and each addition triggers Hologram.
+Unknown destruction and disable queue order remains guarded.
 
 CI 52785481044 verified `6d6c1ac5` (5,641 passed and 1,618 deselected).
 Lucky Cat gains X0.25 once when either or both rolls succeed on one
