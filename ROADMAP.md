@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52762387026](https://github.com/LeafStardust/game-ai-framework/actions/runs/52762387026)
-verified implementation `5b82f301` with 5,495 passed and 1,618 deselected.
+GitHub Actions [run 52763421663](https://github.com/LeafStardust/game-ai-framework/actions/runs/52763421663)
+verified implementation `2ada182b` with 5,497 passed and 1,618 deselected.
 
 ## Objective
 
@@ -170,12 +170,20 @@ to track supported boundaries and open item-level audits.
 
 **Section 7 of 13, Jokers.** Verified generated shop acquisition is 90 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Verify owned Joker discount repricing (`2ada182b`) in CI.
-Continue Gift Card at round end. Preserve native Egg growth and each
-recipient's bonus through sale, restore and repricing. Keep purchase
-guarded until held consumable values and agent observations are exact. Training stays paused.
+in order. Gift Card is next. Keep the seed 66 slot 0 purchase masked.
+Start with the round-end bonus on owned cards in ordinary and Boss cash-out.
+Keep Egg's native growth distinct. Preserve held Tarot, Planet and Spectral
+bonuses through discounting, sale or use, observation and restore. Verify
+the current agent can see sell values before enabling purchases.
+Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52763421663 verified `2ada182b` (5,497 passed and 1,618 deselected).
+Clearance Sale and Liquidation reprice verified owned Jokers. Egg retains
+its growth and Constellation retains its multiplier. Gift Card itself
+remains unavailable. A separate local replay checked both discounts,
+restore, RNG and sale for all 90 verified ordinary purchases.
 
 CI 52762387026 verified `5b82f301` (5,495 passed and 1,618 deselected).
 Egg through Four Fingers added five ordinary purchases. Erosion uses
@@ -193,6 +201,16 @@ v17, restoring model and carryover widths from the run contract and
 rejecting historical collection preserved four synthetic learners including
 three pending transitions. Mixed-width carryover was rejected. This was
 not a test of original weights. No schema migration has shipped.
+For an append-only observation change, preserve the four historical
+digests in ppo_contract.py. In ppo_model.py initialize historical weights
+at their own width and check batch input against the model before matrix
+multiplication. In ppo_batch.py validate restored transitions against
+the saved run's contract. Keep added input rows zero at initialization.
+
+The generic Gift Card callback cannot yet be applied to held inventory.
+The Hermit and Familiar rejected direct mutation of their frozen held
+records. Mercury accepted the extra attribute but its snapshot rejected it.
+Handle immutable items and validated save data before opening the offer.
 
 CI 52758147439 verified `5bbf1cfd` (5,475 passed and 1,618 deselected).
 Banner through Dusk added 21 ordinary purchases. Chicot is a separate

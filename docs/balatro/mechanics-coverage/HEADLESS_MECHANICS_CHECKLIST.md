@@ -21,7 +21,7 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 4. Tarot | Verified for admitted sources, targets and Boss contexts. Automatic Charm and active-hand Judgement remain guarded. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
 | 5. Spectral | Verified within the admitted scope. All 16 regular rewards restore. The Soul and Black Hole are special offers. See held work for Joker and Boss dependencies. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
 | 6. Planets and poker hands | Verified within the admitted scope. All 12 hands, Planet acquisition and use, Observatory, and known Meteor variants are covered. See held work for dependencies. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
-| 7. Jokers | **Active.** 90 of 150 have verified generated shop acquisition for supported variants. Gift Card is the next unchecked purchase. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
+| 7. Jokers | **Active.** 90 of 150 have verified generated shop acquisition for supported variants. Gift Card is the next unchecked purchase. Discount repricing for owned Jokers passed CI 52763421663. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
 | 8. Booster packs | Supported entry, choices, and skip paths are tracked by pack family. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
 | 9. Vouchers | Redemption and persistent consequences are tracked per Voucher. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
 | 10. Tags | Supported outcomes have evidence. Remaining generation, queue, and stacking cases are open. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
