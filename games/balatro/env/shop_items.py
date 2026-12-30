@@ -113,6 +113,7 @@ from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.luchador import LuchadorJoker
+from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -166,6 +167,7 @@ JOKER_GROWTH_FIELDS = {
     "j_ice_cream": "chips",
     "j_loyalty_card": "hands",
     "j_invisible": "rounds",
+    "j_lucky_cat": "x_mult",
     "j_constellation": "x_mult",
     "j_glass": "x_mult", "j_caino": "x_mult",
 }
@@ -210,6 +212,7 @@ def restore_joker_growth(joker: Joker, value: object) -> None:
         # Once float spacing exceeds one increment the next trigger is lossy.
         step = {
             "j_campfire": 0.25, "j_madness": 0.5, "j_vampire": 0.1,
+            "j_lucky_cat": 0.25,
             "j_hit_the_road": 0.5, "j_hologram": 0.25,
         }
         if type(value) is not float or not 1.0 <= value or math.ulp(value) > step[joker.center]:
@@ -675,6 +678,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 5
         label = "Luchador"
+    elif item.center_key == "j_lucky_cat":
+        joker_type = LuckyCatJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Lucky Cat"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

@@ -1,6 +1,6 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 99 of 150 Jokers.**
+**Generated shop acquisition verified for 100 of 150 Jokers.**
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -21,6 +21,8 @@ CI 52778889658 verified Hologram and Ice Cream plus the updated later-shop mask.
 CI 52780442157 verified The Idol, including initial and round-end targets.
 
 CI 52781450132 verified Invisible Joker sales for supported inventory copies.
+
+CI 52782793265 verified Joker through Loyalty Card.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -256,16 +258,16 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Fresh lock, then seed 281 slot 0 for $8 when unlocked. Count two active round ends. Compare early and ready sales. Check empty, full and edited rows, original and copied counters, target RNG and duplicate suppression.
 - `j_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 225 gives +4 Mult. Compare a Pair before and after a multiplier and check disabled and re-enabled scoring.
+  - [x] Effects. Seed 225 gives +4 Mult. Compare a Pair before and after a multiplier and check disabled and re-enabled scoring.
 - `j_jolly`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 23 gives +8 Mult on Pair, Two Pair and Full House. Compare a High Card and Stone kicker.
+  - [x] Effects. Seed 23 gives +8 Mult on Pair, Two Pair and Full House. Compare a High Card and Stone kicker.
 - `j_juggler`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 4 gives one extra hand slot until sold. Verify nine-card opening, redraw, Paint Brush and The Manacle.
+  - [x] Effects. Seed 4 gives one extra hand slot until sold. Verify nine-card opening, redraw, Paint Brush and The Manacle.
 - `j_loyalty_card`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 84 slot 1 costs $5. Play through six hands across rounds. Check X4 on the sixth, copies, disabled or blocked hands, reset and save.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 84 slot 1 costs $5. Play through six hands across rounds. Check X4 on the sixth, copies, disabled or blocked hands, reset and save.
 - `j_luchador`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Seed 100 gives a $5 Luchador. Check acquisition, ordinary sale, save, no disable on selection, and a tactical sale against an active Boss.
@@ -288,13 +290,13 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 36. Verify the retained target, $5 per eligible discarded card and fallback Ace if all permanent cards are Stone.
 - `j_marble`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Add one Stone on blind selection, including deck identity and acquisition callbacks.
+  - [ ] Effects. Seed 10 slot 0 costs $6. Check one permanent Stone per blind selection, seeded hidden identity, insertion before shuffle, normal hand size, Hologram, Blueprint, debuff, save, capacity and sale.
 - `j_matador`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Pay once when the played hand triggers the Boss ability. Check inert and disabled Bosses.
+  - [ ] Effects. Seed 29 slot 0 costs $7 once unlocked. Check $8 exactly once when a played hand triggers a Boss, including rejected hands and multiple debuffed cards. Compare an inert Boss and a Luchador-disabled Boss. Verify Blueprint and economic timing.
 - `j_merry_andy`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Extra discards and smaller hand, including acquire/remove and round reset.
+  - [ ] Effects. Seed 115 slot 1 costs $7 once unlocked. Check +3 discards and -1 hand size through acquisition, redraw, sale, restoration and round reset. Verify The Water and The Manacle.
 - `j_midas_mask`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Convert qualifying played face cards to Gold, including Pareidolia, ordering and debuffs.

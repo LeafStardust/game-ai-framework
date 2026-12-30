@@ -126,6 +126,7 @@ from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.luchador import LuchadorJoker
+from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -430,6 +431,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 InvisibleJoker,
                 LoyaltyCardJoker,
                 LuchadorJoker,
+                LuckyCatJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,

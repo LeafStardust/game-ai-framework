@@ -65,6 +65,7 @@ from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.luchador import LuchadorJoker
+from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -153,6 +154,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_ice_cream",
     "j_idol",
     "j_loyalty_card",
+    "j_lucky_cat",
     "j_business", "j_card_sharp", "j_cavendish",
     "j_bull", "j_caino", "j_constellation", "j_glass", "j_joker",
     "j_sly", "j_jolly", "j_wily", "j_zany", "j_clever", "j_mad", "j_devious", "j_crazy",
@@ -302,6 +304,11 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_loyalty_card"
         elif type(joker) is LuchadorJoker:
             expected_center = "j_luchador"
+        elif type(joker) is LuckyCatJoker:
+            value = getattr(joker, "x_mult", None)
+            if type(value) is not float or not value >= 1.0 or value % 0.25 or math.ulp(value) > 0.25:
+                return False
+            expected_center = "j_lucky_cat"
         elif type(joker) is AcrobatJoker:
             expected_center = "j_acrobat"
         elif type(joker) is BannerJoker:

@@ -8,6 +8,7 @@ from games.balatro.hand_rules import hand_rules_for_state
 from games.balatro.joker import JokerContext
 from games.balatro.jokers.green_joker import GreenJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
+from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.mime import MimeJoker
 from games.balatro.jokers.raised_fist import RaisedFistJoker
 from games.balatro.jokers.runner import RunnerJoker
@@ -350,7 +351,10 @@ class BalatroScorer:
             on_scored_jokers = [
                 joker
                 for joker in getattr(state, "jokers", [])
-                if type(joker).__name__ in self.ON_SCORED_JOKER_CLASS_NAMES
+                # Only physical Cats accumulate growth. Copy proxies apply
+                # the resulting multiplier during the independent Joker phase.
+                if type(joker) is LuckyCatJoker and not getattr(joker, "debuffed", False)
+                or type(joker).__name__ in self.ON_SCORED_JOKER_CLASS_NAMES
                 or (
                     type(joker).__name__ == "EightBallJoker"
                     and (context_data or {}).get("reserve_eight_ball_tarot") is not None
@@ -384,7 +388,7 @@ class BalatroScorer:
         for card in active_scoring_cards:
             trigger_count = self._played_card_trigger_count(card, extra_retriggers, by_card)
             for _ in range(trigger_count):
-                self._apply_scored_card_trigger(
+                lucky_triggered = self._apply_scored_card_trigger(
                     score,
                     card,
                     resolve_random_effects=resolve_random_effects,
@@ -396,6 +400,7 @@ class BalatroScorer:
                     {
                         "scoring_cards": [card],
                         "current_scoring_card": card,
+                        "lucky_triggered": lucky_triggered,
                         "first_scoring_face_card": first_scoring_face_card,
                         "resolve_random_effects": resolve_random_effects,
                     }
@@ -415,15 +420,19 @@ class BalatroScorer:
 
     def _apply_scored_card_trigger(self, score, card, *, resolve_random_effects, lucky_roll=None):
         score.chips += self.card_chip_value(card)
+        lucky_triggered = False
         if lucky_roll is not None and card.enhancement == "Lucky":
             if lucky_roll("lucky_mult") < 0.2:
                 score.mult += 20
+                lucky_triggered = True
             if lucky_roll("lucky_money") < 1 / 15:
                 score.scored_card_dollars += 20
+                lucky_triggered = True
             resolve_random_effects = False
         if getattr(card, "seal", None) == "Gold":
             score.scored_card_dollars += 3
         self._apply_single_card_modifier(score, card, resolve_random_effects=resolve_random_effects)
+        return lucky_triggered
 
     def _apply_held_phase(
         self,

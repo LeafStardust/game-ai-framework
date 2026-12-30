@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52781450132](https://github.com/LeafStardust/game-ai-framework/actions/runs/52781450132)
-verified implementation `a2839eaf` with 5,593 passed and 1,618 deselected.
+GitHub Actions [run 52782793265](https://github.com/LeafStardust/game-ai-framework/actions/runs/52782793265)
+verified implementation `b56bf21b` with 5,604 passed and 1,618 deselected.
 
 ## Objective
 
@@ -169,12 +169,20 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 99 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 100 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Check CI for Joker through Loyalty Card (b56bf21b) and Luchador
-(02ad4fa2). Continue Lucky Cat, then Lusty Joker through Mail-In Rebate. Training stays paused.
+in order. Check CI for Luchador (02ad4fa2) and Lucky Cat through Mail-In
+Rebate. Continue Marble Joker at blind selection, then Matador. Verify
+permanent identity and Hologram before clearing Marble. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52782793265 verified `b56bf21b` (5,604 passed and 1,618 deselected).
+Joker, Jolly Joker and Juggler have focused effect coverage, including
+Paint Brush and Manacle hand sizes. Loyalty Card counts plays across
+blinds. X4 applies every sixth hand. Blueprint shares the payout and
+separate copies keep independent counts. A blocked sixth play consumes
+that turn. Unsupported debuffed Joker play stays guarded.
 
 CI 52781450132 verified `a2839eaf` (5,593 passed and 1,618 deselected).
 Invisible Joker stays ready after two active round ends. Sale with

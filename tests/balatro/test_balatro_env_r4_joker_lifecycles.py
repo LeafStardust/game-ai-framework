@@ -2348,3 +2348,123 @@ def test_luchador_target_must_belong_to_current_visible_observation():
     with pytest.raises(HeadlessTransitionError, match="public observation"):
         apply_planned_tactical_step(boss, engine)
     assert boss.public.jokers == [target] and not boss.public.blind.disabled
+
+
+def _lucky_cat_shop():
+    run = pristine_red_white_reset(122)
+    assert "j_lucky_cat" not in eligible_joker_keys_from_state(run, 2)
+    run.require_playing_card_order()[0].enhancement = "Lucky"
+    run.public.phase = "SHOP"
+    run.public.shop_active = run.public.shop_inflation_observed = True
+    run.public.money = 12
+    return generate_base_main_shop(run).run
+
+
+def test_lucky_cat_shop_depends_on_permanent_lucky_cards():
+    owned = _buy(_lucky_cat_shop())
+    assert owned.public.money == 6 and owned.generated_center_discovered("j_lucky_cat")
+    assert "j_lucky_cat" not in eligible_joker_keys_from_state(owned, 2)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 9 and "j_lucky_cat" in eligible_joker_keys_from_state(sold, 2)
+    sold.require_playing_card_order()[0].enhancement = None
+    assert "j_lucky_cat" not in eligible_joker_keys_from_state(sold, 2)
+    invalid = owned.serialize()
+    invalid["public"]["jokers"][0]["x_mult"] = 1.1
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(invalid)
+
+
+@pytest.mark.parametrize(("seed", "score", "dollars", "mult"), [
+    (1, 16, 0, 1.0), (8, 393, 0, 1.25), (33, 20, 20, 1.25),
+    (0, 420, 20, 1.25), (10, 850, 40, 1.5),
+])
+def test_lucky_cat_grows_once_per_activation_before_scoring(seed, score, dollars, mult):
+    run = _active(_buy(_lucky_cat_shop()).public.jokers, seed)
+    run.public.hand[0].enhancement = "Lucky"
+    if seed == 10:
+        run.public.hand[0].seal = "Red"
+    after = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+    assert after.public.score == score and after.public.money == run.public.money + dollars
+    assert after.public.jokers[0].x_mult == mult and run.public.jokers[0].x_mult == 1.0
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    for _ in range(2 if seed == 10 else 1):
+        expected.random("lucky_mult")
+        expected.random("lucky_money")
+    assert after.rng_snapshot() == expected.snapshot()
+
+
+def test_lucky_cat_blueprint_copies_score_not_growth_and_excludes_inactive_cards():
+    cat = _buy(_lucky_cat_shop()).public.jokers
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + cat, 0)
+    run.public.hand[0].enhancement = "Lucky"
+    result = apply_supported_ordinary_play(run, (0,))
+    assert result.public.jokers[1].x_mult == 1.25
+    assert result.public.score == 525 and result.public.money == 24
+    kicker = apply_supported_ordinary_play(run, (0, 4, 5))
+    assert kicker.rng_snapshot() == run.rng_snapshot()
+    assert kicker.public.jokers[1].x_mult == 1.0
+    run.public.boss_name = "The Head"
+    run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    for card in run.public.hand + run.public.deck:
+        card.debuffed = card.suit == "Hearts"
+    muted = apply_supported_ordinary_play(run, (0,))
+    assert muted.rng_snapshot() == run.rng_snapshot()
+    assert muted.public.jokers[1].x_mult == 1.0
+
+
+def test_lusty_counts_only_scored_hearts_per_trigger():
+    run = _active(_buy(_shop(54), 1).public.jokers)
+    play = apply_supported_ordinary_play
+    assert play(run, (0, 1)).public.score == 32 * 5
+    assert play(run, (0, 1, 4)).public.score == 32 * 5
+    run.public.hand[0].seal = "Red"
+    run.public.hand[1].enhancement = "Wild"
+    assert play(run, (0, 1)).public.score == 43 * 11
+    run.public.hand[0].debuffed = True
+    assert BalatroScorer().score(
+        PokerHand.PAIR, run.public, run.public.hand[:2], include_card_chips=True,
+    ).total == 21 * 5
+
+
+def test_mad_joker_uses_contained_two_pair():
+    mad = _buy(_shop(79)).public.jokers
+    pairs, full = _active(mad), _active(mad, 4)
+    play = apply_supported_ordinary_play
+    assert play(pairs, (0, 1)).public.score == 64
+    assert play(pairs, (0, 1, 2, 3)).public.score == 62 * 12
+    assert play(full, (0, 1, 2)).public.score == 60 * 3
+    assert play(full, (0, 1, 2, 3, 4)).public.score == 84 * 14
+
+
+@pytest.mark.parametrize("blind", [BlindType.SMALL, BlindType.BIG, BlindType.BOSS])
+def test_madness_grows_and_destroys_only_on_nonboss_selection(blind):
+    from games.balatro.env.blind_start import start_supported_start_inert_boss
+
+    run = pristine_red_white_reset(0)
+    run.public.shop_inflation_observed = True
+    run.public.jokers = _buy(_shop(29)).public.jokers + _buy(_shop(225)).public.jokers
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    run.public.blind = Blind(blind, requirement=600, reward=5)
+    if blind is BlindType.BOSS:
+        run.public.boss_name = "The Psychic"
+        active = start_supported_start_inert_boss(run)
+        assert len(active.public.jokers) == 2 and active.public.jokers[0].x_mult == 1.0
+    else:
+        active = start_supported_nonboss_blind(run)
+        assert len(active.public.jokers) == 1 and active.public.jokers[0].x_mult == 1.5
+    saved = HeadlessRunState.restore(active.serialize())
+    assert saved.public.jokers[0].x_mult == active.public.jokers[0].x_mult
+
+
+def test_mail_rebate_uses_each_matching_non_stone_discard():
+    run = pristine_red_white_reset(23)
+    run.public.shop_inflation_observed = True
+    run.public.jokers = _buy(_shop(36)).public.jokers
+    run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
+    run.public.jokers[0].rank = run.mail_rebate_rank
+    run = start_supported_nonboss_blind(run)
+    assert run.mail_rebate_rank == "8"
+    assert apply_supported_tactical_discard(run, (0, 1, 2)).public.money == run.public.money + 10
+    run.public.hand[1].enhancement = "Stone"
+    assert apply_supported_tactical_discard(run, (0, 1, 2)).public.money == run.public.money + 5
