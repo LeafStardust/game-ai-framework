@@ -235,25 +235,25 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Verify seed 48 DNA adds one before scoring, Certificate adds one before Play, Cryptid adds two and Familiar, Grim and Incantation add three, two and four. Opening a Standard Pack adds zero, each pick adds one. Check debuff, invalid saved growth and restored observation.
 - `j_ice_cream`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Chips decay on hands, timing relative to scoring, and removal at depletion.
+  - [ ] Effects. Seed 25 slot 1 costs $5. Play a Pair for +100 Chips, save at 95, then play again. Verify Blueprint uses the same bonus, a discard costs nothing, The Psychic still causes decay and the last +5 removes only Ice Cream. Check pool return, sale, invalid counters and the later PPO shop mask.
 - `j_idol`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Seeded rank and suit target from owned cards, empty or unusual pools, and scoring matches.
+  - [ ] Effects. Fresh lock, then seed 119 slot 1 for $6 when unlocked. Verify initial target and round resets from permanent non-Stone cards, fallback when none qualify, rank, suit and Wild matches, debuff, Red Seal, copies, hidden deck order, observation and restore.
 - `j_invisible`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Round counter, sell threshold, seeded copy target and state, including full slots and editions.
+  - [ ] Effects. Fresh lock, then seed 281 slot 0 for $8 when unlocked. Count two active round ends. Compare early and ready sales. Check empty, full and edited rows, original and copied counters, target RNG and duplicate suppression.
 - `j_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Flat +4 Mult, scoring order, and disable/re-enable.
+  - [ ] Effects. Seed 225 gives +4 Mult. Compare a Pair before and after a multiplier and check disabled and re-enabled scoring.
 - `j_jolly`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Pair predicate and Mult, including stronger hands containing a Pair.
+  - [ ] Effects. Seed 23 gives +8 Mult on Pair, Two Pair and Full House. Compare a High Card and Stone kicker.
 - `j_juggler`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Hand size on acquire and remove, draw capacity, and Boss/Voucher modifiers.
+  - [ ] Effects. Seed 4 gives one extra hand slot until sold. Verify nine-card opening, redraw, Paint Brush and The Manacle.
 - `j_loyalty_card`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Hand countdown, payout activation, and reset boundaries.
+  - [ ] Effects. Seed 84 slot 1 costs $5. Play through six hands across rounds. Check X4 on the sixth, copies, disabled or blocked hands, reset and save.
 - `j_luchador`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Sale during a Boss disables it immediately. Verify cleanup and sale outside Boss.

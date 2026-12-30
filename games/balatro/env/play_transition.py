@@ -121,6 +121,7 @@ from games.balatro.jokers.hanging_chad import HangingChadJoker
 from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
+from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.banner import BannerJoker
@@ -417,6 +418,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 HikerJoker,
                 HitTheRoadJoker,
                 HologramJoker,
+                IceCreamJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
                 AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
                 FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
@@ -755,6 +757,20 @@ def apply_supported_ordinary_play(
         if sixth_sense:
             remove_played_six(next_run, selected[0])
             generate_held_spectral(next_run, key_append="sixth")
+
+    else:
+        # The after-hand phase also runs on a Boss-rejected hand.
+        from games.balatro.scoring import apply_after_hand_jokers
+
+        apply_after_hand_jokers(next_state)
+
+    for index in reversed(range(len(next_state.jokers))):
+        joker = next_state.jokers[index]
+        if type(joker) is IceCreamJoker and joker.chips == 0:
+            from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
+
+            next_run = destroy_inventory_only_joker_exact(next_run, index)
+            next_state = next_run.public
 
     # Surviving played cards move from G.play to the discard tail in play order.
     next_run.discard_pile.extend(next_run.played_pile)

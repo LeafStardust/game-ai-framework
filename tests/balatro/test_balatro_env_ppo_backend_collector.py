@@ -1481,6 +1481,7 @@ def test_env_ppo_backend_replays_first_shop_big_blind_and_later_shop_exactly():
     )
     actions = environment.legal_actions()
     assert actions == (
+        EnvAction.from_alias("BUY_JOKER", {"slot": 0}),
         EnvAction.from_alias("BUY_JOKER", {"slot": 1}),
         EnvAction.from_alias("BUY_VOUCHER", {"slot": 0}),
         EnvAction.from_alias("OPEN_PACK", {"slot": 0}),
@@ -1488,7 +1489,7 @@ def test_env_ppo_backend_replays_first_shop_big_blind_and_later_shop_exactly():
         EnvAction.from_alias("END_SHOP"),
     )
     mask = legal_action_mask(actions)
-    assert sum(mask.values) == 5
+    assert sum(mask.values) == 6
     assert all(mask.values[action_index(action)] for action in actions)
     later_boundary = PPORolloutBoundary.from_frame(environment.frame)
     assert later_boundary.blind_requirement is None

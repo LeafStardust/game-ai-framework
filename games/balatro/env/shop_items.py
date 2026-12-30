@@ -108,6 +108,7 @@ from games.balatro.jokers.hanging_chad import HangingChadJoker
 from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
+from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
@@ -158,6 +159,7 @@ JOKER_GROWTH_FIELDS = {
     "j_fortune_teller": "mult",
     "j_hit_the_road": "x_mult",
     "j_hologram": "x_mult",
+    "j_ice_cream": "chips",
     "j_constellation": "x_mult",
     "j_glass": "x_mult", "j_caino": "x_mult",
 }
@@ -637,6 +639,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 7
         label = "Hologram"
+    elif item.center_key == "j_ice_cream":
+        joker_type = IceCreamJoker
+        expected_rarity = 1
+        expected_base_cost = 5
+        label = "Ice Cream"
     elif item.center_key == "j_acrobat":
         joker_type = AcrobatJoker
         expected_rarity = 2

@@ -1854,3 +1854,51 @@ def test_hologram_unchanged_by_conversion_and_removal():
     saved["public"]["jokers"][0]["x_mult"] = 1.1
     with pytest.raises(HeadlessTransitionError, match="growth"):
         HeadlessRunState.restore(saved)
+
+
+def test_ice_cream_generated_restore_copy_and_decay():
+    owned = _buy(_shop(25), 1)
+    assert owned.public.money == 7 and owned.generated_center_discovered("j_ice_cream")
+    assert "j_ice_cream" not in eligible_joker_keys_from_state(owned, 1)
+    assert sell_joker_exact(owned, 0).public.money == 9
+    run = _active(owned.public.jokers)
+    assert apply_supported_tactical_discard(run, (0,)).public.jokers[0].chips == 100
+    result = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0, 1)).serialize())
+    assert result.public.score == (32 + 100) * 2
+    assert result.public.jokers[0].chips == 95 and run.public.jokers[0].chips == 100
+    assert apply_supported_ordinary_play(result, (0,)).public.jokers[0].chips == 90
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    copied = apply_supported_ordinary_play(_active(blueprint + owned.public.jokers), (0, 1))
+    assert copied.public.score == (32 + 200) * 2 and copied.public.jokers[1].chips == 95
+    assert copied.public.phase == "ROUND_EVAL"
+
+
+@pytest.mark.parametrize("blocked", [False, True])
+def test_ice_cream_last_five_returns_to_pool_without_sale_even_if_hand_blocked(blocked):
+    from games.balatro.blinds.blind import Blind, BlindType
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    start = pristine_red_white_reset(0 if blocked else 48)
+    start.public.shop_inflation_observed = True
+    start = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=start, center_key="j_ice_cream", rarity=1, base_cost=5, edition=None, resamples=0,
+    ))
+    run = start_supported_nonboss_blind(start)
+    run.public.jokers[0].chips = 5
+    if blocked:
+        assert run.blind_progression_state.boss_name == "The Psychic"
+        run.public.boss_name = run.blind_progression_state.boss_name
+        run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    result = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0, 1)).serialize())
+    assert result.public.score == (0 if blocked else (32 + 5) * 2)
+    assert not result.public.jokers and result.public.money == run.public.money
+    assert "j_ice_cream" in eligible_joker_keys_from_state(result, 1)
+    assert len(run.public.jokers) == 1
+
+
+@pytest.mark.parametrize("bad", [0, 6, 105, 5.0, True])
+def test_ice_cream_rejects_invalid_chips(bad):
+    snapshot = _buy(_shop(25), 1).serialize()
+    snapshot["public"]["jokers"][0]["chips"] = bad
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(snapshot)

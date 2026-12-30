@@ -11,7 +11,7 @@ class IceCreamJoker(Joker):
         if context.score is not None:
             context.score.chips += self.chips
 
-        if context.trigger == "HAND_SCORED":
+        if context.trigger == "AFTER_HAND":
             self.chips = max(self.chips - self.chip_mod, 0)
 
         return context

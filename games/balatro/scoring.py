@@ -7,10 +7,18 @@ from games.balatro.hand_evaluator import HandEvaluator
 from games.balatro.hand_rules import hand_rules_for_state
 from games.balatro.joker import JokerContext
 from games.balatro.jokers.green_joker import GreenJoker
+from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.mime import MimeJoker
 from games.balatro.jokers.raised_fist import RaisedFistJoker
 from games.balatro.jokers.runner import RunnerJoker
 from games.balatro.events import BalatroEvent, BalatroEventType
+
+
+def apply_after_hand_jokers(state):
+    """Decay each physical Ice Cream once after all scoring copies resolve."""
+    for joker in getattr(state, "jokers", ()) or ():
+        if type(joker) is IceCreamJoker and not getattr(joker, "debuffed", False):
+            joker.apply(JokerContext(state=state, trigger="AFTER_HAND"))
 
 
 def apply_before_score_jokers(
@@ -662,6 +670,7 @@ class BalatroScorer:
                     self._fold_x_mult(context.score)
 
             score = context.score
+            apply_after_hand_jokers(state)
 
         return _score_held_planets(score, hand, state)
 
