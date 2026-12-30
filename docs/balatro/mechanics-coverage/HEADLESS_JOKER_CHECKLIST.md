@@ -1,6 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 58 of 150 Jokers.**
+**Generated shop acquisition verified for 59 of 150 Jokers.**
+
+Glass Joker requires an unlocked offer. Canio and Triboulet have separate Legendary acquisition through The Soul. Neither counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. Next, check the remaining held Spectral rewards with Sixth Sense and Seance.
 
 The 58-item shop acquisition baseline is from `be2f431d` for Red Deck / White Stake. The [baseline CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.
 
@@ -68,8 +70,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Generated shop acquisition.
   - [ ] Effects. Seeded payout for each scored face, including Pareidolia and retriggers.
 - `j_caino`
-  - [ ] Use The Soul with a free slot and an exact Canio draw. Verify discovery, X1, the $10 sell value, duplicate suppression and restoration. Reject a full inventory and ordinary shop purchase.
-  - [ ] Effects. Destroyed face-card growth, Glass shatter, and distinguishing removal from ordinary discard.
+  - [x] Use The Soul with a free slot and an exact Canio draw. Verify discovery, X1, the $10 sell value, duplicate suppression and restoration. Reject a full inventory and ordinary shop purchase.
+  - [x] Gain X1 per eligible destroyed face. A Glass face counts once. Ordinary discard and debuffed faces do not count. CI 52686719604.
 - `j_campfire`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Growth on each qualifying sale and reset after Boss defeat. Cover item types and event order.
@@ -176,8 +178,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Generated shop acquisition.
   - [ ] Effects. Round-end sell value for owned Jokers and consumables, including sell and Temperance.
 - `j_glass`
-  - [ ] Glass Joker stays locked on a fresh profile. With an unlocked pool entry and Glass in the permanent deck, verify a $6 offer, purchase, discovery, X1 observation, $3 sale and eligibility after the last Glass leaves. Reject unsupported editions and malformed growth.
-  - [ ] Effects. Growth from destroyed Glass, including shatter versus other removal and exact timing.
+  - [x] Generated shop acquisition. Glass Joker stays locked on a fresh profile. With an unlocked pool entry and Glass in the permanent deck, verify a $6 offer, purchase, discovery, X1 observation, $3 sale and eligibility after the last Glass leaves. Reject unsupported editions and malformed growth.
+  - [x] Gain X0.75 per shattered Glass after scoring or during The Hanged Man. Sixth Sense counts a Glass six once, even when the Glass roll also succeeds. CI 52686719604.
 - `j_gluttenous_joker`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Mult per scored Club, including Wild, debuff, and retriggers.

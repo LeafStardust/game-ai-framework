@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52561684870](https://github.com/LeafStardust/game-ai-framework/actions/runs/52561684870)
-verified implementation `46187401` with 5,110 passed and 1,618 deselected.
+GitHub Actions [run 52686719604](https://github.com/LeafStardust/game-ai-framework/actions/runs/52686719604)
+verified implementation `8cce31e4` with 5,138 passed and 1,618 deselected.
 
 ## Objective
 
@@ -420,7 +420,8 @@ Abstract Joker, Blue Joker and Bull. The last four require their base
 edition. Acquisition metadata must reproduce the scorer exactly. The
 checks cover held, staged and offered use, paired hidden locations,
 shatters, physical order, restore and subsequent Play. See CI 52539566481.
-Keep Glass Joker, Canio and unverified stateful scorers guarded.
+Keep unverified stateful scorers guarded. Glass Joker and Canio now use
+the removal checks below.
 
 Death followed by The Hanged Man preserves original identities and
 Remaining membership when the copied Glass card, donor or both are
@@ -439,8 +440,8 @@ Cloud 9, Golden Joker and To the Moon. CI 52551456958 verified 25865cc3 (5,019 p
 DNA, Midas Mask, Faceless Joker, 8 Ball, Diet Cola and Hallucination
 trigger only on their own events. CI 52552738542 verified a19b1981 (5,026 passed and 1,618 deselected).
 
-The Hanged Man can remove Glass with 56 of the 58 Joker centers admitted
-by ordinary Play. This count covers individual types. It does not certify
+Before the two destruction callbacks, The Hanged Man could remove Glass
+with 56 of the 58 Joker centers then admitted by ordinary Play. This count covers individual types. It does not certify
 all combinations or all 150 Jokers.
 
 - CI 52554599428 verified the first 45 (5,082 passed and 1,618 deselected).
@@ -459,12 +460,22 @@ discard again. These were constructed tests without trained weights.
 Sixth Sense (seed 4, Trance) and Seance (seed 1004, Medium) stay blocked
 until Section 5 supports restoring their generated Spectral rewards.
 
-Next, continue Section 4 in the [Hanged Man checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md).
-Glass Joker and Canio are outside the 58. Start with Glass Joker. Verify
-its acquisition and scoring prerequisites, then count highlighted Glass
-once on Tarot use before the delayed shatter. Check Canio's separate
-face-removal callback next. Keep unsupported selections unavailable and
-training paused.
+Glass Joker gains X0.75 once per shattered card. Canio gains X1 per
+eligible destroyed face. Both grow after scoring on Play. The Hanged
+Man applies growth at removal. Debuffed Jokers stay inert. Ordinary
+Discard triggers neither. A played Glass six destroyed by Sixth Sense
+counts once even if its Glass roll succeeds. Glass Joker requires an
+unlocked offer and Canio comes from The Soul. This brings coverage to
+58 of 60 individual Joker types for this removal check, including
+Canio. The ordinary shop checklist separately covers 59 of 150.
+CI 52686719604 verified 8cce31e4 (5,138 passed and 1,618 deselected).
+
+Next, continue Section 4. Check CI for Tower and all four suit histories
+(0281b925, guard assertion corrected in 6574bc4e), then 4d5a7336 for
+committed Stone replacements under The Plant. Prepare the remaining
+Hanged Man checks by preserving held Spectral inventory for Sixth Sense
+and Seance. Keep automatic Charm entry blocked without a known variant.
+Training stays paused.
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).

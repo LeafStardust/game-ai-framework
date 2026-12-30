@@ -283,9 +283,9 @@ For each Tarot, check shop, generation and pack acquisition where applicable, le
   - [x] Check Gros Michel from acquisition. Glass removal must leave it intact without a random roll. After restore and a winning Play, require one seeded round-end roll, extinction at seed 0, survival at seed 2, correct Joker order and Cavendish availability after another restore. Reject an already destroyed Joker or changed Mult. CI 52561684870 passed.
   - [x] Start Campfire at X1.25, Madness at X1.5 after Small Blind selection and Vampire at X1.1. Remove Glass and restore without changing X Mult. Verify the next sale adds X0.25, the next non-Boss blind adds X0.5 and the next enhanced scoring card loses its enhancement and adds X0.1 before scoring. Reject missing or impossible values. CI 52561684870 passed.
   - [x] Check Mail-In Rebate rank and Castle suit and Chips. Remove Glass, restore and verify only matching Discards pay or grow Chips. Check the next round's target and seeded RNG. Reject missing or inconsistent round targets. CI 52561684870 passed.
-  - Glass Joker and Canio remain unavailable. A local check on 46187401 blocked both in hand and in Arcana with zero, one and two Glass targets (12 blocked cases, six legal controls without a Joker). These checks verify rejection only.
-  - [ ] Glass Joker. Start at X1 with no debuffs. In hand and in Arcana, remove two ordinary cards, one Glass plus one ordinary card, or two Glass cards. Expect X1, X1.75 or X2.5 exactly once. Card use counts highlighted Glass before the delayed shatter. Check the following score, restore, debuffs, duplicate card identities and normal Play shatters separately. See `card.lua` 1271-1291, 1368-1370, 2687-2717 and `functions/button_callbacks.lua` 2218-2220.
-  - [ ] Canio. Start at X1. Destroy a face and a number, then two faces. Expect +1 and +2 X Mult respectively. A debuffed face contributes nothing. A Glass face contributes once. Check held and offered use, ordinary Discard, debuffed Joker, copied identities, restore and the next score. Reject ambiguous selections whenever a possible outcome is unsupported. See `card.lua` 964-970, 2291-2292 and 2672-2686.
+  - Unedited Glass Joker and Canio now support held and offered removal. Unsupported Joker metadata and editions stay blocked.
+  - [x] Glass Joker. Start at X1 with no debuffs. In hand and in Arcana, remove two ordinary cards, one Glass plus one ordinary card, or two Glass cards. Expect X1, X1.75 or X2.5 exactly once. Card use counts highlighted Glass before the delayed shatter. Check the following score, restore, debuffs, duplicate card identities and normal Play shatters separately. See `card.lua` 1271-1291, 1368-1370, 2687-2717 and `functions/button_callbacks.lua` 2218-2220. CI 52686719604 passed.
+  - [x] Canio. Start at X1. Destroy a face and a number, then two faces. Expect +1 and +2 X Mult respectively. A debuffed face contributes nothing. A Glass face contributes once. Check held and offered use, ordinary Discard, debuffed Joker, copied identities, restore and the next score. Reject ambiguous selections whenever a possible outcome is unsupported. See `card.lua` 964-970, 2291-2292 and 2672-2686. CI 52686719604 passed.
 - **Death**. Exactly two distinct cards, left-to-right selection, copied attributes, retained identity and held use.
   - [x] Copy the right card onto the left in an open Arcana pack within the verified card-history and deck guards.
   - [x] Copy the right card onto an eligible left copy in ordinary held use.
@@ -411,11 +411,12 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] Guarded immediate use: Add two permanent copies of a supported card.
   - [ ] Unsupported sources and acquisition callbacks.
 - **The Soul**. Legendary pool, uniqueness, pricing and capacity, unsupported outcomes, and acquisition sources.
-  - [x] Guarded immediate use: Seeded Legendary acquisition, admitting unedited Triboulet.
+  - [x] The Soul can generate unedited Triboulet or Canio. Seed 8 in Arcana verifies Canio discovery, capacity, sell value and restore. CI 52686719604.
   - [ ] Remaining Legendary outcomes and editions.
 - **Black Hole**. All twelve hands, hidden-hand state, order versus other levels, and all use paths.
   - [x] Guarded immediate use: Level all twelve hands.
   - [ ] Audit remaining acquisition paths and interactions.
+- [ ] Restore regular Spectral rewards from Sixth Sense and Seance before unblocking Glass. Require the exact center, observed price, capacity and discovery, including a mixed inventory. Reject missing or extra fields, invalid prices and special centers. Compare enabled actions and RNG after restore and leave unsupported held use unavailable.
 - [ ] Audit held-use parity across the Spectral pool. Wraith already has guarded held use.
 
 ## Planets and poker hands
