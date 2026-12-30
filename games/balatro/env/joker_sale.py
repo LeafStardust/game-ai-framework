@@ -3,8 +3,8 @@
 Vanilla selling a Joker removes it from the Joker area, runs the card's
 ``remove_from_deck`` inverse lifecycle, credits ``sell_cost``, and disables
 Verdant Leaf. The headless shop boundary permits explicitly audited inventory-
-only Jokers plus Juggler's hand-size inverse and Drunkard's persistent-discard
-inverse. Other resource-sensitive and persistent-state Jokers remain fail-
+only Jokers plus the audited resource inverses for Juggler, Drunkard and
+Merry Andy. Other resource-sensitive and persistent-state Jokers remain fail-
 closed until their inverse lifecycle is owned.
 """
 
@@ -24,6 +24,7 @@ from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
 from games.balatro.jokers.drunkard import DrunkardJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
+from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.juggler import JugglerJoker
 
 
@@ -31,8 +32,7 @@ def _validate_owned_joker_identity(
     run: HeadlessRunState,
     joker_index: int,
     *,
-    allow_juggler: bool = False,
-    allow_drunkard: bool = False,
+    allow_shop_resources: bool = False,
 ) -> int:
     """Validate an owned Joker sale and return its exact sell value."""
     if not isinstance(run, HeadlessRunState):
@@ -48,8 +48,7 @@ def _validate_owned_joker_identity(
     joker = state.jokers[joker_index]
     owned_inverse = (
         type(joker) in INVENTORY_ONLY_JOKER_REMOVAL_TYPES
-        or (allow_juggler and type(joker) is JugglerJoker)
-        or (allow_drunkard and type(joker) is DrunkardJoker)
+        or (allow_shop_resources and type(joker) in (JugglerJoker, DrunkardJoker, MerryAndyJoker))
     )
     if not owned_inverse:
         raise HeadlessTransitionError(
@@ -61,6 +60,12 @@ def _validate_owned_joker_identity(
         raise HeadlessTransitionError(
             "Juggler sale requires exact positive hand size"
         )
+    if type(joker) is MerryAndyJoker and (
+        type(state.hand_size) is not int or state.hand_size < 0
+        or state.round_reset_discards_observed is not True
+        or type(state.round_reset_discards) is not int or state.round_reset_discards < 3
+    ):
+        raise HeadlessTransitionError("Merry Andy sale requires exact hand size and discard allowance")
     if type(joker) is DrunkardJoker:
         if state.round_reset_discards_observed is not True:
             raise HeadlessTransitionError(
@@ -176,9 +181,8 @@ def _sell_owned_joker(
 def validate_joker_sale_exact(run: HeadlessRunState, joker_index: int) -> None:
     """Validate the first exact strategic SELL_JOKER boundary.
 
-    The initial training slice is deliberately limited to an active main shop
-    and inventory-only Jokers. Pack-time sales and resource-sensitive inverse
-    lifecycles remain unavailable until their complete transitions are owned.
+    Main-shop sales require an audited inverse. Resource changes here
+    affect the next round and must not alter remaining discards mid-hand.
     """
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
@@ -187,8 +191,7 @@ def validate_joker_sale_exact(run: HeadlessRunState, joker_index: int) -> None:
     _validate_owned_joker_identity(
         run,
         joker_index,
-        allow_juggler=True,
-        allow_drunkard=True,
+        allow_shop_resources=True,
     )
     _validate_invisible_sale(run, joker_index)
     joker = run.public.jokers[joker_index]
@@ -217,8 +220,7 @@ def sell_joker_exact(run: HeadlessRunState, joker_index: int) -> HeadlessRunStat
     sell_cost = _validate_owned_joker_identity(
         run,
         joker_index,
-        allow_juggler=True,
-        allow_drunkard=True,
+        allow_shop_resources=True,
     )
 
     return _sell_owned_joker(run, joker_index, sell_cost)

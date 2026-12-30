@@ -72,16 +72,16 @@ def test_env_r2_boss_cashout_preserves_wasteful_with_scoring_joker(joker_type):
     run.public.round_reset_hands_observed = True
     run.public.round_reset_hands = 4
     run.public.round_reset_discards_observed = True
-    run.public.round_reset_discards = 4
+    run.public.round_reset_discards = 5
     run.public.jokers = [joker_type()]
 
     result = cash_out_supported_boss(run)
 
     assert result.public.money == 22
-    assert result.public.round_reset_discards == 4
+    assert result.public.round_reset_discards == 5
     assert type(result.public.jokers[0]) is joker_type
 
-    run.public.round_reset_discards = 3
+    run.public.round_reset_discards = 4
     with pytest.raises(HeadlessTransitionError, match="Voucher economy modifiers"):
         cash_out_supported_boss(run)
 
@@ -316,10 +316,10 @@ def test_env_r2_manacle_cashout_validates_paint_brush_active_reduction():
 @pytest.mark.parametrize(
     ("vouchers", "reset_hands", "reset_discards"),
     [
-        (["v_hieroglyph"], 3, 3),
-        (["v_hieroglyph", "v_petroglyph"], 3, 2),
-        (["v_hieroglyph", "v_wasteful"], 3, 4),
-        (["v_hieroglyph", "v_wasteful", "v_recyclomancy"], 3, 5),
+        (["v_hieroglyph"], 3, 4),
+        (["v_hieroglyph", "v_petroglyph"], 3, 3),
+        (["v_hieroglyph", "v_wasteful"], 3, 5),
+        (["v_hieroglyph", "v_wasteful", "v_recyclomancy"], 3, 6),
     ],
 )
 @pytest.mark.parametrize("with_shortcut", [False, True])
@@ -357,10 +357,10 @@ def test_env_r2_boss_cashout_preserves_exact_ante_voucher_noop(
 @pytest.mark.parametrize(
     ("vouchers", "reset_hands", "reset_discards"),
     [
-        (["v_grabber"], 5, 3),
-        (["v_grabber", "v_nacho_tong"], 6, 3),
-        (["v_wasteful"], 4, 4),
-        (["v_wasteful", "v_recyclomancy"], 4, 5),
+        (["v_grabber"], 5, 4),
+        (["v_grabber", "v_nacho_tong"], 6, 4),
+        (["v_wasteful"], 4, 5),
+        (["v_wasteful", "v_recyclomancy"], 4, 6),
     ],
 )
 def test_env_r2_boss_cashout_preserves_exact_round_resource_voucher_noop(
@@ -423,13 +423,13 @@ def test_env_r2_boss_cashout_composes_seed_money_with_round_resource_voucher():
     run.public.round_reset_hands_observed = True
     run.public.round_reset_hands = 4
     run.public.round_reset_discards_observed = True
-    run.public.round_reset_discards = 4
+    run.public.round_reset_discards = 5
 
     result = cash_out_supported_boss(run)
 
     assert result.public.money == 66
     assert result.public.vouchers == ["v_seed_money", "v_wasteful"]
-    assert result.public.round_reset_discards == 4
+    assert result.public.round_reset_discards == 5
 
 
 @pytest.mark.parametrize(
@@ -451,7 +451,7 @@ def test_env_r2_boss_cashout_rejects_stale_wasteful_resources_atomically(
     run.public.round_reset_hands_observed = True
     run.public.round_reset_hands = 4
     run.public.round_reset_discards_observed = True
-    run.public.round_reset_discards = 4
+    run.public.round_reset_discards = 5
     setattr(run.public, field, value)
     before_rng = run.rng_snapshot()
 
@@ -675,7 +675,7 @@ def test_env_r2_boss_cashout_rejects_inexact_hieroglyph_resources_atomically(
     run.public.round_reset_hands_observed = True
     run.public.round_reset_hands = 3
     run.public.round_reset_discards_observed = True
-    run.public.round_reset_discards = 3
+    run.public.round_reset_discards = 4
     run.blind_progression_state = BlindProgressionState(
         blind_ante=run.public.ante - 1
     )
@@ -696,7 +696,7 @@ def test_env_r2_boss_cashout_rejects_stale_hieroglyph_private_ante():
     run.public.round_reset_hands_observed = True
     run.public.round_reset_hands = 3
     run.public.round_reset_discards_observed = True
-    run.public.round_reset_discards = 3
+    run.public.round_reset_discards = 4
     run.blind_progression_state = BlindProgressionState(
         blind_ante=run.public.ante + 1
     )
@@ -950,3 +950,27 @@ def test_hit_the_road_reset_precedes_crimson_heart_release(debuffed):
     result = cash_out_supported_boss(run)
     assert result.public.jokers[0].x_mult == (2.5 if debuffed else 1.0)
     assert not result.public.jokers[0].debuffed and road.x_mult == 2.5
+
+
+@pytest.mark.parametrize(("center", "expected"), [("j_merry_andy", 8), ("j_drunkard", 6)])
+def test_wasteful_and_discard_joker_preserve_exact_red_reset(center, expected):
+    from games.balatro.jokers.merry_andy import MerryAndyJoker
+    from games.balatro.jokers.drunkard import DrunkardJoker
+
+    run = _boss_round("The Psychic")
+    state = run.public
+    state.vouchers = ["v_wasteful"]
+    state.vouchers_observed = True
+    state.round_reset_hands_observed = state.round_reset_discards_observed = True
+    state.round_reset_hands = 4
+    state.round_reset_discards = expected
+    joker = MerryAndyJoker() if center == "j_merry_andy" else DrunkardJoker()
+    joker.center = center
+    state.jokers = [joker]
+    state.hand_size = 7 if center == "j_merry_andy" else 8
+    won = _finish(run)
+    assert cash_out_supported_boss(won).public.round_reset_discards == expected
+    won.public.round_reset_discards -= 1
+    with pytest.raises(HeadlessTransitionError, match="Voucher economy modifiers"):
+        cash_out_supported_boss(won)
+    assert won.public.round_reset_discards == expected - 1

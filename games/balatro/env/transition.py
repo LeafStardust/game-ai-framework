@@ -1014,6 +1014,16 @@ class ShopTransitionEngine:
             materialize_generated_shop_joker_for_acquisition,
         )
 
+        if type(item) is MerryAndyJoker or (
+            type(item) is GeneratedShopJokerItem and item.center_key == "j_merry_andy"
+        ):
+            if (
+                state.round_reset_discards_observed is not True
+                or type(state.round_reset_discards) is not int or state.round_reset_discards < 0
+                or type(state.hand_size) is not int or state.hand_size < 1
+            ):
+                return False
+
         if type(item) is GeneratedShopJokerItem:
             try:
                 from games.balatro.env.joker_tactical_capabilities import copy_roster_is_exact
@@ -1092,9 +1102,7 @@ class ShopTransitionEngine:
             return bool(state.round_reset_discards_observed)
         if type(item) is TroubadourJoker:
             return bool(state.round_reset_hands_observed) and state.round_reset_hands >= 1
-        if type(item) is MerryAndyJoker:
-            return bool(state.round_reset_discards_observed) and state.hand_size >= 1
-        return False
+        return type(item) is MerryAndyJoker
 
     @staticmethod
     def _apply_joker_acquisition_effects(state: BalatroState, joker: Any) -> None:

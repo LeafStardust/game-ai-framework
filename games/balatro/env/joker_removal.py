@@ -15,6 +15,7 @@ from games.balatro.jokers.castle import CastleJoker
 from games.balatro.jokers.cloud_9 import Cloud9Joker
 from games.balatro.jokers.drunkard import DrunkardJoker
 from games.balatro.jokers.golden_joker import GoldenJoker
+from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.juggler import JugglerJoker
 from games.balatro.jokers.madness import MadnessJoker
 from games.balatro.jokers.dna import DNAJoker
@@ -145,6 +146,9 @@ def remove_validated_owned_joker(
         state.hand_size -= 1
     elif type(removed) is DrunkardJoker:
         state.round_reset_discards -= 1
+    elif type(removed) is MerryAndyJoker:
+        state.hand_size += 1
+        state.round_reset_discards -= 3
     slot_bonus = joker_edition_slot_bonus(removed)
     if slot_bonus and (type(state.joker_slots) is not int or state.joker_slots < slot_bonus):
         raise HeadlessTransitionError("Negative removal requires exact Joker capacity")

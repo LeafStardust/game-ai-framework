@@ -9,6 +9,7 @@ single global "supported Voucher" flag.
 from __future__ import annotations
 
 from games.balatro.state import BalatroState
+from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.juggler import JugglerJoker
 
 
@@ -315,25 +316,32 @@ def expected_red_deck_hand_size_for_vouchers(state: BalatroState, *, ouija_uses:
 
 
 def expected_red_deck_tactical_hand_size(state: BalatroState, *, ouija_uses: int = 0) -> int | None:
-    """Compose persistent Voucher capacity with audited Juggler ownership."""
+    """Compose persistent Voucher capacity with audited Joker hand-size effects."""
     base = expected_red_deck_hand_size_for_vouchers(state, ouija_uses=ouija_uses)
     if base is None:
         return None
-    jugglers = [joker for joker in state.jokers if type(joker) is JugglerJoker]
-    if any(
-        getattr(joker, "center", None) != "j_juggler"
-        or getattr(joker, "edition", None) is not None
-        or joker.debuffed is not False
-        for joker in jugglers
-    ):
-        return None
-    return base + len(jugglers) + state.temporary_tag_hand_size
+    capacity = base + state.temporary_tag_hand_size
+    for joker in state.jokers:
+        if type(joker) is JugglerJoker:
+            center, delta = "j_juggler", 1
+        elif type(joker) is MerryAndyJoker:
+            center, delta = "j_merry_andy", -1
+        else:
+            continue
+        if (
+            getattr(joker, "center", None) != center
+            or getattr(joker, "edition", None) is not None
+            or joker.debuffed is not False
+        ):
+            return None
+        capacity += delta
+    return capacity if capacity > 0 else None
 
 
 def expected_red_deck_round_resources_for_vouchers(
     state: BalatroState,
 ) -> tuple[int, int] | None:
-    """Return exact persistent Red Deck reset hands/discards from Vouchers."""
+    """Validate Red Deck reset resources after Vouchers and persistent discard Jokers."""
     if not isinstance(state, BalatroState):
         raise TypeError("state must be BalatroState")
     owned = _owned_supported_vouchers(state)
@@ -344,7 +352,16 @@ def expected_red_deck_round_resources_for_vouchers(
     if "v_recyclomancy" in owned and "v_wasteful" not in owned:
         return None
     hands = 4 + int("v_grabber" in owned) + int("v_nacho_tong" in owned)
-    discards = 3 + int("v_wasteful" in owned) + int("v_recyclomancy" in owned)
+    from games.balatro.env.round_lifecycle import PRISTINE_RED_WHITE_DISCARDS
+    from games.balatro.jokers.drunkard import DrunkardJoker
+
+    discards = PRISTINE_RED_WHITE_DISCARDS + int("v_wasteful" in owned) + int("v_recyclomancy" in owned)
+    for joker in state.jokers:
+        if type(joker) not in (MerryAndyJoker, DrunkardJoker):
+            continue
+        if joker.debuffed is not False:
+            return None
+        discards += 3 if type(joker) is MerryAndyJoker else 1
     hands -= int("v_hieroglyph" in owned)
     discards -= int("v_petroglyph" in owned)
     return hands, discards

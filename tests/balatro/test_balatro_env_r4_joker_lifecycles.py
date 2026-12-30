@@ -2653,3 +2653,74 @@ def test_matador_flint_reserves_dollars_in_joker_order_for_bull():
     after = apply_supported_ordinary_play(_matador_boss(bull + matador, "The Flint"), (0,))
     assert before.public.score == 38 and after.public.score == 22
     assert before.public.money == after.public.money == 12
+
+
+def _andy_shop():
+    return _unlocked_shop(115, "j_merry_andy", 7)
+
+
+def test_merry_andy_generated_shop_resources_and_sale():
+    shop = _andy_shop()
+    owned = _buy(shop, 1)
+    assert owned.public.money == 5 and owned.generated_center_discovered("j_merry_andy")
+    assert "j_merry_andy" not in eligible_joker_keys_from_state(owned, 2)
+    assert (owned.public.hand_size, owned.public.round_reset_discards) == (7, 7)
+    sold = HeadlessRunState.restore(sell_joker_exact(owned, 0).serialize())
+    assert (sold.public.hand_size, sold.public.round_reset_discards) == (8, 4)
+    assert sold.public.discards_remaining == owned.public.discards_remaining == shop.public.discards_remaining
+    assert sold.public.money == 8 and "j_merry_andy" in eligible_joker_keys_from_state(sold, 2)
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("round_reset_discards_observed", False), ("round_reset_discards", True),
+    ("hand_size", False), ("hand_size", 0),
+])
+def test_merry_andy_generated_purchase_requires_exact_resources(field, value):
+    shop = _andy_shop()
+    setattr(shop.public, field, value)
+    buy = EnvAction.from_alias("BUY_JOKER", {"slot": 1})
+    assert buy not in ShopTransitionEngine().legal_actions(shop)
+
+
+@pytest.mark.parametrize(("name", "size", "discards"), [
+    (None, 7, 7), ("The Water", 7, 0), ("The Manacle", 6, 7),
+])
+def test_merry_andy_opening_redraw_and_round_reset(name, size, discards):
+    from games.balatro.env.blind_start import start_supported_resource_boss
+
+    run = _buy(_andy_shop(), 1)
+    run.public.phase = "BLIND_SELECT"
+    run.public.shop_active = False
+    if name:
+        run.public.blind = Blind(BlindType.BOSS, requirement=20000, reward=5)
+        run.public.boss_name = name
+        opened = start_supported_resource_boss(run)
+    else:
+        opened = start_supported_nonboss_blind(run)
+    assert opened.public.hand_size == len(opened.public.hand) == size
+    assert opened.public.discards_remaining == discards
+    assert opened.public.round_reset_discards == 7
+    if discards:
+        opened = apply_supported_tactical_discard(opened, (0, 1))
+        assert opened.public.discards_remaining == 6 and len(opened.public.hand) == size
+        assert apply_round_resource_baseline(opened).public.discards_remaining == 7
+    else:
+        assert opened.boss_discards_sub == 7
+        with pytest.raises(HeadlessTransitionError, match="remaining discard"):
+            apply_supported_tactical_discard(opened, (0,))
+    assert len(apply_supported_ordinary_play(opened, (0,)).public.hand) == size
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("round_reset_discards_observed", False), ("round_reset_discards", 2),
+    ("round_reset_discards", True), ("hand_size", False),
+])
+def test_merry_andy_sale_fails_closed_on_invalid_resource_inverse(field, value):
+    from games.balatro.env.joker_sale import can_sell_joker_exact
+
+    owned = _buy(_andy_shop(), 1)
+    setattr(owned.public, field, value)
+    assert not can_sell_joker_exact(owned, 0)
+    with pytest.raises(HeadlessTransitionError, match="Merry Andy"):
+        sell_joker_exact(owned, 0)
+    assert owned.public.money == 5 and len(owned.public.jokers) == 1

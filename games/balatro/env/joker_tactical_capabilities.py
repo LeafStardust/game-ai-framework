@@ -66,6 +66,7 @@ from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.marble_joker import MarbleJoker
 from games.balatro.jokers.matador import MatadorJoker
+from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -135,6 +136,7 @@ _CENTER_RARITIES = {center.key: center.rarity for center in VANILLA_JOKER_CENTER
 _COPIERS = frozenset({"j_blueprint", "j_brainstorm"})
 # game.lua blueprint_compat=false. The original still acts in its own slot.
 INCOMPATIBLE_COPY_CENTERS = frozenset({
+    "j_merry_andy",
     "j_luchador",
     "j_invisible",
     "j_chicot", "j_credit_card", "j_delayed_grat", "j_four_fingers",
@@ -310,6 +312,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_marble"
         elif type(joker) is MatadorJoker:
             expected_center = "j_matador"
+        elif type(joker) is MerryAndyJoker:
+            expected_center = "j_merry_andy"
         elif type(joker) is LuchadorJoker:
             expected_center = "j_luchador"
         elif type(joker) is LuckyCatJoker:

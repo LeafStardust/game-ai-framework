@@ -303,15 +303,16 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
 - `j_merry_andy`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Seed 115 slot 1 costs $7 once unlocked. Check +3 discards and -1 hand size through acquisition, redraw, sale, restoration and round reset. Verify The Water and The Manacle.
+  - [ ] At Boss cash-out, verify Red Deck starts from four discards. Wasteful raises that to five and Merry Andy to eight in combination. Reject stale counters without rewriting restored snapshots.
 - `j_midas_mask`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Convert qualifying played face cards to Gold, including Pareidolia, ordering and debuffs.
+  - [ ] Effects. The Stone and Vampire-order regressions cover physical identity. Verify conversion of played scoring faces and kickers, exclusions for debuffs and Stone, save and later sale. Keep Pareidolia open pending its acquisition.
 - `j_mime`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Repeat held-card effects, including Steel, Gold and seals, with repeat order.
+  - [ ] Effects. Verify held Steel and Raised Fist with Red Seal in hand order. Check held Gold, Blue Seal capacity at round end, Blueprint, debuffed cards and removal. Existing held-card and end-of-round tests cover the basic payouts.
 - `j_misprint`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Seeded Mult bounds and RNG timing, including copied evaluation.
+  - [ ] Effects. Buy an eligible $4 Common Misprint. Verify the exact seeded +0 through +23 Mult, independent copy rolls, save and replay, no roll on rejected hands and no further rolls after sale.
 - `j_mr_bones`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Prevent loss at the score threshold, destroy itself, and resolve win/cash-out once.
