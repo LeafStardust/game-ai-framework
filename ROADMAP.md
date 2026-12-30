@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52688188364](https://github.com/LeafStardust/game-ai-framework/actions/runs/52688188364)
-verified implementation `4d5a7336` with 5,156 passed and 1,618 deselected.
+GitHub Actions [run 52689592084](https://github.com/LeafStardust/game-ai-framework/actions/runs/52689592084)
+verified implementation `95285967` with 5,160 passed and 1,618 deselected.
 
 ## Objective
 
@@ -148,8 +148,8 @@ from CI evidence, and record any genuinely blocked cases under Held work.
 2. **Seals.** Verified scoring, retriggers, discard, round-end effects, and
    snapshots of generated rewards within the admitted Red/White mechanics.
 3. **Editions (verified within scope).** Base Joker editions and Negative slot capacity.
-4. **Tarot (active).** Finish acquisition, targeting, immediate use, and held use.
-5. **Spectral.** Finish targeted effects, copying, destruction, and held use.
+4. **Tarot.** Verified within the admitted Red/White scope. See held work for dependencies.
+5. **Spectral (active).** Finish targeted effects, copying, destruction, and held use.
 6. **Planets and poker hands.** Verify leveling, hand unlocks, and interactions.
 7. **Jokers.** Complete acquisition, effects, and lifecycle callbacks.
 8. **Booster packs.** Finish generation, entry, selection, and exit.
@@ -168,7 +168,16 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 4 of 13, Tarot.** Reusing any of the eight enhancement Tarots
+**Section 5 of 13, Spectral.** Start with Familiar, Grim, Incantation and
+Immolate in the [Spectral checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals).
+Compare the selected cards and seeded outcomes with and without Glass.
+Check the order of removal callbacks and delayed shatters, Canio and
+Glass Joker growth, generated cards, restore and the next deal.
+Keep unverified combinations unavailable. Training stays paused.
+
+### Section 4 evidence and boundaries
+
+Reusing any of the eight enhancement Tarots
 on an unplayed matching card is legal. Held and offered Arcana use,
 mixed pairs and replay passed CI 50034281126 (4,626 passed, 1,622 deselected)
 after correcting stale rejection assertions in 446a6813.
@@ -457,15 +466,12 @@ Local JSON round trips with Green Joker, Castle and Mail-In Rebate also
 preserved three-discard saves. Only the fresh four-discard controls could
 discard again. These were constructed tests without trained weights.
 
-Sixth Sense (seed 4, Trance) and Seance (seed 1004, Medium) stay blocked
-until Section 5 supports restoring their generated Spectral rewards.
-
 Glass Joker gains X0.75 once per shattered card. Canio gains X1 per
 eligible destroyed face. Both grow after scoring on Play. The Hanged
 Man applies growth at removal. Debuffed Jokers stay inert. Ordinary
 Discard triggers neither. A played Glass six destroyed by Sixth Sense
 counts once even if its Glass roll succeeds. Glass Joker requires an
-unlocked offer and Canio comes from The Soul. This brings coverage to
+unlocked offer and Canio comes from The Soul. At this checkpoint coverage reached
 58 of 60 individual Joker types for this removal check, including
 Canio. The ordinary shop checklist separately covers 59 of 150.
 CI 52686719604 verified 8cce31e4 (5,138 passed and 1,618 deselected).
@@ -482,10 +488,12 @@ They offer identical unscored choices for concealed Queens and Tens,
 reveal only the committed card and recheck the debuff after use.
 CI 52688188364 verified 4d5a7336 (5,156 passed and 1,618 deselected).
 
-Next, finish the two remaining Section 4 Hanged Man cases. Check the
-CI log for 95285967 before counting Sixth Sense and Seance. Verify
-held Trance and Medium across restore, then continue Section 5 with
-the outstanding Spectral removal cases. Training stays paused.
+The Hanged Man now supports Glass removal with all 60 individual
+Joker types admitted for this check. Sixth Sense at seed 4 generates
+Trance. Seance at seed 1004 generates Medium. Both rewards restore
+with their center, price, capacity and discovery constraints. Saving
+a reward does not enable an unsupported held action.
+CI 52689592084 verified 95285967 (5,160 passed and 1,618 deselected).
 
 The source selects a group by count, replaces abilities in place and
 clears the selection (game.lua 534-549, card.lua 1097-1150 and 1564-1567).
@@ -1194,6 +1202,11 @@ seeded lifecycle fixtures were kept on their original decision paths.
 </details>
 
 ## Held work
+
+- Automatic Charm entry requires the unkeyed pack variant. Keep both
+  explicit variants available. Active-hand Judgement needs every eligible
+  Joker outcome to be playable without revealing a private draw. Keep
+  Fortune Teller restore with the Joker lifecycle.
 
 - Stone acquisition needs exact coverage for vanilla's unkeyed random
   negative IDs in rank comparisons between Stone cards, along with Boss

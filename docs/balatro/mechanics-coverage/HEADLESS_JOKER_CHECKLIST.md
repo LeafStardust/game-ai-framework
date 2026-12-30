@@ -2,7 +2,7 @@
 
 **Generated shop acquisition verified for 59 of 150 Jokers.**
 
-Glass Joker requires an unlocked offer. Canio and Triboulet have separate Legendary acquisition through The Soul. Neither counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. Next, check the remaining held Spectral rewards with Sixth Sense and Seance.
+Glass Joker requires an unlocked offer. Canio and Triboulet have separate Legendary acquisition through The Soul. Neither counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. Next, check the effects of Spectral destruction on both Jokers.
 
 The 58-item shop acquisition baseline is from `be2f431d` for Red Deck / White Stake. The [baseline CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.
 
