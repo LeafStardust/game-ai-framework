@@ -112,7 +112,7 @@ def validate_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> N
 
 
 def _require_held_consumable(
-    run: HeadlessRunState, consumable_index: int, *, targeted_pack_tarot: bool = False,
+    run: HeadlessRunState, consumable_index: int, *, targeted_pack_use: bool = False,
 ):
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
@@ -140,10 +140,22 @@ def _require_held_consumable(
     if open_pack:
         from games.balatro.env.pack import validate_skip_pack_exact
 
-        supported_keys = ARCANA_TARGETED_TAROTS if pack_has_hand and targeted_pack_tarot else _SUPPORTED_TAROTS
+        if pack_has_hand and targeted_pack_use and type(item) is GeneratedHeldSpectral:
+            from games.balatro.env.spectral_inventory import require_valid_held_spectrals
+
+            if (
+                item.center_key not in SEAL_SPECTRALS
+                or run.arcana_target_selection is not None
+                or run.held_arcana_target_selection is not None
+            ):
+                raise HeadlessTransitionError("held Spectral requires an available seal target")
+            validate_skip_pack_exact(run)
+            require_valid_held_spectrals(run)
+            return item
+        supported_keys = ARCANA_TARGETED_TAROTS if pack_has_hand and targeted_pack_use else _SUPPORTED_TAROTS
         if (
             run.arcana_target_selection is not None
-            or (run.held_arcana_target_selection is not None and not targeted_pack_tarot)
+            or (run.held_arcana_target_selection is not None and not targeted_pack_use)
             or type(item) is not GeneratedShopConsumableItem
             or item.card_type != "Tarot"
             or item.center_key not in supported_keys
@@ -238,7 +250,7 @@ def _require_visible_hand_target(run: HeadlessRunState, target_index: int, name:
         raise HeadlessTransitionError(f"{name} requires one visible hand target")
 
 
-_SEAL_SPECTRALS = {
+SEAL_SPECTRALS = {
     "c_talisman": Talisman,
     "c_deja_vu": DejaVu,
     "c_trance": Trance,
@@ -254,7 +266,11 @@ def use_pack_seal_spectral_exact(
         raise HeadlessTransitionError("Seal Spectral requires an exact Ethereal pack offer")
     key = run.pack_choices[option_index]
     _require_pack_spectral_offer(run, option_index, key, "Seal Spectral")
-    effect = _SEAL_SPECTRALS.get(key)
+    return _apply_pack_seal(run, key, target_index)
+
+
+def _apply_pack_seal(run: HeadlessRunState, key: str, target_index: int) -> HeadlessRunState:
+    effect = SEAL_SPECTRALS.get(key)
     if effect is None:
         raise HeadlessTransitionError("Selected Spectral does not apply a seal")
     _require_pack_hand_target(run, target_index, "Seal Spectral")
@@ -879,14 +895,20 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
     return next_run
 
 
-def use_held_pack_targeted_tarot_exact(
+def use_held_pack_targeted_consumable_exact(
     run: HeadlessRunState, index: int, target_index: int, *,
     second_target_index: int | None = None, third_target_index: int | None = None,
 ) -> HeadlessRunState:
-    """Apply an exact held Tarot to a temporary pack hand."""
+    """Consume a held card without taking an offer from the open pack."""
     if run.public.phase not in {"TAROT_PACK", "SPECTRAL_PACK"}:
-        raise HeadlessTransitionError("held targeted Tarot requires an open pack hand")
-    item = _require_held_consumable(run, index, targeted_pack_tarot=True)
+        raise HeadlessTransitionError("held targeted consumable requires an open pack hand")
+    item = _require_held_consumable(run, index, targeted_pack_use=True)
+    if type(item) is GeneratedHeldSpectral:
+        if second_target_index is not None or third_target_index is not None:
+            raise HeadlessTransitionError("Seal Spectral requires exactly one target")
+        next_run = _apply_pack_seal(run, item.center_key, target_index)
+        next_run.public.consumables.pop(index)
+        return next_run
     next_run = use_pack_targeted_tarot_exact(
         run, item.center_key, target_index,
         second_target_index=second_target_index, third_target_index=third_target_index,

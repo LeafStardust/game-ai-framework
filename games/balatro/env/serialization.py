@@ -26,7 +26,7 @@ from games.balatro.env.shop_items import (
     restore_joker_growth,
 )
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
-from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, require_held_spectral_authority
+from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, require_valid_held_spectrals
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.joker import Joker
@@ -335,14 +335,7 @@ def _validate_snapshot_consumable_capacity(state: BalatroState) -> None:
 
 
 def _validate_snapshot_consumable_discovery(run: HeadlessRunState) -> None:
-    held = [item for item in run.public.consumables if type(item) is GeneratedHeldSpectral]
-    if held:
-        from games.balatro.env.spectral_inventory import held_spectral_price
-
-        require_held_spectral_authority(run)
-        price = held_spectral_price(run.public)
-        if len({item.center_key for item in held}) != len(held) or any(item.price != price for item in held):
-            raise HeadlessTransitionError("invalid held Spectral inventory or price")
+    require_valid_held_spectrals(run)
     if any(
         run.generated_center_discovered(item.center_key) is not True
         for item in run.public.consumables

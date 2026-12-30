@@ -616,13 +616,13 @@ def _require_paid_arcana_deck_composition(next_run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("paid Arcana pick exceeds supported next-blind deck composition")
 
 
-def _use_held_pack_tarot(
+def _use_held_pack_consumable(
     run: HeadlessRunState, index: int, targets: tuple[int, ...],
 ) -> HeadlessRunState:
-    from games.balatro.env.consumable_use import use_held_pack_targeted_tarot_exact
+    from games.balatro.env.consumable_use import use_held_pack_targeted_consumable_exact
 
     first, second, third = targets + (None,) * (3 - len(targets))
-    next_run = use_held_pack_targeted_tarot_exact(
+    next_run = use_held_pack_targeted_consumable_exact(
         run, index, first, second_target_index=second, third_target_index=third,
     )
     _require_paid_arcana_deck_composition(next_run)
@@ -718,7 +718,7 @@ def _can_complete_held_pack_targets(
     lower_bound = selected[-1] + 1 if selected else 0
     for remaining in combinations(range(lower_bound, hand_size), count - len(selected)):
         try:
-            _use_held_pack_tarot(run, index, selected + remaining)
+            _use_held_pack_consumable(run, index, selected + remaining)
         except HeadlessTransitionError:
             continue
         return True
@@ -774,7 +774,9 @@ class PackTransitionEngine:
             if can_choose_pack_option_exact(run, index)
         ]
         if run.public.phase in {"SPECTRAL_PACK", "TAROT_PACK"}:
-            from games.balatro.env.consumable_use import ARCANA_TARGETED_TAROTS, ARCANA_TWO_TARGET_TAROTS
+            from games.balatro.env.consumable_use import (
+                ARCANA_TARGETED_TAROTS, ARCANA_TWO_TARGET_TAROTS, SEAL_SPECTRALS,
+            )
 
             for option, center in enumerate(run.pack_choices):
                 if center in _TARGETED_SPECTRAL_CENTERS or (
@@ -803,11 +805,12 @@ class PackTransitionEngine:
             actions.extend(ConsumableTransitionEngine().legal_actions(run))
         if run.public.phase in {"TAROT_PACK", "SPECTRAL_PACK"}:
             for index, item in enumerate(run.public.consumables):
-                if getattr(item, "center_key", None) not in ARCANA_TARGETED_TAROTS:
+                key = getattr(item, "center_key", None)
+                if key not in ARCANA_TARGETED_TAROTS and key not in SEAL_SPECTRALS:
                     continue
                 for target in range(len(run.public.hand)):
                     try:
-                        _use_held_pack_tarot(run, index, (target,))
+                        _use_held_pack_consumable(run, index, (target,))
                     except HeadlessTransitionError:
                         continue
                     actions.append(EnvAction.from_alias(
@@ -835,13 +838,13 @@ class PackTransitionEngine:
                 index, count, *selected = run.held_arcana_target_selection
                 targets = (*selected, payload["select_held_target"])
                 if len(targets) == count:
-                    return _use_held_pack_tarot(run, index, targets)
+                    return _use_held_pack_consumable(run, index, targets)
                 next_run = run.copy()
                 next_run.held_arcana_target_selection = (index, count, *targets)
                 return next_run
             index = payload["consumable_index"]
             if "target_index" in payload:
-                return _use_held_pack_tarot(run, index, (payload["target_index"],))
+                return _use_held_pack_consumable(run, index, (payload["target_index"],))
             return use_supported_consumable_exact(run, index)
         if action.alias == "CHOOSE_PACK_OPTION":
             payload = action.payload()

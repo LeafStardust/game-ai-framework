@@ -376,7 +376,8 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [ ] In a pre-blind pack at seed 4, use Incantation with a Glass King and a surviving Glass card. Check the one removed King, 4 created number cards, Canio X2 and unchanged Glass Joker. Compare with seed 15 removing a Seven. Verify RNG, restore, return to the deck and next deal. Reject unsupported acquisition callbacks.
 - **Talisman**. Gold Seal replacement, Gold payout timing, target legality and held use.
   - [x] Guarded immediate use: Apply or replace Gold Seal.
-  - [ ] Held targeting and downstream payouts.
+  - [ ] At Ante 2, seed 14 generates Talisman. In both Arcana and Spectral packs, replace the King's Red Seal with Gold. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory.
+  - [ ] Use held Talisman during play, then score the card once for $3, with no payout when it does not score.
 - **Aura**. Editionless targets, seeded edition weights, Joker-only edition exclusions and held use.
   - [x] Guarded immediate use: Apply a seeded edition to one editionless card.
   - [ ] Held targeting and edition interactions.
@@ -400,16 +401,19 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [ ] Edition and removal variants and full-area cases.
 - **Deja Vu**. Red Seal replacement, order with other repeats and held use.
   - [x] Guarded immediate use: Apply or replace Red Seal.
-  - [ ] Held targeting and retrigger combinations.
+  - [ ] At Ante 2, seed 56 generates Deja Vu. In both Arcana and Spectral packs, replace the King's Gold Seal with Red. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory.
+  - [ ] Use held Deja Vu during play, then score the card twice and check that the old Gold Seal pays nothing.
 - **Hex**. Seeded Polychrome target, selection eligibility, destruction order, and held use.
   - [x] Guarded immediate use: Apply Polychrome and destroy other non-Eternal Jokers.
   - [ ] Edited removals and unsupported lifecycles.
 - **Trance**. Blue Seal replacement, final hand Planet, capacity and held use.
   - [x] Guarded immediate use: Apply or replace Blue Seal.
-  - [ ] Held targeting and round-end Planet generation.
+  - [ ] At Ante 2, seed 21 generates Trance. In both Arcana and Spectral packs, replace the King's Purple Seal with Blue. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory.
+  - [ ] Use held Trance during play, then hold the card through a final Pair and check Mercury with room and no reward at capacity.
 - **Medium**. Purple Seal replacement, discard ordering, Tarot capacity and held use.
   - [x] Guarded immediate use: Apply or replace Purple Seal.
-  - [ ] Held targeting and discard Tarot generation.
+  - [ ] At Ante 2, seed 68 generates Medium. In both Arcana and Spectral packs, replace the King's Blue Seal with Purple. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory.
+  - [ ] Use held Medium during play, then discard the card and check one seeded Tarot with room and no reward at capacity.
 - **Cryptid**. Two distinct physical copies, propagated modifiers, capacity, callbacks and held use.
   - [x] Guarded immediate use: Add two permanent copies of a supported card.
   - [ ] Unsupported sources and acquisition callbacks.

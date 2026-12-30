@@ -101,6 +101,21 @@ def held_spectral_price(state) -> int:
     )
 
 
+def require_valid_held_spectrals(run: HeadlessRunState) -> None:
+    """Check the inventory before restoring or spending a held Spectral."""
+    held = [item for item in run.public.consumables if type(item) is GeneratedHeldSpectral]
+    if held:
+        require_held_spectral_authority(run)
+        price = held_spectral_price(run.public)
+        if len({item.center_key for item in held}) != len(held) or any(item.price != price for item in held):
+            raise HeadlessTransitionError("invalid held Spectral inventory or price")
+        slots = run.public.consumable_slots
+        if type(slots) is not int or len(run.public.consumables) > slots:
+            raise HeadlessTransitionError("held Spectral exceeds consumable capacity")
+        if any(run.generated_center_discovered(item.center_key) is not True for item in held):
+            raise HeadlessTransitionError("held Spectral disagrees with discovery authority")
+
+
 def generate_held_spectral(run: HeadlessRunState, *, key_append: str = "sea") -> None:
     """Generate and publish one Spectral on the caller's isolated play state."""
     state = run.public

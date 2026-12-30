@@ -667,6 +667,118 @@ def test_pack_immolate_removes_stone_permanently_without_changing_the_draw():
         assert all((card.rank, card.suit) != identity for card in zone)
 
 
+def _held_seal_pack(seed, arcana=False):
+    run = _targeted_spectral_pack("c_grim", seed)
+    run.public.shop_inflation_observed = True
+    if arcana:
+        run.public.phase = "TAROT_PACK"
+        run.pack_choices = ["c_lovers", "c_devil", "c_tower", "c_sun"]
+    generate_held_spectral(run)
+    return run
+
+
+@pytest.mark.parametrize("arcana", [False, True])
+@pytest.mark.parametrize("seed,center,old,seal", [
+    (14, "c_talisman", "Red", "Gold"),
+    (56, "c_deja_vu", "Gold", "Red"),
+    (21, "c_trance", "Purple", "Blue"),
+    (68, "c_medium", "Blue", "Purple"),
+])
+def test_held_seal_replaces_one_visible_card_and_preserves_pack(seed, center, old, seal, arcana):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _held_seal_pack(seed, arcana)
+    assert run.public.consumables == [GeneratedHeldSpectral(center, 4)]
+    run.public.last_tarot_planet = "c_fool"
+    target = run.public.hand[1]
+    assert (target.rank, target.suit) == ("K", "Spades")
+    target.seal = old
+    target.enhancement = "Glass"
+    target.edition = "Foil"
+    run = HeadlessRunState.restore(run.serialize())
+    engine = PackTransitionEngine()
+    choices = [a for a in engine.legal_actions(run) if a.alias == "USE_CONSUMABLE"]
+    assert choices == [
+        EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": i})
+        for i in range(8)
+    ]
+    before = run.serialize()
+    used = HeadlessRunState.restore(engine.step(run, choices[1]).serialize())
+    assert run.serialize() == before
+    assert used.public.phase == run.public.phase
+    assert used.pack_choices == run.pack_choices and used.pack_choices_remaining == 1
+    assert used.rng_snapshot() == run.rng_snapshot()
+    assert not used.public.consumables
+    assert used.consumable_usage_counts == {center: 1}
+    assert used.consumable_usage_totals["spectral"] == used.consumable_usage_totals["all"] == 1
+    assert used.public.last_tarot_planet == "c_fool"
+    assert [c.seal for c in used.public.hand] == [None, seal] + [None] * 6
+    assert choices[1] not in engine.legal_actions(used)
+    closed = HeadlessRunState.restore(engine.step(used, EnvAction.from_alias("SKIP_PACK")).serialize())
+    king, = [c for c in closed.require_playing_card_order() if c.seal is not None]
+    assert (king.rank, king.suit, king.seal, king.enhancement, king.edition) == ("K", "Spades", seal, "Glass", "Foil")
+
+
+@pytest.mark.parametrize("bad", ["hidden", "unobserved", "price", "duplicate", "capacity", "usage", "discovery"])
+def test_held_seal_rejects_invalid_targets_and_inventory_without_rng(bad):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.pack import PackTransitionEngine
+
+    run = _held_seal_pack(14)
+    state = run.public
+    if bad == "hidden":
+        state.hand[1].face_down = True
+    elif bad == "unobserved":
+        state.hand[1].facing_observed = False
+    elif bad == "price":
+        state.consumables[0] = GeneratedHeldSpectral("c_talisman", 3)
+    elif bad == "duplicate":
+        state.consumables.append(state.consumables[0])
+    elif bad == "capacity":
+        state.consumable_slots = 0
+    elif bad == "usage":
+        run.consumable_usage_observed = False
+    else:
+        run.generation_discovery["c_talisman"] = False
+    before = run.rng_snapshot()
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0, "target_index": 1})
+    engine = PackTransitionEngine()
+    assert action not in engine.legal_actions(run)
+    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
+        engine.step(run, action)
+    assert run.rng_snapshot() == before and state.consumables and state.hand[1].seal is None
+
+
+def test_held_seal_second_slot_uses_existing_mask_and_keeps_first_tarot():
+    from games.balatro.env.action_encoding import action_from_index, action_index, legal_action_mask
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.consumable_use import use_held_pack_targeted_consumable_exact
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = generate_forced_held_consumables(_held_seal_pack(14), "c_hanged_man")
+    run.public.consumables.reverse()
+    run = HeadlessRunState.restore(run.serialize())
+    engine = PackTransitionEngine()
+    mask = legal_action_mask(engine.legal_actions(run))
+    target = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 1, "target_index": 1})
+    assert mask.values[action_index(target)]
+    assert not mask.values[action_index(EnvAction.from_alias(
+        "USE_CONSUMABLE", {"consumable_index": 1, "begin_held_targets": 2},
+    ))]
+    with pytest.raises(HeadlessTransitionError, match="exactly one target"):
+        use_held_pack_targeted_consumable_exact(run, 1, 1, second_target_index=2)
+    used = engine.step(run, action_from_index(action_index(target)))
+    restored = HeadlessRunState.restore(used.serialize())
+    assert restored.public.hand[1].seal == "Gold"
+    assert [c.center_key for c in restored.public.consumables] == ["c_hanged_man"]
+    assert restored.rng_snapshot() == run.rng_snapshot()
+    assert not legal_action_mask(engine.legal_actions(restored)).values[action_index(target)]
+
+
 def _destruction_pack(key, seed):
     from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
 
