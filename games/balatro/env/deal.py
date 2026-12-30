@@ -240,6 +240,37 @@ def _require_complete_owned_deck(
         )
 
 
+def add_marble_stones_before_shuffle(run: HeadlessRunState, count: int) -> None:
+    """Insert into the isolated pre-deal run, preserving any retained deck."""
+    from games.balatro.env.dna_copy import append_permanent_playing_card, require_card_addition_callbacks
+
+    state = run.public
+    order = run.require_playing_card_order()
+    if (
+        type(count) is not int or count <= 0
+        or getattr(state.blind, "type", None) not in (BlindType.SMALL, BlindType.BIG, BlindType.BOSS)
+        or not run.has_bounded_base_copy_order(order)
+        or len(order) + count > MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
+    ):
+        raise HeadlessTransitionError("Marble Joker requires an exact bounded pre-deal deck")
+    _require_complete_owned_deck(run, order)
+    require_card_addition_callbacks(run)
+    retain_original_suit_nominals(order, run.removed_original_cards)
+    retained = list(run.draw_pile)
+    for _ in range(count):
+        index = run.rng.pseudorandom_element_index(len(VANILLA_BASE_CREATION_ORDER), "marb_fr")
+        rank, suit = VANILLA_BASE_CREATION_ORDER[index]
+        stone = BalatroCard(
+            rank, suit, enhancement="Stone", original_suit_nominal=_SUIT_NOMINAL[suit] / 10.0,
+            facing_observed=True, played_this_ante_observed=True,
+        )
+        append_permanent_playing_card(run, stone)
+        if retained:
+            retained.append(stone)
+    run.draw_pile = retained
+    state.deck = sorted(state.owned_deck, key=_public_card_sort_key)
+
+
 def _deal_certificates(run: HeadlessRunState, count: int) -> None:
     """Create permanent cards after the normal opening draw and before sorting."""
     from games.balatro.env.dna_copy import append_new_playing_card_to_hand

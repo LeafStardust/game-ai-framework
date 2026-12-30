@@ -2468,3 +2468,100 @@ def test_mail_rebate_uses_each_matching_non_stone_discard():
     assert apply_supported_tactical_discard(run, (0, 1, 2)).public.money == run.public.money + 10
     run.public.hand[1].enhancement = "Stone"
     assert apply_supported_tactical_discard(run, (0, 1, 2)).public.money == run.public.money + 5
+
+
+def _marble_start(seed=0):
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    return acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=run, center_key="j_marble", rarity=2, base_cost=6, edition=None, resamples=0,
+    ))
+
+
+@pytest.mark.parametrize(("seed", "blind", "identity", "position"), [
+    (0, BlindType.SMALL, ("7", "Diamonds", 0.001), 52),
+    (1, BlindType.BIG, ("A", "Spades", 0.004), 38),
+    (48, BlindType.BOSS, ("6", "Clubs", 0.002), 14),
+])
+def test_marble_before_shuffle_preserves_hidden_identity_and_draw_count(seed, blind, identity, position):
+    from games.balatro.env.blind_start import start_supported_static_suit_debuff_boss
+
+    run = _marble_start(seed)
+    run.public.blind = Blind(blind, requirement=600, reward=5)
+    if blind is BlindType.BOSS:
+        run.public.boss_name = "The Head"
+    if blind is BlindType.BIG:
+        run.draw_pile = list(reversed(run.public.deck))
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    expected.pseudorandom_element_index(52, "marb_fr")
+    order = list(range(53))
+    expected.shuffle_in_place(order, "nr1")
+    start = start_supported_static_suit_debuff_boss if blind is BlindType.BOSS else start_supported_nonboss_blind
+    dealt = HeadlessRunState.restore(start(run).serialize())
+    assert dealt.rng_snapshot() == expected.snapshot()
+    assert len(run.public.owned_deck) == 52 and "marb_fr" not in run.rng.nodes
+    assert len(dealt.public.hand) == dealt.public.hand_size == 8
+    cards = dealt.require_playing_card_order()
+    assert len(cards) == len(dealt.public.owned_deck) == 53
+    stone = cards[-1]
+    assert stone is dealt.public.owned_deck[-1] is (dealt.draw_pile + dealt.public.hand)[position]
+    assert (stone.rank, stone.suit, stone.original_suit_nominal) == identity
+    assert stone.is_stone and stone.seal is None and stone.edition is None
+    assert stone.played_this_ante_observed and not stone.played_this_ante
+    assert all(c is cards[i] for c, i in zip(dealt.draw_pile, order[:-8], strict=True))
+    assert {id(c) for c in dealt.public.hand} == {id(cards[i]) for i in order[-8:]}
+    if seed == 0:
+        played = apply_supported_ordinary_play(dealt, (7,))
+        assert played.public.score == 55 and len(played.public.owned_deck) == 53
+
+
+def test_marble_purchase_and_sale_preserve_preexisting_stones():
+    shop = _shop(10)
+    owned = _buy(shop)
+    assert owned.public.money == 6 and owned.generated_center_discovered("j_marble")
+    assert "j_marble" not in eligible_joker_keys_from_state(owned, 2)
+    from games.balatro.env.deal import add_marble_stones_before_shuffle
+
+    history = _marble_start()
+    add_marble_stones_before_shuffle(history, 1)
+    owned.public.deck = history.public.deck
+    owned.public.owned_deck = history.public.owned_deck
+    owned.playing_card_order = history.playing_card_order
+    sold = HeadlessRunState.restore(sell_joker_exact(owned, 0).serialize())
+    assert sold.public.money == 9 and "j_marble" in eligible_joker_keys_from_state(sold, 2)
+    assert len(sold.public.owned_deck) == 53 and sold.public.owned_deck[-1].is_stone
+    assert "marb_fr" not in _active(sold.public.jokers).rng.nodes
+
+
+def test_marble_copies_only_active_triggers_and_grows_hologram_per_stone():
+    marble = _buy(_shop(10)).public.jokers
+    hologram = _buy(_shop(35)).public.jokers
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    twice = HeadlessRunState.restore(_active(blueprint + marble + hologram, 0).serialize())
+    assert twice.public.jokers[-1].x_mult == 1.5
+    assert [(c.rank, c.suit) for c in twice.public.owned_deck[52:]] == [("7", "Diamonds"), ("10", "Diamonds")]
+    once = _active(marble + blueprint + hologram, 0)
+    assert once.public.jokers[-1].x_mult == 1.25 and len(once.public.owned_deck) == 53
+    marble[0].debuffed = True
+    muted = _active(blueprint + marble + hologram, 0)
+    assert "marb_fr" not in muted.rng.nodes and muted.public.jokers[-1].x_mult == 1
+
+
+def test_marble_rejects_unverified_destruction_order_before_mutating_input():
+    owned = _buy(_shop(10)).public.jokers + _buy(_shop(29)).public.jokers
+    with pytest.raises(HeadlessTransitionError, match="Marble Joker queue order"):
+        _active(owned)
+    assert owned[1].x_mult == 1.0
+
+
+def test_marble_capacity_rejection_is_atomic():
+    from games.balatro.env.deal import add_marble_stones_before_shuffle
+
+    run = _marble_start()
+    add_marble_stones_before_shuffle(run, 30)
+    before = run.serialize()
+    with pytest.raises(HeadlessTransitionError, match="bounded pre-deal"):
+        start_supported_nonboss_blind(run)
+    assert run.serialize() == before

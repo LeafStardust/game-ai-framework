@@ -1967,7 +1967,9 @@ def _deal_hanged_man_with_joker(key):
         run=start, center_key=key, rarity=item["rarity"], base_cost=item["cost"], edition=None, resamples=0,
     ))
     run = generate_forced_held_consumables(start_supported_nonboss_blind(owned), "c_hanged_man")
-    assert (run.public.hand[0].rank, run.public.hand[0].suit) == ("A", "Hearts")
+    # Marble shuffles 53 cards before drawing. Both fixtures remove an original.
+    expected = ("Q", "Diamonds") if key == "j_marble" else ("A", "Hearts")
+    assert (run.public.hand[0].rank, run.public.hand[0].suit) == expected
     return run
 
 

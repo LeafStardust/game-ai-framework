@@ -17,6 +17,8 @@ from games.balatro.env.transition import (
     HeadlessRunState,
     HeadlessTransitionError,
 )
+from games.balatro.jokers.marble_joker import MarbleJoker
+from games.balatro.live.copy_projection import resolve_copy_target
 from games.balatro.joker import JokerContext
 from games.balatro.jokers.burglar import BurglarJoker
 from games.balatro.jokers.castle import CastleJoker
@@ -82,7 +84,7 @@ PRISTINE_RED_WHITE_DISCARDS = 3 + 1
 
 
 _BLIND_START_INERT_JOKER_TYPES = (
-    *_EXACT_R1_JOKER_ACQUISITION_TYPES,
+    *(cls for cls in _EXACT_R1_JOKER_ACQUISITION_TYPES if cls is not MarbleJoker),
     *_OWNED_DECK_SCORING_TYPES,
     CastleJoker,
     Cloud9Joker,
@@ -222,6 +224,7 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
         CartomancerJoker,
         BurglarJoker,
         ChicotJoker,
+        MarbleJoker,
         MadnessJoker,
     )
     if any(type(joker) not in supported_types for joker in state.jokers):
@@ -240,10 +243,24 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
         "boss_disable_requests": 0,
     }
 
+    has_marble = any(type(joker) is MarbleJoker for joker in next_state.jokers)
+    if has_marble:
+        next_run.require_joker_order_state()
     reserved_tarots = 0
     queued_destructions = []
     for position, joker in enumerate(next_state.jokers):
         if any(joker is pending for pending in queued_destructions):
+            continue
+        if has_marble and type(joker) in (MarbleJoker, BlueprintJoker, BrainstormJoker):
+            if type(joker.debuffed) is not bool or type(getattr(joker, "getting_sliced", False)) is not bool:
+                raise HeadlessTransitionError("Marble Joker requires exact activity flags")
+            if joker.debuffed or getattr(joker, "getting_sliced", False):
+                continue
+            target, resolved = resolve_copy_target(joker, next_state)
+            if not resolved:
+                raise HeadlessTransitionError("Marble Joker copy target is ambiguous")
+            if type(target) is MarbleJoker:
+                data = target.apply(JokerContext(state=next_state, trigger="BLIND_SELECTED", data=data)).data
             continue
         if type(joker) is DaggerJoker:
             next_run.require_joker_order_state()
@@ -345,6 +362,13 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
 
     next_state.hands_remaining += hands_gained
     next_state.discards_remaining = discards_remaining
+
+    if data.get("marble_stones"):
+        from games.balatro.env.deal import add_marble_stones_before_shuffle
+
+        if queued_destructions or disable_requests:
+            raise HeadlessTransitionError("Marble Joker queue order is unsupported with destruction or disable")
+        add_marble_stones_before_shuffle(next_run, data["marble_stones"])
 
     if disable_requests == 1:
         # Chicot's event was queued from the setting_blind calculation and runs
