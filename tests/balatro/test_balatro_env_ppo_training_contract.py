@@ -273,6 +273,7 @@ def test_env_ppo_rollout_crosses_exact_overstock_boss_cashout(
     episode = episode_39_with_overstock
 
     assert episode.game_seed == "B19790C4"
+    assert episode.boundaries[-1].score == 612
     assert _observation_feature(episode.boundaries[0].observation, "state.round_reset_discards") == 3
     assert _observation_feature(episode.boundaries[0].observation, "state.discards_remaining") == 3
     assert episode.action_count == 9
@@ -3183,7 +3184,34 @@ def episode_50_with_hieroglyph():
         make_ppo_training_environment(2),
         run,
         episode_index=50,
-        policy=_legacy_lifecycle_inference(run),
+        # The pre-purchase policy at 97c4d530 reached this Hieroglyph trace
+        # with two consumable purchases. Verify each action against the current mask.
+        policy=_fixed_action_policy([
+            EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("BUY_JOKER", {"slot": 1}),
+            EnvAction.from_alias("BUY_VOUCHER", {"slot": 0}),
+            EnvAction.from_alias("SELL_JOKER", {"joker_index": 0}),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("REROLL_SHOP"),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("BUY_CONSUMABLE", {"slot": 0}),
+            EnvAction.from_alias("BUY_JOKER", {"slot": 0}),
+            EnvAction.from_alias("SELL_JOKER", {"joker_index": 0}),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("BUY_JOKER", {"slot": 0}),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
+            EnvAction.from_alias("BUY_CONSUMABLE", {"slot": 0}),
+            EnvAction.from_alias("END_SHOP"),
+            EnvAction.from_alias("SELECT_BLIND"),
+        ]),
     )
 
 

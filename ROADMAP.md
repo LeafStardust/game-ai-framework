@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52717441783](https://github.com/LeafStardust/game-ai-framework/actions/runs/52717441783)
-verified implementation `86b5a732` with 5,279 passed and 1,618 deselected.
+GitHub Actions [run 52723236736](https://github.com/LeafStardust/game-ai-framework/actions/runs/52723236736)
+verified implementation `0b9095a5` with 5,324 passed and 1,618 deselected.
 
 ## Objective
 
@@ -168,15 +168,29 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 6 of 13, Planets and poker hands.** First verify Planet X,
-Ceres and Eris after the first accepted secret hand. At seed 48 with
-controlled copies, the hand becomes visible but the matching Planet
-stays out of the generation pool. Fix publication in the canonical pool
-owner (functions/common_events.lua 2009). Preserve duplicate suppression,
-pool order, Telescope eligibility, counters, restore and RNG. Then check
-hand classification, levels, Observatory and pack entry using the
-[Planet checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands).
+**Section 6 of 13, Planets and poker hands.** Verify the Meteor,
+shop purchase and tactical Planet changes in CI. Check the historical
+Overstock and Hieroglyph traces against 97c4d530. Their policy inputs
+changed when bought Planets gained their actual hand and level data.
+See the [Planet checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands).
 Training stays paused.
+
+### Section 6 evidence and boundaries
+
+CI 52723236736 verified 0b9095a5 with 5,324 passed and 1,618 deselected.
+
+- Fresh runs expose nine hands. First accepted secret plays reveal
+  Five of a Kind, Flush House or Flush Five and admit Planet X, Ceres
+  or Eris respectively. Merely raising a hand level does neither.
+  Duplicate suppression, source order, Telescope and restore are covered.
+- All twelve examples check classification, scoring cards, base values
+  and two level increases against game.lua 2002-2013. Mismatched Planet
+  identities cannot spend a card or level another hand.
+- Observatory applies X1.5 per matching held Planet after Jokers.
+  It requires Telescope in the headless environment. Consuming a copy
+  removes that multiplier and levels its hand.
+- The three-discard fixtures restore their historical empty visibility
+  list. The Droll and Odd Todd replay retains its original 15 actions.
 
 ### Section 5 evidence and boundaries
 
