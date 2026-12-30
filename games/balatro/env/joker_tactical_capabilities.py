@@ -65,6 +65,7 @@ from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.marble_joker import MarbleJoker
+from games.balatro.jokers.matador import MatadorJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -156,6 +157,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_idol",
     "j_loyalty_card",
     "j_marble",
+    "j_matador",
     "j_lucky_cat",
     "j_business", "j_card_sharp", "j_cavendish",
     "j_bull", "j_caino", "j_constellation", "j_glass", "j_joker",
@@ -306,6 +308,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_loyalty_card"
         elif type(joker) is MarbleJoker:
             expected_center = "j_marble"
+        elif type(joker) is MatadorJoker:
+            expected_center = "j_matador"
         elif type(joker) is LuchadorJoker:
             expected_center = "j_luchador"
         elif type(joker) is LuckyCatJoker:

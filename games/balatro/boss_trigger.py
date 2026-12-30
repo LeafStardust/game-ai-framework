@@ -135,7 +135,7 @@ def matador_state_resolvable(state) -> bool:
     return True
 
 
-def matador_boss_hand_triggered(state, hand, cards) -> BossHandTriggerResult:
+def matador_boss_hand_triggered(state, hand, cards, *, scoring_cards=None) -> BossHandTriggerResult:
     """Classify Balatro's exact hand-trigger condition used by Matador.
 
     The result intentionally distinguishes ``False`` from ``unresolvable`` so
@@ -148,9 +148,17 @@ def matador_boss_hand_triggered(state, hand, cards) -> BossHandTriggerResult:
     boss_name = str(getattr(state, "boss_name", "") or "")
     played_cards = list(cards or [])
 
+    if getattr(getattr(state, "blind", None), "disabled", False):
+        return BossHandTriggerResult(False)
     if boss_name in _MATADOR_CARD_DEBUFF_BOSSES:
+        # Only evaluation of a debuffed scoring card sets the Blind trigger.
+        if scoring_cards is None:
+            from games.balatro.hand_rules import hand_rules_for_state
+            from games.balatro.scoring import BalatroScorer
+
+            scoring_cards = BalatroScorer().scoring_cards(hand, played_cards, rules=hand_rules_for_state(state))
         return BossHandTriggerResult(
-            any(bool(getattr(card, "debuffed", False)) for card in played_cards)
+            any(bool(getattr(card, "debuffed", False)) for card in scoring_cards)
         )
 
     if boss_name == "The Flint":

@@ -18,6 +18,7 @@ from collections.abc import Iterable
 
 from games.balatro.blinds.blind import BlindType
 from games.balatro.boss_trigger import (
+    matador_boss_hand_triggered,
     boss_hand_is_debuffed,
     record_accepted_boss_hand,
 )
@@ -126,6 +127,7 @@ from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
 from games.balatro.jokers.marble_joker import MarbleJoker
+from games.balatro.jokers.matador import MatadorJoker
 from games.balatro.jokers.luchador import LuchadorJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.canio import CanioJoker
@@ -432,6 +434,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 InvisibleJoker,
                 LoyaltyCardJoker,
                 MarbleJoker,
+                MatadorJoker,
                 LuchadorJoker,
                 LuckyCatJoker,
                 AstronomerJoker, AncientJoker, ArrowheadJoker,
@@ -556,6 +559,15 @@ def _increment_hand_counter(mapping: dict, hand_name: str, *, label: str) -> Non
     mapping[hand_name] = current + 1
 
 
+def _project_scoring_jokers(state):
+    from games.balatro.env.joker_tactical_capabilities import INCOMPATIBLE_COPY_CENTERS
+    from games.balatro.live.copy_projection import project_independent_copy_jokers
+
+    return project_independent_copy_jokers(
+        state.jokers, state, incompatible_centers=INCOMPATIBLE_COPY_CENTERS,
+    )
+
+
 def apply_supported_ordinary_play(
     run: HeadlessRunState,
     card_indices: Iterable[int],
@@ -614,6 +626,13 @@ def apply_supported_ordinary_play(
         card.played_this_ante_observed = True
 
     poker_hand = HandEvaluator().evaluate(selected, hand_rules_for_state(next_state))
+    # Capture before The Arm lowers the level or Eye/Mouth history changes.
+    matador_triggered = False
+    if any(type(joker) is MatadorJoker for joker in next_state.jokers):
+        result = matador_boss_hand_triggered(next_state, poker_hand, selected)
+        if not result.resolvable:
+            raise HeadlessTransitionError("Matador requires an exact Boss trigger")
+        matador_triggered = result.triggered
     hand_name = poker_hand.value
     first_hand = None
     if any(type(joker) in (DNAJoker, SixthSenseJoker) for joker in next_state.jokers):
@@ -725,16 +744,11 @@ def apply_supported_ordinary_play(
                     reserved_tarots += 1
 
             joker_data["reserve_eight_ball_tarot"] = reserve_eight_ball_tarot
+        joker_data["matador_triggered"] = matador_triggered
         scoring_state = next_state
         if any(type(joker) in (BlueprintJoker, BrainstormJoker) for joker in next_state.jokers):
-            from games.balatro.env.joker_tactical_capabilities import INCOMPATIBLE_COPY_CENTERS
-            from games.balatro.live.copy_projection import project_independent_copy_jokers
-
-            # Keep physical identity, position, rarity and editions on the real inventory.
             scoring_state = copy(next_state)
-            scoring_state.jokers = project_independent_copy_jokers(
-                next_state.jokers, next_state, incompatible_centers=INCOMPATIBLE_COPY_CENTERS,
-            )
+            scoring_state.jokers = _project_scoring_jokers(next_state)
         for joker in scoring_state.jokers:
             # Projected copies retain the source class name. Chad targets the
             # first scoring card before the scorer filters debuffed cards.
@@ -787,6 +801,12 @@ def apply_supported_ordinary_play(
         # The after-hand phase also runs on a Boss-rejected hand.
         from games.balatro.scoring import apply_after_hand_jokers
 
+        if matador_triggered:
+            for joker in _project_scoring_jokers(next_state):
+                if type(joker).__name__ == "MatadorJoker" and not getattr(joker, "debuffed", False):
+                    joker.apply(JokerContext(
+                        state=next_state, trigger="HAND_REJECTED", data={"matador_triggered": True},
+                    ))
         apply_after_hand_jokers(next_state)
 
     for index in reversed(range(len(next_state.jokers))):

@@ -2565,3 +2565,91 @@ def test_marble_capacity_rejection_is_atomic():
     with pytest.raises(HeadlessTransitionError, match="bounded pre-deal"):
         start_supported_nonboss_blind(run)
     assert run.serialize() == before
+
+
+def _matador_owned():
+    return _buy(_unlocked_shop(29, "j_matador", 7))
+
+
+def _matador_boss(owned, name, seed=0):
+    from games.balatro.env.blind_start import (
+        start_supported_start_inert_boss,
+        start_supported_static_suit_debuff_boss,
+    )
+
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    run.public.jokers = owned
+    run.joker_order_state = JokerOrderState(list(owned), list(owned))
+    run.public.boss_name = name
+    run.public.blind = Blind(BlindType.BOSS, requirement=600, reward=5)
+    if name == "The Head":
+        return start_supported_static_suit_debuff_boss(run)
+    return start_supported_start_inert_boss(run)
+
+
+def test_matador_locked_shop_discovery_sale_and_ordinary_play():
+    owned = _matador_owned()
+    assert owned.generated_center_discovered("j_matador") and owned.public.money == 5
+    assert "j_matador" not in eligible_joker_keys_from_state(owned, 2)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 8 and "j_matador" in eligible_joker_keys_from_state(sold, 2)
+    active = _active(owned.public.jokers)
+    assert apply_supported_ordinary_play(active, (0,)).public.money == active.public.money
+
+
+def test_matador_rejected_hand_and_disabled_psychic():
+    from games.balatro.env.joker_sale import sell_luchador_during_boss
+
+    matador = _matador_owned().public.jokers
+    run = _matador_boss(matador, "The Psychic")
+    rejected = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+    assert rejected.public.money == 12 and rejected.public.score == 0
+    assert apply_supported_ordinary_play(run, (0, 1, 2, 3, 4)).public.money == 4
+    luchador = _buy(_shop(100)).public.jokers
+    disabled = sell_luchador_during_boss(_matador_boss(luchador + matador, "The Psychic"), 0)
+    paid = apply_supported_ordinary_play(disabled, (0,))
+    assert paid.public.score == 16 and paid.public.money == disabled.public.money == 6
+
+
+def test_matador_only_scored_debuffs_trigger_once():
+    run = _matador_boss(_matador_owned().public.jokers, "The Head", seed=48)
+    assert [c.debuffed for c in run.public.hand[:5]] == [True, False, False, True, True]
+    # Two Pair includes two debuffed Hearts. High Card ignores the Heart kicker.
+    assert apply_supported_ordinary_play(run, (0, 1, 2, 3)).public.money == 12
+    assert apply_supported_ordinary_play(run, (2, 4)).public.money == 4
+    assert run.public.money == 4
+
+
+@pytest.mark.parametrize("boss", ["The Psychic", "The Flint"])
+def test_matador_blueprint_copies_accepted_and_rejected_rewards(boss):
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    matador = _matador_owned().public.jokers
+    active = _matador_boss(blueprint + matador, boss)
+    assert apply_supported_ordinary_play(active, (0,)).public.money == 20
+    matador[0].debuffed = True
+    muted = _matador_boss(blueprint + matador, boss)
+    # Neither of these Bosses can disable a Joker. Reject an impossible snapshot.
+    with pytest.raises(HeadlessTransitionError, match="Joker callbacks"):
+        apply_supported_ordinary_play(muted, (0,))
+    assert muted.public.money == 4
+
+
+def test_matador_arm_only_when_level_decreases_and_tooth_does_not_trigger():
+    matador = _matador_owned().public.jokers
+    arm = _matador_boss(matador, "The Arm")
+    assert apply_supported_ordinary_play(arm, (0,)).public.money == 4
+    arm.public.hand_levels["HIGH_CARD"] = 2
+    lowered = apply_supported_ordinary_play(arm, (0,))
+    assert lowered.public.money == 12 and lowered.public.hand_levels["HIGH_CARD"] == 1
+    tooth = _matador_boss(matador, "The Tooth")
+    assert apply_supported_ordinary_play(tooth, (0,)).public.money == 3
+
+
+def test_matador_flint_reserves_dollars_in_joker_order_for_bull():
+    matador = _matador_owned().public.jokers
+    bull = _buy(_shop(1)).public.jokers
+    before = apply_supported_ordinary_play(_matador_boss(matador + bull, "The Flint"), (0,))
+    after = apply_supported_ordinary_play(_matador_boss(bull + matador, "The Flint"), (0,))
+    assert before.public.score == 38 and after.public.score == 22
+    assert before.public.money == after.public.money == 12
