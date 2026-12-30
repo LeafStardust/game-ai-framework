@@ -69,7 +69,10 @@ from games.balatro.env.voucher_capabilities import (
     expected_red_deck_tactical_hand_size,
 )
 from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
-from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
+from games.balatro.env.shop_consumable_generation_state import (
+    generate_held_tarot,
+    publish_first_play_planet,
+)
 from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, generate_held_spectral
 from games.balatro.jokers.seance import SeanceJoker
 from games.balatro.jokers.smiley_face import SmileyFaceJoker
@@ -548,6 +551,8 @@ def apply_supported_ordinary_play(
             *next_state.visible_poker_hands,
             hand_name,
         )
+    if next_state.hand_play_counts[hand_name] == 1:
+        publish_first_play_planet(next_run, hand_name)
     next_state.last_played_hand = hand_name
 
     # Pinned vanilla calls Blind:press_play() here, after hand/counter history is

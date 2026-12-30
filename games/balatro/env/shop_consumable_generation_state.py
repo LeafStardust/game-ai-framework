@@ -9,9 +9,9 @@ boundary.
 Ordinary shop visibility participates in Balatro's duplicate suppression through
 ``G.GAME.used_jokers``. A visible Tarot/Planet card is absent from the current
 eligible pool unless Showman is active; removing that card can make it eligible
-again before the next shop generation. The lifecycle helpers below update only
-that exact visibility effect. Other unlock/flag/softlock predicates remain owned
-by the authoritative observed records and are never guessed.
+again before the next shop generation. The first accepted play of a secret
+hand lifts the matching Planet softlock. Other eligibility predicates remain
+owned by the authoritative observed records.
 """
 
 from __future__ import annotations
@@ -235,6 +235,24 @@ def _ordered_records(card_type: str, records_by_key: dict[str, dict]) -> list[di
     return [dict(records_by_key[key]) for key in order if key in records_by_key]
 
 
+def publish_first_play_planet(run: HeadlessRunState, hand_type: str) -> None:
+    """Lift only the matching softlock on the play transition's private copy."""
+    center = next((key for key, hand in _SECRET_PLANET_HAND_TYPES.items() if hand == hand_type), None)
+    if center is None or run.public.consumable_generation_pool_observed is False:
+        return
+    pools = _validate_observed_consumable_generation_pools(run)
+    planets = {record["key"]: record for record in pools["Planet"]}
+    if center in planets:
+        raise HeadlessTransitionError("secret Planet already eligible before its first play")
+    if not _showman_present(run) and any(
+        record["key"] == center for item in run.public.consumables
+        if (record := _visible_consumable_record(item)) is not None
+    ):
+        return
+    planets[center] = _visible_consumable_record(_PLANET_BY_CENTER[center])
+    run.public.consumable_generation_pools["Planet"] = _ordered_records("Planet", planets)
+
+
 def restore_removed_shop_consumables_to_generation_pool(
     run: HeadlessRunState,
     removed_consumables,
@@ -268,6 +286,14 @@ def restored_consumable_generation_pools(
         record = _visible_consumable_record(item)
         if record is None or record["key"] in held_keys:
             continue
+        if record["softlock"]:
+            # Forced creation can bypass the ordinary pool (common_events.lua 2009).
+            counts = run.public.hand_play_counts
+            played = counts.get(record["hand_type"]) if isinstance(counts, dict) else None
+            if type(played) is not int or played < 0:
+                raise HeadlessTransitionError("secret Planet requires exact hand play history")
+            if not played:
+                continue
         by_type[record["type"]].setdefault(record["key"], record)
 
     return {
