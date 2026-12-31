@@ -23,6 +23,13 @@ def visible_targets(run: HeadlessRunState) -> tuple[str, ...]:
 
 def validate_offers(run: HeadlessRunState) -> None:
     targets = visible_targets(run) if run.joker_hand_order is not None else ()
+    from games.balatro.jokers.to_do_list import ToDoListJoker
+
+    for joker in run.public.jokers:
+        if type(joker) is ToDoListJoker and (
+            not isinstance(joker.target_hand, PokerHand) or joker.target_hand.value not in targets
+        ):
+            raise HeadlessTransitionError("invalid owned To Do List target")
     for offer in (*run.public.shop_jokers, *run.pack_choices):
         if getattr(offer, "center_key", None) != "j_todo_list":
             continue

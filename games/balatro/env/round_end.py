@@ -83,6 +83,7 @@ from games.balatro.jokers.gros_michel import GrosMichelJoker
 from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.vampire import VampireJoker
 from games.balatro.jokers.hallucination import HallucinationJoker
+from games.balatro.jokers.to_do_list import ToDoListJoker
 from games.balatro.jokers.mail_in_rebate import MailInRebateJoker
 from games.balatro.jokers.runner import RunnerJoker
 from games.balatro.jokers.sixth_sense import SixthSenseJoker
@@ -258,6 +259,10 @@ def apply_round_end_effects(run: HeadlessRunState) -> HeadlessRunState:
     """Resolve shared winning-round effects before removing any Boss debuffs."""
     result = run.copy()
     for joker in result.public.jokers:
+        if type(joker) is ToDoListJoker and not joker.debuffed:
+            from games.balatro.env.to_do_list_round import draw_target
+
+            joker.set_target_hand(draw_target(result, joker.target_hand.value))
         if type(joker) in (HitTheRoadJoker, InvisibleJoker) and not joker.debuffed:
             joker.apply(JokerContext(state=result.public, trigger="ROUND_ENDED"))
     apply_round_end_sell_growth(result)

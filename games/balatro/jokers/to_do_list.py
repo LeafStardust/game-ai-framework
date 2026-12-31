@@ -18,6 +18,10 @@ class ToDoListJoker(Joker):
         if self.target_hand is None or context.poker_hand != self.target_hand:
             return context
 
+        if context.data.get("defer_scored_dollars") and context.score is not None:
+            context.score.scored_card_dollars += self.REWARD
+            return context
+
         if context.state is not None:
             context.state.money = (
                 int(getattr(context.state, "money", 0) or 0)

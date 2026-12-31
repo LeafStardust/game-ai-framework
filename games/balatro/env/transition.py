@@ -92,6 +92,7 @@ from games.balatro.jokers.swashbuckler import SwashbucklerJoker
 from games.balatro.jokers.throwback import ThrowbackJoker
 from games.balatro.jokers.golden_ticket import GoldenTicketJoker
 from games.balatro.jokers.trading_card import TradingCardJoker
+from games.balatro.jokers.to_do_list import ToDoListJoker
 from games.balatro.jokers.vagabond import VagabondJoker
 from games.balatro.jokers.wee_joker import WeeJoker
 from games.balatro.jokers.yorick import YorickJoker
@@ -250,6 +251,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     GoldenTicketJoker,
     TradingCardJoker,
     SpareTrousersJoker,
+    ToDoListJoker,
     VagabondJoker,
     WeeJoker,
     YorickJoker,
@@ -1178,6 +1180,11 @@ class ShopTransitionEngine:
                 from games.balatro.env.joker_tactical_capabilities import copy_roster_is_exact
 
                 run.validate_chaos_rerolls()
+                if item.center_key == "j_todo_list":
+                    from games.balatro.env.to_do_list_round import visible_targets
+
+                    if item.target_hand not in visible_targets(run):
+                        return False
                 if not copy_roster_is_exact(state.jokers, item.center_key):
                     return False
                 if item.center_key == "j_satellite":

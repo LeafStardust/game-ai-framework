@@ -155,6 +155,7 @@ from games.balatro.jokers.triboulet import TribouletJoker
 from games.balatro.jokers.troubadour import TroubadourJoker
 from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.spare_trousers import SpareTrousersJoker
+from games.balatro.jokers.to_do_list import ToDoListJoker
 from games.balatro.jokers.vagabond import VagabondJoker
 from games.balatro.jokers.wee_joker import WeeJoker
 from games.balatro.jokers.yorick import YorickJoker
@@ -509,6 +510,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 TroubadourJoker,
                 TurtleBeanJoker,
                 SpareTrousersJoker,
+                ToDoListJoker,
                 VagabondJoker,
                 WeeJoker,
                 YorickJoker,

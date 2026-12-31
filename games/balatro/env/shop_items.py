@@ -140,6 +140,7 @@ from games.balatro.jokers.the_trio import TheTrioJoker
 from games.balatro.jokers.troubadour import TroubadourJoker
 from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.spare_trousers import SpareTrousersJoker
+from games.balatro.jokers.to_do_list import ToDoListJoker
 from games.balatro.jokers.vagabond import VagabondJoker
 from games.balatro.jokers.wee_joker import WeeJoker
 from games.balatro.jokers.yorick import YorickJoker
@@ -258,6 +259,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_trio",
     "j_triboulet",
     "j_troubadour",
+    "j_todo_list",
     "j_vagabond",
     "j_perkeo",
     "j_chicot",
@@ -334,6 +336,7 @@ def owned_joker_metadata(joker: Joker, run: HeadlessRunState) -> GeneratedShopJo
     metadata = GeneratedShopJokerItem(
         center, getattr(joker, "rarity", None), getattr(joker, "base_cost", None),
         getattr(joker, "edition", None), getattr(joker, "cost", None), getattr(joker, "discovered", None),
+        target_hand=getattr(joker.target_hand, "value", None) if type(joker) is ToDoListJoker else None,
     )
     rebuilt = materialize_generated_shop_joker_for_acquisition(
         metadata, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
@@ -895,6 +898,15 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 6
         label = "Spare Trousers"
+    elif item.center_key == "j_todo_list":
+        from games.balatro.hand import PokerHand
+
+        if type(item.target_hand) is not str or item.target_hand not in PokerHand.__members__:
+            raise HeadlessTransitionError("To Do List requires an observed target")
+        joker_type = ToDoListJoker
+        expected_rarity = 1
+        expected_base_cost = 4
+        label = "To Do List"
     elif item.center_key == "j_vagabond":
         joker_type = VagabondJoker
         expected_rarity = 3
@@ -1126,6 +1138,8 @@ def materialize_generated_shop_joker_for_acquisition(
         label = "Zany Joker"
     else:
         raise HeadlessTransitionError("generated Joker center is not materializable")
+    if item.target_hand is not None and joker_type is not ToDoListJoker:
+        raise HeadlessTransitionError("unexpected Joker target")
     if type(item.rarity) is not int or item.rarity != expected_rarity:
         raise HeadlessTransitionError("generated Joker rarity must be exact")
     if type(item.base_cost) is not int or item.base_cost != expected_base_cost:
@@ -1146,6 +1160,8 @@ def materialize_generated_shop_joker_for_acquisition(
         joker = CastleJoker(castle_suit)
     elif joker_type is TheIdolJoker:
         joker = TheIdolJoker(*idol_target)
+    elif joker_type is ToDoListJoker:
+        joker = ToDoListJoker(item.target_hand)
     elif joker_type is MailInRebateJoker:
         joker = MailInRebateJoker(mail_rebate_rank)
     else:

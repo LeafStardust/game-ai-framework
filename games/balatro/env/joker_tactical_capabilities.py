@@ -92,6 +92,7 @@ from games.balatro.jokers.triboulet import TribouletJoker
 from games.balatro.jokers.troubadour import TroubadourJoker
 from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.spare_trousers import SpareTrousersJoker
+from games.balatro.jokers.to_do_list import ToDoListJoker
 from games.balatro.jokers.vagabond import VagabondJoker
 from games.balatro.jokers.wee_joker import WeeJoker
 from games.balatro.jokers.yorick import YorickJoker
@@ -273,6 +274,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_trio",
     "j_triboulet",
     "j_trousers",
+    "j_todo_list",
     "j_vagabond",
     "j_wee",
     "j_vampire",
@@ -515,6 +517,12 @@ def generated_joker_tactical_callbacks_are_exact(
             if type(joker.mult) is not int or joker.mult < 0 or joker.mult % 2:
                 return False
             expected_center = "j_trousers"
+        elif type(joker) is ToDoListJoker:
+            from games.balatro.hand import PokerHand
+
+            if not isinstance(joker.target_hand, PokerHand):
+                return False
+            expected_center = "j_todo_list"
         elif type(joker) is VagabondJoker:
             expected_center = "j_vagabond"
         elif type(joker) is WeeJoker:
