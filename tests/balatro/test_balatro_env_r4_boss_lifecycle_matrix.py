@@ -204,6 +204,48 @@ def test_bell_requires_forced_stone_and_reselects_after_refill(action):
     assert action(HeadlessRunState.restore(before), (2,)).serialize() == after.serialize()
 
 
+def test_verdant_sale_clears_stone_debuff_before_next_play():
+    from games.balatro.env.joker_sale import sell_static_joker_during_verdant
+
+    active = _showdown("Verdant Leaf", 1)
+    before = active.serialize()
+    assert active.public.hand[0].debuffed
+    sold = sell_static_joker_during_verdant(HeadlessRunState.restore(before), 0)
+    assert sold.public.money == active.public.money + 1
+    assert not sold.public.jokers and sold.public.blind.disabled
+    assert not any(c.debuffed for c in sold.require_playing_card_order())
+    assert play(sold, (0,)).public.score == 55
+    assert active.serialize() == before
+
+
+@pytest.mark.parametrize("target", [0, "observed", -1, True, 1, "foreign"])
+def test_tactical_verdant_sale_target_and_evidence(target):
+    from types import SimpleNamespace
+    from games.balatro.actions import SELL_JOKER, BalatroAction
+    from games.balatro.env.tactical_transition import apply_planned_tactical_step_with_evidence
+
+    active = _showdown("Verdant Leaf", 1)
+    before = active.serialize()
+
+    def decide(state):
+        selected = state.jokers[0] if target == "observed" else target
+        if target == "foreign":
+            selected = active.public.jokers[0]
+        return SimpleNamespace(action=BalatroAction(SELL_JOKER, target=selected))
+
+    engine = SimpleNamespace(decide=decide)
+    if target in (0, "observed"):
+        sold, evidence = apply_planned_tactical_step_with_evidence(active, engine)
+        assert evidence.action.target == 0
+        assert evidence.before.hand[0].debuffed and not evidence.after.hand[0].debuffed
+        assert sold.public.money == active.public.money + 1
+        assert play(sold, (0,)).public.score == 55
+    else:
+        with pytest.raises(HeadlessTransitionError):
+            apply_planned_tactical_step_with_evidence(active, engine)
+    assert active.serialize() == before
+
+
 def _showdown(name, count):
     from games.balatro.env.shop_joker_generation import (
         OrdinaryShopJokerDescriptor, acquire_generated_owned_joker,

@@ -49,7 +49,7 @@ def visible_consumable_index(observation: BalatroState, action: BalatroAction) -
     return matches[0]
 
 
-def visible_luchador_index(observation: BalatroState, action: BalatroAction) -> int:
+def visible_sale_index(observation: BalatroState, action: BalatroAction) -> int:
     from games.balatro.jokers.luchador import LuchadorJoker
 
     index = action.target
@@ -61,9 +61,9 @@ def visible_luchador_index(observation: BalatroState, action: BalatroAction) -> 
     if (
         action.cards or not 0 <= index < len(observation.jokers)
         or observation.boss_name == "Amber Acorn"
-        or type(observation.jokers[index]) is not LuchadorJoker
+        or (observation.boss_name != "Verdant Leaf" and type(observation.jokers[index]) is not LuchadorJoker)
     ):
-        raise HeadlessTransitionError("tactical sale requires the visible Luchador index")
+        raise HeadlessTransitionError("tactical sale requires a visible Luchador or Verdant Leaf sale target")
     return index
 
 
@@ -140,7 +140,7 @@ def build_public_tactical_transition_evidence(
         cards=[before.hand[index] for index in indices],
         target=(
             before.consumables[consumable_index] if consumable_index is not None
-            else visible_luchador_index(before_observation, action) if action.name == SELL_JOKER else None
+            else visible_sale_index(before_observation, action) if action.name == SELL_JOKER else None
         ),
     )
     return PublicTacticalTransitionEvidence(

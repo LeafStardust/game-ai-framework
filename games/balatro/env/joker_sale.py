@@ -314,13 +314,8 @@ def clear_verdant_leaf_debuff(run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
-def sell_luchador_during_boss(run: HeadlessRunState, joker_index: int) -> HeadlessRunState:
-    """Sell a visible Luchador and resolve its active Boss inverse exactly once."""
-    from games.balatro.env.boss_disable import disable_supported_boss, require_disabled_boss_tactics
-    from games.balatro.env.round_lifecycle import enter_round_eval_on_clear
+def _require_visible_boss_sale(run: HeadlessRunState) -> None:
     from games.balatro.env.round_zones import require_exact_selecting_hand_zones
-    from games.balatro.env.shop_items import owned_joker_metadata
-    from games.balatro.jokers.luchador import LuchadorJoker
 
     state = run.public
     if (
@@ -331,8 +326,31 @@ def sell_luchador_during_boss(run: HeadlessRunState, joker_index: int) -> Headle
         or type(state.blind.requirement) is not int or type(state.score) is not int
         or not 0 <= state.score < state.blind.requirement
     ):
-        raise HeadlessTransitionError("Luchador requires an exact active visible Boss")
+        raise HeadlessTransitionError("Joker sale requires an exact active visible Boss")
     require_exact_selecting_hand_zones(run)
+
+
+def sell_during_boss(run: HeadlessRunState, joker_index: int) -> HeadlessRunState:
+    """Dispatch a public tactical sale without extending shop-only inverses."""
+    from games.balatro.jokers.luchador import LuchadorJoker
+
+    if (run.public.boss_name == "Verdant Leaf" and type(joker_index) is int
+            and 0 <= joker_index < len(run.public.jokers)
+            and type(run.public.jokers[joker_index]) is not LuchadorJoker):
+        _require_visible_boss_sale(run)
+        return sell_static_joker_during_verdant(run, joker_index)
+    return sell_luchador_during_boss(run, joker_index)
+
+
+def sell_luchador_during_boss(run: HeadlessRunState, joker_index: int) -> HeadlessRunState:
+    """Sell a visible Luchador and resolve its active Boss inverse exactly once."""
+    from games.balatro.env.boss_disable import disable_supported_boss, require_disabled_boss_tactics
+    from games.balatro.env.round_lifecycle import enter_round_eval_on_clear
+    from games.balatro.env.shop_items import owned_joker_metadata
+    from games.balatro.jokers.luchador import LuchadorJoker
+
+    state = run.public
+    _require_visible_boss_sale(run)
     price = _validate_owned_joker_identity(run, joker_index)
     sold = state.jokers[joker_index]
     if type(sold) is not LuchadorJoker:

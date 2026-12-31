@@ -31,7 +31,7 @@ from games.balatro.env.round_zones import (
 from games.balatro.env.tactical_evidence import (
     PublicTacticalTransitionEvidence,
     build_public_tactical_transition_evidence,
-    visible_luchador_index,
+    visible_sale_index,
     visible_consumable_index,
 )
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
@@ -405,9 +405,9 @@ def _apply_decided_tactical_action(
     action: BalatroAction,
 ) -> HeadlessRunState:
     if action.name == SELL_JOKER:
-        from games.balatro.env.joker_sale import sell_luchador_during_boss
+        from games.balatro.env.joker_sale import sell_during_boss
 
-        return sell_luchador_during_boss(run, visible_luchador_index(observation, action))
+        return sell_during_boss(run, visible_sale_index(observation, action))
     if action.name == USE_CONSUMABLE and not action.cards:
         from games.balatro.env.consumable_use import use_tactical_no_target_consumable_exact
 
