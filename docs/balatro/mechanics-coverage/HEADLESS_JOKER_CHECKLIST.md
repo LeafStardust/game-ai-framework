@@ -1,8 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 120 of 150 Jokers.** Of the remaining 30, 25 are ordinary purchases and five are Legendaries from The Soul.
+**Generated shop acquisition verified for 121 of 150 Jokers.** Of the remaining 29, 24 are ordinary purchases and five are Legendaries from The Soul.
 
-**102 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Satellite is the current audit. Held card sales remain open for Perkeo and Campfire.
+**103 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Scary Face is the current audit. Held card sales remain open for Perkeo and Campfire.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -47,6 +47,8 @@ CI 52893182462 verified Perkeo shop exits, Negative copy use and the checked eff
 CI 52893564556 verified Showman purchase, duplicate offers and final sale with supported inventories.
 
 CI 52894162345 verified Rocket, Rough Gem and Runner.
+
+CI 52894877635 verified Satellite payouts, purchase and inherited Planet history.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -407,8 +409,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition for the supported variant.
   - [x] Effects. Seed 58 slot 1 costs $5. A Straight or Straight Flush adds 15 Chips before scoring. Copies see the new amount without growing the original twice. Check non-Straights, save and sale.
 - `j_satellite`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 122 slot 0 with Satellite unlocked costs $6. Pay $1 per distinct Planet used, including before purchase. Repeats and Black Hole add nothing. Check visible dollars, saved history, sale and rejection of inconsistent counts.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 122 slot 0 with Satellite unlocked costs $6. Pay $1 per distinct Planet used, including before purchase. Repeats and Black Hole add nothing. Check visible dollars, saved history, sale and rejection of inconsistent counts.
 - `j_scary_face`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Buy seed 13 slot 1 for $4. Each scored face adds 30 Chips on every trigger. Compare ordinary Stone with Pareidolia, Red Seal and sale.
