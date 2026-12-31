@@ -71,7 +71,7 @@ def _visible_poker_hands(decoder, game: dict) -> tuple[str, ...]:
     return tuple(sorted(visible))
 
 
-def _ordered_visible_hands(decoder, root) -> tuple[str, ...]:
+def _ordered_hand_table(decoder, root) -> tuple[tuple[str, bool], ...]:
     """Read-only evidence for To Do List. Keep the sorted policy input separate."""
     from games.balatro.hand import PokerHand
     from games.balatro.live.runtime.luajit_strict_tables import hash_items_strict, string_fields_strict
@@ -90,7 +90,7 @@ def _ordered_visible_hands(decoder, root) -> tuple[str, ...]:
         raise ValueError("unexpected numbered poker hands")
     expected = {hand.value for hand in PokerHand}
     secret = set(SECRET_PLANET_UNLOCK_HANDS.values())
-    visible = []
+    rows = []
     for key, value in hash_items_strict(decoder, hands):
         if key.kind != "string" or not isinstance(key.value, str):
             raise ValueError("invalid poker hand key")
@@ -101,13 +101,12 @@ def _ordered_visible_hands(decoder, root) -> tuple[str, ...]:
         flag = string_fields_strict(decoder, pointer(value)).get("visible")
         if flag is None or flag.kind != "boolean" or type(flag.value) is not bool:
             raise ValueError("unknown hand visibility")
-        if flag.value:
-            visible.append(key.value)
-        elif name not in secret:
+        if not flag.value and name not in secret:
             raise ValueError("hidden ordinary poker hand")
+        rows.append((key.value, flag.value))
     if expected:
         raise ValueError("incomplete poker hand order")
-    return tuple(visible)
+    return tuple(rows)
 
 
 def _prepare_center_cache(pools_value) -> None:
@@ -273,19 +272,23 @@ class JokerGenerationPoolLiveMemoryObserver(
     changes.
     """
 
-    def capture_hand_order(self) -> tuple[str, tuple[str, ...]]:
+    def capture_hand_table(self) -> tuple[str, tuple[tuple[str, bool], ...]]:
         """Sample one stable live boundary without advancing the game or its RNG."""
         def sample():
             decoder, _, root = self._root()
             phase = live_memory_observer._phase_name(decoder, root)
             if phase not in {"BLIND_SELECT", "SHOP"}:
                 raise ValueError("pause at blind selection or in the main shop")
-            return phase, _ordered_visible_hands(decoder, root)
+            return phase, _ordered_hand_table(decoder, root)
 
         first = sample()
         if sample() != first:
             raise ValueError("hand order changed during capture")
         return first
+
+    def capture_hand_order(self) -> tuple[str, tuple[str, ...]]:
+        phase, rows = self.capture_hand_table()
+        return phase, tuple(name for name, visible in rows if visible)
 
     def observe(self) -> LiveBalatroSnapshot:
         decoder, _, root = self._root()
@@ -342,5 +345,9 @@ class JokerGenerationPoolLiveMemoryObserver(
 
 if __name__ == "__main__":
     with JokerGenerationPoolLiveMemoryObserver() as observer:
-        phase, hands = observer.capture_hand_order()
-    print(json.dumps({"phase": phase, "visible_hand_order": hands}))
+        phase, rows = observer.capture_hand_table()
+    print(json.dumps({
+        "phase": phase,
+        "visible_hand_order": [name for name, visible in rows if visible],
+        "hand_table": rows,
+    }))

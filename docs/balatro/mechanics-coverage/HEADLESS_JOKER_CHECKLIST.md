@@ -514,6 +514,8 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Generated shop acquisition.
   - [x] Seed 5 offers To Do List at slot 1 for $4. Keep purchase masked while target selection is unresolved. Reject a forced purchase without changing the save or RNG.
   - [x] Advance the to_do stream once for a fresh offer, Buffoon or Top-up descriptor, including an unpurchased shop offer. Leave the source run unchanged.
+  - [x] Compare both initial blind selections and first shops across two fresh Red/White runs. All four samples matched in this order: Full House, Flush, Pair, High Card, Straight Flush, Straight, Two Pair, Three of a Kind, Four of a Kind.
+  - [ ] After a fresh launch capture all twelve hand keys and visibility flags twice. Reject changes even if only hidden entries moved. Verify that filtering leaves the observed nine hands in order.
   - [ ] Capture visible hand names before each draw. At a stable blind selection or shop, compare two complete reads in LuaJIT traversal order. Reject missing, repeated or changing keys and uncertain visibility. Never substitute sorted names or infer another run’s order from a seed.
   - [ ] Verify the initial target drawn from the original order, visibility in the shop and inventory, purchase, sale and save restoration.
   - [ ] At round end draw from visible hands excluding the old target. Check newly revealed secret hands, copies, debuffs, $4 on a matching scoring hand and no payment on a different hand.

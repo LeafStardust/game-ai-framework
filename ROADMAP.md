@@ -175,9 +175,11 @@ to track supported boundaries and open item-level audits.
 ordinary Jokers. All five Legendaries have separate Soul coverage.
 The [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
 has 149 of 150 rows complete for their listed checks. To Do List is the
-remaining ordinary purchase and needs live hand-order evidence.
-Collect the visible hand order at the initial blind selection and first
-shop in two fresh Red/White runs. Compare within and across runs.
+remaining ordinary purchase. All four visible-order samples matched
+across two fresh Red/White runs at blind selection and the first shop.
+Next capture the complete hand table after relaunching Balatro. Compare
+the visible subsequence with the four records. Keep hidden entries out
+of target selection until their hand becomes visible.
 Do not infer target order from the seed or a sorted display. Keep the
 purchase masked until the source order at the draw is authoritative.
 Verify target visibility, acquisition, scoring, rotation, restore and sale

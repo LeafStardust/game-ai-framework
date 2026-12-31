@@ -57,7 +57,7 @@ def test_default_state_owns_joker_generation_fields_without_installer():
 def test_visible_hand_order_preserves_hash_order_and_checks_visibility(monkeypatch):
     import pytest
     from types import SimpleNamespace
-    from games.balatro.live.joker_generation_pool_state import _ordered_visible_hands
+    from games.balatro.live.joker_generation_pool_state import _ordered_hand_table
     from games.balatro.live.runtime import luajit_strict_tables as tables
     from games.balatro.live.runtime.luajit_memory import LuaValue
 
@@ -74,19 +74,21 @@ def test_visible_hand_order_preserves_hash_order_and_checks_visibility(monkeypat
     monkeypatch.setattr(tables, "string_fields_strict", lambda decoder, address: (
         {"hands": LuaValue("table", 2, 0)} if address == 1 else {"visible": flags[address]}
     ))
-    assert _ordered_visible_hands(decoder, root) == tuple(names[i] for i in (0, 1, 3, 4, 5, 7, 8, 9, 11))
+    rows = _ordered_hand_table(decoder, root)
+    assert tuple(name for name, _ in rows) == names
+    assert tuple(name for name, visible in rows if visible) == tuple(names[i] for i in (0, 1, 3, 4, 5, 7, 8, 9, 11))
     flags[5] = LuaValue("boolean", True, 0)
-    assert _ordered_visible_hands(decoder, root)[2] == "Flush House"
+    assert _ordered_hand_table(decoder, root)[2] == ("Flush House", True)
     last = nodes.pop()
     with pytest.raises(ValueError, match="incomplete"):
-        _ordered_visible_hands(decoder, root)
+        _ordered_hand_table(decoder, root)
     nodes.append(nodes[0])
     with pytest.raises(ValueError, match="repeated"):
-        _ordered_visible_hands(decoder, root)
+        _ordered_hand_table(decoder, root)
     nodes[-1] = last
     flags[3] = LuaValue("integer", 1, 0)
     with pytest.raises(ValueError, match="visibility"):
-        _ordered_visible_hands(decoder, root)
+        _ordered_hand_table(decoder, root)
 
 
 def test_live_hand_order_rejects_changes_between_reads(monkeypatch):
@@ -96,7 +98,8 @@ def test_live_hand_order_rejects_changes_between_reads(monkeypatch):
     observer = pool.JokerGenerationPoolLiveMemoryObserver()
     monkeypatch.setattr(observer, "_root", lambda: (None, 0, {}))
     monkeypatch.setattr(pool.live_memory_observer, "_phase_name", lambda *_: "SHOP")
-    samples = iter([("Pair", "Flush"), ("Flush", "Pair")])
-    monkeypatch.setattr(pool, "_ordered_visible_hands", lambda *_: next(samples))
+    first = (("Pair", True), ("Flush Five", False), ("Flush House", False))
+    samples = iter([first, (first[0], first[2], first[1])])
+    monkeypatch.setattr(pool, "_ordered_hand_table", lambda *_: next(samples))
     with pytest.raises(ValueError, match="changed"):
         observer.capture_hand_order()
