@@ -388,6 +388,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Wraith**. Rare pool, zero cash, slot and unsupported roll guards, held and pack use.
   - [x] Guarded immediate use: Generate a supported Rare Joker and set cash to zero.
   - [ ] At Ante 2 choose Wraith in a Spectral pack. Use the fixed seeds in the Spectral inventory tests for each of the 20 Rare centers in all four editions, with unlocks recorded before selection. Verify zero cash, edition price, discovery, consumed choice, restore, sale and capacity. Seed ETH-478 should grant a Negative Ancient Joker. Test a full area before RNG and keep unverified removal callbacks blocked.
+  - [ ] Spend held Wraith on the opening ordinary hand at seed 62 and in an open Arcana or Spectral pack at Ante 2 seed 3. Validate every possible Rare and edition without a private draw. Check zero cash, usage, save, unchanged hand and pack picks, subsequent play and no-RNG rejection for a full area, missing Ancient suit, unsupported Boss or inconsistent inventory.
   - [ ] Section 7 covers remaining Rare Joker acquisition and edition variants for Wraith.
 - **Sigil**. Shared suit with exact seed, retained original suit and identity, hidden Stone bases and held use.
   - [x] Guarded immediate use: Convert hand suits to one seeded suit.

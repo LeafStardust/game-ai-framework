@@ -76,7 +76,7 @@ from games.balatro.env.joker_tactical_capabilities import normal_probability_mul
 from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.planets import PLANET_CARDS, PLANET_CENTER_BY_NAME, has_exact_planet_identity
 from games.balatro.spectrals import (
-    Ankh, Ectoplasm, Hex,
+    Ankh, Ectoplasm, Hex, Wraith,
     Aura, BlackHole, Cryptid, DejaVu, Familiar, Grim, Immolate, Incantation, Medium, Ouija, Sigil, Talisman, Trance,
 )
 from games.balatro.tarots import (
@@ -431,7 +431,7 @@ def _apply_immolate(run: HeadlessRunState) -> HeadlessRunState:
 _CONVERSION_SPECTRALS = {"c_sigil": Sigil, "c_ouija": Ouija}
 _JOKER_SPECTRALS = {"c_ankh": Ankh, "c_ectoplasm": Ectoplasm, "c_hex": Hex}
 HELD_HAND_SPECTRALS = {
-    **_CONVERSION_SPECTRALS, **_JOKER_SPECTRALS,
+    **_CONVERSION_SPECTRALS, **_JOKER_SPECTRALS, "c_wraith": Wraith,
     "c_familiar": Familiar, "c_grim": Grim, "c_incantation": Incantation, "c_immolate": Immolate,
 }
 
@@ -1407,8 +1407,11 @@ def _require_held_hand_effect(run: HeadlessRunState, item: GeneratedHeldSpectral
             raise HeadlessTransitionError("held hand effect requires an ordinary blind")
     elif run.public.phase in {"TAROT_PACK", "SPECTRAL_PACK"}:
         require_retained_spectral_pack_zones(run)
-    elif run.public.phase != "SHOP" or key not in _JOKER_SPECTRALS:
+    elif run.public.phase != "SHOP" or (key not in _JOKER_SPECTRALS and key != "c_wraith"):
         raise HeadlessTransitionError("held Spectral requires a hand")
+    if key == "c_wraith":
+        _require_held_wraith_outcomes(run)
+        return
     if key in _JOKER_SPECTRALS:
         _require_held_joker_spectral(run, key)
         return
@@ -1425,7 +1428,9 @@ def _require_held_hand_effect(run: HeadlessRunState, item: GeneratedHeldSpectral
 def _spend_hand_spectral(run: HeadlessRunState, index: int, item: GeneratedHeldSpectral) -> HeadlessRunState:
     _require_held_hand_effect(run, item)
     key = item.center_key
-    if key in _JOKER_SPECTRALS:
+    if key == "c_wraith":
+        result = _apply_wraith_effect(run)
+    elif key in _JOKER_SPECTRALS:
         result = _apply_joker_spectral(run, key)
     elif key in _CONVERSION_SPECTRALS:
         result = _apply_conversion_spectral(run, key)
@@ -1637,8 +1642,6 @@ def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> Headles
     if type(held) is GeneratedHeldSpectral:
         if held.center_key in HELD_HAND_SPECTRALS:
             return _spend_hand_spectral(run, index, held)
-        if held.center_key == "c_wraith":
-            return _use_wraith_exact(run, index, held)
         raise HeadlessTransitionError("held Spectral effect requires a selected hand target")
     if type(held) is PlanetCard:
         return use_planet_exact(run, index)
@@ -1690,15 +1693,28 @@ def _record_tarot_use(run: HeadlessRunState, key: str) -> None:
             joker.mult = run.consumable_usage_totals["tarot"]
 
 
-def _use_wraith_exact(run: HeadlessRunState, index: int, item: GeneratedHeldSpectral) -> HeadlessRunState:
+def _require_held_wraith_outcomes(run: HeadlessRunState) -> None:
+    """Validate public possibilities without sampling the private center or edition."""
+    from games.balatro.env.play_transition import require_supported_play_context
+    from games.balatro.env.shop_generation import validate_joker_generation_boundary
+    from games.balatro.env.shop_generation_state import eligible_joker_keys_from_state, joker_center_cost_from_state
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor
     from games.balatro.env.spectral_inventory import require_valid_held_spectrals
 
-    if item.center_key != "c_wraith" or run.public.phase != "SHOP":
-        raise HeadlessTransitionError("held Wraith requires an active shop")
     require_valid_held_spectrals(run)
-    next_run = run.copy()
-    _remove_held_card(next_run.public, index)
-    return _apply_wraith_effect(next_run)
+    _require_wraith_capacity(run)
+    validate_joker_generation_boundary(run, "wra")
+    run.require_joker_order_state()
+    centers = eligible_joker_keys_from_state(run, 3) or ("j_joker",)
+    for center in centers:
+        cost = joker_center_cost_from_state(run, 3, center)
+        rarity = 1 if center == "j_joker" else 3
+        for edition in (None, "Foil", "Holographic", "Polychrome", "Negative"):
+            descriptor = OrdinaryShopJokerDescriptor(run, center, rarity, cost, edition, 0)
+            possible = acquire_generated_owned_joker(descriptor)
+            possible.public.money = 0
+            if run.public.phase == "SELECTING_HAND":
+                require_supported_play_context(possible)
 
 
 def use_pack_wraith_exact(run: HeadlessRunState, option_index: int) -> HeadlessRunState:
@@ -1726,7 +1742,7 @@ def _apply_soul_effect(run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
-def _apply_wraith_effect(run: HeadlessRunState) -> HeadlessRunState:
+def _require_wraith_capacity(run: HeadlessRunState) -> None:
     state = run.public
     if type(state.joker_slots) is not int or len(state.jokers) >= state.joker_slots:
         raise HeadlessTransitionError("Wraith requires a vacant Joker slot")
@@ -1734,6 +1750,9 @@ def _apply_wraith_effect(run: HeadlessRunState) -> HeadlessRunState:
         raise HeadlessTransitionError("Wraith requires exact money")
     require_held_spectral_authority(run)
 
+
+def _apply_wraith_effect(run: HeadlessRunState) -> HeadlessRunState:
+    _require_wraith_capacity(run)
     descriptor = generate_ordinary_shop_joker_descriptor(run, key_append="wra", forced_rarity=3)
     next_run = acquire_generated_owned_joker(descriptor)
     next_run.public.money = 0
@@ -1749,8 +1768,6 @@ def _can_use_supported_consumable(run: HeadlessRunState, index: int) -> bool:
         elif type(item) is GeneratedHeldSpectral:
             if item.center_key in HELD_HAND_SPECTRALS:
                 _require_held_hand_effect(run, item)
-            elif item.center_key == "c_wraith":
-                _use_wraith_exact(run, index, item)
             else:
                 return False
         elif run.public.phase in _TAROT_USE_PACK_PHASES or _supported_tarot_key(run, index) == "c_judgement":

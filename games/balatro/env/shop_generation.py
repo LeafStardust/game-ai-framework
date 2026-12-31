@@ -224,7 +224,7 @@ def poll_base_main_shop_types(run: HeadlessRunState) -> ShopMainTypeSequence:
     return ShopMainTypeSequence(next_run, tuple(card_types))
 
 
-def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) -> None:
+def validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) -> None:
     if key_append in {"sho", "uta", "rta"}:
         _validate_base_shop_boundary(run)
         return
@@ -246,6 +246,12 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
         state = run.public
         require_exact_normal_shop_ante(state)
         held_shop = key_append != "sou" and state.phase == "SHOP" and state.shop_active
+        held_wraith = (
+            key_append == "wra" and not state.shop_active and (
+                state.phase == "SELECTING_HAND"
+                or (state.phase in {"TAROT_PACK", "SPECTRAL_PACK"} and run.pack_return_phase == "SHOP")
+            )
+        )
         ethereal_pack = (
             key_append in {"wra", "sou"} and state.phase == "SPECTRAL_PACK"
             and not state.shop_active and run.pack_return_phase == "BLIND_SELECT"
@@ -260,7 +266,7 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
             and not state.shop_active and run.pack_return_phase in {"BLIND_SELECT", "SHOP"}
         )
         if (
-            not (held_shop or ethereal_pack or arcana_pack or judgement_pack)
+            not (held_shop or held_wraith or ethereal_pack or arcana_pack or judgement_pack)
             or not shop_generation_vouchers_are_exact(state)
             or not run.pending_tags_are_exact()
         ):
@@ -290,7 +296,7 @@ def poll_base_shop_joker_rarity(
     ``pseudorandom('rarity' .. ante .. 'sho')`` and maps it to Common/Uncommon/
     Rare ids 1/2/3. Legendary rarity is not reachable through this ordinary path.
     """
-    _validate_joker_generation_boundary(run, key_append)
+    validate_joker_generation_boundary(run, key_append)
 
     next_run = run.copy()
     roll = next_run.rng.random(f"rarity{run.public.ante}{key_append}")
@@ -316,7 +322,7 @@ def poll_base_shop_joker_center(
     The function intentionally does not infer unlock/profile/Showman/ban/flag
     state and does not instantiate a runtime Joker object or roll an edition.
     """
-    _validate_joker_generation_boundary(run, key_append)
+    validate_joker_generation_boundary(run, key_append)
     allowed_rarities = (4,) if key_append == "sou" else (1, 2, 3)
     if type(rarity) is not int or rarity not in allowed_rarities:
         raise HeadlessTransitionError("Joker rarity is outside the exact generation boundary")
@@ -355,7 +361,7 @@ def poll_base_shop_joker_edition(
     remain safe here while changing the Foil/Holographic/Polychrome thresholds
     exactly as vanilla does. Negative remains unscaled by edition rate.
     """
-    _validate_joker_generation_boundary(run, key_append)
+    validate_joker_generation_boundary(run, key_append)
     rate = run.public.joker_generation_edition_rate
     if isinstance(rate, bool) or not isinstance(rate, (int, float)):
         raise HeadlessTransitionError("base shop Joker edition rate must be numeric")

@@ -543,7 +543,7 @@ def test_regular_held_spectral_sources_cover_exact_inventory_and_restore(stream,
     )
     assert set(centers) == REGULAR_SPECTRAL_CENTER_KEYS
     assert set(HELD_HAND_SPECTRALS).isdisjoint(HELD_TARGETED_SPECTRALS)
-    assert set(centers) == set(HELD_HAND_SPECTRALS) | set(HELD_TARGETED_SPECTRALS) | {"c_wraith"}
+    assert set(centers) == set(HELD_HAND_SPECTRALS) | set(HELD_TARGETED_SPECTRALS)
     for seed, center in zip(seeds, centers, strict=True):
         run = pristine_red_white_reset(seed)
         run.public.shop_inflation_observed = True
@@ -557,25 +557,15 @@ def test_regular_held_spectral_sources_cover_exact_inventory_and_restore(stream,
             GeneratedHeldSpectral(special, 4)
 
 
-def test_held_wraith_requires_a_real_shop_reward_and_valid_price_and_discovery():
+def test_held_wraith_in_shop_requires_valid_price_and_discovery():
     from games.balatro.env.actions import EnvAction
-    from games.balatro.env.consumable_use import ConsumableTransitionEngine
     from games.balatro.env.transition import ShopTransitionEngine
 
     run = pristine_red_white_reset(62)
     run.public.shop_inflation_observed = True
     generate_held_spectral(run)
     assert run.public.consumables == [GeneratedHeldSpectral("c_wraith", 4)]
-    active = start_supported_nonboss_blind(run.copy())
     action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
-    assert action not in ConsumableTransitionEngine().legal_actions(active)
-    from games.balatro.env.pack import PackTransitionEngine
-    for phase in ("TAROT_PACK", "SPECTRAL_PACK"):
-        pack_run = _held_joker_spectral(3, phase)
-        assert pack_run.public.consumables[0].center_key == "c_wraith"
-        assert action not in PackTransitionEngine().legal_actions(pack_run)
-    with pytest.raises(HeadlessTransitionError):
-        apply_planned_tactical_step_with_evidence(active, SimpleNamespace(decide=lambda v: _choose(v, indices=())))
     run.public.phase = "SHOP"
     run.public.shop_active = True
     engine = ShopTransitionEngine()
@@ -592,3 +582,70 @@ def test_held_wraith_requires_a_real_shop_reward_and_valid_price_and_discovery()
     restored = HeadlessRunState.restore(engine.step(run, action).serialize())
     assert not restored.public.consumables and restored.public.money == 0
     assert [joker.center for joker in restored.public.jokers] == ["j_dna"]
+
+
+@pytest.mark.parametrize("phase", ["SELECTING_HAND", "TAROT_PACK", "SPECTRAL_PACK"])
+def test_held_wraith_uses_public_action_and_preserves_the_current_hand_and_choices(phase, monkeypatch):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.consumable_use import ConsumableTransitionEngine
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.rng import BalatroRNG
+
+    active = phase == "SELECTING_HAND"
+    run = _dealt(62) if active else _held_joker_spectral(3, phase)
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    before = run.serialize()
+    engine = ConsumableTransitionEngine() if active else PackTransitionEngine()
+    with monkeypatch.context() as guard:
+        def forbidden(*args, **kwargs):
+            pytest.fail("held Wraith legality must not sample its reward")
+        guard.setattr(BalatroRNG, "pseudoseed", forbidden)
+        assert action in ConsumableTransitionEngine().legal_actions(run)
+
+    if active:
+        def decide(view):
+            item, = view.consumables
+            assert item.get_unscored_target_cards(view) == [[]] and not item.get_target_cards(view)
+            return _choose(view, indices=())
+        result, _ = apply_planned_tactical_step_with_evidence(run, SimpleNamespace(decide=decide))
+    else:
+        assert action in engine.legal_actions(run)
+        result = engine.step(run, action)
+    assert run.serialize() == before
+    restored = HeadlessRunState.restore(result.serialize())
+    state = restored.public
+    assert state.jokers[-1].center == ("j_dna" if active else "j_campfire")
+    assert not state.consumables and state.money == 0
+    assert restored.consumable_usage_counts == {"c_wraith": 1}
+    assert state.phase == phase and restored.pack_choices == run.pack_choices
+    assert restored.pack_choices_remaining == run.pack_choices_remaining
+    assert [card.rank for card in state.hand] == [card.rank for card in run.public.hand]
+    assert set(restored.rng.nodes) - set(run.rng.nodes) == {
+        f"Joker3wra{state.ante}", "Joker3wra" + str(state.ante) + "_resample2", f"ediwra{state.ante}",
+    }
+    if active:
+        played = apply_supported_ordinary_play(restored, (0,))
+        assert len(played.public.owned_deck) == 53
+
+
+@pytest.mark.parametrize("bad", ["full", "ancient", "boss", "price"])
+def test_held_wraith_rejects_any_inexact_outcome_before_drawing(bad, monkeypatch):
+    from games.balatro.blinds.blind import BlindType
+    from games.balatro.env.consumable_use import ConsumableTransitionEngine, use_supported_consumable_exact
+    from games.balatro.env.rng import BalatroRNG
+
+    run = _dealt(62)  # Draws DNA. Even the unselected Ancient must be supported.
+    if bad == "full":
+        run.public.joker_slots = 0
+    elif bad == "ancient":
+        run.ancient_suit = None
+    elif bad == "boss":
+        run.public.blind.type = BlindType.BOSS
+    else:
+        run.public.consumables[0] = GeneratedHeldSpectral("c_wraith", 3)
+    before = run.rng_snapshot()
+    monkeypatch.setattr(BalatroRNG, "pseudoseed", lambda *args: pytest.fail("private reward sampled"))
+    assert not ConsumableTransitionEngine().legal_actions(run)
+    with pytest.raises(HeadlessTransitionError):
+        use_supported_consumable_exact(run, 0)
+    assert run.rng_snapshot() == before and run.public.consumables and not run.public.jokers
