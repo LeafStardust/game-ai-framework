@@ -268,8 +268,21 @@ def test_env_r3_judgement_grants_chaos_free_reroll_without_spending_cash():
     assert result.reroll_cost == run.reroll_cost and run.chaos_rerolls is None
 
 
+def test_env_r3_judgement_admits_ride_the_bus_with_fresh_counter():
+    run = _judgement_run(4)
+    before = run.rng_snapshot()
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    result = ShopTransitionEngine().step(run, action)
+    joker, = result.public.jokers
+    assert (joker.center, joker.mult) == ("j_ride_the_bus", 0)
+    assert result.generated_center_discovered("j_ride_the_bus")
+    assert result.public.consumables == []
+    assert run.rng_snapshot() == before
+    assert run.public.consumables[0].center_key == 'c_judgement'
+
+
 @pytest.mark.parametrize(("seed", "slots"), [
-    (4, 5),  # Ride the Bus
+    (7, 5),  # Trading Card
     (24, 5),  # Holographic Crazy Joker
     (6, 0),  # No vacant slot for Drunkard
 ])
