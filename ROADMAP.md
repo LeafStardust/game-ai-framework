@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52893182462](https://github.com/LeafStardust/game-ai-framework/actions/runs/52893182462)
-verified implementation `5b21cbe1` with 5,786 passed and 1,618 deselected.
+GitHub Actions [run 52893564556](https://github.com/LeafStardust/game-ai-framework/actions/runs/52893564556)
+verified implementation `b4e7a403` with 5,791 passed and 1,618 deselected.
 
 ## Objective
 
@@ -170,13 +170,20 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 118 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 119 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Verify Showman, Rocket, Rough Gem, Runner, Satellite, Scary Face, Scholar,
-S?ance, Seeing Double, Seltzer and Shoot the Moon against CI through `e7b88bc1`.
+in order. Verify Rocket, Rough Gem, Runner, Satellite, Scary Face, Scholar,
+Seance, Seeing Double, Seltzer and Shoot the Moon through `e7b88bc1`.
 Continue with Shortcut, Sixth Sense, Sly Joker and Smeared Joker. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52893564556 verified `b4e7a403` (5,791 passed and 1,618 deselected).
+Showman reopens visible Joker, Tarot and Planet centers, retaining the
+other eligibility rules. Arcana, Celestial and Ethereal packs allow repeated
+offers. Selling the last Showman suppresses matching offers even after a
+later sale or use. Removing the final Showman with duplicate ordinary held
+Spectrals stays guarded.
 
 CI 52893182462 verified `5b21cbe1` (5,786 passed and 1,618 deselected).
 ETH-55 can award Perkeo. Shop exits process active triggers in order,
