@@ -16,6 +16,60 @@ from games.balatro.env.transition import HeadlessTransitionError
 from games.balatro.jokers.hallucination import HallucinationJoker
 
 
+@pytest.mark.parametrize("variant,cost,count,picks", [("jumbo", 6, 4, 1), ("mega", 8, 4, 2)])
+@pytest.mark.parametrize("coupon", [False, True])
+def test_large_paid_buffoon(variant, cost, count, picks, coupon):
+    from dataclasses import replace
+    from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
+
+    env = make_ppo_training_environment(0)
+    env.reset(seed="B2189F31")
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    shop = env._backend.run
+    key = f"p_buffoon_{variant}_1"
+    label = f"{variant.title()} Buffoon Pack"
+    price = 0 if coupon else cost
+    offer = GeneratedShopBoosterItem(
+        key, "Buffoon", label, cost, price, count, picks, 1, shop.generated_center_discovered(key),
+        coupon_original_price=cost if coupon else None,
+    )
+    opening = EnvAction.from_alias("OPEN_PACK", {"slot": 0})
+    for invalid in (replace(offer, pack_size=3), replace(offer, price=price + 1),
+                    replace(offer, choices=float(picks)), replace(offer, coupon_original_price=cost + 1)):
+        shop.public.shop_boosters[0] = invalid
+        assert opening not in env.legal_actions()
+    shop.public.shop_boosters[0] = offer
+    remaining = shop.public.shop_boosters[1:]
+    assert opening in env.legal_actions()
+    env.step(opening)
+    opened = env._backend.run
+    assert opened.public.phase == "BUFFOON_PACK" and not opened.public.hand
+    assert opened.pack_return_phase == "SHOP" and not opened.public.shop_active
+    assert PPORolloutBoundary.from_frame(env.frame).blind_requirement is None
+    assert opened.public.money == shop.public.money - price
+    assert opened.pack_choices_remaining == picks
+    assert [item.center_key for item in opened.pack_choices] == [
+        "j_red_card", "j_mystic_summit", "j_raised_fist", "j_delayed_grat",
+    ]
+    if picks == 2:
+        env.step(next(a for a in env.legal_actions() if a.alias == "CHOOSE_PACK_OPTION"))
+        assert env.frame.pack_choices_remaining == 1
+    restored = make_ppo_training_environment(0)
+    restored.restore(env.serialize())
+    assert restored.frame.encoded_observation() == env.frame.encoded_observation()
+    for current in (env, restored):
+        action = "SKIP_PACK" if coupon else "CHOOSE_PACK_OPTION"
+        current.step(next(a for a in current.legal_actions() if a.alias == action))
+        result = current._backend.run
+        assert result.public.phase == "SHOP" and result.public.shop_active
+        assert result.public.shop_boosters == remaining and not result.pack_choices
+        assert [joker.center for joker in result.public.jokers] == [
+            "j_red_card", "j_mystic_summit",
+        ][:picks - int(coupon)]
+        assert len(result.draw_pile) == 52 and not result.public.hand
+    assert env.serialize() == restored.serialize()
+
+
 def test_paid_buffoon_opens_exact_choices_and_skip_restores_shop_pool():
     environment = make_ppo_training_environment(0)
     environment.reset(seed="B2189F31")
@@ -24,7 +78,7 @@ def test_paid_buffoon_opens_exact_choices_and_skip_restores_shop_pool():
     snapshot = before.rng_snapshot()
     eligible = before.public.joker_generation_pools
 
-    with pytest.raises(HeadlessTransitionError, match="ordinary generated Buffoon"):
+    with pytest.raises(HeadlessTransitionError, match="paid Buffoon requires exact offer"):
         open_paid_buffoon_pack_exact(before, 1)
     opened = open_paid_buffoon_pack_exact(before, 0)
     assert opened.public.phase == "BUFFOON_PACK"

@@ -92,31 +92,23 @@ def _validate_paid_offer(run: HeadlessRunState, slot: int, family: str) -> Gener
     if type(slot) is not int or not 0 <= slot < len(state.shop_boosters):
         raise HeadlessTransitionError(f"paid {family} slot is out of range")
     item = state.shop_boosters[slot]
-    if family == "Buffoon":
-        if (
-            type(item) is not GeneratedShopBoosterItem
-            or item.center_key not in ("p_buffoon_normal_1", "p_buffoon_normal_2")
-            or (item.family, item.base_cost, item.pack_size, item.choices) != ("Buffoon", 4, 2, 1)
-        ):
-            raise HeadlessTransitionError("only ordinary generated Buffoon packs are owned")
-    else:
-        center = next((
-            center for center in VANILLA_BOOSTER_CENTERS
-            if center.family == family and center.center_key == getattr(item, "center_key", None)
-        ), None)
-        if (
-            type(item) is not GeneratedShopBoosterItem or center is None
-            or any(type(value) is not int for value in (item.base_cost, item.pack_size, item.choices))
-            or (item.family, item.base_cost, item.pack_size, item.choices, item.label)
-            != (center.family, center.base_cost, center.pack_size, center.choices, center.label)
-            or getattr(state.blind, "type", None) not in {BlindType.SMALL, BlindType.BIG}
-        ):
-            raise HeadlessTransitionError(f"paid {family} requires exact offer and ordinary cash-out state")
+    center = next((
+        center for center in VANILLA_BOOSTER_CENTERS
+        if center.family == family and center.center_key == getattr(item, "center_key", None)
+    ), None)
+    if (
+        type(item) is not GeneratedShopBoosterItem or center is None
+        or any(type(value) is not int for value in (item.base_cost, item.pack_size, item.choices))
+        or (item.family, item.base_cost, item.pack_size, item.choices, item.label)
+        != (center.family, center.base_cost, center.pack_size, center.choices, center.label)
+        or (family != "Buffoon" and getattr(state.blind, "type", None) not in {BlindType.SMALL, BlindType.BIG})
+    ):
+        raise HeadlessTransitionError(f"paid {family} requires exact offer and ordinary cash-out state")
     price = consumable_or_pack_cost(state, family, item.base_cost)
     if item.coupon_original_price is not None:
         if type(item.coupon_original_price) is not int or item.coupon_original_price < (0 if family == "Celestial" else 1):
             raise HeadlessTransitionError(f"{family} Coupon price is not exact")
-        if family in {"Arcana", "Celestial"} and item.coupon_original_price != price:
+        if item.coupon_original_price != price:
             raise HeadlessTransitionError(f"{family} Coupon must preserve the exact paid price")
         price = 0
     discovery = run.generated_center_discovered(item.center_key)
@@ -143,7 +135,7 @@ def can_open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> bool:
 
 
 def open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
-    """Open an ordinary paid Buffoon pack with authoritative profile state."""
+    """Open a paid Buffoon pack with authoritative profile state."""
     item = _validate_paid_offer(run, slot, "Buffoon")
     next_run = run.copy()
     next_run.public.money -= item.price
@@ -347,7 +339,7 @@ def generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
     if phase in {"STANDARD_PACK", "TAROT_PACK", "PLANET_PACK"}:
         return origin == "BLIND_SELECT" and (picks, size) in {(2, 5), (1, 4)}
     return phase == "BUFFOON_PACK" and (
-        (origin == "SHOP" and (picks, size) == (1, 2))
+        (origin == "SHOP" and (picks, size) in {(1, 2), (1, 4), (2, 4), (1, 3)})
         or (origin == "BLIND_SELECT" and (picks, size) in {(2, 4), (1, 3)})
     )
 
@@ -505,7 +497,7 @@ def validate_choose_pack_option_exact(
         )
     if not (
         run.pack_choices_remaining == 1
-        or (run.pack_return_phase == "BLIND_SELECT" and run.pack_choices_remaining == 2)
+        or (len(run.pack_choices) == 4 and run.pack_choices_remaining == 2)
     ):
         raise HeadlessTransitionError(
             "CHOOSE_PACK_OPTION requires an exact remaining pick count"
