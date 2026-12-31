@@ -24,6 +24,13 @@ from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionErr
 _CRIMSON_HEART_KEY = "crimson_heart"
 
 
+def _refresh_debuff_effects(before: HeadlessRunState, run: HeadlessRunState) -> HeadlessRunState:
+    from games.balatro.env.shop_generation_state import update_showman_activity
+
+    _refresh_astronomer_costs(run)
+    return update_showman_activity(before, run)
+
+
 def _refresh_astronomer_costs(run: HeadlessRunState) -> None:
     from games.balatro.env.shop_repricing import reprice_astronomer_items
     from games.balatro.jokers.astronomer import AstronomerJoker
@@ -173,8 +180,7 @@ def apply_crimson_heart_drawn_to_hand(run: HeadlessRunState) -> HeadlessRunState
         _CRIMSON_HEART_KEY,
     )
     candidates[chosen_index].debuffed = True
-    _refresh_astronomer_costs(next_run)
-    return next_run
+    return _refresh_debuff_effects(run, next_run)
 
 
 def clear_crimson_heart_joker_debuffs(run: HeadlessRunState) -> HeadlessRunState:
@@ -184,10 +190,9 @@ def clear_crimson_heart_joker_debuffs(run: HeadlessRunState) -> HeadlessRunState
     next_run = run.copy()
     for joker in next_run.public.jokers:
         joker.debuffed = False
-    _refresh_astronomer_costs(next_run)
     if next_run.public.blind is not None:
         setattr(next_run.public.blind, "prepped", False)
-    return next_run
+    return _refresh_debuff_effects(run, next_run)
 
 
 def disable_crimson_heart(run: HeadlessRunState) -> HeadlessRunState:

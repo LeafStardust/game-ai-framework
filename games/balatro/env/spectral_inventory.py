@@ -17,12 +17,15 @@ class GeneratedHeldSpectral:
     price: int
     gift_bonus: int = 0
     edition: str | None = None
+    retained_duplicate: bool = False
 
     category = "SPECTRAL"
     base_cost = 4
     discovered = True
 
     def __post_init__(self) -> None:
+        if type(self.retained_duplicate) is not bool:
+            raise HeadlessTransitionError("invalid Spectral duplicate history")
         if not isinstance(self.center_key, str) or self.center_key not in REGULAR_SPECTRAL_CENTER_KEYS:
             raise HeadlessTransitionError("held Spectral requires an exact regular center")
         if type(self.price) is not int or self.price < 1:
@@ -104,12 +107,30 @@ def held_spectral_price(state, *, edition: str | None = None) -> int:
     )
 
 
+def retain_showman_duplicates(run: HeadlessRunState) -> None:
+    """Preserve existing physical copies when Showman's generation exception ends."""
+    seen = set()
+    for index, item in enumerate(run.public.consumables):
+        if type(item) is not GeneratedHeldSpectral or item.edition is not None:
+            continue
+        if item.center_key in seen:
+            run.public.consumables[index] = replace(item, retained_duplicate=True)
+        else:
+            seen.add(item.center_key)
+
+
 def require_valid_held_spectrals(run: HeadlessRunState) -> None:
     """Check the inventory before restoring or spending a held Spectral."""
     held = [item for item in run.public.consumables if type(item) is GeneratedHeldSpectral]
     if held:
         require_held_spectral_authority(run)
-        ordinary = [item.center_key for item in held if item.edition is None]
+        if any(item.retained_duplicate for item in held) and run.generated_center_discovered("j_ring_master") is not True:
+            raise HeadlessTransitionError("retained Spectral duplicates require Showman discovery")
+        if len({id(item) for item in held}) != len(held):
+            raise HeadlessTransitionError("duplicate held Spectral identity")
+        ordinary = [
+            item.center_key for item in held if item.edition is None and not item.retained_duplicate
+        ]
         if (not showman_active(run) and len(set(ordinary)) != len(ordinary)) or any(
             item.edition not in (None, "Negative")
             or item.price != held_spectral_price(run.public, edition=item.edition)

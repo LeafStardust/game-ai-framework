@@ -4615,3 +4615,54 @@ def test_certificate_blueprint_creates_distinct_cards_and_uses_two_seal_rolls():
     first, second = restored.require_playing_card_order()[-2:]
     assert first is not second and first.seal and second.seal
     assert all(any(c is target for c in restored.public.hand) for target in (first, second))
+
+
+
+def _showman_sigils():
+    from games.balatro.env.spectral_inventory import generate_held_spectral
+
+    run = _showman_start(12)
+    generate_held_spectral(run)
+    generate_held_spectral(run)
+    assert [item.center_key for item in run.public.consumables] == ["c_sigil", "c_sigil"]
+    return run
+
+
+def test_showman_last_sale_preserves_existing_spectral_duplicates_without_authorizing_more():
+    from games.balatro.env.spectral_inventory import _held_spectral_centers
+
+    run = _showman_sigils()
+    run.public.phase = "SHOP"
+    run.public.shop_active = True
+    assert _held_spectral_centers(run) == set()
+    before = run.serialize()
+    sold = HeadlessRunState.restore(sell_joker_exact(run, 0).serialize())
+    assert not sold.public.jokers and _held_spectral_centers(sold) == {"c_sigil"}
+    first, second = sold.public.consumables
+    assert first is not second and first.center_key == second.center_key == "c_sigil"
+    assert sold.rng_snapshot() == run.rng_snapshot() and run.serialize() == before
+    assert [item.retained_duplicate for item in (first, second)] == [False, True]
+    corrupted = sold.copy()
+    corrupted.generation_discovery["j_ring_master"] = False
+    with pytest.raises(HeadlessTransitionError, match="Showman discovery"):
+        corrupted.serialize()
+    sold.public.consumables[1] = replace(second, retained_duplicate=False)
+    with pytest.raises(HeadlessTransitionError, match="Spectral inventory"):
+        sold.serialize()
+
+
+def test_showman_crimson_heart_suppresses_then_reopens_visible_pools_without_losing_sigils():
+    from games.balatro.env.spectral_inventory import _held_spectral_centers
+
+    run = start_supported_nonboss_blind(_showman_sigils())
+    run.public.boss_name = "Crimson Heart"
+    run.public.blind.prepped = True
+    disabled = apply_crimson_heart_drawn_to_hand(run)
+    assert disabled.public.jokers[0].debuffed
+    assert "j_ring_master" not in eligible_joker_keys_from_state(disabled, 2)
+    assert _held_spectral_centers(disabled) == {"c_sigil"}
+    restored = clear_crimson_heart_joker_debuffs(disabled)
+    assert "j_ring_master" in eligible_joker_keys_from_state(restored, 2)
+    assert _held_spectral_centers(restored) == set()
+    assert len(restored.public.consumables) == 2 and len(disabled.public.consumables) == 2
+    assert restored.rng_snapshot() == disabled.rng_snapshot()

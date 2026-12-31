@@ -177,12 +177,10 @@ def remove_validated_owned_joker(
         from games.balatro.env.shop_repricing import reprice_astronomer_items
 
         reprice_astronomer_items(state)
-    if getattr(removed, "center", None) == "j_ring_master":
-        from games.balatro.env.shop_generation_state import suppress_after_showman_removal
-        from games.balatro.env.spectral_inventory import require_valid_held_spectrals
+    if getattr(removed, "center", None) == "j_ring_master" and not removed.debuffed:
+        from games.balatro.env.shop_generation_state import update_showman_activity
 
-        require_valid_held_spectrals(next_run)
-        return suppress_after_showman_removal(next_run)
+        return update_showman_activity(run, next_run)
     if state.joker_generation_pool_observed:
         from games.balatro.env.shop_generation_state import (
             restore_removed_shop_jokers_to_generation_pool,

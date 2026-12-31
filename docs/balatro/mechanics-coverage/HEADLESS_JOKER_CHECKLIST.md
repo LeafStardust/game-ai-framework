@@ -405,7 +405,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Seed 10 slot 1 costs $6. On blind selection reserve at most two slots per trigger. Test zero, one and two vacancies, Blueprint, debuff, sale, duplicate suppression, discovery, saved order and the rif edition stream. Reject unsupported outcomes and uncertain queue order atomically.
 - `j_ring_master`
   - [x] Generated shop acquisition.
-  - [ ] Verify final Showman removal with duplicate ordinary held Spectrals and changes in active debuff status. Unsupported removal stays masked.
+  - [ ] Verify two distinct Sigils from seed 12 survive final sale, save and Crimson Heart suppression. Restore visibility rules on reactivation. Reject unverified duplicates.
   - [x] Effects. Buy unlocked seed 224 slot 1 for $5. Reopen owned and visible Jokers, Tarot and Planet centers without lifting softlocks. Check duplicate purchases and pack choices, then restore suppression on last sale while keeping other copies. Verify held generation, Spectrals, saved pools and first versus last Showman removal.
 - `j_rocket`
   - [x] Generated shop acquisition for the supported variant.

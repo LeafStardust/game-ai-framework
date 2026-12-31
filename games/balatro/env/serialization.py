@@ -303,6 +303,8 @@ def _held_snapshot_payload(item: Any) -> dict[str, Any]:
             raise HeadlessTransitionError("unsupported held edition")
         extra["edition"] = item.edition
     if type(item) is GeneratedHeldSpectral:
+        if item.retained_duplicate:
+            extra["retained_duplicate"] = True
         return {"type": "SPECTRAL", "fields": {"center_key": item.center_key, "price": item.price}, **extra}
     if type(item) is PlanetCard:
         center = getattr(item, "center_key", None)
@@ -337,13 +339,22 @@ def _restore_held_snapshot_item(value: Any) -> PlanetCard | GeneratedShopConsuma
         if type(bonus) is not int or bonus <= 0:
             raise HeadlessTransitionError("invalid held Gift Card bonus")
     if isinstance(value, Mapping) and value.get("type") == "SPECTRAL":
+        retained = False
+        if "retained_duplicate" in value:
+            value = dict(value)
+            retained = value.pop("retained_duplicate")
+            if retained is not True:
+                raise HeadlessTransitionError("invalid Spectral duplicate history")
         record = value.get("fields")
         if (
             set(value) != {"type", "fields"} or not isinstance(record, Mapping)
             or set(record) != {"center_key", "price"}
         ):
             raise HeadlessTransitionError("invalid held Spectral record")
-        return GeneratedHeldSpectral(record["center_key"], record["price"], gift_bonus=bonus, edition=edition)
+        return GeneratedHeldSpectral(
+            record["center_key"], record["price"], gift_bonus=bonus, edition=edition,
+            retained_duplicate=retained,
+        )
     metadata = _restore_shop_item(value, "CONSUMABLE")
     _validate_held_snapshot_item(metadata)
     if metadata.card_type == "Tarot":

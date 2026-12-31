@@ -158,12 +158,19 @@ def restore_showman_pools(run: HeadlessRunState) -> None:
     state.consumable_generation_pools = consumables
 
 
-def suppress_after_showman_removal(run: HeadlessRunState) -> HeadlessRunState:
-    """The last copy leaves ownership, including through non-sale removals."""
+def update_showman_activity(before: HeadlessRunState, run: HeadlessRunState) -> HeadlessRunState:
+    """Only a change in active Showman presence changes visible pool suppression."""
+    from games.balatro.env.spectral_inventory import require_valid_held_spectrals, retain_showman_duplicates
     from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
 
-    if _showman_present(run):
+    if _showman_present(before) == _showman_present(run):
         return run
+    if _showman_present(run):
+        restore_showman_pools(run)
+        return run
+    require_valid_held_spectrals(before)
+    retain_showman_duplicates(run)
+    require_valid_held_spectrals(run)
     state = run.public
     offered = run.pack_choices if state.phase == "BUFFOON_PACK" else ()
     result = suppress_visible_shop_jokers_from_generation_pool(
