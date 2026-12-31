@@ -70,6 +70,58 @@ def test_large_paid_buffoon(variant, cost, count, picks, coupon):
     assert env.serialize() == restored.serialize()
 
 
+@pytest.mark.parametrize("key,rarity,cost,hand,hands,discards", [
+    ("j_juggler", 1, 4, 9, 4, 4),
+    ("j_drunkard", 1, 4, 8, 4, 5),
+    ("j_stuntman", 3, 7, 6, 4, 4),
+    ("j_troubadour", 2, 6, 10, 3, 4),
+    ("j_merry_andy", 2, 7, 7, 4, 7),
+    ("j_turtle_bean", 2, 6, 13, 4, 4),
+])
+def test_generated_buffoon_pick_applies_resources_once(key, rarity, cost, hand, hands, discards):
+    from games.balatro.env.shop_items import GeneratedShopJokerItem
+
+    env = make_ppo_training_environment(0)
+    env.reset(seed="B2189F31")
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    pack = open_paid_buffoon_pack_exact(env._backend.run, 0)
+    pack.pack_choices[0] = GeneratedShopJokerItem(
+        key, rarity, cost, None, cost, discovered=pack.generated_center_discovered(key),
+    )
+    result = choose_pack_option_exact(pack, 0)
+    state = result.public
+    assert (state.hand_size, state.round_reset_hands, state.round_reset_discards) == (hand, hands, discards)
+    assert state.money == pack.public.money and result.generated_center_discovered(key)
+    assert pack.public.hand_size == 8 and not pack.public.jokers
+    assert restore_headless_run_state(result.serialize()).serialize() == result.serialize()
+
+
+@pytest.mark.parametrize("edition,extra", [("Foil", 2), ("Holographic", 3), ("Polychrome", 5), ("Negative", 5)])
+def test_buffoon_edition_keeps_value_and_capacity(edition, extra):
+    from dataclasses import replace
+
+    env = make_ppo_training_environment(0)
+    env.reset(seed="B2189F31")
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    pack = open_paid_buffoon_pack_exact(env._backend.run, 0)
+    original = pack.pack_choices[0]
+    pack.pack_choices[0] = replace(original, edition=edition, price=original.base_cost + extra)
+    with pytest.raises(HeadlessTransitionError, match="acquisition is not exact"):
+        choose_pack_option_exact(pack, 0)
+    assert not pack.public.jokers and pack.pack_choices_remaining == 1
+    original = replace(original, center_key="j_stuntman", rarity=3, base_cost=7,
+                       discovered=pack.generated_center_discovered("j_stuntman"))
+    pack.pack_choices[0] = replace(original, edition=edition, price=original.base_cost + extra)
+    result = choose_pack_option_exact(pack, 0)
+    joker, = result.public.jokers
+    assert (joker.edition, joker.cost, joker.sell_cost) == (
+        edition, original.base_cost + extra, (original.base_cost + extra) // 2,
+    )
+    assert result.public.hand_size == 6
+    assert result.public.joker_slots == pack.public.joker_slots + int(edition == "Negative")
+    assert restore_headless_run_state(result.serialize()).serialize() == result.serialize()
+
+
 def test_paid_buffoon_opens_exact_choices_and_skip_restores_shop_pool():
     environment = make_ppo_training_environment(0)
     environment.reset(seed="B2189F31")
