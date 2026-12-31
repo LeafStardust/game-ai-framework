@@ -3479,3 +3479,91 @@ def test_riff_raff_unowned_draw_and_ambiguous_queue_leave_start_unchanged():
     with pytest.raises(HeadlessTransitionError, match="queue order"):
         start_supported_nonboss_blind(combined)
     assert combined.rng_snapshot() == before
+
+
+def _showman_start(seed):
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    run = pristine_red_white_reset(seed)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.public.joker_generation_pools["2"].append({
+        "key": "j_ring_master", "rarity": 2, "cost": 5, "unlocked": True,
+        "no_pool_flag": None, "yes_pool_flag": None,
+    })
+    return acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=run, center_key="j_ring_master", rarity=2, base_cost=5, edition=None, resamples=0,
+    ))
+
+
+def test_showman_reopens_visible_centers_until_last_copy_is_sold():
+    from games.balatro.env.shop_consumable_generation_state import eligible_consumable_records_from_state
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    def tarots(run):
+        return {record["key"] for record in eligible_consumable_records_from_state(run, "Tarot")}
+
+    shop = generate_forced_held_consumables(_unlocked_shop(224, "j_ring_master", 5), "c_hermit")
+    assert "j_square" not in eligible_joker_keys_from_state(shop, 1)
+    assert "c_hermit" not in tarots(shop)
+    first = _buy(shop, 1)
+    assert first.public.money == 7 and first.generated_center_discovered("j_ring_master")
+    assert "j_ring_master" in eligible_joker_keys_from_state(first, 2)
+    assert "j_square" in eligible_joker_keys_from_state(first, 1)
+    assert "c_hermit" in tarots(first)
+    second = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=first, center_key="j_ring_master", rarity=2, base_cost=5, edition=None, resamples=0,
+    ))
+    one = HeadlessRunState.restore(sell_joker_exact(second, 0).serialize())
+    assert "j_square" in eligible_joker_keys_from_state(one, 1) and "c_hermit" in tarots(one)
+    sold = HeadlessRunState.restore(sell_joker_exact(one, 0).serialize())
+    assert sold.public.money == 11
+    assert "j_ring_master" in eligible_joker_keys_from_state(sold, 2)
+    assert "j_square" not in eligible_joker_keys_from_state(sold, 1)
+    assert "c_hermit" not in tarots(sold)
+
+
+def test_showman_allows_repeated_pack_offers_without_unlocking_secret_planets():
+    from games.balatro.env.arcana_pack_generation import generate_arcana_pack
+    from games.balatro.env.celestial_pack_generation import generate_mega_celestial_pack
+    from games.balatro.env.shop_consumable_generation_state import eligible_consumable_records_from_state
+
+    run = _showman_start(0)
+    assert generate_mega_celestial_pack(run).centers == (
+        "c_pluto", "c_jupiter", "c_pluto", "c_uranus", "c_jupiter",
+    )
+    assert generate_arcana_pack(run, pack_size=5).centers == (
+        "c_sun", "c_justice", "c_star", "c_world", "c_star",
+    )
+    assert not any(r["softlock"] for r in eligible_consumable_records_from_state(run, "Planet"))
+
+
+def test_showman_duplicate_ethereal_pack_is_restorable_and_skippable():
+    from games.balatro.env.pack import open_pending_tag_pack_exact, skip_pack_exact
+
+    run = _showman_start(28)
+    run.draw_pile = list(run.require_playing_card_order())
+    run.tags.append("tag_ethereal")
+    opened = open_pending_tag_pack_exact(run)
+    assert opened.pack_choices == ["c_ankh", "c_ankh"]
+    restored = HeadlessRunState.restore(opened.serialize())
+    assert skip_pack_exact(restored).public.phase == "BLIND_SELECT"
+
+
+
+def test_showman_last_sale_keeps_matching_shop_offers_suppressed_after_use_and_sale():
+    from games.balatro.env.shop_consumable_generation_state import eligible_consumable_records_from_state
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    shop = _buy(_unlocked_shop(224, "j_ring_master", 5), 1)
+    shop.public.shop_jokers = [_shop(7).public.shop_jokers[0]]
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=shop, center_key="j_ride_the_bus", rarity=1, base_cost=6, edition=None, resamples=0,
+    ))
+    run = generate_forced_held_consumables(run, "c_hermit")
+    run.public.shop_consumables = [replace(run.public.consumables[0])]
+    sold = sell_joker_exact(sell_joker_exact(run, 0), 0)
+    assert "j_ride_the_bus" not in eligible_joker_keys_from_state(sold, 1)
+    used = ShopTransitionEngine().step(sold, EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0}))
+    assert not used.public.consumables
+    assert "c_hermit" not in {r["key"] for r in eligible_consumable_records_from_state(used, "Tarot")}

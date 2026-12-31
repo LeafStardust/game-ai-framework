@@ -388,7 +388,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 10 slot 1 costs $6. On blind selection reserve at most two slots per trigger. Test zero, one and two vacancies, Blueprint, debuff, sale, duplicate suppression, discovery, saved order and the rif edition stream. Reject unsupported outcomes and uncertain queue order atomically.
 - `j_ring_master`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Allow duplicate offers across pools, acquisition, and removal of the exception.
+  - [ ] Effects. Buy unlocked seed 224 slot 1 for $5. Reopen owned and visible Jokers, Tarot and Planet centers without lifting softlocks. Check duplicate purchases and pack choices, then restore suppression on last sale while keeping other copies. Verify held generation, Spectrals, saved pools and first versus last Showman removal.
 - `j_rocket`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Round-end payout and Boss-clear growth, including whether growth affects that payout.

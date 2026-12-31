@@ -79,6 +79,7 @@ from games.balatro.jokers.red_card import RedCardJoker
 from games.balatro.jokers.reserved_parking import ReservedParkingJoker
 from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.riff_raff import RiffRaffJoker
+from games.balatro.jokers.showman import ShowmanJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -218,6 +219,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     ReservedParkingJoker,
     RideTheBusJoker,
     RiffRaffJoker,
+    ShowmanJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,
@@ -1049,6 +1051,10 @@ class ShopTransitionEngine:
             from games.balatro.env.shop_repricing import reprice_astronomer_items
 
             reprice_astronomer_items(run.public)
+        if item.center_key == "j_ring_master":
+            from games.balatro.env.shop_generation_state import restore_showman_pools
+
+            restore_showman_pools(run)
         cls._apply_joker_acquisition_effects(run.public, joker)
 
     @staticmethod

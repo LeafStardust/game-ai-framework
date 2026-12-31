@@ -67,6 +67,7 @@ from games.balatro.jokers.red_card import RedCardJoker
 from games.balatro.jokers.reserved_parking import ReservedParkingJoker
 from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.riff_raff import RiffRaffJoker
+from games.balatro.jokers.showman import ShowmanJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -150,6 +151,7 @@ _CENTER_RARITIES = {center.key: center.rarity for center in VANILLA_JOKER_CENTER
 _COPIERS = frozenset({"j_blueprint", "j_brainstorm"})
 # game.lua blueprint_compat=false. The original still acts in its own slot.
 INCOMPATIBLE_COPY_CENTERS = frozenset({
+    "j_ring_master",
     "j_merry_andy",
     "j_mr_bones",
     "j_oops",
@@ -358,6 +360,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_ride_the_bus"
         elif type(joker) is RiffRaffJoker:
             expected_center = "j_riff_raff"
+        elif type(joker) is ShowmanJoker:
+            expected_center = "j_ring_master"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (

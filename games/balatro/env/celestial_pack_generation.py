@@ -52,7 +52,7 @@ def generate_mega_celestial_pack(run: HeadlessRunState) -> GeneratedMegaCelestia
     ante = require_exact_normal_shop_ante(state)
     if (
         state.deck_name != "RED" or state.stake_name != "WHITE"
-        or state.vouchers_observed is not True or _showman_present(run)
+        or state.vouchers_observed is not True
         or not run.pending_tags_are_exact()
         or type(run.generated_center_discovered("c_black_hole")) is not bool
     ):
@@ -72,6 +72,9 @@ def generate_mega_celestial_pack(run: HeadlessRunState) -> GeneratedMegaCelestia
             occupied.add(record["key"])
 
     forced = _telescope_center(run)
+    duplicates = _showman_present(run)
+    if duplicates:
+        occupied.clear()
     generated = run.copy()
     offers = []
     for index in range(5):
@@ -79,5 +82,6 @@ def generate_mega_celestial_pack(run: HeadlessRunState) -> GeneratedMegaCelestia
             generated.rng, ante, eligible, occupied,
         )
         offers.append(center)
-        occupied.add(center)
+        if not duplicates:
+            occupied.add(center)
     return GeneratedMegaCelestialPack(generated, tuple(offers))

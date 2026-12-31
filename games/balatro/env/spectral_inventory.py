@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, replace
 
+from games.balatro.jokers.showman import showman_active
 from games.balatro.env.consumable_centers import REGULAR_SPECTRAL_CENTER_KEYS
 from games.balatro.env.consumable_generation import poll_held_spectral_center, poll_spectral_pack_center
 from games.balatro.env.shop_pricing import vanilla_card_cost
@@ -49,7 +50,7 @@ def require_held_spectral_authority(run: HeadlessRunState) -> None:
         for key in REGULAR_SPECTRAL_CENTER_KEYS
     ):
         raise HeadlessTransitionError("Held Spectral generation requires pristine-profile Spectral authority")
-    if not run.pending_tags_are_exact() or any(type(joker).__name__ == "ShowmanJoker" for joker in run.public.jokers):
+    if not run.pending_tags_are_exact():
         raise HeadlessTransitionError("Held Spectral pool modifiers are not owned")
 
 
@@ -62,7 +63,7 @@ def _held_spectral_centers(run: HeadlessRunState) -> set[str]:
             "TAROT", "PLANET",
         }:
             raise HeadlessTransitionError("Held Spectral generation requires exact held consumable identities")
-    return held
+    return set() if showman_active(run) else held
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,7 @@ def generate_normal_spectral_pack(run: HeadlessRunState) -> GeneratedNormalSpect
     occupied = _held_spectral_centers(run)
     next_run = run.copy()
     first = poll_spectral_pack_center(next_run.rng, state.ante, occupied)
-    second = poll_spectral_pack_center(next_run.rng, state.ante, occupied | {first})
+    second = poll_spectral_pack_center(next_run.rng, state.ante, occupied if showman_active(run) else occupied | {first})
     return GeneratedNormalSpectralPack(next_run, (first, second))
 
 
@@ -109,7 +110,7 @@ def require_valid_held_spectrals(run: HeadlessRunState) -> None:
     if held:
         require_held_spectral_authority(run)
         ordinary = [item.center_key for item in held if item.edition is None]
-        if len(set(ordinary)) != len(ordinary) or any(
+        if (not showman_active(run) and len(set(ordinary)) != len(ordinary)) or any(
             item.edition not in (None, "Negative")
             or item.price != held_spectral_price(run.public, edition=item.edition)
             for item in held

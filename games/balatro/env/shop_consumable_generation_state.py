@@ -30,6 +30,7 @@ from games.balatro.env.shop_consumable_items import (
 )
 from games.balatro.env.shop_pricing import consumable_or_pack_cost, shop_inflation_is_exact, vanilla_card_cost
 from games.balatro.env.tag_selection import TagProfileState
+from games.balatro.jokers.showman import showman_active as _showman_present
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import expected_shop_discount_percent_for_vouchers
 from games.balatro.planets import (
@@ -160,10 +161,6 @@ def _validate_observed_consumable_generation_pools(
     return validated
 
 
-def _showman_present(run: HeadlessRunState) -> bool:
-    return any(type(joker).__name__ == "ShowmanJoker" for joker in run.public.jokers)
-
-
 def _visible_consumable_record(item) -> dict | None:
     """Reconstruct exact static generation metadata for one visible Tarot/Planet.
 
@@ -240,9 +237,12 @@ def publish_first_play_planet(run: HeadlessRunState, hand_type: str) -> None:
 def restore_removed_shop_consumables_to_generation_pool(
     run: HeadlessRunState,
     removed_consumables,
+    *, retained_offers=(),
 ) -> HeadlessRunState:
     """Re-admit removed visible Tarot/Planet cards before reroll generation."""
-    pools = restored_consumable_generation_pools(run, run.public.consumables, removed_consumables)
+    pools = restored_consumable_generation_pools(
+        run, (*run.public.consumables, *retained_offers), removed_consumables,
+    )
     next_run = run.copy()
     if pools is not None:
         next_run.public.consumable_generation_pools = pools
@@ -257,6 +257,10 @@ def restored_consumable_generation_pools(
     if _showman_present(run):
         return None
 
+    return _restore_consumable_records(run, pools, retained_consumables, removed_consumables)
+
+
+def _restore_consumable_records(run, pools, retained_consumables, removed_consumables):
     held_keys = {
         record["key"]
         for item in retained_consumables
@@ -284,6 +288,14 @@ def restored_consumable_generation_pools(
         card_type: _ordered_records(card_type, by_type[card_type])
         for card_type in _REQUIRED_TYPES
     }
+
+
+def restore_showman_consumable_pool(run):
+    state = run.public
+    pools = _validate_observed_consumable_generation_pools(run)
+    return _restore_consumable_records(
+        run, pools, (), (*state.consumables, *state.shop_consumables),
+    )
 
 
 def suppress_visible_shop_consumables_from_generation_pool(
@@ -337,7 +349,6 @@ def require_held_consumable_generation_authority(
     if (
         type(state.consumable_slots) is not int
         or not 0 <= len(state.consumables) <= state.consumable_slots
-        or _showman_present(run)
         or not run.pending_tags_are_exact()
     ):
         raise HeadlessTransitionError(f"Held {card_type} generation requires exact open inventory")
@@ -360,7 +371,7 @@ def require_held_consumable_generation_authority(
                 raise HeadlessTransitionError(f"Held {card_type} generation requires exact visible consumable identities")
         elif record["type"] == card_type:
             visible.add(record["key"])
-    if records.keys() & visible:
+    if not _showman_present(run) and records.keys() & visible:
         raise HeadlessTransitionError(f"Held {card_type} pool contains a visible duplicate")
     profile = run.tag_profile_state
     if profile is None or any(
@@ -383,7 +394,7 @@ def generate_held_tarot(
     records = {record["key"]: record for record in pools["Tarot"]}
     profile = run.tag_profile_state
     next_run = run.copy()
-    eligible = records.keys() - occupied
+    eligible = records.keys() if _showman_present(run) else records.keys() - occupied
     center, _ = poll_held_tarot_center(next_run.rng, state.ante, eligible, key_append=key_append)
     base_cost = records[center]["cost"] if eligible else 3
     price = vanilla_card_cost(
@@ -407,7 +418,7 @@ def generate_high_priestess_planet(
     pools = require_held_consumable_generation_authority(run, "Planet")
     ante = run.public.ante
     pool = current_consumable_pool_from_eligible_keys(
-        "Planet", {record["key"] for record in pools["Planet"]} - occupied,
+        "Planet", {record["key"] for record in pools["Planet"]} - (set() if _showman_present(run) else occupied),
     )
     next_run = run.copy()
     center, _ = poll_consumable_center(next_run.rng, pool, f"Planetpri{ante}")
@@ -471,7 +482,7 @@ def shop_planet_purchase_is_exact(run: HeadlessRunState, item: GeneratedShopCons
             (item.coupon_original_price is None and item.price == price)
             or (type(item.coupon_original_price) is int and item.coupon_original_price == price and item.price == 0)
         )
-        and sum(key == center for key in visible) == 1
+        and (_showman_present(run) or sum(key == center for key in visible) == 1)
     )
 
 

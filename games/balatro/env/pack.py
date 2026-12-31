@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import replace
 from itertools import combinations
 
+from games.balatro.jokers.showman import showman_active
 from games.balatro.env.joker_tactical_capabilities import normal_probability_multiplier
 from games.balatro.card import BalatroCard
 from games.balatro.blinds.blind import BlindType
@@ -375,7 +376,7 @@ def validate_skip_pack_exact(run: HeadlessRunState) -> None:
         if (
             run.pack_choices_remaining != 1 or len(run.pack_choices) != 2
             or any(key not in VANILLA_SPECTRAL_CENTER_ORDER for key in run.pack_choices)
-            or run.pack_choices[0] == run.pack_choices[1]
+            or (run.pack_choices[0] == run.pack_choices[1] and not showman_active(run))
         ):
             raise HeadlessTransitionError("Spectral Pack requires exactly two distinct offers and one pick")
     elif state.phase == "TAROT_PACK":
@@ -629,6 +630,10 @@ def choose_pack_option_exact(
                 "cannot retain exact Joker order after Buffoon choice"
             ) from exc
     next_run.public.jokers.append(joker)
+    if getattr(joker, "center", None) == "j_ring_master":
+        from games.balatro.env.shop_generation_state import restore_showman_pools
+
+        restore_showman_pools(next_run)
     next_run.public.joker_slots += joker_edition_slot_bonus(joker)
     if type(offered) is GeneratedShopJokerItem:
         next_run.generation_discovery[offered.center_key] = True

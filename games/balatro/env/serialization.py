@@ -7,6 +7,7 @@ from copy import deepcopy
 from dataclasses import asdict, fields, replace
 from typing import Any, Mapping
 
+from games.balatro.jokers.showman import showman_active
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.consumable import PlanetCard
 from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
@@ -376,6 +377,11 @@ def _validate_snapshot_inventory(run: HeadlessRunState) -> None:
     from games.balatro.env.shop_repricing import reprice_astronomer_items
 
     state = run.public
+    if (
+        state.phase == "SPECTRAL_PACK" and len(run.pack_choices) == 2
+        and run.pack_choices[0] == run.pack_choices[1] and not showman_active(run)
+    ):
+        raise HeadlessTransitionError("invalid Spectral Pack offers in snapshot")
     if astronomer_active(state) or any(
         getattr(item, "price", None) == 0 for item in state.consumables
     ) or any(
@@ -483,7 +489,6 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         or any(type(item) is not item_type for item in run.pack_choices)
         or (spectral_pack and (
             any(item not in VANILLA_SPECTRAL_CENTER_ORDER for item in run.pack_choices)
-            or run.pack_choices[0] == run.pack_choices[1]
         ))
     ):
         raise HeadlessTransitionError("headless snapshot does not yet support pack-choice objects")
@@ -746,7 +751,6 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     if state.phase == "SPECTRAL_PACK" and (
         len(pack_payload) != 2
         or any(item not in VANILLA_SPECTRAL_CENTER_ORDER for item in pack_payload)
-        or pack_payload[0] == pack_payload[1]
     ):
         raise HeadlessTransitionError("invalid Spectral Pack offers in snapshot")
     progression_payload = payload["blind_progression"]

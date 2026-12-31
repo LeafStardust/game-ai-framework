@@ -17,6 +17,7 @@ from games.balatro.env.shop_generation import (
     ShopJokerCenterPoll,
     poll_base_shop_joker_center,
 )
+from games.balatro.jokers.showman import showman_active as _showman_present
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
@@ -26,10 +27,6 @@ _VANILLA_JOKER_KEYS = frozenset(
     for rarity in (1, 2, 3, 4)
     for key in vanilla_joker_pool(rarity)
 )
-
-
-def _showman_present(run: HeadlessRunState) -> bool:
-    return any(type(joker).__name__ == "ShowmanJoker" for joker in run.public.jokers)
 
 
 def _visible_joker_record(run: HeadlessRunState, item) -> dict:
@@ -106,6 +103,7 @@ def _ordered_joker_records(rarity: int, records_by_key: dict[str, dict]) -> list
 def restore_removed_shop_jokers_to_generation_pool(
     run: HeadlessRunState,
     removed_jokers,
+    *, retained_offers=(),
 ) -> HeadlessRunState:
     """Re-admit removed visible Jokers before ordinary reroll generation."""
     pools = _validate_observed_joker_generation_pools(run)
@@ -113,9 +111,16 @@ def restore_removed_shop_jokers_to_generation_pool(
     if _showman_present(run):
         return next_run
 
+    next_run.public.joker_generation_pools = _restore_records(
+        run, pools, (*run.public.jokers, *retained_offers), removed_jokers,
+    )
+    return next_run
+
+
+def _restore_records(run, pools, retained, removed_jokers):
     owned_keys = {
         getattr(joker, "center_key", None) or getattr(joker, "center", None)
-        for joker in run.public.jokers
+        for joker in retained
     }
     by_rarity = {
         rarity: {
@@ -132,23 +137,53 @@ def restore_removed_shop_jokers_to_generation_pool(
             continue
         by_rarity[record["rarity"]].setdefault(record["key"], record)
 
-    next_run.public.joker_generation_pools = {
+    return {
         str(rarity): _ordered_joker_records(rarity, by_rarity[rarity])
         for rarity in (1, 2, 3, 4)
     }
-    return next_run
+
+
+def restore_showman_pools(run: HeadlessRunState) -> None:
+    """Lift visibility suppression only. Preserve all other eligibility rules."""
+    from games.balatro.env.shop_consumable_generation_state import restore_showman_consumable_pool
+
+    state = run.public
+    offered = run.pack_choices if state.phase == "BUFFOON_PACK" else ()
+    jokers = _restore_records(
+        run, _validate_observed_joker_generation_pools(run), (),
+        (*state.jokers, *state.shop_jokers, *offered),
+    )
+    consumables = restore_showman_consumable_pool(run)
+    state.joker_generation_pools = jokers
+    state.consumable_generation_pools = consumables
+
+
+def suppress_after_showman_removal(run: HeadlessRunState) -> HeadlessRunState:
+    """The last copy leaves ownership, including through non-sale removals."""
+    from games.balatro.env.shop_consumable_generation_state import suppress_visible_shop_consumables_from_generation_pool
+
+    if _showman_present(run):
+        return run
+    state = run.public
+    offered = run.pack_choices if state.phase == "BUFFOON_PACK" else ()
+    result = suppress_visible_shop_jokers_from_generation_pool(
+        run, (*state.jokers, *state.shop_jokers, *offered),
+    )
+    return suppress_visible_shop_consumables_from_generation_pool(
+        result, (*state.consumables, *state.shop_consumables),
+    )
 
 
 def record_gros_michel_extinction(run: HeadlessRunState) -> HeadlessRunState:
     """Persist extinction and switch the common pool before the next shop."""
     pools = _validate_observed_joker_generation_pools(run)
-    if run.generated_center_discovered("j_cavendish") is None or _showman_present(run):
+    if run.generated_center_discovered("j_cavendish") is None:
         raise HeadlessTransitionError("Gros Michel extinction requires exact profile authority")
     next_run = run.copy()
     next_run.gros_michel_extinct = True
     common = {record["key"]: record for record in pools["1"]}
     common.pop("j_gros_michel", None)
-    if not any(
+    if _showman_present(run) or not any(
         (getattr(item, "center_key", None) or getattr(item, "center", None)) == "j_cavendish"
         for item in (*run.public.jokers, *run.public.shop_jokers)
     ):

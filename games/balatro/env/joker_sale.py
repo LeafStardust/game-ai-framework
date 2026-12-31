@@ -193,6 +193,9 @@ def validate_joker_sale_exact(run: HeadlessRunState, joker_index: int) -> None:
         joker_index,
         allow_shop_resources=True,
     )
+    if getattr(run.public.jokers[joker_index], "center", None) == "j_ring_master":
+        # Removing the last exception must leave a supported inventory.
+        remove_validated_owned_joker(run, joker_index)
     _validate_invisible_sale(run, joker_index)
     joker = run.public.jokers[joker_index]
     if type(joker) is DietColaJoker:

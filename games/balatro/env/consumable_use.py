@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass
 
+from games.balatro.jokers.showman import showman_active
 from games.balatro.blinds.blind import BlindType
 from games.balatro.card import BalatroCard
 from games.balatro.consumable import Consumable, ConsumableContext, PlanetCard, SpectralCard, TarotCard
@@ -228,7 +229,7 @@ def _require_pack_spectral_offer(
         or not generated_pack_shape_is_exact(
             state.phase, run.pack_return_phase, run.pack_choices_remaining, len(run.pack_choices),
         )
-        or (state.phase == "SPECTRAL_PACK" and run.pack_choices[0] == run.pack_choices[1])
+        or (state.phase == "SPECTRAL_PACK" and run.pack_choices[0] == run.pack_choices[1] and not showman_active(run))
         or state.shop_active
         or state.deck_name != "RED" or state.stake_name != "WHITE" or run.played_pile
         or any(center not in centers for center in run.pack_choices)
@@ -772,7 +773,9 @@ def _remove_held_card(state, index: int):
 
 def _restore_consumed_center(run: HeadlessRunState, item) -> HeadlessRunState:
     if run.public.consumable_generation_pool_observed:
-        return restore_removed_shop_consumables_to_generation_pool(run, (item,))
+        return restore_removed_shop_consumables_to_generation_pool(
+            run, (item,), retained_offers=run.public.shop_consumables,
+        )
     return run
 
 
@@ -1490,7 +1493,9 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
             _require_held_tarot_context(run, index)
             if run.public.consumable_generation_pool_observed:
                 held = run.public.consumables
-                restored_consumable_generation_pools(run, held[:index] + held[index + 1:], (item,))
+                restored_consumable_generation_pools(
+            run, (*held[:index], *held[index + 1:], *run.public.shop_consumables), (item,),
+        )
             if observation.unplayed_cards is not None:
                 run.validate_unplayed_markers()
         except HeadlessTransitionError:

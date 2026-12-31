@@ -33,7 +33,7 @@ def generate_arcana_pack(run: HeadlessRunState, *, pack_size: int) -> GeneratedM
     ante = require_exact_normal_shop_ante(state)
     if (
         state.deck_name != "RED" or state.stake_name != "WHITE"
-        or state.vouchers_observed is not True or _showman_present(run)
+        or state.vouchers_observed is not True
         or not run.pending_tags_are_exact()
         or type(run.generated_center_discovered("c_soul")) is not bool
     ):
@@ -57,6 +57,9 @@ def generate_arcana_pack(run: HeadlessRunState, *, pack_size: int) -> GeneratedM
             raise HeadlessTransitionError("Arcana Pack requires exact held consumable identities")
         occupied.add(record["key"])
 
+    duplicates = _showman_present(run)
+    if duplicates:
+        occupied.clear()
     generated = run.copy()
     offers = []
     for _ in range(pack_size):
@@ -65,5 +68,6 @@ def generate_arcana_pack(run: HeadlessRunState, *, pack_size: int) -> GeneratedM
         else:
             center = poll_arcana_tarot_center(generated.rng, ante, eligible, occupied)
         offers.append(center)
-        occupied.add(center)
+        if not duplicates:
+            occupied.add(center)
     return GeneratedMegaArcanaPack(generated, tuple(offers))
