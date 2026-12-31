@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52988981468](https://github.com/LeafStardust/game-ai-framework/actions/runs/52988981468)
-verified implementation `6394a100` with 6,393 passed and 1,618 deselected.
+GitHub Actions [run 52995755408](https://github.com/LeafStardust/game-ai-framework/actions/runs/52995755408)
+verified implementation `cb6047bd` with 6,494 passed and 1,618 deselected.
 
 ## Objective
 
@@ -176,13 +176,35 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 12 of 13, Blinds and Bosses.** Check the full lifecycle against
-the [Boss checklist](docs/balatro/mechanics-coverage/HEADLESS_BOSS_CHECKLIST.md).
-Start with the active Play gaps in The Ox and The Serpent, then Cerulean
-Bell, Crimson Heart and Amber Acorn. A legal-pool probe hit the active
-Boss guard for those five. Recheck all 28 for selection, active effects,
-legal actions, disable, loss, victory and cleanup before Section 13.
-Keep Money Tree live parity on hold, training paused and checkpoints untouched.
+**Section 12 of 13, Blinds and Bosses.** Continue the
+[Boss checklist](docs/balatro/mechanics-coverage/HEADLESS_BOSS_CHECKLIST.md).
+Next close The Arm's rejected-hand and cleanup checks, reusing the
+existing level-floor, scoring-order and Matador tests, then follow the regular and showdown rows in order. Reuse the
+seeded matrix for common lifecycle evidence. Check each remaining effect
+and its public actions before closing a row. Keep training paused, Money
+Tree live parity on hold and historical checkpoints unchanged.
+
+### Section 12 evidence and boundaries
+
+CI 52994479080 verified `c52d12f8` (6,469 passed and 1,618 deselected).
+CI 52995278048 verified `16aab68c` (6,487 passed and 1,618 deselected).
+CI 52995755408 verified `cb6047bd` (6,494 passed and 1,618 deselected). The
+[seeded matrix](tests/balatro/test_balatro_env_r4_boss_lifecycle_matrix.py)
+covers legal draws, entry, restore, last-hand loss and forced victory for
+all 28 Bosses active and disabled. Regular wins reach the Ante 8 shop.
+Showdowns reach the victory guard. Elevated hand levels isolate mechanics
+and provide no evidence of agent competence.
+
+- The Ox retains the previous Ante's target. Missing tie order stays unknown.
+  The Serpent redraws three after Play or Discard. Cerulean Bell enforces
+  selection. Crimson Heart and Amber Acorn have bounded Joker support.
+- Clearance Sale, Liquidation, Glow Up and Antimatter carry validated effects
+  through Boss cash-out. Inconsistent prices, rates and slot counts fail closed.
+- A visible supported Joker can be sold through the tactical action during
+  Verdant Leaf. Evidence uses the public index. Sale clears Stone debuffs
+  before the next Play. Unsupported sale inverses remain unavailable.
+- Multiple Stone rank comparisons, hidden-card evidence, broader Joker
+  interactions and individual Boss edge cases remain separate checks.
 
 ### Section 11 evidence and boundaries
 
