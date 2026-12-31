@@ -1611,7 +1611,13 @@ def test_env_ppo_rollout_crosses_exact_generated_greedy_joker_lifecycle(
     after_sale = episode.boundaries[3]
     assert (before_buy.ante, before_buy.phase, before_buy.money) == (1, "SHOP", 9)
     assert episode.decisions[1].action_mask.values[1] is True
-    assert episode.decisions[1].action_mask.values[2] is False
+    assert episode.decisions[1].action_mask.values[2] is True
+    assert _observation_feature(
+        before_buy.observation, "shop.jokers.1.center"
+    ) == float(JOKER_CENTER_KEYS.index("j_vagabond") + 1)
+    # After spending $5 on Greedy Joker, the $8 Vagabond moves to slot 0.
+    assert episode.decisions[2].action_mask.values[1] is False
+    assert episode.decisions[3].action_mask.values[1] is False
     assert _observation_feature(
         before_buy.observation, "shop.jokers.0.center"
     ) == greedy_center
