@@ -427,16 +427,16 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Buy unlocked seed 12 for $5. Add 13 Mult per held Queen in order. Verify Steel, Red Seal, Mime, Blueprint, played Queens, debuffs and sale.
 - `j_shortcut`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Straights with one-rank gaps, Ace treatment and Four Fingers composition.
+  - [ ] Effects. Seed 248 slot 1 allows repeated one-rank gaps. Check low and high Aces, invalid wrap and four-card Straights with Four Fingers.
 - `j_sixth_sense`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. First hand of one 6, destroy the selected original or copy, then generate Spectral if space.
+  - [ ] Effects. Seed 115 slot 1 costs $6. First hand of one Six destroys only the selected original or copy. Generate a Spectral when space exists. Full slots, later plays, Glass and DNA have separate tests.
 - `j_sly`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Pair predicate and Chips, including stronger hands containing a Pair.
+  - [ ] Effects. Seed 29 slot 1 costs $3. Check +50 Chips once on Pair or Two Pair, no benefit on High Card and removal on sale.
 - `j_smeared`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Merge red suits and black suits for hand detection and suit effects, including Wild.
+  - [ ] Effects. Seed 51 slot 0 with Smeared unlocked costs $7. Check red Flush detection, black suit scoring, Wild, static Boss debuffs, removal and inactive state.
 - `j_smiley`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Mult per scored face, including Pareidolia, Stone exclusion and repeats.

@@ -73,6 +73,7 @@ from games.balatro.jokers.satellite import SatelliteJoker
 from games.balatro.jokers.seeing_double import SeeingDoubleJoker
 from games.balatro.jokers.seltzer import SeltzerJoker
 from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
+from games.balatro.jokers.smeared_joker import SmearedJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -158,6 +159,7 @@ _COPIERS = frozenset({"j_blueprint", "j_brainstorm"})
 INCOMPATIBLE_COPY_CENTERS = frozenset({
     "j_ring_master",
     "j_satellite",
+    "j_smeared",
     "j_merry_andy",
     "j_mr_bones",
     "j_oops",
@@ -388,6 +390,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_selzer"
         elif type(joker) is ShootTheMoonJoker:
             expected_center = "j_shoot_the_moon"
+        elif type(joker) is SmearedJoker:
+            expected_center = "j_smeared"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (

@@ -1941,6 +1941,7 @@ def _deal_hanged_man_with_joker(key):
         "j_mr_bones": (2, 5),
         "j_onyx_agate": (2, 7),
         "j_shoot_the_moon": (1, 5),
+        "j_smeared": (2, 7),
         "j_seeing_double": (2, 6),
         "j_rough_gem": (2, 7),
         "j_ring_master": (2, 5),

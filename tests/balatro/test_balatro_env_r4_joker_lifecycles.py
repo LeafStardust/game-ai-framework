@@ -3793,3 +3793,77 @@ def test_seltzer_debuff_and_round_end_do_not_consume_hands():
     joker.apply(JokerContext(state=run.public, trigger="AFTER_HAND"))
     assert "retrigger_played_cards" not in before.data
     assert joker.rounds_remaining == 10
+
+
+
+def test_shortcut_gaps_at_both_ends_with_four_fingers_without_wrap():
+    from games.balatro.card import BalatroCard
+    from games.balatro.hand_evaluator import HandEvaluator
+    from games.balatro.hand_rules import hand_rules_for_state
+
+    state = _buy(_shop(248), 1).public
+
+    def straight(*ranks):
+        return HandEvaluator().contains(
+            [BalatroCard(rank, "Hearts") for rank in ranks], PokerHand.STRAIGHT,
+            hand_rules_for_state(state),
+        )
+
+    assert straight("A", "3", "5", "7", "9")
+    assert straight("6", "8", "10", "Q", "A")
+    assert not straight("Q", "K", "A", "2", "3")
+    assert not straight("2", "4", "6", "8")
+    state.jokers += _buy(_shop(92), 1).public.jokers
+    assert straight("2", "4", "6", "8")
+    assert not straight("2", "4", "6", "9")
+
+
+def test_sixth_sense_selected_copy_preserves_original_six_and_spectral_on_restore():
+    from games.balatro.env.dna_copy import append_new_playing_card_to_hand
+
+    owned = _buy(_shop(115), 1)
+    assert owned.public.money == 6
+    run = _active(owned.public.jokers)
+    source = run.public.hand[5]
+    assert (source.rank, source.suit) == ("6", "Clubs")
+    append_new_playing_card_to_hand(run, replace(source))
+    result = apply_supported_ordinary_play(run, (8,))
+    assert result.removed_original_cards == ()
+    restored = HeadlessRunState.restore(result.serialize())
+    assert len(restored.public.owned_deck) == 52
+    assert any(c.rank == "6" and c.suit == "Clubs" for c in restored.public.hand)
+    assert len(restored.public.consumables) == 1 and not restored.discard_pile
+
+
+def test_sly_adds_chips_once_for_a_pair_or_stronger_component():
+    owned = _buy(_shop(29), 1)
+    assert owned.public.money == 9 and sell_joker_exact(owned, 0).public.money == 10
+    run = _active(owned.public.jokers)
+    assert apply_supported_ordinary_play(run, (0,)).public.score == 16
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == (32 + 50) * 2
+    assert apply_supported_ordinary_play(run, (0, 1, 2, 3)).public.score == (20 + 42 + 50) * 2
+
+
+def test_smeared_flushes_scoring_and_static_boss_use_the_same_active_suit_rules():
+    from games.balatro.env.boss_debuffs import refresh_static_suit_boss_card_debuffs, require_static_suit_boss_debuff_state
+    from games.balatro.hand_rules import hand_rules_for_state
+
+    owned = _buy(_unlocked_shop(51, "j_smeared", 7))
+    assert owned.public.money == 5 and owned.generated_center_discovered("j_smeared")
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 8 and not hand_rules_for_state(sold.public)
+    run = _active(owned.public.jokers)
+    run.public.hand[1].enhancement = "Wild"
+    scored = apply_supported_ordinary_play(run, (0, 1, 3, 4, 6))
+    assert scored.public.last_played_hand == "FLUSH"
+    assert scored.public.score == (35 + 11 + 11 + 10 + 9 + 5) * 4
+    run.public.boss_name = "The Club"
+    run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    refresh_static_suit_boss_card_debuffs(run.public, run.require_playing_card_order())
+    require_static_suit_boss_debuff_state(run)
+    assert [c.debuffed for c in run.public.hand] == [False, True, True, False, False, True, False, True]
+    seeing = _buy(_unlocked_shop(104, "j_seeing_double", 6), 1)
+    both = _active(owned.public.jokers + seeing.public.jokers)
+    assert apply_supported_ordinary_play(both, (2,)).public.score == 30
+    both.public.jokers[0].debuffed = True
+    assert not hand_rules_for_state(both.public)

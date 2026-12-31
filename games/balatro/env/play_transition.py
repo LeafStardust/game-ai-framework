@@ -136,6 +136,7 @@ from games.balatro.jokers.satellite import SatelliteJoker
 from games.balatro.jokers.seeing_double import SeeingDoubleJoker
 from games.balatro.jokers.seltzer import SeltzerJoker
 from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
+from games.balatro.jokers.smeared_joker import SmearedJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -464,6 +465,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 SeeingDoubleJoker,
                 SeltzerJoker,
                 ShootTheMoonJoker,
+                SmearedJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,
