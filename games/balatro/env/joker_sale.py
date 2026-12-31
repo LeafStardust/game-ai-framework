@@ -25,6 +25,7 @@ from games.balatro.jokers.diet_cola import DietColaJoker
 from games.balatro.jokers.drunkard import DrunkardJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.merry_andy import MerryAndyJoker
+from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.juggler import JugglerJoker
 
 
@@ -48,12 +49,14 @@ def _validate_owned_joker_identity(
     joker = state.jokers[joker_index]
     owned_inverse = (
         type(joker) in INVENTORY_ONLY_JOKER_REMOVAL_TYPES
-        or (allow_shop_resources and type(joker) in (JugglerJoker, DrunkardJoker, MerryAndyJoker))
+        or (allow_shop_resources and type(joker) in (JugglerJoker, DrunkardJoker, MerryAndyJoker, StuntmanJoker))
     )
     if not owned_inverse:
         raise HeadlessTransitionError(
             "Joker sale inverse lifecycle is not exactly owned for this Joker"
         )
+    if type(joker) is StuntmanJoker and (type(state.hand_size) is not int or state.hand_size < 1):
+        raise HeadlessTransitionError("Stuntman sale requires exact positive hand size")
     if type(joker) is JugglerJoker and (
         type(state.hand_size) is not int or state.hand_size < 1
     ):

@@ -469,13 +469,13 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 39 slot 1 costs $6 with Stone present. Add 25 Chips per permanent Stone in any zone. Check copies, sale, replacement and loss of the last Stone.
 - `j_stuntman`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Flat Chips and reduced hand size, including acquire/remove, round entry and Boss order.
+  - [ ] Effects. Unlocked seed 62 costs $7. Add 250 Chips and reduce hand size by two. Check Blueprint, shop sale, opening draw and The Manacle. Guard unsupported pack resource mutations.
 - `j_supernova`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Current hand's total plays, whether current play counts, and persistence.
+  - [ ] Effects. Seed 70 slot 1 costs $5. Use the inclusive run-wide count of the scored hand. Verify repeat hands, restore and sale.
 - `j_superposition`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Straight containing a scored Ace creates a Tarot, including Ace low and full slots.
+  - [ ] Effects. Seed 50 slot 1 costs $4. Only a scored Ace plus Straight creates a seeded Tarot. Verify Ace low and high, no Ace, Blueprint, full slots and mixed Spectral rewards.
 - `j_swashbuckler`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Other Jokers' sell values, including editions, Egg/Gift growth and reorder.

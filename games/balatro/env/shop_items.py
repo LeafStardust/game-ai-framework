@@ -128,6 +128,8 @@ from games.balatro.jokers.square_joker import SquareJoker
 from games.balatro.jokers.steel_joker import SteelJoker
 from games.balatro.jokers.joker_stencil import JokerStencil
 from games.balatro.jokers.stone_joker import StoneJoker
+from games.balatro.jokers.superposition import SuperpositionJoker
+from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -228,6 +230,8 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_steel_joker",
     "j_stencil",
     "j_stone",
+    "j_superposition",
+    "j_stuntman",
     "j_perkeo",
     "j_chicot",
     "j_credit_card",
@@ -807,6 +811,16 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 6
         label = "Stone Joker"
+    elif item.center_key == "j_superposition":
+        joker_type = SuperpositionJoker
+        expected_rarity = 1
+        expected_base_cost = 4
+        label = "Superposition"
+    elif item.center_key == "j_stuntman":
+        joker_type = StuntmanJoker
+        expected_rarity = 3
+        expected_base_cost = 7
+        label = "Stuntman"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1

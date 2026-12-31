@@ -143,6 +143,8 @@ from games.balatro.jokers.square_joker import SquareJoker
 from games.balatro.jokers.steel_joker import SteelJoker
 from games.balatro.jokers.joker_stencil import JokerStencil
 from games.balatro.jokers.stone_joker import StoneJoker
+from games.balatro.jokers.superposition import SuperpositionJoker
+from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -482,6 +484,8 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 SteelJoker,
                 JokerStencil,
                 StoneJoker,
+                SuperpositionJoker,
+                StuntmanJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,
@@ -763,7 +767,7 @@ def apply_supported_ordinary_play(
         if not next_state.blind.disabled:
             record_accepted_boss_hand(next_state, poker_hand)
         generated: list[str] | None = (
-            [] if any(type(joker) is SeanceJoker for joker in next_state.jokers) else None
+            [] if any(type(joker) in (SeanceJoker, SuperpositionJoker) for joker in next_state.jokers) else None
         )
         scorer = (
             BossBaseScoreScorer()
@@ -894,9 +898,14 @@ def apply_supported_ordinary_play(
             next_state = next_run.public
             selected = list(next_run.played_pile)
         for category in generated or ():
-            if category != "Spectral":
+            if category == "Spectral":
+                generate_held_spectral(next_run)
+            elif category == "Tarot":
+                if len(next_state.consumables) < next_state.consumable_slots:
+                    next_run = generate_held_tarot(next_run, key_append="sup")
+                    next_state = next_run.public
+            else:
                 raise HeadlessTransitionError("Play generated an unsupported consumable category")
-            generate_held_spectral(next_run)
         if sixth_sense:
             remove_played_six(next_run, selected[0])
             generate_held_spectral(next_run, key_append="sixth")

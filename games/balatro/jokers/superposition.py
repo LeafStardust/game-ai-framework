@@ -14,7 +14,9 @@ class SuperpositionJoker(Joker):
         evaluator = HandEvaluator()
         contains_straight = evaluator.contains(cards, PokerHand.STRAIGHT, rules=rules)
 
-        if contains_straight:
+        if contains_straight and "pre_score_scoring_cards" in context.data:
+            straight_cards = context.data["pre_score_scoring_cards"]
+        elif contains_straight:
             straight_cards = evaluator.scoring_cards(
                 PokerHand.STRAIGHT,
                 cards,
@@ -28,7 +30,7 @@ class SuperpositionJoker(Joker):
                 return context
             straight_cards = cards
 
-        if not any(str(getattr(card, "rank", "")) == "A" for card in straight_cards):
+        if not any(card.has_rank("A") for card in straight_cards):
             return context
 
         # Category marker only; live projection resolves random identity separately.

@@ -3987,3 +3987,76 @@ def test_stencil_uses_physical_slots_before_copy_projection():
     assert apply_supported_ordinary_play(copied, (0,)).public.score == 16 * 4 * 4
     copied.public.joker_slots += 1
     assert apply_supported_ordinary_play(copied, (0,)).public.score == 16 * 5 * 5
+
+
+
+@pytest.mark.parametrize("manacle", [False, True])
+def test_stuntman_purchase_sale_and_opening_capacity(manacle):
+    from games.balatro.env.blind_start import start_supported_resource_boss
+
+    owned = _buy(_unlocked_shop(62, "j_stuntman", 7, 3))
+    assert owned.public.money == 5 and owned.public.hand_size == 6
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 8 and sold.public.hand_size == 8
+    owned.public.phase = "BLIND_SELECT"
+    owned.public.shop_active = False
+    if manacle:
+        owned.public.blind = Blind(BlindType.BOSS, requirement=20000, reward=5)
+        owned.public.boss_name = "The Manacle"
+        opened = start_supported_resource_boss(owned)
+    else:
+        opened = start_supported_nonboss_blind(owned)
+    assert opened.public.hand_size == len(opened.public.hand) == (5 if manacle else 6)
+
+
+def test_stuntman_copies_chips_without_a_second_size_penalty():
+    owned = _buy(_unlocked_shop(62, "j_stuntman", 7, 3))
+    owned.public.phase = "BLIND_SELECT"
+    owned.public.shop_active = False
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    owned.public.jokers = blueprint + owned.public.jokers
+    owned.joker_order_state = JokerOrderState(list(owned.public.jokers), list(owned.public.jokers))
+    copied = start_supported_nonboss_blind(owned)
+    assert len(copied.public.hand) == 6
+    assert apply_supported_ordinary_play(copied, (0,)).public.score == 5 + 10 + 2 * 250
+
+
+def test_supernova_counts_current_hand_and_retains_history():
+    shop = _buy(_shop(70), 1)
+    assert shop.public.money == 7 and sell_joker_exact(shop, 0).public.money == 9
+    run = _active(shop.public.jokers)
+    played = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+    assert played.public.score == 32
+    again = apply_supported_ordinary_play(played, (0,))
+    assert again.public.score == 32 + 16 * 3
+    assert again.public.hand_play_counts["HIGH_CARD"] == 2
+
+
+def test_superposition_low_high_ace_and_capacity_share_seeded_reward_order():
+    from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
+    from games.balatro.env.spectral_inventory import generate_held_spectral
+
+    owned = _buy(_shop(50), 1)
+    assert owned.public.money == 8 and sell_joker_exact(owned, 0).public.money == 10
+    run = _active(owned.public.jokers, 55)
+    expected = generate_held_tarot(run, key_append="sup")
+    scored = apply_supported_ordinary_play(run, (0, 4, 5, 6, 7))
+    assert scored.public.consumables == expected.public.consumables
+    assert scored.rng_snapshot() == expected.rng_snapshot()
+    no_ace = _active(owned.public.jokers, 36)
+    assert not apply_supported_ordinary_play(no_ace, (3, 4, 5, 6, 7)).public.consumables
+    high = (0, 1, 2, 4, 5)
+    seance = _buy(_shop(145)).public.jokers
+    mixed = _active(seance + owned.public.jokers, 9)
+    control = mixed.copy()
+    generate_held_spectral(control)
+    control = generate_held_tarot(control, key_append="sup")
+    both = HeadlessRunState.restore(apply_supported_ordinary_play(mixed, high).serialize())
+    assert both.public.consumables == control.public.consumables
+    assert both.rng_snapshot() == control.rng_snapshot()
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    copied = _active(blueprint + owned.public.jokers, 9)
+    filled = generate_held_tarot(generate_held_tarot(copied, key_append="sup"), key_append="sup")
+    result = apply_supported_ordinary_play(copied, high)
+    assert result.public.consumables == filled.public.consumables
+    assert apply_supported_ordinary_play(filled, high).rng_snapshot() == filled.rng_snapshot()

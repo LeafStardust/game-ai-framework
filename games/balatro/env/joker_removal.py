@@ -16,6 +16,7 @@ from games.balatro.jokers.cloud_9 import Cloud9Joker
 from games.balatro.jokers.drunkard import DrunkardJoker
 from games.balatro.jokers.golden_joker import GoldenJoker
 from games.balatro.jokers.merry_andy import MerryAndyJoker
+from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.juggler import JugglerJoker
 from games.balatro.jokers.madness import MadnessJoker
 from games.balatro.jokers.dna import DNAJoker
@@ -144,6 +145,8 @@ def remove_validated_owned_joker(
             raise HeadlessTransitionError(
                 "cannot retain exact Joker order after removal"
             ) from exc
+    if type(removed) is StuntmanJoker:
+        state.hand_size += 2
     if type(removed) is JugglerJoker:
         state.hand_size -= 1
     elif type(removed) is DrunkardJoker:

@@ -1184,7 +1184,7 @@ def test_env_ppo_backend_acquires_generated_drunkard_and_applies_exact_inverse()
     assert backend.run.public.discards_remaining == before_remaining_discards
 
 
-def test_env_ppo_backend_acquires_generated_golden_and_masks_superposition():
+def test_env_ppo_backend_acquires_generated_golden_and_admits_superposition():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     environment = BalatroHeadlessEnvironment(backend)
     environment.reset(seed=191)
@@ -1200,7 +1200,7 @@ def test_env_ppo_backend_acquires_generated_golden_and_masks_superposition():
         ("j_superposition", 1, 4, 4, False),
     )
     assert buy in environment.legal_actions()
-    assert EnvAction.from_alias("BUY_JOKER", {"slot": 1}) not in (
+    assert EnvAction.from_alias("BUY_JOKER", {"slot": 1}) in (
         environment.legal_actions()
     )
 

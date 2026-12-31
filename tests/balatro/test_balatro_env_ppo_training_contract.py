@@ -1373,7 +1373,10 @@ def test_env_ppo_rollout_crosses_exact_generated_mad_joker_lifecycle(
     after_buy = episode.boundaries[2]
     after_sale = episode.boundaries[3]
     assert (before_buy.ante, before_buy.phase, before_buy.money) == (1, "SHOP", 8)
-    assert episode.decisions[1].action_mask.values[1] is False
+    assert _observation_feature(
+        before_buy.observation, "shop.jokers.0.center"
+    ) == float(JOKER_CENTER_KEYS.index("j_selzer") + 1)
+    assert episode.decisions[1].action_mask.values[1] is True
     assert episode.decisions[1].action_mask.values[2] is True
     assert _observation_feature(
         before_buy.observation, "shop.jokers.1.center"

@@ -9,6 +9,7 @@ single global "supported Voucher" flag.
 from __future__ import annotations
 
 from games.balatro.state import BalatroState
+from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.juggler import JugglerJoker
 
@@ -329,6 +330,8 @@ def expected_red_deck_tactical_hand_size(state: BalatroState, *, ouija_uses: int
     for joker in state.jokers:
         if type(joker) is JugglerJoker:
             center, delta = "j_juggler", 1
+        elif type(joker) is StuntmanJoker:
+            center, delta = "j_stuntman", -2
         elif type(joker) is MerryAndyJoker:
             center, delta = "j_merry_andy", -1
         else:

@@ -87,6 +87,7 @@ from games.balatro.jokers.seltzer import SeltzerJoker
 from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
 from games.balatro.jokers.space_joker import SpaceJoker
 from games.balatro.jokers.square_joker import SquareJoker
+from games.balatro.jokers.superposition import SuperpositionJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -234,6 +235,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     ShootTheMoonJoker,
     SpaceJoker,
     SquareJoker,
+    SuperpositionJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,
@@ -1107,6 +1109,11 @@ class ShopTransitionEngine:
             materialize_generated_shop_joker_for_acquisition,
         )
 
+        if type(item) is StuntmanJoker or (
+            type(item) is GeneratedShopJokerItem and item.center_key == "j_stuntman"
+        ):
+            if type(state.hand_size) is not int or state.hand_size < 3:
+                return False
         if type(item) is MerryAndyJoker or (
             type(item) is GeneratedShopJokerItem and item.center_key == "j_merry_andy"
         ):
@@ -1160,7 +1167,7 @@ class ShopTransitionEngine:
                     from games.balatro.env.spectral_inventory import require_held_spectral_authority
 
                     require_held_spectral_authority(run)
-                if item.center_key in ("j_8_ball", "j_hallucination", "j_cartomancer"):
+                if item.center_key in ("j_8_ball", "j_hallucination", "j_cartomancer", "j_superposition"):
                     from games.balatro.env.shop_consumable_generation_state import (
                         require_held_tarot_authority,
                     )
@@ -1192,7 +1199,7 @@ class ShopTransitionEngine:
                 return ErosionJoker.missing_card_count(state) is not None
             return True
         if type(item) is StuntmanJoker:
-            return state.hand_size >= 2
+            return True
         if type(item) is DrunkardJoker:
             return bool(state.round_reset_discards_observed)
         if type(item) is TroubadourJoker:
