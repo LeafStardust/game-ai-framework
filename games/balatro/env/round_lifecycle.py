@@ -348,7 +348,7 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
             if not is_boss and not getattr(joker, "debuffed", False):
                 if blind_type not in {BlindType.SMALL, BlindType.BIG}:
                     raise HeadlessTransitionError("Madness requires an exact selected Blind")
-                next_run.require_joker_order_state()
+                order = next_run.require_joker_order_state()
                 if any(
                     type(getattr(owned, field, False)) is not bool
                     for owned in next_state.jokers
@@ -367,6 +367,9 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
                 )
                 candidates = joker.apply(context).data.get("destroy_joker_candidates", ())
                 if candidates:
+                    # Effects trigger in area order, but pseudorandom_element
+                    # sorts the surviving card objects by sort_id before drawing.
+                    candidates = order.ordered_candidates(candidates)
                     index = next_run.rng.pseudorandom_element_index(len(candidates), "madness")
                     if not getattr(joker, "getting_sliced", False) and all(
                         joker is not target for target in queued_destructions

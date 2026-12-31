@@ -2077,6 +2077,24 @@ def test_invisible_full_row_uses_seeded_order_and_keeps_growth_and_duplicate_sup
     assert "j_ice_cream" in eligible_joker_keys_from_state(sell_joker_exact(reduced, 1), 1)
 
 
+def test_invisible_sale_selects_original_creation_order_after_reordering():
+    run = _invisible_shop(("j_joker", 1, 2), ("j_ice_cream", 1, 5), ("j_half", 1, 5), ("j_hack", 2, 6))
+    row = run.public.jokers
+    row[0].rounds = 2
+    row[2].chips = 55
+    row[2], row[4] = row[4], row[2]
+    run.require_joker_order_state().set_physical_order(row, row)
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    assert expected.pseudorandom_element_index(4, "invisible") == 1
+    sold = HeadlessRunState.restore(sell_joker_exact(run, 0).serialize())
+    assert [joker.center for joker in sold.public.jokers] == [
+        "j_joker", "j_hack", "j_half", "j_ice_cream", "j_ice_cream",
+    ]
+    original, copied = sold.public.jokers[-2:]
+    assert original is not copied and original.chips == copied.chips == 55
+    assert sold.rng_snapshot() == expected.snapshot()
+
+
 @pytest.mark.parametrize(("edition", "kept"), [("Negative", None), ("Foil", "Foil")])
 def test_invisible_copy_strips_negative_and_reprices(edition, kept):
     from games.balatro.env.shop_pricing import set_owned_joker_edition

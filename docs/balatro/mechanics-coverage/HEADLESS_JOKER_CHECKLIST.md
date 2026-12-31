@@ -2,7 +2,7 @@
 
 **Generated shop acquisition verified for 144 of 150 Jokers.** To Do List is the only ordinary purchase left. All five Legendaries come from The Soul.
 
-**149 of 150 rows have all listed checks complete.** These checks cover the specified variants. To Do List needs authoritative visible hand order before acquisition and rotation.
+**147 of 150 rows have all listed checks complete.** Invisible Joker and Madness await reordered target checks in CI. These checks cover the specified variants. To Do List needs authoritative visible hand order before acquisition and rotation.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -294,6 +294,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
 - `j_invisible`
   - [x] Generated shop acquisition.
   - [x] Effects. Fresh lock, then seed 281 slot 0 for $8 when unlocked. Count two active round ends. Compare early and ready sales. Check empty, full and edited rows, original and copied counters, target RNG and duplicate suppression.
+  - [ ] Seed 281. Move Ice Cream away from its creation position before selling the ready Invisible Joker. Copy the second-created eligible card and retain its chips through restore.
 - `j_joker`
   - [x] Generated shop acquisition for the supported variant.
   - [x] Effects. Seed 225 gives +4 Mult. Compare a Pair before and after a multiplier and check disabled and re-enabled scoring.
@@ -323,6 +324,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
 - `j_madness`
   - [x] Generated shop acquisition for the supported variant.
   - [x] Effects. Seed 29. Verify X0.5 at Small and Big blind selection with and without a victim, a protected neighbor, restore and no destruction at Boss selection.
+  - [ ] Seed 4 with reversed creation order. Destroy the first-created eligible Joker and release its Negative slot. At seed 41 exclude a queued victim before the second roll. Keep trigger order physical.
 - `j_mail`
   - [x] Generated shop acquisition for the supported variant.
   - [x] Effects. Seed 36. Verify the retained target, $5 per eligible discarded card and fallback Ace if all permanent cards are Stone.

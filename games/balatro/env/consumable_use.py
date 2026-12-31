@@ -571,9 +571,10 @@ def _editionless_pack_joker_indices(state, name: str) -> list[int]:
 
 def _joker_indices_in_creation_order(run: HeadlessRunState, indices: list[int]) -> list[int]:
     # pseudorandom_element sorts cards by sort_id, even after a reorder.
-    positions = {id(run.public.jokers[index]): index for index in indices}
-    order = run.require_joker_order_state().creation_order
-    return [positions[id(joker)] for joker in order if id(joker) in positions]
+    row = run.public.jokers
+    positions = {id(joker): index for index, joker in enumerate(row)}
+    order = run.require_joker_order_state()
+    return [positions[id(joker)] for joker in order.ordered_candidates([row[i] for i in indices])]
 
 
 def _wheel_joker_pool(run: HeadlessRunState) -> list:

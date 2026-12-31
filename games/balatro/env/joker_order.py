@@ -87,6 +87,14 @@ class JokerOrderState:
                 ):
                     raise JokerOrderError("Joker creation order is not sort_id order")
 
+    def ordered_candidates(self, candidates: Sequence[Any]) -> list[Any]:
+        """Match pseudorandom_element on a filtered table of Joker cards."""
+        eligible = {id(card) for card in candidates}
+        ordered = [card for card in self.creation_order if id(card) in eligible]
+        if len(ordered) != len(candidates) or len(eligible) != len(candidates):
+            raise JokerOrderError("Joker draw requires a distinct subset of the owned cards")
+        return ordered
+
     def acquire(self, joker: Any, owned_jokers: Sequence[Any]) -> None:
         """Append one newly created Joker to exact creation and physical order."""
         before = list(owned_jokers)

@@ -146,7 +146,8 @@ def _copy_on_invisible_sale(run: HeadlessRunState) -> None:
     if not state.jokers:
         return
     index = run.rng.pseudorandom_element_index(len(state.jokers), "invisible")
-    copied = copy_inventory_joker(run, state.jokers[index], "Invisible Joker")
+    source = run.require_joker_order_state().creation_order[index]
+    copied = copy_inventory_joker(run, source, "Invisible Joker")
     if type(copied) is InvisibleJoker:
         copied.rounds = 0
     if not ShopTransitionEngine.joker_has_acquisition_capacity(state, copied):

@@ -174,11 +174,13 @@ to track supported boundaries and open item-level audits.
 **Section 7 of 13, Jokers.** Verified shop acquisition covers 144 of 145
 ordinary Jokers. All five Legendaries have separate Soul coverage.
 The [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-has 149 of 150 rows complete for their listed checks. To Do List needs live
+has 147 of 150 rows complete. Invisible Joker and Madness have new
+ordering checks pending. To Do List needs live
 hand order. Continue the independent [Spectral checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals)
 for Legendary and Rare editions, Ectoplasm, Hex and Ankh.
 Verify pending Actions for Legendary editions (`ab4f46d8`) and Spectral
-targeting (`20dccb81`). Continue Wraith edition checks.
+targeting (`20dccb81`), Rare editions (`1b90234d`), held Wraith
+(`398343e7`) and the reordered Invisible Joker and Madness draws.
 Collect the visible hand order at the initial blind selection and first
 shop in two fresh Red/White runs. Compare within and across runs.
 Do not infer target order from the seed or a sorted display. Keep the
@@ -387,7 +389,7 @@ that turn. Unsupported debuffed Joker play stays guarded.
 
 CI 52781450132 verified `a2839eaf` (5,593 passed and 1,618 deselected).
 Invisible Joker stays ready after two active round ends. Sale with
-another eligible Joker rolls once in physical order. A copy keeps its
+another eligible Joker rolls once. Reordered targets are under review. A copy keeps its
 growth, loses Negative and resets its own Invisible counter. Empty rows
 skip the roll. Every possible target must support the inventory-only
 copy path before a ready sale is legal. Unknown candidates stay blocked.

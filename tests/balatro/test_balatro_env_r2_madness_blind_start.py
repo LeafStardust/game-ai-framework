@@ -35,12 +35,12 @@ def _run(jokers, *, blind=BlindType.SMALL, seed=4):
 
 
 @pytest.mark.parametrize("edition", [None, "Polychrome", "Negative"])
-def test_env_r2_madness_targets_the_physical_joker_order_with_retained_rng(edition):
+def test_env_r2_madness_targets_creation_order_with_retained_rng(edition):
     madness = MadnessJoker()
     first, last = FlatMultJoker(), JollyJoker()
     first.center = "j_joker"
     first.edition = edition
-    run = _run([madness, first, last])
+    run = _run([madness, last, first])
     run.public.joker_slots += int(edition == "Negative")
     expected = BalatroRNG(4)
     assert expected.pseudorandom_element_index(2, "madness") == 0
@@ -52,7 +52,7 @@ def test_env_r2_madness_targets_the_physical_joker_order_with_retained_rng(editi
     assert result.rng_snapshot() == expected.snapshot()
     assert result.public.money == run.public.money == 7
     assert result.public.joker_slots == 5
-    assert run.public.jokers == [madness, first, last]
+    assert run.public.jokers == [madness, last, first]
     assert madness.x_mult == 1
     assert run.rng.nodes == {}
 
@@ -65,7 +65,11 @@ def test_env_r2_madness_ignores_the_earlier_queued_target_during_blind_start():
 
     result = apply_supported_setting_blind_effects(run)
 
-    assert [joker.x_mult for joker in result.public.jokers] == [1.5, 1.5]
+    # First remove Jolly. The second roll skips Jolly and selects the
+    # first Madness from [Flat, first Madness] in original creation order.
+    flat, remaining = result.public.jokers
+    assert type(flat) is FlatMultJoker and type(remaining) is MadnessJoker
+    assert remaining.x_mult == 1.5 and remaining.live_id == 1
     assert result.rng_snapshot() == expected.snapshot()
     assert len(run.public.jokers) == 4
 
@@ -176,3 +180,13 @@ def test_env_r2_madness_removing_drunkard_reduces_both_discard_allowances(bonus,
     assert result.public.discards_remaining == current
     assert len(result.public.hand) == result.public.hand_size == 8
     assert result.public.money == run.public.money
+
+
+def test_madness_draw_rejects_duplicate_and_foreign_candidates():
+    from games.balatro.env.joker_order import JokerOrderError
+
+    joker = FlatMultJoker()
+    order = _run([MadnessJoker(), joker]).require_joker_order_state()
+    for candidates in ([joker, joker], [FlatMultJoker()]):
+        with pytest.raises(JokerOrderError, match="distinct subset"):
+            order.ordered_candidates(candidates)
