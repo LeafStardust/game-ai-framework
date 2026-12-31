@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52972753525](https://github.com/LeafStardust/game-ai-framework/actions/runs/52972753525)
-verified implementation `5d0e3d24` with 6,304 passed and 1,618 deselected.
+GitHub Actions [run 52985032531](https://github.com/LeafStardust/game-ai-framework/actions/runs/52985032531)
+verified implementation `e155f904` with 6,371 passed and 1,618 deselected.
 
 ## Objective
 
@@ -161,9 +161,9 @@ from CI evidence, and record any genuinely blocked cases under Held work.
 6. **Planets and poker hands.** Verified within the admitted Red/White scope. See held work for dependencies.
 7. **Jokers.** All 150 rows verified within the listed boundaries.
 8. **Booster packs.** Paid variants verified within the listed boundaries.
-9. **Vouchers (active).** Finish redemption and persistent effects.
-10. **Tags.** Finish generation, skip effects, and pending or stacked effects.
-11. **Shop and economy.** Finish prices, rerolls, payouts, and cash-out.
+9. **Vouchers.** All 32 have verified cases, including ordinary offer retention.
+10. **Tags.** All 24 checked within the admitted scope. See input limits below.
+11. **Shop and economy (active).** Finish prices, rerolls, payouts, and cash-out.
 12. **Blinds and Bosses.** Complete the standalone Boss lifecycle checklist.
 13. **Run progression.** Close the remaining round, Ante, and run-end paths.
 
@@ -176,11 +176,40 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 10 of 13, Tags.** Continue with the Common Joker acquisition
-gates for Top-up, then forced-rarity and edition purchases. Check queue
-order across shop fills and remaining payout and expiry cases in the
-[Tag checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#tags).
-Keep training paused and historical checkpoints untouched.
+**Section 11 of 13, Shop and economy.** Verify the remaining interaction
+cases in the [economy checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#economy).
+Start with pricing and cash-out through ordinary and Boss rounds. Keep
+Money Tree live parity on hold, training paused and checkpoints untouched.
+
+### Section 10 evidence and boundaries
+
+CI 52985032531 verified `e155f904` (6,371 passed and 1,618 deselected). All 24 Tag positions are checked
+against Ante and discovery gates. Scope includes the recorded unkeyed
+variants and observed hand order only. Unknown variants, missing targets
+and unsupported editions stay blocked.
+
+Riff-raff grants Drunkard's discard after the round reset and preserves
+one-shot bonuses. Held Hex and Ectoplasm support Even Steven. An owned
+edition price must match observed pricing or meet the discounted minimum
+when inflation is unknown.
+
+The agent sees the current reroll price in every shop. A free Chaos
+reroll reveals the previously scheduled price once spent. With zero,
+one or two sets of Coupon, D6 and Investment, four successive shops
+confirm separate expiry and a single Boss payment per Investment.
+
+Hologram, Castle, DNA and Obelisk accept all four edition Tags on free
+offers. Empty eligible pools use the base Joker even on repeated draws.
+Nonempty pools still suppress duplicates and carry later Tags to rerolls.
+Unverified combinations remain outside the purchase mask.
+
+All 61 Common centers passed direct acquisition, restore, one-card Play
+and sale with no edition, Foil, Holographic, Polychrome and Negative.
+The 305 cases use controlled descriptors. The 56
+starting entries and five conditional entries retain their eligibility
+rules. To Do List still needs observed order. Egg keeps its edition when
+repriced, Juggler contributes hand capacity and extinction removes the
+Negative slot from Gros Michel and Cavendish.
 
 CI 52972753525 verified `5d0e3d24` (6,304 passed and 1,618 deselected).
 Opening Small and Big Tags use the same selection code as later Antes.
@@ -1730,9 +1759,8 @@ seeded lifecycle fixtures were kept on their original decision paths.
 
 ## Held work
 
-- Section 9 covers Voucher redemption. Automatic Meteor entry
-  needs the unkeyed variant in Section 10. Keep additional Boss and
-  unverified phase interactions guarded.
+- Meteor and Charm require the observed unkeyed variant for each opening.
+  Keep additional Boss and unverified phase interactions guarded.
 
 - The [Spectral checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals) tracks
   edition and removal limits. Rare and Legendary editions have seeded coverage.

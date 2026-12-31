@@ -24,8 +24,8 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 7. Jokers | 150 of 150 rows complete for listed variants. All 145 ordinary purchases verified with required inputs. The Soul covers five Legendaries. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
 | 8. Booster packs | All 32 paid centers verified for entry, restore, skip and return. Automatic Charm and Meteor variants belong to Section 10. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
 | 9. Vouchers | All 32 redemption paths have supported cases. Ordinary offers survive until redemption or Boss defeat. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
-| 10. Tags | **Active.** Check remaining Top-up acquisitions, free Joker purchases and queue order. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
-| 11. Shop and economy | Supported prices, rerolls, and payouts have evidence. | [Economy](HEADLESS_SYSTEMS_CHECKLIST.md#economy) |
+| 10. Tags | All 24 Tag positions checked. Common acquisitions, forced offer cases and payout timing verified with required inputs. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
+| 11. Shop and economy | **Active.** Verify remaining pricing and cash-out interactions. | [Economy](HEADLESS_SYSTEMS_CHECKLIST.md#economy) |
 | 12. Blinds and Bosses | Per-Boss checks cover entry, play, discard, disable, and cleanup. | [Headless Boss checklist](HEADLESS_BOSS_CHECKLIST.md) |
 | 13. Run progression | Supported transitions reach Ante 8. Remaining round and run-end cases are open. | [Progression](HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression) |
 
@@ -97,7 +97,7 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 **Implemented.** [Reroll](../../../games/balatro/env/shop_reroll.py), ordinary [round end](../../../games/balatro/env/round_end.py), and [Boss cash-out](../../../games/balatro/env/boss_cash_out.py) own admitted pricing and payouts. D6 changes reroll prices and Coupon makes the original main offers and Boosters free once per shop.
 
-**Boundaries and evidence.** Chaos free rerolls and unowned payout interactions need explicit ownership. Money Tree live parity remains held. PPO reroll-price encoding remains open.
+**Boundaries and evidence.** Chaos preserves the scheduled price and refreshes at the next shop. Observation v24 reports the effective price. Money Tree live parity remains held.
 
 ### Bosses
 

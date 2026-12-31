@@ -4,6 +4,10 @@
 
 **150 of 150 rows have all listed checks complete.** Coverage applies to the specified variants. To Do List requires the original hand order for acquisition and rotation.
 
+CI 52985032531 verified direct acquisition, restore, Play and sale for all 61 Common Jokers across five edition states. This includes conditional entries with their prerequisites supplied. Unknown To Do List hand order remains blocked.
+
+CI 52985032531 verified free Hologram, Castle, DNA and Obelisk purchases across all four edition Tags, including sale values and Negative slot reversal.
+
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
 CI 52758147439 verified Banner through Dusk for the checked cases below. Chicot is a Soul draw.

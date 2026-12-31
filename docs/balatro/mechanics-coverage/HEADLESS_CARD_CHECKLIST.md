@@ -109,7 +109,7 @@ These boxes track the remaining lifecycle audits. See the [technical coverage](H
   - [x] Restore the edition, slot grant, and Joker order.
   - [x] Keep Ectoplasm hand penalties through pack exit, deal, cash-out, and sale.
   - [x] Exclude Negative from Standard Pack playing-card offers.
-  - [ ] Negative consumables and Perkeo remain with their owning lifecycle.
+  - [x] Perkeo creates Negative consumables on shop exit. Check slot grants, use and sale in the [Joker checklist](HEADLESS_JOKER_CHECKLIST.md) (CI 52893182462 and 52912639937).
 
 ## Tarot
 

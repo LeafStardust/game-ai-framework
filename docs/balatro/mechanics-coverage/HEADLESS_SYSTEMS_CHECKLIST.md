@@ -11,7 +11,7 @@ For each Arcana, Celestial, Spectral, Standard, and Buffoon variant, check sourc
 - [x] Open Normal, Jumbo, and Mega Arcana from ordinary shops. Verify pricing, Coupon, retained hand, observation, restore, pick or skip, and return to the same shop (CI 48944206786).
 - [x] Restore a paid Mega Arcana selection before each of three targets, then use a two-card offer in the shifted slot. Reject unsupported next-blind deck changes.
 - [x] Open free Mega Arcana from Charm when its exact variant is supplied. Verify skip progression, discovery, snapshot restore, and return (CI 48992886957).
-- [x] Require supplied Charm and Meteor variants. Section 10 owns automatic entry and the missing unkeyed draw.
+- [x] Require supplied Charm and Meteor variants. One recorded unkeyed result is needed per automatic opening, including copies.
 - [x] Buy Normal, Jumbo and Mega Celestial packs. Check Planet order, Coupon and Astronomer pricing, mid-pack restore, picks, skips and shop return (CI 52939644437).
 - [x] Buy Normal, Jumbo and Mega Buffoon packs. Check ordered offers, capacity, restore and removal after each pick (CI 52939644437).
 - [x] Verify all 32 paid pack centers with duplicate shop offers. Opening one discovers both. Restore and skip without advancing RNG and return to the original shop (CI 52942974723).
@@ -43,15 +43,18 @@ For every Tag, check first-eligible Ante, seeded generation, visible choice, ski
 - [x] Pay Handy and Garbage from retained cumulative hands and discards. Block missing counters.
 - [x] Extend Juggle to the 82-card tactical limit and Voucher to 32 total offers. Reject larger stacks.
   - Check the next-round hand-size increase and expiry for Juggle. Check additional Voucher offers, unlocks, duplicate suppression and fallback for Voucher Tag.
-- [ ] Cover unsupported Top-up acquisitions and purchase paths for edition and forced-rarity offers.
+- [x] Verify Top-up and representative free purchases from edition and forced-rarity Tags.
   - [x] Top-up checks zero, one and two vacancies, Common draws and the extra slot after a Negative first draw.
-  - [ ] Audit remaining Common outcomes against acquisition and edition support. Block unsupported results.
-  - Uncommon and Rare need seeded forced rarity, duplicate rules, fallback and carryover. Foil, Holographic, Polychrome and Negative need editionless eligibility, next eligible shop offer, free acquisition and slot or sale effects.
-- [ ] Check other Tag families in their existing lifecycle. Investment, Economic, Speed, Handy and Garbage need payout basis, cap or counters, timing and no double payment. Coupon needs eligible free offers and normal pricing after expiry. D6 needs the first reroll price and later progression. Boss needs the replacement pool and existing progression. Double needs exclusions, repeated effects and queue order. Charm, Meteor, Buffoon, Ethereal and Standard use the pack checks above.
+  - [x] Acquire all 61 Common centers with and without each edition. Restore, play, and sell. Keep unknown metadata and missing targets blocked.
+  - [x] Uncommon and Rare preserve queue order and skip duplicate centers. Empty pools fall back to Joker. Foil, Holographic, Polychrome and Negative wait for eligible offers. Buy, restore and sell Hologram, Castle, DNA and Obelisk with each edition.
+- [x] Pin all 24 positions at Antes 0, 1 and 2 across discovery gates.
+- [x] Economy uses the updated balance and cap. Speed includes the current skip. Handy and Garbage use cumulative counters.
+- [x] Coupon and D6 use one copy per shop. Investment pays once per copy at Boss cash-out. Check four shops with zero, one and two sets.
+- [x] Boss rerolls sequentially. Double excludes itself, copies eligible effects and preserves pending order. Pack Tags use the checks above.
 
 ## Economy
 
-- [ ] Implement Chaos the Clown's free rerolls.
+- [x] Chaos grants a free reroll per active copy and preserves the scheduled paid price. Verify observation after restore.
 - [ ] Verify remaining payout interactions through round end and Boss cash-out.
   - Check ordinary and Boss rewards, last-hand wins, hands-left payout, Gold and Blue Seal order, interest caps and debt, Joker and Tag awards, and payout exactly once. For shop actions check buy and sell rounding, edition adjustments, discount plus inflation, free offers, insufficient funds, reroll escalation and next-shop reset.
 - [ ] Money Tree live parity check remains on hold.
@@ -69,7 +72,7 @@ See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
 
 ## Agent observations and actions
 
-- [ ] Expose reroll price, pending Juggle, and Orbital's retained target to the policy where needed.
+- [x] Expose the shop reroll price, pending Juggle and retained Orbital target in observation v24.
 - [ ] Verify observation, legal actions, and execution together for newly admitted mechanics.
   - Check visible IDs, target order and counts, no hidden draw order or RNG, rejection without mutation, legal-mask encoding and round-trip, action/observation schema compatibility, and identical continuation after snapshot restore.
 
