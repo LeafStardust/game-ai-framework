@@ -266,6 +266,11 @@ def _enter_pack(run: HeadlessRunState, phase: str, center_key: str, picks: int) 
     run.public.phase = phase
     run.public.shop_active = False
     run.pack_choices_remaining = picks
+    # Both weighted slots may contain the same center. Discovery belongs
+    # to the center, even though only the selected slot leaves the shop.
+    for index, item in enumerate(run.public.shop_boosters):
+        if type(item) is GeneratedShopBoosterItem and item.center_key == center_key:
+            run.public.shop_boosters[index] = replace(item, discovered=True)
     run.generation_discovery[center_key] = True
     run.tag_profile_state = TagProfileState(
         run.tag_profile_state.discovered_center_keys | {center_key}
