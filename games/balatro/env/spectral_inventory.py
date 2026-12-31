@@ -15,6 +15,7 @@ class GeneratedHeldSpectral:
     center_key: str
     price: int
     gift_bonus: int = 0
+    edition: str | None = None
 
     category = "SPECTRAL"
     base_cost = 4
@@ -32,7 +33,7 @@ def reprice_held_spectral(
 ) -> GeneratedHeldSpectral:
     return replace(item, price=vanilla_card_cost(
         item.base_cost,
-        edition=None,
+        edition=item.edition,
         inflation=inflation,
         discount_percent=discount_percent,
     ))
@@ -83,7 +84,7 @@ def generate_normal_spectral_pack(run: HeadlessRunState) -> GeneratedNormalSpect
     return GeneratedNormalSpectralPack(next_run, (first, second))
 
 
-def held_spectral_price(state) -> int:
+def held_spectral_price(state, *, edition: str | None = None) -> int:
     """Use the same authoritative modifiers for generation and snapshot validation."""
     discount = expected_shop_discount_percent_for_vouchers(state)
     if (
@@ -96,7 +97,7 @@ def held_spectral_price(state) -> int:
         raise HeadlessTransitionError("Held Spectral generation requires exact Spectral price inputs")
     return vanilla_card_cost(
         GeneratedHeldSpectral.base_cost,
-        edition=None,
+        edition=edition,
         inflation=state.shop_inflation,
         discount_percent=discount,
     )
@@ -107,8 +108,12 @@ def require_valid_held_spectrals(run: HeadlessRunState) -> None:
     held = [item for item in run.public.consumables if type(item) is GeneratedHeldSpectral]
     if held:
         require_held_spectral_authority(run)
-        price = held_spectral_price(run.public)
-        if len({item.center_key for item in held}) != len(held) or any(item.price != price for item in held):
+        ordinary = [item.center_key for item in held if item.edition is None]
+        if len(set(ordinary)) != len(ordinary) or any(
+            item.edition not in (None, "Negative")
+            or item.price != held_spectral_price(run.public, edition=item.edition)
+            for item in held
+        ):
             raise HeadlessTransitionError("invalid held Spectral inventory or price")
         slots = run.public.consumable_slots
         if type(slots) is not int or len(run.public.consumables) > slots:

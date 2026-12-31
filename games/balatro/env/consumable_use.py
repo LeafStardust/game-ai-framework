@@ -132,6 +132,9 @@ def _require_held_consumable(
     if consumable_index < 0 or consumable_index >= len(state.consumables):
         raise HeadlessTransitionError("consumable index is out of range")
 
+    from games.balatro.env.held_consumables import validate_negative_inventory
+
+    validate_negative_inventory(state)
     item = state.consumables[consumable_index]
     if getattr(item, "debuffed", False):
         raise HeadlessTransitionError("debuffed consumable cannot be used")
@@ -182,7 +185,7 @@ def can_use_planet_exact(run: HeadlessRunState, consumable_index: int) -> bool:
 def use_planet_exact(run: HeadlessRunState, consumable_index: int) -> HeadlessRunState:
     validate_use_planet_exact(run, consumable_index)
     next_run = run.copy()
-    planet = next_run.public.consumables.pop(consumable_index)
+    planet = _remove_held_card(next_run.public, consumable_index)
     _apply_planet_effect(next_run, planet)
     return _restore_consumed_center(next_run, planet)
 
@@ -759,6 +762,14 @@ def _apply_black_hole_effect(run: HeadlessRunState) -> HeadlessRunState:
     return next_run
 
 
+def _remove_held_card(state, index: int):
+    """Remove a held consumable and its own slot before resolving replacement cards."""
+    card = state.consumables.pop(index)
+    if getattr(card, "edition", None) == "Negative":
+        state.consumable_slots -= 1
+    return card
+
+
 def _restore_consumed_center(run: HeadlessRunState, item) -> HeadlessRunState:
     if run.public.consumable_generation_pool_observed:
         return restore_removed_shop_consumables_to_generation_pool(run, (item,))
@@ -1008,7 +1019,7 @@ def _spend_targeted_spectral(
         result = _apply_cryptid(run, target)
     else:
         result = _apply_seal(run, key, target)
-    result.public.consumables.pop(index)
+    _remove_held_card(result.public, index)
     return result
 
 
@@ -1029,7 +1040,7 @@ def use_held_pack_targeted_consumable_exact(
         run, item.center_key, target_index,
         second_target_index=second_target_index, third_target_index=third_target_index,
     )
-    consumed = next_run.public.consumables.pop(index)
+    consumed = _remove_held_card(next_run.public, index)
     next_run.held_arcana_target_selection = None
     return _restore_consumed_center(next_run, consumed)
 
@@ -1194,7 +1205,7 @@ def use_held_targeted_tarot_exact(
         raise HeadlessTransitionError("Held Tarot deck change requires exact base and copy order")
     next_run = run.copy()
     next_state = next_run.public
-    consumed = next_state.consumables.pop(index)
+    consumed = _remove_held_card(next_state, index)
     if converts_base:
         retain_original_suit_nominals(next_run.require_playing_card_order(), next_run.removed_original_cards)
     copied_targets = [next_state.hand[target] for target in target_indices]
@@ -1344,7 +1355,7 @@ def _spend_hand_spectral(run: HeadlessRunState, index: int, item: GeneratedHeldS
         result = _apply_immolate(run)
     else:
         result = _apply_creation_spectral(run, key)
-    result.public.consumables.pop(index)
+    _remove_held_card(result.public, index)
     return result
 
 
@@ -1553,7 +1564,7 @@ def use_supported_consumable_exact(run: HeadlessRunState, index: int) -> Headles
         return use_planet_exact(run, index)
     key = _supported_tarot_key(run, index)
     next_run = run.copy()
-    item = next_run.public.consumables.pop(index)
+    item = _remove_held_card(next_run.public, index)
     occupied = frozenset(run.pack_choices) if run.public.phase == "TAROT_PACK" else frozenset()
     next_run = _apply_tarot_effect(next_run, key, occupied=occupied)
     _record_tarot_use(next_run, key)
@@ -1605,7 +1616,7 @@ def _use_wraith_exact(run: HeadlessRunState, index: int, item: GeneratedHeldSpec
         raise HeadlessTransitionError("held Wraith requires an active shop")
     require_valid_held_spectrals(run)
     next_run = run.copy()
-    next_run.public.consumables.pop(index)
+    _remove_held_card(next_run.public, index)
     return _apply_wraith_effect(next_run)
 
 

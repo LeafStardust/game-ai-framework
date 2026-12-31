@@ -842,7 +842,7 @@ class ShopTransitionEngine:
                 for slot, item in enumerate(state.shop_consumables)
                 if self._is_affordable(state, item)
                 and (type(item) is not GeneratedShopConsumableItem or (
-                    type(item.gift_bonus) is int and item.gift_bonus == 0
+                    type(item.gift_bonus) is int and item.gift_bonus == 0 and item.edition is None
                 )) and (
                     type(item) is not GeneratedShopConsumableItem or item.card_type != "Planet"
                     or shop_planet_purchase_is_exact(run, item)
@@ -869,7 +869,14 @@ class ShopTransitionEngine:
         if run.blind_progression_state is None:
             # Retain the original isolated R1 phase-transfer surface for generic
             # shop states that do not claim exact run progression.
-            actions.append(EnvAction.from_alias("END_SHOP"))
+            from games.balatro.env.held_consumables import apply_shop_exit_copies
+
+            try:
+                apply_shop_exit_copies(run.copy())
+            except HeadlessTransitionError:
+                pass
+            else:
+                actions.append(EnvAction.from_alias("END_SHOP"))
         else:
             from games.balatro.env.blind_progression import (
                 can_exit_shop_to_selected_blind,
@@ -906,6 +913,9 @@ class ShopTransitionEngine:
                 )
 
                 return exit_shop_to_selected_blind(run)
+            from games.balatro.env.held_consumables import apply_shop_exit_copies
+
+            apply_shop_exit_copies(next_run)
             state.shop_active = False
             state.phase = "BLIND_SELECT"
             state.shop_jokers.clear()

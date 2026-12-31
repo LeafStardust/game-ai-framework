@@ -479,7 +479,7 @@ def test_pack_soul_rejects_full_slots():
         use_pack_soul_exact(run, 0)
 
 
-def test_ethereal_soul_masks_unsupported_perkeo_without_spending_choice_or_rng():
+def test_ethereal_soul_acquires_perkeo_without_mutating_offer():
     from games.balatro.env.actions import EnvAction
     from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
     from games.balatro.env.shop_joker_generation import generate_ordinary_shop_joker_descriptor
@@ -498,11 +498,13 @@ def test_ethereal_soul_masks_unsupported_perkeo_without_spending_choice_or_rng()
     engine = PackTransitionEngine()
     sigil = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
     soul = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1})
-    assert engine.legal_actions(offer) == (sigil, EnvAction.from_alias("SKIP_PACK"))
-    with pytest.raises(HeadlessTransitionError, match="illegal pack transition"):
-        engine.step(offer, soul)
-    with pytest.raises(HeadlessTransitionError, match="generated Joker acquisition is not exact"):
-        use_pack_soul_exact(offer, 1)
+    assert engine.legal_actions(offer) == (sigil, soul, EnvAction.from_alias("SKIP_PACK"))
+    result = engine.step(offer, soul)
+    joker, = result.public.jokers
+    assert (joker.center, joker.cost, joker.sell_cost) == ("j_perkeo", 20, 10)
+    assert result.generated_center_discovered("j_perkeo")
+    assert result.consumable_usage_counts["c_soul"] == 1
+    assert type(result).restore(result.serialize()).serialize() == result.serialize()
     assert offer.serialize() == before
 
 
@@ -1438,3 +1440,44 @@ def test_hologram_grows_for_each_created_card_not_net_deck_size(center, added):
     assert restored.public.jokers[0].x_mult == 1.0 + added * 0.25
     assert len(restored.require_playing_card_order()) == 52 + added - int(center != "c_cryptid")
     assert hologram.x_mult == 1.0
+
+
+@pytest.mark.parametrize("multiple", [False, True])
+def test_perkeo_fourth_slot_keeps_correct_source_across_target_selection(multiple):
+    from games.balatro.env.action_encoding import action_from_index, action_index
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.held_consumables import add_negative_copy
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = generate_forced_held_consumables(_held_spectral_pack(14), "c_moon")
+    seal, moon = run.public.consumables
+    assert seal.center_key == "c_talisman"
+    for source in ((seal, moon) if multiple else (moon, seal)):
+        add_negative_copy(run.public, source)
+    engine = PackTransitionEngine()
+
+    def use(state, **params):
+        restored = HeadlessRunState.restore(state.serialize())
+        action = EnvAction.from_alias("USE_CONSUMABLE", params)
+        assert action in engine.legal_actions(restored)
+        return engine.step(restored, action_from_index(action_index(action)))
+
+    if multiple:
+        used = use(run, consumable_index=3, begin_held_targets=2)
+        assert used.held_arcana_target_selection == (3, 2)
+        used = use(used, select_held_target=0)
+        assert used.held_arcana_target_selection == (3, 2, 0)
+        used = use(used, select_held_target=2)
+        assert used.public.hand[0].suit == used.public.hand[2].suit == "Clubs"
+    else:
+        used = use(run, consumable_index=3, target_index=1)
+        assert used.public.hand[1].seal == "Gold"
+    final = HeadlessRunState.restore(used.serialize())
+    assert final.held_arcana_target_selection is None
+    assert final.public.consumable_slots == len(final.public.consumables) == 3
+    assert [item.center_key for item in final.public.consumables] == [
+        "c_talisman", "c_moon", "c_talisman" if multiple else "c_moon",
+    ]
+    assert final.rng_snapshot() == run.rng_snapshot()

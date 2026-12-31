@@ -54,6 +54,7 @@ from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
+from games.balatro.jokers.perkeo import PerkeoJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.credit_card import CreditCardJoker
 from games.balatro.jokers.delayed_gratification import DelayedGratificationJoker
@@ -112,6 +113,7 @@ INVENTORY_ONLY_JOKER_REMOVAL_TYPES = tuple(
         DaggerJoker,
         CertificateJoker,
         ChaosTheClownJoker,
+        PerkeoJoker,
         ChicotJoker,
         CreditCardJoker,
         DelayedGratificationJoker,

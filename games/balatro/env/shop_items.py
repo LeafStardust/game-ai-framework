@@ -92,6 +92,7 @@ from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
+from games.balatro.jokers.perkeo import PerkeoJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.credit_card import CreditCardJoker
 from games.balatro.jokers.delayed_gratification import DelayedGratificationJoker
@@ -190,6 +191,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_certificate",
     "j_chaos",
     "j_gift",
+    "j_perkeo",
     "j_chicot",
     "j_credit_card",
     "j_delayed_grat", "j_drivers_license", "j_duo", "j_dusk", "j_erosion", "j_family",
@@ -592,6 +594,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 1
         expected_base_cost = 4
         label = "Chaos the Clown"
+    elif item.center_key == "j_perkeo":
+        joker_type = PerkeoJoker
+        expected_rarity = 4
+        expected_base_cost = 20
+        label = "Perkeo"
     elif item.center_key == "j_chicot":
         joker_type = ChicotJoker
         expected_rarity = 4

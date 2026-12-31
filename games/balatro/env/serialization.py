@@ -202,6 +202,8 @@ def _shop_item_payload(item: Any, expected_kind: str, *, owned: bool = False) ->
     if expected_kind == "CONSUMABLE" and gift_bonus(item):
         raise HeadlessTransitionError("shop offers cannot carry a Gift Card bonus")
     payload = asdict(item)
+    if expected_kind == "CONSUMABLE" and payload.pop("edition") is not None:
+        raise HeadlessTransitionError("shop offers cannot carry held editions")
     payload.pop("gift_bonus", None)
     if payload.get("coupon_original_price") is None:
         payload.pop("coupon_original_price", None)
@@ -259,6 +261,8 @@ def _validate_shop_item(item: Any, kind: str, *, owned: bool = False) -> None:
 def _restore_shop_item(value: Any, expected_kind: str, *, owned: bool = False) -> Any:
     item_type = _SHOP_ITEM_TYPES[expected_kind]
     expected_fields = {field.name for field in fields(item_type)} - {"gift_bonus"}
+    if expected_kind == "CONSUMABLE":
+        expected_fields.discard("edition")
     optional_fields = expected_fields & {"coupon_original_price"}
     if (
         not isinstance(value, Mapping)
@@ -293,6 +297,10 @@ def _validate_held_snapshot_item(item: GeneratedShopConsumableItem) -> None:
 def _held_snapshot_payload(item: Any) -> dict[str, Any]:
     bonus = gift_bonus(item)
     extra = {"gift_bonus": bonus} if bonus else {}
+    if getattr(item, "edition", None) is not None:
+        if item.edition != "Negative":
+            raise HeadlessTransitionError("unsupported held edition")
+        extra["edition"] = item.edition
     if type(item) is GeneratedHeldSpectral:
         return {"type": "SPECTRAL", "fields": {"center_key": item.center_key, "price": item.price}, **extra}
     if type(item) is PlanetCard:
@@ -306,7 +314,7 @@ def _held_snapshot_payload(item: Any) -> dict[str, Any]:
             raise HeadlessTransitionError("invalid held Planet snapshot identity")
         metadata = GeneratedShopConsumableItem("Planet", center, item.base_cost, price, item.discovered)
     elif type(item) is GeneratedShopConsumableItem and item.card_type == "Tarot":
-        metadata = replace(item, gift_bonus=0)
+        metadata = replace(item, gift_bonus=0, edition=None)
     else:
         raise HeadlessTransitionError("headless snapshot does not support this held consumable")
     payload = _shop_item_payload(metadata, "CONSUMABLE")
@@ -315,6 +323,12 @@ def _held_snapshot_payload(item: Any) -> dict[str, Any]:
 
 
 def _restore_held_snapshot_item(value: Any) -> PlanetCard | GeneratedShopConsumableItem | GeneratedHeldSpectral:
+    edition = None
+    if isinstance(value, Mapping) and "edition" in value:
+        value = dict(value)
+        edition = value.pop("edition")
+        if edition != "Negative":
+            raise HeadlessTransitionError("unsupported held edition")
     bonus = 0
     if isinstance(value, Mapping) and "gift_bonus" in value:
         value = dict(value)
@@ -328,22 +342,27 @@ def _restore_held_snapshot_item(value: Any) -> PlanetCard | GeneratedShopConsuma
             or set(record) != {"center_key", "price"}
         ):
             raise HeadlessTransitionError("invalid held Spectral record")
-        return GeneratedHeldSpectral(record["center_key"], record["price"], gift_bonus=bonus)
+        return GeneratedHeldSpectral(record["center_key"], record["price"], gift_bonus=bonus, edition=edition)
     metadata = _restore_shop_item(value, "CONSUMABLE")
     _validate_held_snapshot_item(metadata)
     if metadata.card_type == "Tarot":
-        return replace(metadata, gift_bonus=bonus)
+        return replace(metadata, gift_bonus=bonus, edition=edition)
     card = deepcopy(PLANET_BY_CENTER[metadata.center_key])
     card.center_key = metadata.center_key
     card.base_cost = metadata.base_cost
     card.price = metadata.price
     if bonus:
         card.gift_bonus = bonus
+    if edition is not None:
+        card.edition = edition
     card.discovered = metadata.discovered
     return card
 
 
 def _validate_snapshot_consumable_capacity(state: BalatroState) -> None:
+    from games.balatro.env.held_consumables import validate_negative_inventory
+
+    validate_negative_inventory(state)
     held = state.consumables
     if held and (
         type(state.consumable_slots) is not int or len(held) > state.consumable_slots

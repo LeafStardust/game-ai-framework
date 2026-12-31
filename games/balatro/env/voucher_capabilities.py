@@ -154,7 +154,9 @@ def boss_cash_out_vouchers_are_exact(
     if "v_overstock_plus" in owned and "v_overstock_norm" not in owned:
         return False
 
-    expected_consumable_slots = 3 if "v_crystal_ball" in owned else 2
+    from games.balatro.env.held_consumables import expected_consumable_slots
+
+    expected_slots = expected_consumable_slots(state)
     expected_edition_rate = 2.0 if "v_hone" in owned else 1.0
     expected_tarot_rate = expected_tarot_rate_for_vouchers(state)
     expected_planet_rate = expected_planet_rate_for_vouchers(state)
@@ -220,7 +222,7 @@ def boss_cash_out_vouchers_are_exact(
     planet = state.planet_rate
     return (
         type(slots) is int
-        and slots == expected_consumable_slots
+        and slots == expected_slots
         and not isinstance(edition, bool)
         and isinstance(edition, (int, float))
         and float(edition) == expected_edition_rate

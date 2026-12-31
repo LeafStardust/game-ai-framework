@@ -405,6 +405,9 @@ def exit_shop_to_selected_blind(
         raise HeadlessTransitionError("shop exit selected an unsupported Blind")
 
     next_run = run.copy()
+    from games.balatro.env.held_consumables import apply_shop_exit_copies
+
+    apply_shop_exit_copies(next_run)
     next_run.blind_progression_state = next_progression
     next_run.draw_pile.clear()
     next_state = next_run.public

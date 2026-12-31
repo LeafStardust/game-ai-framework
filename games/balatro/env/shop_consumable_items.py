@@ -52,6 +52,7 @@ class GeneratedShopConsumableItem:
     discovered: bool | None = None
     coupon_original_price: int | None = None
     gift_bonus: int = 0
+    edition: str | None = None
 
     @property
     def kind(self) -> str:

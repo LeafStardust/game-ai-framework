@@ -44,6 +44,7 @@ from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
+from games.balatro.jokers.perkeo import PerkeoJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.credit_card import CreditCardJoker
 from games.balatro.jokers.delayed_gratification import DelayedGratificationJoker
@@ -169,6 +170,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_idol",
     "j_loyalty_card",
     "j_marble",
+    "j_perkeo",
     "j_mime",
     "j_matador",
     "j_misprint",
@@ -284,6 +286,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_certificate"
         elif type(joker) is ChaosTheClownJoker:
             expected_center = "j_chaos"
+        elif type(joker) is PerkeoJoker:
+            expected_center = "j_perkeo"
         elif type(joker) is ChicotJoker:
             expected_center = "j_chicot"
         elif type(joker) is CreditCardJoker:

@@ -26,13 +26,13 @@ def reprice_astronomer_items(state, *, validate_only: bool = False) -> None:
     from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
     from games.balatro.planets import PLANET_BY_CENTER
 
-    def cost(kind, base):
+    def cost(kind, base, edition=None):
         if (
             not shop_inflation_is_exact(state) or state.shop_discount_percent_observed is not True
             or not shop_pricing_vouchers_are_exact(state)
         ):
             raise HeadlessTransitionError("Astronomer needs exact shop pricing authority")
-        return consumable_or_pack_cost(state, kind, base)
+        return consumable_or_pack_cost(state, kind, base, edition=edition)
 
     for offers, expected_type in (
         (state.shop_consumables, GeneratedShopConsumableItem),
@@ -72,7 +72,7 @@ def reprice_astronomer_items(state, *, validate_only: bool = False) -> None:
         if type(item) is PlanetCard:
             if getattr(item, "center_key", None) not in PLANET_BY_CENTER or getattr(item, "base_cost", None) != 3:
                 raise HeadlessTransitionError("Astronomer requires exact held Planet metadata")
-            price = cost("Planet", 3)
+            price = cost("Planet", 3, getattr(item, "edition", None))
             if validate_only:
                 if type(getattr(item, "price", None)) is not int or item.price != price:
                     raise HeadlessTransitionError("Astronomer requires exact held Planet prices")
@@ -203,10 +203,12 @@ def reprice_exact_generated_shop(
             next_state.consumables[index] = replace(
                 item,
                 price=vanilla_card_cost(
-                    item.base_cost, edition=None, inflation=next_state.shop_inflation,
+                    item.base_cost, edition=item.edition, inflation=next_state.shop_inflation,
                     discount_percent=discount_percent,
                 ),
             )
         elif type(item) is PlanetCard and getattr(item, "base_cost", None) == 3:
-            item.price = consumable_or_pack_cost(next_state, "Planet", item.base_cost)
+            item.price = consumable_or_pack_cost(
+                next_state, "Planet", item.base_cost, edition=getattr(item, "edition", None),
+            )
     return next_run

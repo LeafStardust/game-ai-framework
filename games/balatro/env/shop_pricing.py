@@ -85,10 +85,10 @@ def astronomer_active(state) -> bool:
     )
 
 
-def consumable_or_pack_cost(state, kind: str, base_cost: int) -> int:
+def consumable_or_pack_cost(state, kind: str, base_cost: int, *, edition: str | None = None) -> int:
     """Card:set_cost checks for an active Astronomer after ordinary discounts."""
     price = vanilla_card_cost(
-        base_cost, edition=None, inflation=state.shop_inflation,
+        base_cost, edition=edition, inflation=state.shop_inflation,
         discount_percent=state.shop_discount_percent,
     )
     return 0 if kind in ("Planet", "Celestial") and astronomer_active(state) else price

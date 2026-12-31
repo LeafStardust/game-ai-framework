@@ -1,21 +1,12 @@
-from games.balatro.events import BalatroEventType
 from games.balatro.joker import Joker, JokerContext
 
 
 class PerkeoJoker(Joker):
+    """Select at shop exit, after any earlier Perkeo copies entered inventory."""
 
     def apply(self, context: JokerContext) -> JokerContext:
-        if context.event is None:
-            return context
-
-        if context.event.type != BalatroEventType.ROUND_ENDED:
-            return context
-
-        consumables = context.data.get("consumables", [])
-
-        if not consumables:
-            return context
-
-        context.data["create_negative_copy"] = consumables[0]
-
+        if context.trigger == "END_SHOP" and context.state.consumables:
+            cards = context.state.consumables
+            index = context.data["rng"].pseudorandom_element_index(len(cards), "perkeo")
+            context.data["create_negative_copy"] = cards[index]
         return context
