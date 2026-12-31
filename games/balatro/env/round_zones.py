@@ -72,7 +72,9 @@ def normalize_visible_card_indices(
     return tuple(sorted(values))
 
 
-def require_exact_selecting_hand_zones(run: HeadlessRunState) -> None:
+def require_exact_selecting_hand_zones(
+    run: HeadlessRunState, *, hook: bool = False,
+) -> None:
     """Prove one exact SELECTING_HAND partition before tactical movement."""
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
@@ -92,10 +94,11 @@ def require_exact_selecting_hand_zones(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError(
             "tactical transition requires authoritative private/public discard order"
         )
-    if run.played_pile:
+    # The Hook can discard after the played cards have left the hand.
+    if run.played_pile and not (hook and state.boss_name == "The Hook"):
         raise HeadlessTransitionError("tactical transition requires an empty played pile")
 
-    zones = [*run.draw_pile, *run.discard_pile, *state.hand]
+    zones = [*run.draw_pile, *run.discard_pile, *state.hand, *run.played_pile]
     if len({id(card) for card in zones}) != len(zones):
         raise HeadlessTransitionError("tactical transition card zones contain duplicate objects")
     if not _same_objects(zones, order):

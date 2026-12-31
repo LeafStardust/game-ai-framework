@@ -91,6 +91,7 @@ from games.balatro.jokers.superposition import SuperpositionJoker
 from games.balatro.jokers.swashbuckler import SwashbucklerJoker
 from games.balatro.jokers.throwback import ThrowbackJoker
 from games.balatro.jokers.golden_ticket import GoldenTicketJoker
+from games.balatro.jokers.trading_card import TradingCardJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -242,6 +243,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     SwashbucklerJoker,
     ThrowbackJoker,
     GoldenTicketJoker,
+    TradingCardJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,

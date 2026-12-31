@@ -108,12 +108,12 @@ def _remove_played_card(run: HeadlessRunState, source: BalatroCard, position: in
 
 def remove_retained_hand_cards(
     run: HeadlessRunState, cards: list[BalatroCard], *, spectral: bool,
-    track_original_removals: bool = False,
+    track_original_removals: bool = False, hook: bool = False,
 ) -> None:
     """Remove selected hand identities from an isolated pack or tactical run."""
     state = run.public
     if state.phase == "SELECTING_HAND":
-        require_exact_selecting_hand_zones(run)
+        require_exact_selecting_hand_zones(run, hook=hook)
     else:
         require_retained_spectral_pack_zones(run)
     removed = {id(card) for card in cards}

@@ -49,7 +49,7 @@ def _restore(run):
 
 
 def _acquire(run, key):
-    rarity, price = {"j_glass": (2, 6), "j_caino": (4, 20), "j_sixth_sense": (2, 6)}[key]
+    rarity, price = {"j_glass": (2, 6), "j_caino": (4, 20), "j_sixth_sense": (2, 6), "j_trading": (2, 6)}[key]
     return acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, key, rarity, price, None, 0))
 
 
@@ -310,3 +310,43 @@ def test_pareidolia_canio_counts_removed_stone_and_ace_as_faces():
     assert (0, 1) not in view.consumables[0].target_groups
     result = _restore(use_held_targeted_tarot_exact(held, 0, (0, 1)))
     assert result.public.jokers[0].x_mult == 3 and len(result.public.owned_deck) == 50
+
+
+
+@pytest.mark.parametrize("full", [False, True])
+def test_trading_card_glass_face_triggers_one_shatter_and_preserves_purple_seal_order(full):
+    from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
+
+    run = _ready("hand", "j_glass", "j_caino", "j_trading")
+    if full:
+        run = generate_forced_held_consumables(run, "c_hermit")
+    source = run.public.hand[1]
+    source.enhancement = "Glass"
+    source.seal = "Purple"
+    before = run.serialize()
+    expected = run if full else generate_held_tarot(run, key_append="8ba")
+    after = _restore(apply_supported_tactical_discard(run, (1,)))
+    assert after.public.money == run.public.money + 3
+    assert [joker.x_mult for joker in after.public.jokers[:2]] == [1.75, 2.0]
+    assert after.public.glass_cards_destroyed == 1
+    assert after.public.consumables == expected.public.consumables
+    assert after.rng_snapshot() == expected.rng_snapshot()
+    assert after.removed_original_cards == ((source.rank, source.suit),)
+    assert len(after.public.owned_deck) == 51 and not after.discard_pile
+    assert len(after.public.hand) == 8 and len(after.draw_pile) == len(run.draw_pile) - 1
+    assert (after.public.discards_used, after.public.discards_remaining) == (1, 3)
+    assert run.serialize() == before
+
+
+def test_two_trading_cards_pay_twice_and_destroy_only_the_selected_copy():
+    from dataclasses import replace
+    from games.balatro.env.dna_copy import append_new_playing_card_to_hand
+
+    run = _ready("hand", "j_trading", "j_trading")
+    original = run.public.hand[0]
+    append_new_playing_card_to_hand(run, replace(original))
+    result = _restore(apply_supported_tactical_discard(run, (8,)))
+    assert result.public.money == run.public.money + 6
+    assert len(result.public.owned_deck) == 52 and not result.removed_original_cards
+    assert not result.discard_pile and len(result.draw_pile) == len(run.draw_pile)
+    assert sum((c.rank, c.suit) == (original.rank, original.suit) for c in result.public.hand) == 1

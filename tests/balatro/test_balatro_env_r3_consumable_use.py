@@ -281,8 +281,17 @@ def test_env_r3_judgement_admits_ride_the_bus_with_fresh_counter():
     assert run.public.consumables[0].center_key == 'c_judgement'
 
 
+def test_judgement_seed_7_acquires_trading_card_without_purchase_cost():
+    run = _judgement_run(7)
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    result = ShopTransitionEngine().step(run, action)
+    assert result.generated_center_discovered("j_trading")
+    assert result.public.jokers[0].center == "j_trading"
+    assert result.public.money == run.public.money and not result.public.consumables
+
+
 @pytest.mark.parametrize(("seed", "slots"), [
-    (7, 5),  # Trading Card
+    (34, 5),  # To Do List requires authoritative hand order
     (24, 5),  # Holographic Crazy Joker
     (6, 0),  # No vacant slot for Drunkard
 ])

@@ -7,7 +7,7 @@ class TradingCardJoker(Joker):
     mechanics = frozenset({CARD_DESTRUCTION})
 
     def apply(self, context: JokerContext) -> JokerContext:
-        if context.trigger != "DISCARD":
+        if self.debuffed or context.trigger != "DISCARD":
             return context
 
         # Generic semantic probes historically omitted round-history context, so

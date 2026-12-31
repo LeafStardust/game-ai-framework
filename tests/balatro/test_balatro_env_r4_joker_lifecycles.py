@@ -3301,13 +3301,14 @@ def test_ramen_each_discard_and_forced_hook_decay_before_play():
 
 
 def test_ramen_last_discard_returns_to_pool_without_sale():
-    from games.balatro.env.discard_callbacks import apply_discard_callbacks
     from games.balatro.jokers.ramen import RamenJoker
 
     owned = _buy(_shop(230), 1)
     assert "j_ramen" not in eligible_joker_keys_from_state(owned, 2)
     owned.public.jokers[0].x_mult = min(RamenJoker.ACTIVE_VALUES)
-    expired = apply_discard_callbacks(owned, owned.public.deck[:2])
+    owned.public.phase = "BLIND_SELECT"
+    owned.public.shop_active = False
+    expired = apply_supported_tactical_discard(start_supported_nonboss_blind(owned), (0, 1))
     assert expired.public.money == 6 and not expired.public.jokers
     assert "j_ramen" in eligible_joker_keys_from_state(expired, 2)
 
@@ -4153,3 +4154,62 @@ def test_superposition_ignores_stone_ace_in_a_four_fingers_straight():
         joker_data={"created_consumables": rewards},
     )
     assert rewards == []
+
+
+
+def test_trading_card_sale_copy_burnt_and_later_discards():
+    shop = _buy(_shop(45))
+    assert shop.public.money == 6 and shop.generated_center_discovered("j_trading")
+    sold = sell_joker_exact(shop, 0)
+    assert sold.public.money == 9 and "j_trading" in eligible_joker_keys_from_state(sold, 2)
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    burnt = _buy(_unlocked_shop(66, "j_burnt", 8, 3), 1).public.jokers
+    copied = _active(blueprint + shop.public.jokers)
+    assert apply_supported_tactical_discard(copied, (0,)).public.money == 7
+    run = _active(shop.public.jokers + burnt)
+    first = apply_supported_tactical_discard(run, (0,))
+    assert first.public.hand_levels["HIGH_CARD"] == 2
+    assert first.public.money == 7 and not first.discard_pile
+    second = apply_supported_tactical_discard(first, (0,))
+    assert second.public.money == 7 and len(second.discard_pile) == 1
+    many = apply_supported_tactical_discard(run, (1, 0))
+    assert len(many.discard_pile) == 2 and many.public.money == 4
+    later = apply_supported_tactical_discard(many, (0,))
+    assert len(later.discard_pile) == 3 and len(later.public.owned_deck) == 52
+
+
+def test_trading_card_debuff_and_unobserved_counter_are_guarded():
+    from games.balatro.joker import JokerContext
+
+    run = _active(_buy(_shop(45)).public.jokers)
+    joker, = run.public.jokers
+    joker.debuffed = True
+    ctx = joker.apply(JokerContext(state=run.public, trigger="DISCARD", cards=run.public.hand[:1]))
+    assert not ctx.data.get("destroyed_cards") and run.public.money == 4
+    joker.debuffed = False
+    run.public.discards_used = False
+    with pytest.raises(HeadlessTransitionError, match="discards_used"):
+        apply_supported_tactical_discard(run, (0,))
+    assert len(run.public.owned_deck) == 52 and run.public.money == 4
+
+
+def test_hook_single_card_trades_before_scoring_and_leaves_first_voluntary_discard():
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    run = pristine_red_white_reset(48)
+    run.public.shop_inflation_observed = True
+    for key, rarity, cost in (("j_trading", 2, 6), ("j_stuntman", 3, 7), ("j_burnt", 3, 8)):
+        run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, key, rarity, cost, None, 0))
+    run = start_supported_nonboss_blind(run)
+    run.public.blind = Blind(BlindType.BOSS, 9999)
+    run.public.boss_name = "The Hook"
+    run.public.blind_score = 9999
+    assert len(run.public.hand) == 6
+    forced = apply_supported_ordinary_play(run, (0, 1, 2, 3, 4))
+    assert forced.public.money == 7 and len(forced.public.owned_deck) == 51
+    assert forced.public.discards_used == 0 and forced.public.discards_remaining == 4
+    assert len(forced.discard_pile) == 5 and forced.public.hand_levels == run.public.hand_levels
+    later = apply_supported_tactical_discard(forced, (0,))
+    assert later.public.money == 10 and len(later.public.owned_deck) == 50
+    assert later.public.hand_levels["HIGH_CARD"] == 2
+    assert later.public.discards_used == 1 and later.public.discards_remaining == 3

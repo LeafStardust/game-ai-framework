@@ -319,7 +319,7 @@ def apply_supported_tactical_discard(
 
     selected = [state.hand[index] for index in indices]
     from games.balatro.env.card_order import EXACT_PLAYING_CARD_SEALS
-    from games.balatro.env.discard_callbacks import apply_discard_callbacks
+    from games.balatro.env.discard_callbacks import resolve_discard_cards
 
     if any(card.seal not in EXACT_PLAYING_CARD_SEALS for card in selected):
         raise HeadlessTransitionError(
@@ -327,15 +327,8 @@ def apply_supported_tactical_discard(
         )
 
     next_run = run.copy()
-    next_run = apply_discard_callbacks(next_run, [next_run.public.hand[index] for index in indices])
+    next_run = resolve_discard_cards(next_run, [next_run.public.hand[index] for index in indices])
     next_state = next_run.public
-    next_selected = [next_state.hand[index] for index in indices]
-    selected_ids = {id(card) for card in next_selected}
-
-    # Vanilla moves cards in hand-area order to the discard tail.
-    next_state.hand = [card for card in next_state.hand if id(card) not in selected_ids]
-    next_run.discard_pile.extend(next_selected)
-    next_state.discard_pile.extend(next_selected)
     next_state.discards_remaining -= 1
     next_state.discards_used += 1
 

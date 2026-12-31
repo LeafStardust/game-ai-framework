@@ -148,6 +148,7 @@ from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.swashbuckler import SwashbucklerJoker
 from games.balatro.jokers.throwback import ThrowbackJoker
 from games.balatro.jokers.golden_ticket import GoldenTicketJoker
+from games.balatro.jokers.trading_card import TradingCardJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -492,6 +493,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 SwashbucklerJoker,
                 ThrowbackJoker,
                 GoldenTicketJoker,
+                TradingCardJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,

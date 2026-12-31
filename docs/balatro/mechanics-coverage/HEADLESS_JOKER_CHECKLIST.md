@@ -498,7 +498,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] At round end draw from visible hands excluding the old target. Check newly revealed secret hands, copies, debuffs, $4 on a matching scoring hand and no payment on a different hand.
 - `j_trading`
   - [ ] Generated shop acquisition.
-  - [ ] Seed 45 shop slot 0 costs $6. Verify discovery, sale and save. When enabled, update the Judgement seed 7 rejection case using another unsupported result.
+  - [ ] Seed 45 shop slot 0 costs $6. Verify discovery, sale and save. Judgement seed 7 now creates Trading Card for free. Seed 34 still rejects To Do List.
   - [ ] First discard of one card earns $3. Remove the exact selected card from the hand and permanent deck. Do not also append it to the discard pile. Check original and copy identities and the replacement draw.
   - [ ] Check Glass destruction, Canio, Purple Seal at full and open capacity, Burnt Joker, and The Hook. Compare later or multiple-card discards, debuff, and Blueprint incompatibility.
 - `j_tribe`
