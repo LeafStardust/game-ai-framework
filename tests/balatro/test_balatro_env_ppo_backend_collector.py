@@ -2609,7 +2609,13 @@ def test_env_ppo_rarity_tags_keep_order_and_preserve_unused_copy_for_reroll():
     ("tag_polychrome", "Polychrome", 5),
     ("tag_negative", "Negative", 5),
 ])
-def test_env_ppo_double_edition_tag_modifies_forced_shop_jokers(tag, edition, surcharge):
+@pytest.mark.parametrize(("rarity_tag", "rarity", "centers"), [
+    ("tag_uncommon", 2, ("j_hologram", "j_castle")),
+    ("tag_rare", 3, ("j_dna", "j_obelisk")),
+])
+def test_env_ppo_double_edition_tag_modifies_forced_shop_jokers(
+    tag, edition, surcharge, rarity_tag, rarity, centers,
+):
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)
     env.reset(seed=1)
@@ -2619,17 +2625,79 @@ def test_env_ppo_double_edition_tag_modifies_forced_shop_jokers(tag, edition, su
     progression = run.require_blind_progression_state()
     progression.small_tag = tag
     progression.big_tag = "tag_economy"
-    run.tags = ["tag_uncommon", "tag_uncommon", "tag_double"]
+    run.tags = [rarity_tag, rarity_tag, "tag_double"]
 
     env.step(EnvAction.from_alias("SKIP_BLIND"))
-    assert backend.run.tags == ["tag_uncommon", "tag_uncommon", tag, tag]
+    assert backend.run.tags == [rarity_tag, rarity_tag, tag, tag]
     env.step(EnvAction.from_alias("SELECT_BLIND"))
     assert backend.run.tags == []
     assert len(env.frame.state.shop_jokers) == 2
     for slot, item in enumerate(env.frame.state.shop_jokers):
-        assert (item.rarity, item.edition, item.price) == (2, edition, 0)
+        assert (item.rarity, item.edition, item.price) == (rarity, edition, 0)
         assert item.coupon_original_price == item.base_cost + surcharge
-        assert EnvAction.from_alias("BUY_JOKER", {"slot": slot}) not in env.legal_actions()
+        assert EnvAction.from_alias("BUY_JOKER", {"slot": slot}) in env.legal_actions()
+
+    offers = tuple(env.frame.state.shop_jokers)
+    assert tuple(item.center_key for item in offers) == centers
+    cash = backend.run.public.money
+    for count, offer in enumerate(offers, 1):
+        env.step(EnvAction.from_alias("BUY_JOKER", {"slot": 0}))
+        env.restore(env.serialize())
+        state = backend.run.public
+        joker = state.jokers[-1]
+        assert state.money == cash and backend.run.tags == []
+        assert (joker.center, joker.edition, joker.cost) == (
+            offer.center_key, edition, offer.base_cost + surcharge,
+        )
+        assert state.joker_slots == 5 + count * (edition == "Negative")
+
+    if rarity == 2:
+        from games.balatro.env.dna_copy import append_permanent_playing_card
+        from dataclasses import replace
+
+        copy = backend.run.copy()
+        append_permanent_playing_card(copy, replace(copy.require_playing_card_order()[0], live_id=None))
+        assert copy.public.jokers[0].x_mult == 1.25
+        assert backend.run.public.jokers[0].x_mult == 1.0
+        assert copy.public.jokers[1].suit == copy.castle_suit
+
+    for count, offer in enumerate(offers, 1):
+        env.step(EnvAction.from_alias("SELL_JOKER", {"joker_index": 0}))
+        cash += (offer.base_cost + surcharge) // 2
+        assert backend.run.public.money == cash
+        assert backend.run.public.joker_slots == 5 + (2 - count) * (edition == "Negative")
+    assert not backend.run.public.jokers
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_empty_forced_pools_fall_back_without_reordering_edition_tags(reverse):
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_main_generation import generate_base_main_shop
+    from games.balatro.env.transition import ShopTransitionEngine
+
+    run = pristine_red_white_reset(1)
+    run.public.phase = "SHOP"
+    run.public.shop_active = run.public.shop_inflation_observed = True
+    run.public.joker_generation_pools["2"] = []
+    run.public.joker_generation_pools["3"] = []
+    run.tags = ["tag_foil", "tag_rare", "tag_negative", "tag_uncommon", "tag_holo"]
+    before = run.serialize()
+    shop = generate_base_main_shop(run).run
+    assert run.serialize() == before
+    assert shop.tags == ["tag_holo"]
+    assert [(item.center_key, item.rarity, item.edition, item.price, item.coupon_original_price)
+            for item in shop.public.shop_jokers] == [
+        ("j_joker", 1, "Foil", 0, 4), ("j_joker", 1, "Negative", 0, 7),
+    ]
+    assert {"Joker3rta1", "Joker2uta1"} <= shop.rng.nodes.keys()
+    for slot in (int(reverse), 0):
+        shop = ShopTransitionEngine().step(shop, EnvAction.from_alias("BUY_JOKER", {"slot": slot}))
+    assert shop.public.money == run.public.money
+    assert shop.public.joker_slots == 6
+    assert [joker.edition for joker in shop.public.jokers] == (
+        ["Negative", "Foil"] if reverse else ["Foil", "Negative"]
+    )
+    assert shop.tags == ["tag_holo"]
 
 
 def test_env_ppo_edition_tags_wait_for_unedited_jokers_and_keep_order_on_reroll():

@@ -1673,7 +1673,7 @@ def test_env_r2_castle_purchase_requires_the_retained_round_suit(suit):
         assert inserted.public.jokers == []
 
 
-@pytest.mark.parametrize("rarity,base_cost,edition", [(1, 6, None), (2, 5, None), (2, 6, "Foil")])
+@pytest.mark.parametrize("rarity,base_cost,edition", [(1, 6, None), (2, 5, None), (2, 6, "Unknown")])
 def test_env_r2_castle_materialization_rejects_unsupported_metadata(rarity, base_cost, edition):
     item = GeneratedShopJokerItem("j_castle", rarity, base_cost, edition, 6, False)
     with pytest.raises(HeadlessTransitionError):

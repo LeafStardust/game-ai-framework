@@ -224,6 +224,8 @@ _FULL_EDITION_CENTERS = {
     SwashbucklerJoker: "j_swashbuckler",
     GoldenTicketJoker: "j_ticket",
     CavendishJoker: "j_cavendish",
+    HologramJoker: "j_hologram",
+    CastleJoker: "j_castle",
     FlatMultJoker: "j_joker",
     DNAJoker: "j_dna",
     VagabondJoker: "j_vagabond",

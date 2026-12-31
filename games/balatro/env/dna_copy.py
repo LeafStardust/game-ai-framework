@@ -14,6 +14,7 @@ from games.balatro.env.card_order import (
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.events import BalatroEvent, BalatroEventType
 from games.balatro.joker import JokerContext
+from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
 from games.balatro.jokers.hologram import HologramJoker
 
 
@@ -24,7 +25,9 @@ def require_card_addition_callbacks(run: HeadlessRunState) -> None:
             continue
         if (
             type(joker) is not HologramJoker or getattr(joker, "center", None) != "j_hologram"
-            or getattr(joker, "edition", None) is not None
+            or not joker_edition_lifecycle_is_exact(
+                type(joker), getattr(joker, "edition", None), center_key="j_hologram",
+            )
             or type(getattr(joker, "debuffed", None)) is not bool
             or not joker.has_exact_growth()
         ):
