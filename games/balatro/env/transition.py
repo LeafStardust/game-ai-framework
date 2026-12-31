@@ -355,6 +355,7 @@ class HeadlessRunState:
     pillar_debuff_snapshot: tuple[tuple[bool, ...], tuple[bool, ...]] | None = None
     removed_original_cards: tuple[tuple[str, str], ...] = ()
     original_card_changes: tuple[tuple[tuple[str, str], tuple[str, str]], ...] = ()
+    profile_unlocks_enabled: bool | None = None
     playing_cards_bought: int | None = None
     blank_redeems: int | None = None
     gros_michel_extinct: bool = False
@@ -428,6 +429,8 @@ class HeadlessRunState:
         return 0 if self.chaos_rerolls else self.reroll_cost
 
     def __post_init__(self) -> None:
+        if self.profile_unlocks_enabled is not None and type(self.profile_unlocks_enabled) is not bool:
+            raise ValueError("profile unlock mode must be explicit")
         if self.playing_cards_bought is not None and (
             type(self.playing_cards_bought) is not int or self.playing_cards_bought < 0
         ):

@@ -76,16 +76,27 @@ def deferred_voucher_is_exact(run: HeadlessRunState, item: GeneratedShopVoucherI
         or type(item.base_cost) is not int or not state.voucher_generation_pool_observed
     ):
         return False
-    # The tenth use can unlock Antimatter. A frozen profile cannot decide
-    # cross-run unlock eligibility from the game seed alone.
     if item.center_key in {"v_magic_trick", "v_illusion"} and (
-        type(run.playing_cards_bought) is not int or run.playing_cards_bought < 0
+        type(run.profile_unlocks_enabled) is not bool
+        or type(run.playing_cards_bought) is not int or run.playing_cards_bought < 0
     ):
         return False
-    if item.center_key == "v_blank" and (
-        type(run.blank_redeems) is not int or not 0 <= run.blank_redeems < 9
-    ):
-        return False
+    if item.center_key == "v_blank":
+        if type(run.blank_redeems) is not int or run.blank_redeems < 0:
+            return False
+        if run.blank_redeems >= 9:
+            if type(run.profile_unlocks_enabled) is not bool:
+                return False
+            if run.profile_unlocks_enabled:
+                targets = [
+                    r for r in state.voucher_generation_pool
+                    if isinstance(r, dict) and r.get("key") == "v_antimatter"
+                ]
+                if (
+                    len(targets) != 1 or type(targets[0].get("unlocked")) is not bool
+                    or targets[0].get("requires") != ["v_blank"]
+                ):
+                    return False
     if item.center_key in {"v_directors_cut", "v_retcon"} and (
         run.boss_selection_state is None or run.blind_progression_state is None
     ):
@@ -134,6 +145,11 @@ def record_voucher_purchase(run: HeadlessRunState, slot: int, key: str, price: i
         if record.get("key") == key:
             record["eligible"] = False
             continue
+        if (
+            key == "v_blank" and run.blank_redeems >= 10 and run.profile_unlocks_enabled is True
+            and record.get("key") == "v_antimatter"
+        ):
+            record["unlocked"] = True
         requirements = record.get("requires")
         if isinstance(requirements, list) and key in requirements:
             record["eligible"] = (

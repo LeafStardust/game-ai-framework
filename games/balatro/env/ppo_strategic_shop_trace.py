@@ -63,7 +63,7 @@ CURRENT_REPRODUCTION_SHA256 = (
     "984ee7441025b6744bba988509bc2fa0ac35765acb85ccc4f77fa8ff42097ec8"
 )
 _PURCHASE_ALIASES = frozenset(
-    {"BUY_JOKER", "BUY_VOUCHER", "BUY_CONSUMABLE", "OPEN_PACK"}
+    {"BUY_JOKER", "BUY_VOUCHER", "BUY_CONSUMABLE", "OPEN_PACK", "BUY_CARD"}
 )
 _SHOP_TRACE_ALIASES = _PURCHASE_ALIASES | {"END_SHOP", "REROLL_SHOP"}
 
@@ -144,6 +144,11 @@ def _shop_dict(
                 _shop_item_payload(item, "CONSUMABLE")
                 for item in state.shop_consumables
             ],
+            **({"playing_cards": [
+                {k: v for k, v in _shop_item_payload(item, "PLAYING_CARD")["fields"].items()
+                 if k != "created_after"}
+                for item in state.shop_playing_cards
+            ]} if state.shop_playing_cards else {}),
             "boosters": [
                 _shop_item_payload(item, "BOOSTER")
                 for item in state.shop_boosters

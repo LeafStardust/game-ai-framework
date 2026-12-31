@@ -620,6 +620,10 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
             )
         else:
             private["removed_original_cards"] = _plain_value(run.removed_original_cards)
+    if run.profile_unlocks_enabled is not None:
+        if type(run.profile_unlocks_enabled) is not bool:
+            raise HeadlessTransitionError("invalid profile unlock mode")
+        private["profile_unlocks_enabled"] = run.profile_unlocks_enabled
     if run.playing_cards_bought is not None:
         if type(run.playing_cards_bought) is not int or run.playing_cards_bought < 0:
             raise HeadlessTransitionError("invalid playing-card purchase history")
@@ -698,6 +702,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         "saved_by_mr_bones",
         "idol_target", "castle_suit", "joker_hand_order", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct", "blank_redeems", "playing_cards_bought",
+        "profile_unlocks_enabled",
         "pack_choices", "joker_order", "arcana_target_selection", "held_arcana_target_selection", "original_card_changes",
         "hands_played", "unused_discards", "d6_reroll_count", "chaos_rerolls",
     }

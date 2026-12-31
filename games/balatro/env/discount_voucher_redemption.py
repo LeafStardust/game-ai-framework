@@ -40,7 +40,7 @@ def _require_current_generated_prices_exact(run: HeadlessRunState) -> None:
         run,
         discount_percent=state.shop_discount_percent,
     ).public
-    for name in ("shop_jokers", "shop_consumables", "shop_vouchers"):
+    for name in ("shop_jokers", "shop_consumables", "shop_playing_cards", "shop_boosters", "shop_vouchers"):
         if getattr(expected, name) != getattr(state, name):
             raise HeadlessTransitionError(
                 "visible generated shop prices do not match current exact discount state"

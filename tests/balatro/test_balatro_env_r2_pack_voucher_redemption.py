@@ -119,6 +119,34 @@ def test_playing_card_vouchers_apply_only_to_future_generation(key):
     assert not _record(bought, "v_illusion")["eligible"]
 
 
+@pytest.mark.parametrize("coupon", [False, True])
+def test_clearance_sale_reprices_the_full_shop_including_playing_cards(coupon):
+    from games.balatro.env.shop_playing_card_items import GeneratedShopPlayingCardItem
+
+    run = _shop("v_clearance_sale")
+    state = run.public
+    state.vouchers = ["v_magic_trick", "v_illusion"]
+    state.shop_jokers.clear()
+    state.shop_consumables.clear()
+    state.shop_playing_cards = [
+        GeneratedShopPlayingCardItem("A", "Hearts", None, "Foil", 3, created_after=52)
+    ]
+    if coupon:
+        for items in (state.shop_boosters, state.shop_playing_cards):
+            items[:] = [replace(item, price=0, coupon_original_price=item.price) for item in items]
+    engine = ShopTransitionEngine()
+    bought = engine.step(run, BUY)
+    after = HeadlessRunState.restore(bought.serialize())
+    offers = [*after.public.shop_boosters, *after.public.shop_playing_cards]
+    assert [item.price for item in offers] == ([0, 0, 0] if coupon else [3, 4, 2])
+    if coupon:
+        assert [item.coupon_original_price for item in offers] == [3, 4, 2]
+    assert after.rng_snapshot() == run.rng_snapshot()
+    assert len([a for a in engine.legal_actions(after) if a.alias == "OPEN_PACK"]) == 2
+    state.shop_boosters[0] = replace(state.shop_boosters[0], base_cost=7)
+    assert BUY not in engine.legal_actions(run)
+
+
 def test_first_blank_tracks_profile_history_and_preserves_locked_antimatter():
     run = _shop("v_blank")
     assert run.blank_redeems == 0
@@ -129,7 +157,39 @@ def test_first_blank_tracks_profile_history_and_preserves_locked_antimatter():
     assert run.blank_redeems == 0 and bought.rng_snapshot() == run.rng_snapshot()
 
 
-@pytest.mark.parametrize("uses", [None, 9, 10, True, -1])
+@pytest.mark.parametrize("enabled", [True, False])
+@pytest.mark.parametrize("uses", [8, 9, 10])
+def test_blank_threshold_changes_only_the_authorized_profile(enabled, uses):
+    run = _shop("v_blank")
+    run.profile_unlocks_enabled = enabled
+    run.blank_redeems = uses
+    bought = ShopTransitionEngine().step(HeadlessRunState.restore(run.serialize()), BUY)
+    assert bought.blank_redeems == uses + 1
+    record = _record(bought, "v_antimatter")
+    assert record["unlocked"] is (enabled and uses >= 9)
+    assert record["eligible"] is record["unlocked"]
+    assert not _record(run, "v_antimatter")["unlocked"]
+    assert bought.rng_snapshot() == run.rng_snapshot()
+
+
+@pytest.mark.parametrize("reason", ["unknown_mode", "missing_record", "unknown_unlock", "duplicate"])
+def test_blank_threshold_requires_profile_authority(reason):
+    run = _shop("v_blank")
+    run.blank_redeems = 9
+    target = _record(run, "v_antimatter")
+    if reason == "unknown_mode":
+        run.profile_unlocks_enabled = None
+        run = HeadlessRunState.restore(run.serialize())
+    elif reason == "missing_record":
+        run.public.voucher_generation_pool.remove(target)
+    elif reason == "unknown_unlock":
+        target["unlocked"] = None
+    else:
+        run.public.voucher_generation_pool.append(target.copy())
+    assert BUY not in ShopTransitionEngine().legal_actions(run)
+
+
+@pytest.mark.parametrize("uses", [None, True, -1])
 def test_blank_cannot_infer_unlock_or_prior_usage(uses):
     run = _shop("v_blank")
     run.blank_redeems = uses

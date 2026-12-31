@@ -204,6 +204,9 @@ def initialize_pristine_ppo_generation_authority(
     next_run.public.consumable_generation_pool_observed = True
     next_run.public.consumable_generation_pools = _consumable_pools()
     next_run.public.voucher_generation_pool_observed = True
+    # A deterministic replay seed does not put the simulated ordinary run in
+    # the game's custom-seed mode. No profile writes escape this episode.
+    next_run.profile_unlocks_enabled = True
     next_run.playing_cards_bought = 0
     next_run.blank_redeems = 0
     next_run.public.voucher_generation_pool = _voucher_pool()

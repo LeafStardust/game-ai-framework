@@ -152,6 +152,14 @@ def remove_retained_hand_cards(
     ):
         retain_original_suit_nominals(order, run.removed_original_cards)
     survivors = [card for card in order if id(card) not in removed]
+    if state.shop_playing_cards:
+        from dataclasses import replace
+
+        state.shop_playing_cards = [
+            replace(item, created_after=sum(id(card) not in removed for card in order[:item.created_after]))
+            if item.created_after is not None else item
+            for item in state.shop_playing_cards
+        ]
     run.playing_card_order[:] = survivors
     if run.wheel_flipped:
         run.wheel_flipped[:] = [card for card in run.wheel_flipped if id(card) not in removed]

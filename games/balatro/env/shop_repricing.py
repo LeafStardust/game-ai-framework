@@ -87,9 +87,8 @@ def reprice_exact_generated_shop(
 ) -> "HeadlessRunState":
     """Return an isolated shop snapshot repriced at ``discount_percent``.
 
-    No RNG is consumed.  Booster cards and legacy/live item representations are
-    intentionally unsupported because the current headless model cannot prove
-    their immutable base cost plus all booster-specific price modifiers.
+    No RNG is consumed. Booster offers must retain their pinned identity, dimensions
+    and any Coupon override. Astronomer applies after the ordinary discount.
     """
     # Local imports avoid a transition -> repricing -> shop item -> transition
     # module cycle while keeping the runtime type boundary explicit.
@@ -124,10 +123,28 @@ def reprice_exact_generated_shop(
         raise HeadlessTransitionError(
             "shop repricing does not own active Tag price effects"
         )
-    if state.shop_boosters:
-        raise HeadlessTransitionError(
-            "shop repricing does not yet own Booster price modifiers"
-        )
+    from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem, VANILLA_BOOSTER_CENTERS
+    from games.balatro.env.shop_playing_card_items import GeneratedShopPlayingCardItem
+
+    positions = set()
+    for item in state.shop_boosters:
+        if type(item) is not GeneratedShopBoosterItem:
+            raise HeadlessTransitionError("shop repricing requires exact Booster price modifiers and metadata")
+        center = next((c for c in VANILLA_BOOSTER_CENTERS if c.center_key == item.center_key), None)
+        if (
+            center is None or type(item.booster_position) is not int
+            or item.booster_position not in (1, 2) or item.booster_position in positions
+            or any(type(v) is not int for v in (item.base_cost, item.price, item.pack_size, item.choices))
+            or (item.coupon_original_price is not None and type(item.coupon_original_price) is not int)
+            or (item.family, item.base_cost, item.pack_size, item.choices, item.label)
+            != (center.family, center.base_cost, center.pack_size, center.choices, center.label)
+        ):
+            raise HeadlessTransitionError("shop repricing requires pinned Booster metadata")
+        positions.add(item.booster_position)
+    for item in state.shop_playing_cards:
+        if type(item) is not GeneratedShopPlayingCardItem:
+            raise HeadlessTransitionError("shop repricing requires exact playing-card metadata")
+        item.validate()
 
     if any(not isinstance(item, GeneratedShopJokerItem) for item in state.shop_jokers):
         raise HeadlessTransitionError(
@@ -157,6 +174,8 @@ def reprice_exact_generated_shop(
     def reprice_main_offer(item):
         if type(item) is GeneratedShopConsumableItem:
             price = consumable_or_pack_cost(next_state, item.card_type, item.base_cost)
+        elif type(item) is GeneratedShopBoosterItem:
+            price = consumable_or_pack_cost(next_state, item.family, item.base_cost)
         else:
             price = vanilla_card_cost(
                 item.base_cost,
@@ -170,6 +189,7 @@ def reprice_exact_generated_shop(
 
     next_state.shop_jokers = [reprice_main_offer(item) for item in next_state.shop_jokers]
     next_state.shop_consumables = [reprice_main_offer(item) for item in next_state.shop_consumables]
+    next_state.shop_boosters = [reprice_main_offer(item) for item in next_state.shop_boosters]
     next_state.shop_playing_cards = [reprice_main_offer(item) for item in next_state.shop_playing_cards]
     next_state.shop_vouchers = [
         replace(

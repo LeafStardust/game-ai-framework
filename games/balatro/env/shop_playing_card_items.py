@@ -1,6 +1,6 @@
 """Playing-card offers created by the ordinary shop, before acquisition."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from games.balatro.card import BalatroCard
 from games.balatro.env.card_order import VANILLA_BASE_CREATION_ORDER, VANILLA_ENHANCED_POOL
@@ -18,6 +18,10 @@ class GeneratedShopPlayingCardItem:
     price: int
     coupon_original_price: int | None = None
 
+    # Number of retained physical cards older than this offer. This is private
+    # shuffle metadata, never a policy input.
+    created_after: int | None = None
+
     @property
     def base_cost(self) -> int:
         return 1
@@ -30,6 +34,9 @@ class GeneratedShopPlayingCardItem:
             (self.rank, self.suit) not in VANILLA_BASE_CREATION_ORDER
             or self.enhancement not in (None, *VANILLA_ENHANCED_POOL)
             or self.edition not in (None, "Foil", "Holographic", "Polychrome")
+            or (self.created_after is not None and (
+                type(self.created_after) is not int or self.created_after < 0
+            ))
             or type(self.price) is not int
             or self.price < 0
             or (self.coupon_original_price is None and self.price == 0)
@@ -61,10 +68,15 @@ def validate_playing_card_inventory(state) -> None:
         or len(state.shop_playing_cards) + len(state.shop_consumables) + len(state.shop_jokers) > slots
     ):
         raise HeadlessTransitionError("invalid playing-card shop authority")
+    previous = 0
     for item in state.shop_playing_cards:
         if type(item) is not GeneratedShopPlayingCardItem:
             raise HeadlessTransitionError("missing playing-card metadata")
         item.validate()
+        if item.created_after is not None:
+            if state.owned_deck is None or not previous <= item.created_after <= len(state.owned_deck):
+                raise HeadlessTransitionError("shop playing-card creation order is invalid")
+            previous = item.created_after
         if (item.edition or item.enhancement) and "v_illusion" not in state.vouchers:
             raise HeadlessTransitionError("shop modifier requires Illusion")
         expected = vanilla_card_cost(
@@ -105,11 +117,12 @@ def generate_shop_playing_card(
     )
     return generated, GeneratedShopPlayingCardItem(
         rank, suit, enhancement, poll.playing_card_edition, price,
+        created_after=len(generated.require_playing_card_order()) if generated.playing_card_order is not None else None,
     )
 
 
 def can_buy_playing_card(run: HeadlessRunState, slot: int) -> bool:
-    from games.balatro.env.card_order import MAX_DNA_DECK_CARDS
+    from games.balatro.env.card_order import BASE_DECK_CARD_COUNT, MAX_DNA_DECK_CARDS
     from games.balatro.env.dna_copy import require_card_addition_callbacks
     from games.balatro.env.round_zones import require_full_retained_preblind_deck
     from games.balatro.env.transition import can_afford_shop_price
@@ -118,16 +131,11 @@ def can_buy_playing_card(run: HeadlessRunState, slot: int) -> bool:
     if (
         state.phase != "SHOP" or not state.shop_active
         or type(slot) is not int or not 0 <= slot < len(state.shop_playing_cards)
+        or type(run.profile_unlocks_enabled) is not bool
         or type(run.playing_cards_bought) is not int or run.playing_cards_bought < 0
     ):
         return False
-    # Reaching the career threshold needs an authoritative profile unlock event.
-    if run.playing_cards_bought >= 19 and not any(
-        isinstance(record, dict) and record.get("key") == "v_illusion"
-        and record.get("unlocked") is True and state.voucher_generation_pool_observed
-        for record in state.voucher_generation_pool
-    ):
-        return False
+    # Game:main_menu checks the career threshold, not the in-shop purchase.
     try:
         validate_playing_card_inventory(state)
         require_full_retained_preblind_deck(run)
@@ -135,7 +143,9 @@ def can_buy_playing_card(run: HeadlessRunState, slot: int) -> bool:
         order = run.require_playing_card_order()
         offer = state.shop_playing_cards[slot]
         return (
-            can_afford_shop_price(state, offer.price)
+            offer.created_after is not None
+            and offer.created_after >= BASE_DECK_CARD_COUNT - len(run.removed_original_cards)
+            and can_afford_shop_price(state, offer.price)
             and len(order) < MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
             and run.has_bounded_base_copy_order([*order, offer.materialize()])
         )
@@ -156,7 +166,19 @@ def buy_playing_card(run: HeadlessRunState, slot: int) -> HeadlessRunState:
     card.facing_observed = True
     card.played_this_ante_observed = True
     state.money -= offer.price
-    result.playing_cards_bought += 1
+    if result.profile_unlocks_enabled:
+        result.playing_cards_bought += 1
+    # The physical offer predates any later pack additions. Buying display
+    # slots in reverse order must not reverse the next seeded shuffle.
+    if result.playing_card_order is state.owned_deck:
+        result.playing_card_order = list(state.owned_deck)
     append_permanent_playing_card(result, card)
+    order = result.playing_card_order
+    order.insert(offer.created_after, order.pop())
+    state.shop_playing_cards[slot:] = [
+        replace(other, created_after=other.created_after + 1)
+        if other.created_after is not None else other
+        for other in state.shop_playing_cards[slot:]
+    ]
     emplace_standard_card(result, card)
     return result

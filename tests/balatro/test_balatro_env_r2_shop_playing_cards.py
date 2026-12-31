@@ -28,7 +28,7 @@ def test_separate_shop_streams_and_prices(seed, item):
     poll = poll_base_shop_card_type(run)
     before = poll.run.rng_snapshot()
     result, offer = generate_shop_playing_card(poll)
-    assert offer == item
+    assert offer == replace(item, created_after=52)
     assert offer.materialize().seal is None
     assert poll.run.rng_snapshot() == before
     keys = {"cdt1", "illusion", "frontsho1"}
@@ -53,7 +53,7 @@ def test_reroll_publishes_then_removes_stone_and_preserves_snapshot():
     assert "shop_playing_cards" not in run.serialize()["public"]
     for _ in range(8):
         run = reroll_base_main_shop(run).run
-    offer = GeneratedShopPlayingCardItem("9", "Diamonds", "Stone", None, 1)
+    offer = GeneratedShopPlayingCardItem("9", "Diamonds", "Stone", None, 1, created_after=52)
     assert run.public.shop_playing_cards == [offer]
     restored = HeadlessRunState.restore(run.serialize())
     assert restored.public.shop_playing_cards == [offer]
@@ -109,7 +109,7 @@ def test_paid_stone_enters_physical_deck_and_next_blind():
     assert sum(c.is_stone for c in active.public.hand + active.draw_pile) == 1
 
 
-@pytest.mark.parametrize("reason", ["cash", "unknown", "threshold", "missing_order", "missing_illusion"])
+@pytest.mark.parametrize("reason", ["cash", "unknown", "unknown_order", "missing_order", "missing_illusion"])
 def test_playing_card_purchase_fails_closed(reason):
     run = _stone_shop()
     if reason == "cash":
@@ -117,8 +117,8 @@ def test_playing_card_purchase_fails_closed(reason):
     elif reason == "unknown":
         run.playing_cards_bought = None
         run = HeadlessRunState.restore(run.serialize())
-    elif reason == "threshold":
-        run.playing_cards_bought = 19
+    elif reason == "unknown_order":
+        run.public.shop_playing_cards[0] = replace(run.public.shop_playing_cards[0], created_after=None)
     elif reason == "missing_order":
         run.draw_pile.clear()
     else:
@@ -132,8 +132,49 @@ def test_coupon_card_is_free_and_edition_survives_purchase():
     run = _stone_shop()
     run.public.money = 0
     run.public.shop_playing_cards = [
-        GeneratedShopPlayingCardItem("A", "Diamonds", "Bonus", "Foil", 0, 3)
+        GeneratedShopPlayingCardItem("A", "Diamonds", "Bonus", "Foil", 0, 3, created_after=52)
     ]
     bought = ShopTransitionEngine().step(run, BUY)
     assert bought.public.money == 0
     assert (bought.draw_pile[0].enhancement, bought.draw_pile[0].edition) == ("Bonus", "Foil")
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+def test_offer_creation_order_survives_reverse_purchase_and_restore(reverse):
+    run = _shop()
+    state = run.public
+    state.shop_jokers.clear()
+    state.shop_consumables.clear()
+    state.shop_playing_cards = [
+        GeneratedShopPlayingCardItem("A", "Hearts", None, None, 1, created_after=52),
+        GeneratedShopPlayingCardItem("2", "Clubs", None, None, 1, created_after=52),
+    ]
+    engine = ShopTransitionEngine()
+    first = engine.step(run, EnvAction.from_alias("BUY_CARD", {"slot": int(reverse)}))
+    second = engine.step(HeadlessRunState.restore(first.serialize()), BUY)
+    assert [c.rank for c in second.require_playing_card_order()[-2:]] == ["A", "2"]
+    assert [c.rank for c in second.draw_pile[:2]] == (["A", "2"] if reverse else ["2", "A"])
+
+
+def test_custom_seed_purchase_leaves_career_unchanged_and_trace_public():
+    from games.balatro.env.ppo_strategic_shop_trace import _shop_dict
+
+    run = _stone_shop()
+    run.profile_unlocks_enabled = False
+    engine = ShopTransitionEngine()
+    trace = _shop_dict(run, engine.legal_actions(run))
+    assert any(a["alias"] == "BUY_CARD" for a in trace["affordable_purchase_actions"])
+    offer = trace["visible"]["playing_cards"][0]
+    assert offer["enhancement"] == "Stone" and "created_after" not in offer
+    assert engine.step(run, BUY).playing_cards_bought == 0
+
+
+def test_twentieth_shop_card_tracks_career_but_does_not_grant_mid_run_illusion():
+    run = _stone_shop()
+    run.public.vouchers.remove("v_illusion")
+    run.public.shop_playing_cards[0] = replace(run.public.shop_playing_cards[0], enhancement=None)
+    run.playing_cards_bought = 19
+    bought = ShopTransitionEngine().step(run, BUY)
+    record = next(r for r in bought.public.voucher_generation_pool if r["key"] == "v_illusion")
+    assert not record["unlocked"] and not record["eligible"]
+    assert HeadlessRunState.restore(bought.serialize()).playing_cards_bought == 20

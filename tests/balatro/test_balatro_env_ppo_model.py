@@ -131,12 +131,17 @@ def test_env_ppo_model_inference_masks_logits_and_returns_value_exactly():
 
 @pytest.mark.parametrize("digest,action_width", [
     ("3cd61179c15375f36b915eabdf9c28eda707e7ed211ecce779c21d24cdd19e41", 5916),
+    ("7e3307ba384f11d6b3d04ad05444f40364cf771f04ae9526c9b6ce6cb36e0e82", 6100),
+    ("5901bdacb8ee3f60b381987a8e62d9d2273939057a9fa217af68e956b6908473", 6100),
     ("a582c2655ae92c790440db0902d175df4ce18eb3197477bb36f2e70f520c1cfe", 6099),
 ])
-def test_historical_v19_models_can_be_evaluated_only_at_the_saved_width(digest, action_width):
+def test_historical_models_can_be_evaluated_only_at_the_saved_width(digest, action_width):
     from games.balatro.env.ppo_contract import ppo_training_contract_for_digest, require_current_rollout_contract
 
     contract = ppo_training_contract_for_digest(digest)
+    if action_width == 6100:
+        assert contract.observation_size == 5279
+        assert contract.observation_version.endswith("-v22") and contract.action_version.endswith("-v12")
     run = PPOTrainingRun.from_seed("PRE-SALE", contract=contract)
     model = PPOActorCritic(run)
     before = model.parameter_sha256
