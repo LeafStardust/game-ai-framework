@@ -269,6 +269,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Buy at seed 147. Play three Jacks at seed 4 with one Diamond. Check +3 Mult, Red Seal, a second Wild, a debuffed Diamond and a non-scoring kicker.
 - `j_green_joker`
   - [x] Generated shop acquisition for the supported variant.
+  - [x] Top-up. Check Green Joker growth before edition scoring, sale values and Negative capacity.
   - [x] Effects. Buy seed 98. Score a Pair at +1 immediately, restore and Play again for +2. Lose one per discard action with a floor at zero.
 - `j_gros_michel`
   - [x] Generated shop acquisition for the supported variant.
@@ -361,6 +362,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Verify held Steel and Raised Fist with Red Seal in hand order. Check held Gold, Blue Seal capacity at round end, Blueprint, debuffed cards and removal. Existing held-card and end-of-round tests cover the basic payouts.
 - `j_misprint`
   - [x] Generated shop acquisition.
+  - [x] Top-up seed 8 grants Foil Misprint after Juggler. All four editions preserve a single seeded roll, sale value and capacity.
   - [x] Effects. Buy an eligible $4 Common Misprint. Verify the exact seeded +0 through +23 Mult, independent copy rolls, save and replay, no roll on rejected hands and no further rolls after sale.
 - `j_mr_bones`
   - [x] Generated shop acquisition.

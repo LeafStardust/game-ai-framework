@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52966322816](https://github.com/LeafStardust/game-ai-framework/actions/runs/52966322816)
-verified implementation `9c8c1625` with 6,268 passed and 1,618 deselected.
+GitHub Actions [run 52972753525](https://github.com/LeafStardust/game-ai-framework/actions/runs/52972753525)
+verified implementation `5d0e3d24` with 6,304 passed and 1,618 deselected.
 
 ## Objective
 
@@ -91,7 +91,8 @@ also covers the first observation and saved allowances.
 CI 52549486962 verified 67da31c5 (4,941 passed and 1,618 deselected).
 
 Historical three-discard results stay separate. PPO training contracts
-v23 and v24 bind four discards, observation v23 and action v13.
+v25 and v26 bind four discards, observation v24 and action v14.
+Historical v23 and v24 retain observation v23 and action v13.
 Historical v21 and v22 retain observation v22 and action v12.
 Historical v19 and v20 retain observation v21 and action v11.
 Historical v17 and v18 retain observation v20 and action v11.
@@ -175,13 +176,23 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 10 of 13, Tags.** Start with Orbital. Reuse the authoritative
-Lua hand order used by To Do List. Cache Small, Big and Boss in order at
-the first blind-choice display for each literal Ante, even without Orbital.
-Never infer order from display order or seed. Check opening Tag generation,
-hidden hands, repeats after Ante changes and visible target encoding.
-Follow the [Tag checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#tags).
+**Section 10 of 13, Tags.** Continue with the Common Joker acquisition
+gates for Top-up, then forced-rarity and edition purchases. Check queue
+order across shop fills and remaining payout and expiry cases in the
+[Tag checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#tags).
 Keep training paused and historical checkpoints untouched.
+
+CI 52972753525 verified `5d0e3d24` (6,304 passed and 1,618 deselected).
+Opening Small and Big Tags use the same selection code as later Antes.
+Orbital caches all three choices per Ante when Lua hand order is known.
+Charm and Meteor require a recorded variant per opening, including copies.
+Top-up checks capacity again after each acquisition, including Negative.
+Green Joker and Misprint have verified edition cases. Direct-deal tests
+clear the skipped selection prompt. Candidate tests choose SELECT_BLIND
+explicitly and baseline traces include legal opening skips.
+PPO now sees pending Tag counts, upcoming Big Tag, visible Orbital targets,
+shop reroll price, extra Voucher offers and larger Juggle hands. Counts
+alone do not tell a policy the order of different queued Tags.
 
 ### Section 9 evidence and boundaries
 
@@ -1621,7 +1632,7 @@ Observation v11 extends the v10 prefix from 3,357 to 3,373 features with
 the two additional Mega Buffoon Joker slots. Existing action indices are
 unchanged. CI run `47273516642` logged 4,062 passed and 1,621 deselected.
 
-Orbital target generation is held for runtime ordering authority. Vanilla
+Orbital target generation requires recorded runtime hand order. Vanilla
 builds the visible-hand pool with Lua `pairs` and caches a draw from the
 shared `orbital` stream by Ante and blind type when building the blind-choice
 UI, even for choices without an Orbital Tag. A run seed alone does not
@@ -1651,16 +1662,15 @@ through the canonical Boss stream, retains previous usage counts, and sets
 the rerolled flag. The public Boss choice is updated when it is selected.
 CI run `46391597223` logged 4,051 passed and 1,621 deselected.
 
-Voucher Tag is verified for up to two extra offers. Observation v10 and
-action v2 append the new slots and preserve existing indices. Extra offers
-are generated after the ordinary Voucher and before Coupon. Larger stacks
-stay outside the action mask. CI run `46386581960` logged 4,047 passed and
-1,621 deselected after updating the shared rollout fixture to the new width.
+Observation v24 and action v14 address 32 total Voucher slots. The older
+v10 observation and v2 action supported two extras. Extra offers follow
+the ordinary Voucher and precede Coupon. CI run `46386581960` logged
+4,047 passed and 1,621 deselected for that earlier extension.
 
 Voucher Tag's generation owner is verified. It uses `Voucher_fromtag` and
 its resample nodes, suppresses visible offers in their original pool positions,
 and appends the selected Voucher at canonical pricing. All-ineligible
-fallback remains fail-closed. The agent still exposes one Voucher slot.
+fallback remains fail-closed. That first version exposed one Voucher slot.
 CI run `46378336938` logged 4,046 passed and 1,621 deselected.
 
 Coupon is verified. One copy per shop makes the original main offers and
@@ -1682,7 +1692,7 @@ CI run `46364374317` logged 4,041 passed and 1,621 deselected.
 Juggle Tag is verified for ordinary skips. Each copy adds three cards of
 capacity for the next played blind and expires on round cleanup. Stacks
 beyond the current hand representation are unavailable. Pending count is
-exposed in backend info. CI run `46362529124` logged 4,039 passed and
+exposed in backend info and observation v24. CI run `46362529124` logged 4,039 passed and
 1,621 deselected after tightening the phase guard and updating fixtures.
 
 Observation v9 has 3,341 features. It preserves the v8 feature prefix and
@@ -1739,8 +1749,7 @@ seeded lifecycle fixtures were kept on their original decision paths.
   negative IDs in rank comparisons between Stone cards, along with Boss
   face checks, card callbacks, and standard-offer identity visibility.
 
-- Orbital target generation requires authoritative runtime pool order and
-  blind-choice cache timing before headless seeded generation can be enabled.
+- Orbital stays unavailable without a recorded target or observed Lua hand order.
 - Money Tree live parity remains on hold.
 - Training remains paused. If training is explicitly resumed for a short
   comparison, use eight batches per setup.

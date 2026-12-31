@@ -34,17 +34,18 @@ See the [32-Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md) for individual e
 
 ## Tags
 
-- [ ] Supply actual unkeyed Charm and Meteor variants for automatic entry. Never infer either from the run seed.
+- [x] Open Charm and Meteor automatically with one recorded variant per copy. Missing evidence blocks the skip.
 
 For every Tag, check first-eligible Ante, seeded generation, visible choice, skip timing, duplicate stacking, exact trigger, consumption order, persistence, and the next shop or blind boundary where relevant.
 
-- [ ] Implement Orbital target generation and audit remaining Tag outcomes.
+- [x] Generate Orbital targets with observed Lua hand order and cache all three choices per Ante.
   - Check authoritative visible-hand order, seeded target caching, hidden-hand exclusion and the three-level award on the retained hand.
-- [ ] Verify Handy and Garbage wherever retained counters are required.
-- [ ] Extend exact Juggle and Voucher stacks beyond their current supported bounds.
+- [x] Pay Handy and Garbage from retained cumulative hands and discards. Block missing counters.
+- [x] Extend Juggle to the 82-card tactical limit and Voucher to 32 total offers. Reject larger stacks.
   - Check the next-round hand-size increase and expiry for Juggle. Check additional Voucher offers, unlocks, duplicate suppression and fallback for Voucher Tag.
 - [ ] Cover unsupported Top-up acquisitions and purchase paths for edition and forced-rarity offers.
-  - Top-up needs zero, one, and two available slots, Common-pool RNG and exact acquisition callbacks.
+  - [x] Top-up checks zero, one and two vacancies, Common draws and the extra slot after a Negative first draw.
+  - [ ] Audit remaining Common outcomes against acquisition and edition support. Block unsupported results.
   - Uncommon and Rare need seeded forced rarity, duplicate rules, fallback and carryover. Foil, Holographic, Polychrome and Negative need editionless eligibility, next eligible shop offer, free acquisition and slot or sale effects.
 - [ ] Check other Tag families in their existing lifecycle. Investment, Economic, Speed, Handy and Garbage need payout basis, cap or counters, timing and no double payment. Coupon needs eligible free offers and normal pricing after expiry. D6 needs the first reroll price and later progression. Boss needs the replacement pool and existing progression. Double needs exclusions, repeated effects and queue order. Charm, Meteor, Buffoon, Ethereal and Standard use the pack checks above.
 

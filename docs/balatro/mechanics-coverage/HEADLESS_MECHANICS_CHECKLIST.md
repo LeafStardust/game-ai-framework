@@ -24,7 +24,7 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 7. Jokers | 150 of 150 rows complete for listed variants. All 145 ordinary purchases verified with required inputs. The Soul covers five Legendaries. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
 | 8. Booster packs | All 32 paid centers verified for entry, restore, skip and return. Automatic Charm and Meteor variants belong to Section 10. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
 | 9. Vouchers | All 32 redemption paths have supported cases. Ordinary offers survive until redemption or Boss defeat. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
-| 10. Tags | **Active.** Start with Orbital generation, then check queue and stacking cases. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
+| 10. Tags | **Active.** Check remaining Top-up acquisitions, free Joker purchases and queue order. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
 | 11. Shop and economy | Supported prices, rerolls, and payouts have evidence. | [Economy](HEADLESS_SYSTEMS_CHECKLIST.md#economy) |
 | 12. Blinds and Bosses | Per-Boss checks cover entry, play, discard, disable, and cleanup. | [Headless Boss checklist](HEADLESS_BOSS_CHECKLIST.md) |
 | 13. Run progression | Supported transitions reach Ante 8. Remaining round and run-end cases are open. | [Progression](HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression) |
@@ -83,7 +83,7 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 ### Vouchers
 
-**Implemented.** [Voucher capabilities](../../../games/balatro/env/voucher_capabilities.py) list exact consequences by boundary. Voucher Tag supports up to two extra shop offers with a separate RNG stream and visible-offer suppression.
+**Implemented.** [Voucher capabilities](../../../games/balatro/env/voucher_capabilities.py) list exact consequences by boundary. Voucher Tag supports up to 31 extra shop offers with a separate RNG stream and visible-offer suppression.
 
 **Boundaries and evidence.** Larger stacks exceed the current schema. Blank fallback uses retained metadata. Unknown Blank counts or missing threshold authority block redemption. See the [32-Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md) for redemption coverage.
 
@@ -91,7 +91,7 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 **Implemented.** [Tag selection](../../../games/balatro/env/tag_selection.py) owns generation. [Skip](../../../games/balatro/env/skip_blind.py) admits Small and Big Blinds with Economy, Speed, Handy, Garbage, Double, Investment, Juggle, D6, Coupon, Voucher, Boss, Top-up, Uncommon, Rare, or guarded Ethereal. Orbital applies an authoritative retained target. Top-up acquires supported Common Jokers when slots are available. Uncommon and Rare replace main-shop offers with free Jokers in Tag order, retaining unused copies for later fills. Foil, Holographic, Polychrome, and Negative Tags make eligible unedited Joker offers free. Edition purchases remain guarded.
 
-**Boundaries and evidence.** Handy and Garbage require retained run counters. Orbital target generation is open. Oversized Juggle and Voucher stacks and unsupported Top-up results stay outside the mask. Forced offers still use the existing Joker purchase gates. Pending Juggle and retained Orbital target are available in backend info, with PPO encoding open.
+**Boundaries and evidence.** Handy and Garbage require retained run counters. Orbital caches Small, Big and Boss targets per Ante with observed hand order. Oversized Juggle and Voucher stacks and unsupported Top-up results stay outside the mask. Forced offers still use the existing Joker purchase gates. Observation v24 includes pending counts and visible Orbital targets. Queue order remains in backend info.
 
 ### Economy
 
