@@ -782,6 +782,69 @@ def _restore_consumed_center(run: HeadlessRunState, item) -> HeadlessRunState:
     return run
 
 
+def _consumable_sale_price(run: HeadlessRunState, index: int) -> int:
+    from games.balatro.env.card_sale import require_sale_callbacks
+    from games.balatro.env.held_consumables import expected_consumable_slots
+    from games.balatro.env.shop_consumable_generation_state import (
+        forced_held_consumable_price, restored_consumable_generation_pools,
+    )
+    from games.balatro.env.shop_pricing import held_consumable_sell_cost, shop_inflation_is_exact
+    from games.balatro.env.spectral_inventory import require_valid_held_spectrals
+
+    state = run.public
+    if state.phase != "SHOP" or state.shop_active is not True or type(state.money) is not int:
+        raise HeadlessTransitionError("consumable sale requires an active shop and exact money")
+    item = _require_held_consumable(run, index)
+    if (
+        type(state.consumable_slots) is not int or state.consumable_slots != expected_consumable_slots(state)
+        or len(state.consumables) > state.consumable_slots
+        or len({id(card) for card in state.consumables}) != len(state.consumables)
+        or not shop_inflation_is_exact(state)
+    ):
+        raise HeadlessTransitionError("consumable sale requires exact inventory and pricing")
+    require_sale_callbacks(state)
+    require_valid_held_spectrals(run)
+    if type(item) is not GeneratedHeldSpectral:
+        if not (
+            (type(item) is PlanetCard and has_exact_planet_identity(item))
+            or (type(item) is GeneratedShopConsumableItem and item.card_type == "Tarot")
+        ):
+            raise HeadlessTransitionError("unsupported held sale identity")
+        center = getattr(item, "center_key", None)
+        if (
+            type(center) is not str or run.generated_center_discovered(center) is not True
+            or getattr(item, "base_cost", None) != 3
+        ):
+            raise HeadlessTransitionError("consumable sale requires exact discovery and base cost")
+        ordinary_price = forced_held_consumable_price(run, center)
+        if getattr(item, "edition", None) is None and item.price != ordinary_price:
+            raise HeadlessTransitionError("consumable sale price is stale")
+        remaining = (*state.consumables[:index], *state.consumables[index + 1:], *state.shop_consumables)
+        restored_consumable_generation_pools(run, remaining, (item,))
+    return held_consumable_sell_cost(item)
+
+
+def can_sell_consumable_exact(run: HeadlessRunState, index: int) -> bool:
+    try:
+        _consumable_sale_price(run, index)
+    except (TypeError, HeadlessTransitionError):
+        return False
+    return True
+
+
+def sell_consumable_exact(run: HeadlessRunState, index: int) -> HeadlessRunState:
+    """Selling releases this slot and center without using the card."""
+    from games.balatro.env.card_sale import settle_card_sale
+
+    proceeds = _consumable_sale_price(run, index)
+    result = run.copy()
+    item = _remove_held_card(result.public, index)
+    if type(item) is not GeneratedHeldSpectral:
+        result = _restore_consumed_center(result, item)
+    settle_card_sale(result.public, proceeds)
+    return result
+
+
 def _supported_tarot_key(run: HeadlessRunState, index: int) -> str:
     item = _require_held_consumable(run, index)
     if type(item) is GeneratedShopConsumableItem and item.card_type == "Tarot":

@@ -18,10 +18,10 @@ from games.balatro.env.observation_encoding import (
     MAX_SHOP_JOKERS,
     MAX_SHOP_VOUCHERS,
 )
-from games.balatro.env_contract import training_action_contracts
+from games.balatro.env_contract import contract_for, training_action_contracts
 
 
-PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v10"
+PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v11"
 MAX_PACK_CHOICES = 5
 MAX_TARGETED_PACK_CHOICES = MAX_PACK_CHOICES
 _LEGACY_PACK_CHOICES = 4
@@ -78,6 +78,9 @@ def _build_slots() -> tuple[ActionSlot, ...]:
     for contract in training_action_contracts():
         if contract.action_id is None:
             raise RuntimeError(f"training action {contract.alias} has no canonical action id")
+        if contract.alias == "SELL_CONSUMABLE":
+            # The entire v10 inventory and targeting block precedes these columns.
+            continue
         parameter = _PARAMETERIZED_CAPACITIES.get(contract.alias)
         payloads = ({},) if parameter is None else tuple(
             {parameter[0]: value} for value in range(parameter[1])
@@ -124,6 +127,9 @@ def _build_slots() -> tuple[ActionSlot, ...]:
         for count in (2, 3):
             params = (("begin_held_targets", count), *base)
             slots.append(ActionSlot(len(slots), "USE_CONSUMABLE", consumable_id, params))
+    sale_id = contract_for("SELL_CONSUMABLE").action_id
+    for index in range(MAX_CONSUMABLES):
+        slots.append(ActionSlot(len(slots), "SELL_CONSUMABLE", sale_id, (("consumable_index", index),)))
     return tuple(slots)
 
 

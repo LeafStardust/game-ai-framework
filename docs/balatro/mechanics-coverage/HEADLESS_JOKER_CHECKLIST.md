@@ -130,7 +130,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Gain X1 per eligible destroyed face. A Glass face counts once. Ordinary discard and debuffed faces do not count. CI 52686719604.
 - `j_campfire`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Check Joker sales, debuff, destruction, save and Boss reset. Keep consumable sales open until the agent has that action.
+  - [ ] Effects. Check Joker sales, debuff, destruction, save and Boss reset. In the main shop sell a held Tarot, Planet or Spectral. Verify exact proceeds, +0.25 XMult per active Campfire, no use triggers and invalid price rejection.
 - `j_card_sharp`
   - [x] Buy the seed 277 Card Sharp for $6. Verify purchase, restore, discovery and sale.
   - [x] Effects. Triple the second and subsequent plays of the same hand in the round. Check a different hand and round reset.
@@ -375,7 +375,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. At shop exit, an empty inventory consumes no roll. Otherwise each active trigger selects from the held cards using the perkeo stream. Verify original identity, Negative copy, capacity, sale value, ordering, Blueprint and repeated shop exits.
   - [x] Preserve the six existing PPO training contract digests and all action v9 column meanings before changing the inventory interface.
   - [x] Check Negative edition, price, Gift Card value, distinct copies and slot release on use. Selling Perkeo leaves existing copies intact.
-  - [ ] Selling a held consumable needs its own action. Check selling a Negative copy frees its slot and removing the original leaves the copy.
+  - [ ] At the next shop, sell a Negative copy or its original by physical index. Check capacity, Gift Card proceeds, pool suppression and save. Preserve every existing action index and prior contract digest.
   - [x] Verify a fourth item and repeated copies remain observable and individually usable for untargeted, single-target and multi-target actions. Never truncate inventory or overwrite earlier slots.
   - [x] Simulate a wider active policy. Evaluate old models with their own output width and restore unfinished rollouts with the recorded action and observation sizes. Reject mixed masks.
   - [x] Version both policy inputs and actions. Check old session restore, masks, carryover and replay without mixing old rollouts into the new contract. Verify each added action round-trips with the selected card and the original target order.

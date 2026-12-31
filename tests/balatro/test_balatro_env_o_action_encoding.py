@@ -20,7 +20,7 @@ from games.balatro.state import BalatroState
 
 def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert PUBLIC_ACTION_SCHEMA.version == PUBLIC_ACTION_VERSION
-    assert PUBLIC_ACTION_SCHEMA.shape == (5916,)
+    assert PUBLIC_ACTION_SCHEMA.shape == (6099,)
     assert [(slot.index, slot.alias, slot.params) for slot in PUBLIC_ACTION_SCHEMA.slots[:4]] == [
         (0, "END_SHOP", ()),
         (1, "BUY_JOKER", (("slot", 0),)),
@@ -47,7 +47,7 @@ def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert action_from_index(1387).payload() == {"consumable_index": 2, "target_index": 21}
     assert action_from_index(1388).payload() == {"consumable_index": 0, "begin_held_targets": 2}
     assert action_from_index(1415).payload() == {"select_held_target": 21}
-    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 5886
+    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 6069
 
 
 def test_env_o_v9_policy_columns_retain_their_meaning():
@@ -61,6 +61,21 @@ def test_env_o_v9_policy_columns_retain_their_meaning():
     ]
     encoded = json.dumps(columns, separators=(",", ":")).encode()
     assert sha256(encoded).hexdigest() == "de3e162d4414b384cf5072df46db6d14ef74f19cfee0bd46abe9f528d2c32a84"
+
+
+def test_env_o_v11_appends_only_held_sales_and_preserves_every_v10_policy_column():
+    from hashlib import sha256
+    import json
+
+    columns = [
+        (slot.index, slot.alias, slot.action_id, slot.params)
+        for slot in PUBLIC_ACTION_SCHEMA.slots[:5916]
+    ]
+    encoded = json.dumps(columns, separators=(",", ":")).encode()
+    assert sha256(encoded).hexdigest() == "634e2269c61f059bb8e216759dd24e72db54c6c6c241a647459217d4bb421bd8"
+    assert [slot.action() for slot in PUBLIC_ACTION_SCHEMA.slots[5916:]] == [
+        EnvAction.from_alias("SELL_CONSUMABLE", {"consumable_index": index}) for index in range(183)
+    ]
 
 
 def test_env_o_action_indices_round_trip_parameterized_slots():

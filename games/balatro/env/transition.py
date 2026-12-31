@@ -937,6 +937,13 @@ class ShopTransitionEngine:
 
         if can_reroll_base_main_shop(run):
             actions.append(EnvAction.from_alias("REROLL_SHOP"))
+        from games.balatro.env.consumable_use import can_sell_consumable_exact
+
+        actions.extend(
+            EnvAction.from_alias("SELL_CONSUMABLE", {"consumable_index": index})
+            for index in range(len(state.consumables))
+            if can_sell_consumable_exact(run, index)
+        )
         actions.extend(ConsumableTransitionEngine().legal_actions(run))
         if run.blind_progression_state is None:
             # Retain the original isolated R1 phase-transfer surface for generic
@@ -969,6 +976,11 @@ class ShopTransitionEngine:
             from games.balatro.env.consumable_use import use_supported_consumable_exact
 
             return use_supported_consumable_exact(run, params.get("consumable_index"))
+
+        if action.alias == "SELL_CONSUMABLE":
+            from games.balatro.env.consumable_use import sell_consumable_exact
+
+            return sell_consumable_exact(run, params.get("consumable_index"))
 
         if action.alias == "SELL_JOKER":
             from games.balatro.env.joker_sale import sell_joker_exact

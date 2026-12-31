@@ -7,6 +7,7 @@ from games.balatro.actions import (
     REFRESH_SHOP,
     SELECT_BLIND,
     SELECT_PACK_CARD,
+    SELL_CONSUMABLE,
     SELL_JOKER,
     SKIP_BLIND,
     SKIP_BOOSTER,
@@ -45,6 +46,7 @@ def test_only_frozen_actions_are_training_exposed():
         "USE_CONSUMABLE": USE_CONSUMABLE,
         "SKIP_BLIND": SKIP_BLIND,
         "SELECT_BLIND": SELECT_BLIND,
+        "SELL_CONSUMABLE": SELL_CONSUMABLE,
     }
     assert all(
         contract.legality_owner and contract.execution_owner

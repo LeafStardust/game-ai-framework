@@ -47,17 +47,21 @@ _V9_ACTION_WIDTH = 1416
 _V17_OBSERVATION = "balatro-red-white-public-observation-v17"
 _V17_WIDTH = 3462
 _V18_OBSERVATION = "balatro-red-white-public-observation-v18"
+_V19_OBSERVATION = "balatro-red-white-public-observation-v19"
+_V10_ACTION = "balatro-red-white-public-action-v10"
 _HISTORICAL_INTERFACES = (
-    (0, _THREE_DISCARD_VERSION, _V17_OBSERVATION, _V17_WIDTH),
-    (1, _THREE_DISCARD_PROGRESS_VERSION, _V17_OBSERVATION, _V17_WIDTH),
-    (0, _V17_VERSION, _V17_OBSERVATION, _V17_WIDTH),
-    (1, _V17_PROGRESS_VERSION, _V17_OBSERVATION, _V17_WIDTH),
-    (0, "balatro-red-white-ppo-training-v11", _V18_OBSERVATION, 3465),
-    (1, "balatro-red-white-ppo-progress-reward-training-v12", _V18_OBSERVATION, 3465),
+    (0, _THREE_DISCARD_VERSION, _V17_OBSERVATION, _V17_WIDTH, _V9_ACTION, _V9_ACTION_WIDTH),
+    (1, _THREE_DISCARD_PROGRESS_VERSION, _V17_OBSERVATION, _V17_WIDTH, _V9_ACTION, _V9_ACTION_WIDTH),
+    (0, _V17_VERSION, _V17_OBSERVATION, _V17_WIDTH, _V9_ACTION, _V9_ACTION_WIDTH),
+    (1, _V17_PROGRESS_VERSION, _V17_OBSERVATION, _V17_WIDTH, _V9_ACTION, _V9_ACTION_WIDTH),
+    (0, "balatro-red-white-ppo-training-v11", _V18_OBSERVATION, 3465, _V9_ACTION, _V9_ACTION_WIDTH),
+    (1, "balatro-red-white-ppo-progress-reward-training-v12", _V18_OBSERVATION, 3465, _V9_ACTION, _V9_ACTION_WIDTH),
+    (0, "balatro-red-white-ppo-training-v13", _V19_OBSERVATION, 5268, _V10_ACTION, 5916),
+    (1, "balatro-red-white-ppo-progress-reward-training-v14", _V19_OBSERVATION, 5268, _V10_ACTION, 5916),
 )
-PPO_TRAINING_CONTRACT_VERSION = "balatro-red-white-ppo-training-v13"
+PPO_TRAINING_CONTRACT_VERSION = "balatro-red-white-ppo-training-v15"
 PPO_PROGRESS_TRAINING_CONTRACT_VERSION = (
-    "balatro-red-white-ppo-progress-reward-training-v14"
+    "balatro-red-white-ppo-progress-reward-training-v16"
 )
 PPO_TRAINING_RUN_SCHEMA = "balatro-red-white-ppo-run-v3"
 PPO_POLICY_OUTPUT_SCHEMA = "balatro-red-white-ppo-policy-output-v3"
@@ -138,8 +142,8 @@ class PPOTrainingContract:
             "algorithm": PPO_ALGORITHM,
             "observation_version": "balatro-red-white-public-observation-v19",
             "observation_size": 5268,
-            "action_version": "balatro-red-white-public-action-v10",
-            "action_size": 5916,
+            "action_version": "balatro-red-white-public-action-v11",
+            "action_size": 6099,
             "action_sample_domain": PPO_ACTION_SAMPLE_DOMAIN,
             "promotion_contract_version": B0_PROMOTION_CONTRACT_VERSION,
             "training_seed_policy": PPO_TRAINING_SEED_POLICY,
@@ -178,9 +182,9 @@ class PPOTrainingContract:
             {
                 **registered[index], "version": version,
                 "observation_version": observation, "observation_size": width,
-                "action_version": _V9_ACTION, "action_size": _V9_ACTION_WIDTH,
+                "action_version": action, "action_size": size,
             }
-            for index, version, observation, width in _HISTORICAL_INTERFACES
+            for index, version, observation, width, action, size in _HISTORICAL_INTERFACES
         )
         if asdict(self) not in registered + historical:
             raise PPOContractError("PPO training contract has drifted")
@@ -227,8 +231,8 @@ _CURRENT_TRAINING_CONTRACTS = (PPO_TRAINING_CONTRACT, PPO_PROGRESS_TRAINING_CONT
 _HISTORICAL_TRAINING_CONTRACTS = tuple(
     replace(_CURRENT_TRAINING_CONTRACTS[index], version=version,
             observation_version=observation, observation_size=width,
-            action_version=_V9_ACTION, action_size=_V9_ACTION_WIDTH)
-    for index, version, observation, width in _HISTORICAL_INTERFACES
+            action_version=action, action_size=size)
+    for index, version, observation, width, action, size in _HISTORICAL_INTERFACES
 )
 PPO_THREE_DISCARD_TRAINING_CONTRACT = _HISTORICAL_TRAINING_CONTRACTS[0]
 
@@ -327,6 +331,8 @@ def require_current_rollout_contract(training_run: PPOTrainingRun) -> PPOTrainin
     """Collection requires the current observation and reset contracts."""
     contract = ppo_training_contract_for_run(training_run)
     if contract not in _CURRENT_TRAINING_CONTRACTS:
+        if contract.observation_version == PUBLIC_OBSERVATION_VERSION:
+            raise PPOContractError("historical action contract cannot collect new episodes")
         if contract.initial_discards == PRISTINE_RED_WHITE_DISCARDS:
             raise PPOContractError("historical observation contract cannot collect new episodes")
         raise PPOContractError("historical three-discard contract cannot collect four-discard episodes")

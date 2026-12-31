@@ -11,6 +11,7 @@ closed until their inverse lifecycle is owned.
 from __future__ import annotations
 
 from games.balatro.card import BalatroCard
+from games.balatro.env.card_sale import require_sale_callbacks, settle_card_sale
 from games.balatro.env.joker_removal import (
     INVENTORY_ONLY_JOKER_REMOVAL_TYPES,
     remove_validated_owned_joker,
@@ -18,9 +19,7 @@ from games.balatro.env.joker_removal import (
 from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.tag_selection import acquire_double_tag
-from games.balatro.events import BalatroEvent, BalatroEventType
 from games.balatro.joker import JokerContext
-from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.diet_cola import DietColaJoker
 from games.balatro.jokers.drunkard import DrunkardJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -101,18 +100,7 @@ def _validate_owned_joker_identity(
         type(joker), getattr(joker, "edition", None), center_key=getattr(joker, "center", None),
     ):
         raise HeadlessTransitionError("Joker editions remain fail-closed for sale")
-    if any(
-        type(other) is CampfireJoker
-        and index != joker_index
-        and (
-            type(other.debuffed) is not bool
-            or type(other.x_mult) not in (int, float)
-            or other.x_mult < 1
-            or other.x_mult % 0.25 != 0
-        )
-        for index, other in enumerate(state.jokers)
-    ):
-        raise HeadlessTransitionError("Joker sale requires exact retained Campfire state")
+    require_sale_callbacks(state, joker_index=joker_index)
 
     from games.balatro.env.shop_pricing import require_current_gift_price
 
@@ -183,15 +171,7 @@ def _sell_owned_joker(
             acquire_double_tag(next_run)
     if type(sold) is InvisibleJoker and not sold.debuffed and sold.rounds == 2:
         _copy_on_invisible_sale(next_run)
-    for joker in next_run.public.jokers:
-        if type(joker) is CampfireJoker:
-            joker.apply(
-                JokerContext(
-                    state=next_run.public,
-                    event=BalatroEvent(BalatroEventType.CARD_SOLD),
-                )
-            )
-    next_run.public.money += sell_cost
+    settle_card_sale(next_run.public, sell_cost)
     return next_run
 
 

@@ -24,6 +24,7 @@ from games.balatro.actions import (
     REFRESH_SHOP,
     SELECT_BLIND,
     SELECT_PACK_CARD,
+    SELL_CONSUMABLE,
     SELL_JOKER,
     SKIP_BLIND,
     SKIP_BOOSTER,
@@ -212,6 +213,14 @@ STRATEGIC_ACTION_CONTRACTS: tuple[StrategicActionContract, ...] = (
         SELECT_BLIND_LEGALITY_OWNER,
         SELECT_BLIND_EXECUTION_OWNER,
         "Exact audited blind-start dispatch; unsupported tag/inexact state fails closed.",
+    ),
+    StrategicActionContract(
+        "SELL_CONSUMABLE",
+        SELL_CONSUMABLE,
+        CapabilityStatus.SUPPORTED,
+        "games.balatro.env.consumable_use.can_sell_consumable_exact",
+        "games.balatro.env.consumable_use.sell_consumable_exact",
+        "Sell one physical held consumable in an active main shop.",
     ),
     StrategicActionContract(
         "REROLL_BOSS",

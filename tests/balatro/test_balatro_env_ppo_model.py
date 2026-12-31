@@ -69,7 +69,7 @@ def test_env_ppo_model_initialization_is_seeded_and_contract_shaped():
     assert (ADAM_BETA1, ADAM_BETA2, ADAM_EPSILON) == (0.9, 0.999, 1e-8)
     assert first.parameters["w1"].shape == (5268, 512)
     assert first.parameters["w2"].shape == (512, 256)
-    assert first.parameters["policy_w"].shape == (256, 5916)
+    assert first.parameters["policy_w"].shape == (256, 6099)
     assert first.parameters["value_w"].shape == (256, 1)
 
 
@@ -127,6 +127,30 @@ def test_env_ppo_model_inference_masks_logits_and_returns_value_exactly():
         if index not in {0, 3}
     )
     assert output.value_estimate == 0.0
+
+
+def test_historical_v10_actions_can_be_evaluated_only_at_the_saved_width():
+    from games.balatro.env.ppo_contract import ppo_training_contract_for_digest, require_current_rollout_contract
+
+    contract = ppo_training_contract_for_digest(
+        "3cd61179c15375f36b915eabdf9c28eda707e7ed211ecce779c21d24cdd19e41"
+    )
+    run = PPOTrainingRun.from_seed("PRE-SALE", contract=contract)
+    model = PPOActorCritic(run)
+    before = model.parameter_sha256
+    values = np.zeros((1, contract.observation_size))
+    masks = np.zeros((1, contract.action_size), dtype=np.bool_)
+    masks[0, -1] = True
+    probabilities, _, _ = model.evaluate_batch(values, masks)
+    assert probabilities.shape == (1, 5916) and probabilities[0, -1] == 1
+    with pytest.raises(PPOContractError, match="historical action contract"):
+        require_current_rollout_contract(run)
+    with pytest.raises(PPOContractError, match="active action schema"):
+        model.infer(
+            EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values[0])),
+            ActionMask(PUBLIC_ACTION_VERSION, (True,) * PPO_TRAINING_CONTRACT.action_size),
+        )
+    assert model.parameter_sha256 == before
 
 
 def test_env_ppo_model_empty_mask_and_shape_drift_fail_closed():

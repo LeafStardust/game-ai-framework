@@ -4666,3 +4666,43 @@ def test_showman_crimson_heart_suppresses_then_reopens_visible_pools_without_los
     assert _held_spectral_centers(restored) == set()
     assert len(restored.public.consumables) == 2 and len(disabled.public.consumables) == 2
     assert restored.rng_snapshot() == disabled.rng_snapshot()
+
+
+
+@pytest.mark.parametrize("center", ["c_hermit", "c_pluto", "spectral"])
+def test_campfire_grows_once_per_held_sale_without_consumable_usage(center):
+    from games.balatro.env.spectral_inventory import generate_held_spectral
+
+    shop = _buy(_shop(85))
+    if center == "spectral":
+        generate_held_spectral(shop)
+    else:
+        shop = generate_forced_held_consumables(shop, center)
+    sale = EnvAction.from_alias("SELL_CONSUMABLE", {"consumable_index": 0})
+    engine = ShopTransitionEngine()
+    assert sale in engine.legal_actions(shop)
+    sold = HeadlessRunState.restore(engine.step(shop, sale).serialize())
+    assert sold.public.money == shop.public.money + (2 if center == "spectral" else 1)
+    assert not sold.public.consumables and sold.public.jokers[0].x_mult == 1.25
+    assert sold.consumable_usage_counts == shop.consumable_usage_counts
+    assert sold.public.hand_levels == shop.public.hand_levels
+    assert sold.rng_snapshot() == shop.rng_snapshot()
+    shop.public.jokers[0].debuffed = True
+    assert engine.step(shop, sale).public.jokers[0].x_mult == 1.0
+
+
+def test_held_sale_rejects_stale_price_bad_slot_and_invalid_callbacks():
+    from games.balatro.env.consumable_use import sell_consumable_exact
+
+    shop = generate_forced_held_consumables(_buy(_shop(85)), "c_hermit")
+    sale = EnvAction.from_alias("SELL_CONSUMABLE", {"consumable_index": 0})
+    for invalid in (True, -1, 1):
+        with pytest.raises(HeadlessTransitionError):
+            sell_consumable_exact(shop, invalid)
+    bad = shop.copy()
+    bad.public.jokers[0].x_mult = 1.1
+    assert sale not in ShopTransitionEngine().legal_actions(bad)
+    shop.public.consumables[0] = replace(shop.public.consumables[0], price=9)
+    assert sale not in ShopTransitionEngine().legal_actions(shop)
+    with pytest.raises(HeadlessTransitionError, match="price"):
+        sell_consumable_exact(shop, 0)

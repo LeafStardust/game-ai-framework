@@ -282,6 +282,8 @@ class PPOActorCritic:
             raise TypeError("observation must be EncodedPublicObservation")
         if self.parameters["w1"].shape[0] != PPO_TRAINING_CONTRACT.observation_size:
             raise PPOContractError("historical models cannot infer under the active observation schema")
+        if self.parameters["policy_w"].shape[1] != PPO_TRAINING_CONTRACT.action_size:
+            raise PPOContractError("historical models cannot infer under the active action schema")
         if observation.schema_version != PPO_TRAINING_CONTRACT.observation_version:
             raise PPOContractError("PPO model observation schema mismatch")
         if not isinstance(action_mask, ActionMask):

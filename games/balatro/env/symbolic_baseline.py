@@ -71,6 +71,8 @@ def _target_for(action: EnvAction, state):
         collection, key = state.shop_consumables, "slot"
     elif action.alias == "OPEN_PACK":
         collection, key = state.shop_boosters, "slot"
+    elif action.alias == "SELL_CONSUMABLE":
+        return payload["consumable_index"]
     elif action.alias == "USE_CONSUMABLE":
         collection, key = state.consumables, "consumable_index"
     elif action.alias == "SELL_JOKER":

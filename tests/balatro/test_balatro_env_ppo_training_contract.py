@@ -194,12 +194,26 @@ def test_saved_ppo_contract_preserves_original_inventory_interface(version, widt
         replace(contract, action_size=contract.action_size + 1)
 
 
+@pytest.mark.parametrize(("version", "digest"), [
+    (13, "3cd61179c15375f36b915eabdf9c28eda707e7ed211ecce779c21d24cdd19e41"),
+    (14, "51b2eaa1f4a1365a237faa71409beef719933d5050dee0dbd2529e4e8e4285df"),
+])
+def test_saved_ppo_contract_preserves_before_sale_policy_width(version, digest):
+    contract = ppo_training_contract_for_digest(digest)
+    assert contract.version.endswith(f"-v{version}")
+    assert contract.sha256 == digest and contract.observation_size == 5268
+    assert contract.action_version == "balatro-red-white-public-action-v10"
+    assert contract.action_size == 5916
+    with pytest.raises(PPOContractError, match="drifted"):
+        replace(contract, action_size=6099)
+
+
 def test_env_ppo_training_design_is_frozen_and_binds_every_input_contract():
     contract = PPO_TRAINING_CONTRACT
 
     assert contract.version == PPO_TRAINING_CONTRACT_VERSION
     assert contract.algorithm == "clipped_ppo"
-    assert (contract.observation_size, contract.action_size) == (5268, 5916)
+    assert (contract.observation_size, contract.action_size) == (5268, 6099)
     assert contract.reward_contract == "balatro-red-white-sparse-terminal-reward-v1"
     assert contract.training_seed_policy == "derived_non_holdout_game_seeds"
     assert contract.rollout_episode_schema == PPO_ROLLOUT_EPISODE_SCHEMA

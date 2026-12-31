@@ -169,3 +169,45 @@ def test_shop_exit_with_perkeo_can_start_next_blind_without_copying_again():
     assert started.public.phase == "SELECTING_HAND"
     assert started.public.consumables == exited.public.consumables
     assert started.rng.nodes["perkeo"] == exited.rng.nodes["perkeo"]
+
+
+
+@pytest.mark.parametrize("index", [0, 2])
+def test_sale_releases_only_sold_slot_and_restores_center_after_last_copy(index):
+    from games.balatro.env.shop_consumable_generation_state import eligible_consumable_records_from_state
+
+    def tarots(run):
+        return {record["key"] for record in eligible_consumable_records_from_state(run, "Tarot")}
+
+    run = _shop("c_hermit", "c_pluto")
+    run.public.consumables[0] = replace(run.public.consumables[0], gift_bonus=2)
+    shop = _next_shop(_exit(run))
+    before = shop.serialize()
+    engine = ShopTransitionEngine()
+    sale = EnvAction.from_alias("SELL_CONSUMABLE", {"consumable_index": index})
+    assert legal_action_mask(engine.legal_actions(shop)).values[5916 + index]
+    sold = HeadlessRunState.restore(engine.step(shop, sale).serialize())
+    assert shop.serialize() == before
+    assert sold.public.money == shop.public.money + (3 if index == 0 else 6)
+    assert sold.public.consumable_slots == (3 if index == 0 else 2)
+    assert "c_hermit" not in tarots(sold)
+    assert sold.public.last_tarot_planet == shop.public.last_tarot_planet
+    assert sold.consumable_usage_counts == shop.consumable_usage_counts
+    assert sold.rng_snapshot() == shop.rng_snapshot()
+    last = engine.step(sold, action_from_index(5916 + (1 if index == 0 else 0)))
+    assert last.public.money == shop.public.money + 9
+    assert last.public.consumable_slots == 2 and "c_hermit" in tarots(last)
+    assert [card.center_key for card in last.public.consumables] == ["c_pluto"]
+
+
+
+def test_symbolic_sale_targets_the_physical_index_of_the_negative_copy():
+    from games.balatro.env.state import EnvStateFrame
+    from games.balatro.env.symbolic_baseline import DeterministicSymbolicHeadlessBaseline
+
+    shop = _next_shop(_exit(_shop("c_hermit")))
+    actions = tuple(EnvAction.from_alias("SELL_CONSUMABLE", {"consumable_index": i}) for i in (0, 1))
+    baseline = DeterministicSymbolicHeadlessBaseline(
+        lambda state, choices: next(choice for choice in choices if choice.target == 1)
+    )
+    assert baseline.select(EnvStateFrame(shop.public), actions).action == actions[1]
