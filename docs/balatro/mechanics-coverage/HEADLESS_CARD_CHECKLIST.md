@@ -409,8 +409,8 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] Guarded immediate use: Copy a supported unedited Joker and destroy other non-Eternal Jokers.
   - [x] Use held Ankh on a base Joker in the shop, an ordinary blind (seed 1) and both open pack hands (Ante 2 seed 22). Check independent copies, other removals and slot limits, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.
   - [x] Ankh at seed 15. Reorder physical slots, then copy the selected Joker and preserve its edition except Negative. Use creation order for selection. Reject ambiguous order before the draw. Copy Negative Yorick and Triboulet. Check the original retains the slot and the copy has the base price. Preserve Yorick progress.
-  - [ ] At seed 15 put a Negative base Joker before a Foil Legendary. Ankh copies the Legendary, releases the other slot and restores its pool record. Verify all five through restore, including Canio growth. At seed 281 check an Invisible Joker sale can copy each Legendary. Reject Chicot with an active, enabled Boss.
-  - [ ] Section 7 covers edited removal callbacks beyond the admitted inventory. Ankh at capacity is blocked by card.lua 1582-1586.
+  - [x] At seed 15 put a Negative base Joker before a Foil Legendary. Ankh copies the Legendary, releases the other slot and restores its pool record. Verify all five through restore, including Canio growth. At seed 281 check an Invisible Joker sale can copy each Legendary. Reject Chicot with an active, enabled Boss.
+  - [x] Verify the edited removal and copy cases above. Keep unverified callbacks guarded. Ankh at capacity is blocked by card.lua 1582-1586.
 - **Deja Vu**. Red Seal replacement, order with other repeats and held use.
   - [x] Guarded immediate use: Apply or replace Red Seal.
   - [x] At Ante 2, seed 56 generates Deja Vu. In both Arcana and Spectral packs, replace the King's Gold Seal with Red. Verify one visible target, consumption, unchanged pack picks and RNG, restore and the permanent card. Reject hidden targets and invalid inventory. CI 52693667322 passed.

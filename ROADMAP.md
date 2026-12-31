@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52917314355](https://github.com/LeafStardust/game-ai-framework/actions/runs/52917314355)
-verified implementation `f6f08a56` with 6,076 passed and 1,618 deselected.
+GitHub Actions [run 52918581052](https://github.com/LeafStardust/game-ai-framework/actions/runs/52918581052)
+verified implementation `1a798aee` with 6,086 passed and 1,618 deselected.
 
 ## Objective
 
@@ -176,7 +176,6 @@ ordinary Jokers. All five Legendaries have separate Soul coverage.
 The [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
 has 149 of 150 rows complete for their listed checks. To Do List is the
 remaining ordinary purchase and needs live hand-order evidence.
-Verify the final Legendary copy checks (`1a798aee`) against CI.
 Collect the visible hand order at the initial blind selection and first
 shop in two fresh Red/White runs. Compare within and across runs.
 Do not infer target order from the seed or a sorted display. Keep the
@@ -185,6 +184,17 @@ Verify target visibility, acquisition, scoring, rotation, restore and sale
 before starting Section 8. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52918581052 verified `1a798aee` (6,086 passed and 1,618 deselected).
+Ankh and Invisible Joker copy each Legendary in the tested inventories.
+Ankh releases the destroyed Negative slot. Canio retains growth. Copying
+Chicot when an enabled Boss needs disabling remains unavailable.
+
+The direct run 52917678155 timed out at 65%. Run 52918581052 on
+7ac465ac verified the same code and tests after only documentation and
+the timeout changed. Held Wraith also timed out in 52916729082, then
+passed with the ordering fixes in 52917137214 (6,076 passed and 1,618
+deselected). No training or original model migration was performed.
 
 CI 52917314355 verified `f6f08a56` (6,076 passed and 1,618 deselected).
 Madness triggers in area order and skips queued targets. Invisible Joker
