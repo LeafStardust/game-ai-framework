@@ -1939,6 +1939,7 @@ def _deal_hanged_man_with_joker(key):
         "j_hit_the_road": (3, 8),
         "j_swashbuckler": (1, 4), "j_throwback": (2, 6), "j_ticket": (1, 5),
         "j_troubadour": (2, 6),
+        "j_wee": (3, 8),
         "j_stuntman": (3, 7),
         "j_merry_andy": (2, 7),
         "j_mr_bones": (2, 5),

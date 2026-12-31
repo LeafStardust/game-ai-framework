@@ -1,5 +1,6 @@
 import random
 
+from copy import copy
 from dataclasses import dataclass
 
 from games.balatro.hand import PokerHand
@@ -11,6 +12,8 @@ from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.lucky_cat import LuckyCatJoker
 from games.balatro.jokers.mime import MimeJoker
 from games.balatro.jokers.raised_fist import RaisedFistJoker
+from games.balatro.jokers.vampire import VampireJoker
+from games.balatro.jokers.wee_joker import WeeJoker
 from games.balatro.jokers.runner import RunnerJoker
 from games.balatro.events import BalatroEvent, BalatroEventType
 
@@ -47,6 +50,9 @@ def apply_before_score_jokers(
     )
     if first_hand is not None:
         context.data["first_hand"] = first_hand
+    if any(type(joker) is VampireJoker for joker in active_jokers):
+        # Keep the classified ranks and suits while scoring the changed cards.
+        context.data["classified_cards"] = [copy(card) for card in context.cards]
     if any(type(joker) is RunnerJoker for joker in active_jokers):
         # Vanilla resolves poker-hand components before Joker callbacks can mutate cards.
         context.data["contains_straight"] = HandEvaluator().contains(
@@ -355,7 +361,11 @@ class BalatroScorer:
                 # Only physical Cats accumulate growth. Copy proxies apply
                 # the resulting multiplier during the independent Joker phase.
                 if type(joker) is LuckyCatJoker and not getattr(joker, "debuffed", False)
-                or type(joker).__name__ in self.ON_SCORED_JOKER_CLASS_NAMES
+                or (
+                    type(joker).__name__ in self.ON_SCORED_JOKER_CLASS_NAMES
+                    # A copied Wee Joker pays its source's Chips without growing it.
+                    and (type(joker).__name__ != "WeeJoker" or type(joker) is WeeJoker)
+                )
                 or (
                     type(joker).__name__ in ("RoughGemJoker", "GoldenTicketJoker")
                     and (context_data or {}).get("defer_scored_dollars")
@@ -647,7 +657,7 @@ class BalatroScorer:
                 state=state,
                 score=score,
                 poker_hand=hand,
-                cards=played_cards,
+                cards=context_data.get("classified_cards", played_cards),
                 held_cards=held_cards,
                 trigger="HAND_SCORED",
                 event=BalatroEvent(

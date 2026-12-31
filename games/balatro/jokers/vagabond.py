@@ -14,6 +14,7 @@ class VagabondJoker(Joker):
         if int(money or 0) > 4:
             return context
 
-        # Category marker only; live projection resolves random identity separately.
-        context.data.setdefault("created_consumables", []).append("Tarot")
+        # Live projection uses the category. Headless play also needs the RNG stream.
+        reward = context.data.get("vagabond_reward", "Tarot")
+        context.data.setdefault("created_consumables", []).append(reward)
         return context

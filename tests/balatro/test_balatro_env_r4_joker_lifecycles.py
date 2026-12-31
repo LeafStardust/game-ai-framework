@@ -4365,3 +4365,128 @@ def test_turtle_bean_and_trousers_reject_invalid_saved_growth(seed, slot, field,
     snapshot["public"]["jokers"][0][field] = value
     with pytest.raises(HeadlessTransitionError, match="growth"):
         HeadlessRunState.restore(snapshot)
+
+
+
+@pytest.mark.parametrize(("money", "reward"), [(-1, True), (4, True), (5, False)])
+def test_vagabond_checks_money_before_gold_seal_payout(money, reward):
+    from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
+
+    owned = _buy(_shop(230))
+    assert owned.generated_center_discovered("j_vagabond") and owned.public.money == 4
+    assert sell_joker_exact(owned, 0).public.money == 8
+    run = _active(owned.public.jokers)
+    run.public.money = money
+    run.public.hand[0].seal = "Gold"
+    expected = generate_held_tarot(run, key_append="vag") if reward else run
+    result = apply_supported_ordinary_play(run, (0,))
+    assert result.public.money == money + 3
+    assert result.public.consumables == expected.public.consumables
+    assert result.rng_snapshot() == expected.rng_snapshot()
+    assert ("Tarotvag1" in result.rng.nodes) == reward
+
+
+def test_vagabond_shares_slots_with_superposition_in_joker_order_and_copies():
+    from games.balatro.env.shop_consumable_generation_state import generate_held_tarot
+
+    vagabond = _buy(_shop(230)).public.jokers
+    other = _buy(_shop(50), 1).public.jokers
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    for jokers, streams in (
+        (other + vagabond, ("sup", "vag")), (vagabond + other, ("vag", "sup")),
+        (blueprint + vagabond + other, ("vag", "vag")),
+    ):
+        run = _active(jokers, 9)
+        control = run
+        for key in streams:
+            control = generate_held_tarot(control, key_append=key)
+        scored = apply_supported_ordinary_play(run, (0, 1, 2, 4, 5))
+        assert scored.public.consumables == control.public.consumables
+        assert scored.rng_snapshot() == control.rng_snapshot()
+        assert apply_supported_ordinary_play(control, (0, 1, 2, 4, 5)).rng_snapshot() == control.rng_snapshot()
+
+
+def test_vampire_preserves_original_hand_predicates_and_reveals_stone_rank():
+    owned = _buy(_shop(69))
+    assert owned.generated_center_discovered("j_vampire") and sell_joker_exact(owned, 0).public.money == 8
+    trio = _buy(_unlocked_shop(386, "j_trio", 8, 3)).public.jokers
+    run = _active(owned.public.jokers + trio, 4)
+    run.public.hand[2].enhancement = "Stone"
+    result = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0, 1, 2)).serialize())
+    assert result.public.score == int(40 * 2 * 1.1)
+    assert result.public.jokers[0].x_mult == 1.1
+    assert run.public.hand[2].enhancement == "Stone"
+    tribe = _buy(_unlocked_shop(230, "j_tribe", 8, 3)).public.jokers
+    wild = _active(owned.public.jokers + tribe, 9)
+    wild.public.hand[3].enhancement = "Wild"
+    scored = apply_supported_ordinary_play(wild, (0, 1, 3, 4, 5))
+    assert scored.public.score == int(151 * 8 * 1.1 * 2)
+
+
+def test_vampire_midas_order_debuff_and_blueprint_growth():
+    vampire = _buy(_shop(69)).public.jokers
+    midas = _buy(_shop(131), 1).public.jokers
+    play = apply_supported_ordinary_play
+    assert play(_active(midas + vampire), (2, 3)).public.jokers[1].x_mult == 1.2
+    assert play(_active(vampire + midas), (2, 3)).public.jokers[0].x_mult == 1.0
+    twice = _active(vampire + midas + _buy(_shop(69)).public.jokers)
+    twice.public.hand[2].enhancement = "Glass"
+    result = play(twice, (2,))
+    assert [result.public.jokers[i].x_mult for i in (0, 2)] == [1.1, 1.0]
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    kings = _active(blueprint + vampire)
+    for card in kings.public.hand[2:4]:
+        card.enhancement = "Bonus"
+    _set_suit_debuff(kings, "The Goad", "Spades")
+    result = play(kings, (2, 3))
+    assert result.public.jokers[1].x_mult == 1.1
+    assert result.public.score == int(20 * 2 * 1.1 * 1.1)
+
+
+def test_walkie_talkie_scored_four_ten_repeats_stone_and_debuff():
+    radio = _buy(_shop(77)).public.jokers
+    play = apply_supported_ordinary_play
+    assert play(_active(radio, 9), (5,)).public.score == 25 * 5
+    run = _active(radio, 4)
+    run.public.hand[7].seal = "Red"
+    assert play(run, (7,)).public.score == 33 * 9
+    run.public.hand[7].enhancement = "Stone"
+    assert play(run, (7,)).public.score == 105
+    run.public.hand[7].enhancement = None
+    _set_suit_debuff(run, "The Head", "Hearts")
+    assert play(run, (7,)).public.score == 5
+
+
+def test_wee_joker_grows_per_scored_two_and_blueprint_only_copies_chips():
+    owned = _buy(_unlocked_shop(66, "j_wee", 8, 3), 1)
+    assert owned.generated_center_discovered("j_wee") and sell_joker_exact(owned, 0).public.money == 8
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + owned.public.jokers, 1)
+    run.public.hand[6].seal = "Red"
+    play = apply_supported_ordinary_play
+    result = HeadlessRunState.restore(play(run, (6, 7)).serialize())
+    assert result.public.jokers[1].chips == 24
+    assert result.public.score == (10 + 6 + 2 * 24) * 2
+    assert play(run, (0, 6)).public.jokers[1].chips == 0
+    _set_suit_debuff(run, "The Head", "Hearts")
+    assert play(run, (6, 7)).public.jokers[1].chips == 8
+
+
+@pytest.mark.parametrize(("seed", "indices", "chips", "mult", "qualifies"), [
+    (4, (0, 1), 30, 2, False), (4, (0, 1, 2), 60, 3, True),
+    (4, (0, 1, 2, 3, 4), 84, 4, True), (45, (0, 1, 2, 3), 104, 7, True),
+])
+def test_wily_and_zany_count_three_of_a_kind_once(seed, indices, chips, mult, qualifies):
+    jokers = _buy(_shop(17), 1).public.jokers + _buy(_shop(78)).public.jokers
+    result = apply_supported_ordinary_play(_active(jokers, seed), indices)
+    assert result.public.score == (chips + 100 * qualifies) * (mult + 12 * qualifies)
+
+
+def test_wrathful_spade_wild_repeats_and_debuff():
+    run = _active(_buy(_shop(43), 1).public.jokers)
+    run.public.hand[3].enhancement = "Wild"
+    run.public.hand[2].seal = "Red"
+    assert apply_supported_ordinary_play(run, (2, 3)).public.score == 40 * (2 + 3 * 3)
+    _set_suit_debuff(run, "The Goad", "Spades")
+    run.public.hand[3].debuffed = True
+    assert apply_supported_ordinary_play(run, (2, 3)).public.score == 20

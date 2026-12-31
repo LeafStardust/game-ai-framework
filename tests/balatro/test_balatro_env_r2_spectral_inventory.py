@@ -437,7 +437,13 @@ def test_pack_wraith_rejects_wrong_selection_full_slots_and_unsupported_joker():
     with pytest.raises(HeadlessTransitionError, match="vacant Joker slot"):
         use_pack_wraith_exact(run, 1)
 
-    unsupported = _generated_pack("ETH-40")  # Vagabond
+    offer = _generated_pack("ETH-40")
+    result = use_pack_wraith_exact(offer, 0)
+    assert [joker.center for joker in result.public.jokers] == ["j_vagabond"]
+    assert result.public.money == 0 and result.generated_center_discovered("j_vagabond")
+    assert not offer.public.jokers
+
+    unsupported = _generated_pack("ETH-478")  # Negative Ancient Joker
     before = unsupported.rng_snapshot()
     with pytest.raises(HeadlessTransitionError, match="generated Joker acquisition is not exact"):
         use_pack_wraith_exact(unsupported, 0)

@@ -522,25 +522,25 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 439. Start with five extra draw slots, lose one per round end and expire after five. Verify restore, sale, refill and pool return.
 - `j_vagabond`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Tarot when money is at or below the threshold, checking scoring and payout timing.
+  - [ ] Effects. Seed 230. Create a Tarot at $4 or less before payouts. Check Blueprint, full inventory, shared capacity and RNG order.
 - `j_vampire`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Remove enhancements from scoring cards and grow XMult, including Stone base reveal and ordering.
+  - [ ] Effects. Seed 69. Strip active scoring cards once per hand, retaining original hand predicates. Verify Stone reveal, Midas Mask order, copies and debuffs.
 - `j_walkie_talkie`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Chips and Mult for scored 4 or 10, including repeats and debuffs.
+  - [ ] Effects. Seed 77. Add 10 Chips and 4 Mult per scored 4 or 10. Check repeats, Stone and debuffs.
 - `j_wee`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Grow permanent Chips on each scored 2, including repeats and current scoring timing.
+  - [ ] Effects. Unlocked seed 66 slot 1. Add 8 permanent Chips per scored 2 before payout. Check retriggers, Blueprint, sale, restore and debuffs.
 - `j_wily`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Three of a Kind predicate and Chips, including stronger qualifying hands.
+  - [ ] Effects. Seed 17 slot 1. Add 100 Chips for Three of a Kind, Full House or Four of a Kind. Exclude Pair.
 - `j_wrathful_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Mult per scored Spade, including Wild, debuff, and retriggers.
+  - [ ] Effects. Seed 43 slot 1. Add 3 Mult per scored Spade, including Wild, debuffs and retriggers.
 - `j_yorick`
   - [ ] The Soul only. Verify vacancy, discovery, save and sale. Exclude this Legendary from ordinary shop purchases.
   - [ ] Effects. Growth after each complete discard-card quota, including carryover and bulk discards.
 - `j_zany`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Three of a Kind predicate and Mult, including stronger qualifying hands.
+  - [ ] Effects. Seed 78. Add 12 Mult for Three of a Kind, Full House or Four of a Kind. Exclude Pair.

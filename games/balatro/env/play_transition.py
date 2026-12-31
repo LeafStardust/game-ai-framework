@@ -155,6 +155,8 @@ from games.balatro.jokers.triboulet import TribouletJoker
 from games.balatro.jokers.troubadour import TroubadourJoker
 from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.spare_trousers import SpareTrousersJoker
+from games.balatro.jokers.vagabond import VagabondJoker
+from games.balatro.jokers.wee_joker import WeeJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -506,6 +508,8 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 TroubadourJoker,
                 TurtleBeanJoker,
                 SpareTrousersJoker,
+                VagabondJoker,
+                WeeJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,
@@ -787,7 +791,7 @@ def apply_supported_ordinary_play(
         if not next_state.blind.disabled:
             record_accepted_boss_hand(next_state, poker_hand)
         generated: list[str] | None = (
-            [] if any(type(joker) in (SeanceJoker, SuperpositionJoker) for joker in next_state.jokers) else None
+            [] if any(type(joker) in (SeanceJoker, SuperpositionJoker, VagabondJoker) for joker in next_state.jokers) else None
         )
         scorer = (
             BossBaseScoreScorer()
@@ -824,6 +828,14 @@ def apply_supported_ordinary_play(
         joker_data["bloodstone_roll"] = next_run.rng.random
         joker_data["misprint_roll"] = next_run.rng.randint
         joker_data["lucky_roll"] = next_run.rng.random
+        if any(type(joker) is VagabondJoker for joker in next_state.jokers):
+            if (
+                type(next_state.money) is not int
+                or type(next_state.consumable_slots) is not int or next_state.consumable_slots < 0
+            ):
+                raise HeadlessTransitionError("Vagabond requires exact money and consumable capacity")
+            joker_data["money_at_hand_play"] = next_state.money
+            joker_data["vagabond_reward"] = "Tarot_vag"
         if generated is not None:
             joker_data["created_consumables"] = generated
         reserved_tarots = 0
@@ -926,9 +938,10 @@ def apply_supported_ordinary_play(
         for category in generated or ():
             if category == "Spectral":
                 generate_held_spectral(next_run)
-            elif category == "Tarot":
+            elif category in ("Tarot", "Tarot_vag"):
                 if len(next_state.consumables) < next_state.consumable_slots:
-                    next_run = generate_held_tarot(next_run, key_append="sup")
+                    key = "vag" if category == "Tarot_vag" else "sup"
+                    next_run = generate_held_tarot(next_run, key_append=key)
                     next_state = next_run.public
             else:
                 raise HeadlessTransitionError("Play generated an unsupported consumable category")

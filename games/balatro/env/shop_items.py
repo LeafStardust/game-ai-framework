@@ -139,6 +139,8 @@ from games.balatro.jokers.the_trio import TheTrioJoker
 from games.balatro.jokers.troubadour import TroubadourJoker
 from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.spare_trousers import SpareTrousersJoker
+from games.balatro.jokers.vagabond import VagabondJoker
+from games.balatro.jokers.wee_joker import WeeJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -214,6 +216,7 @@ JOKER_GROWTH_FIELDS = {
     "j_throwback": "x_mult",
     "j_turtle_bean": "hand_size",
     "j_trousers": "mult",
+    "j_wee": "chips",
     "j_ice_cream": "chips",
     "j_loyalty_card": "hands",
     "j_invisible": "rounds",
@@ -251,6 +254,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_trio",
     "j_triboulet",
     "j_troubadour",
+    "j_vagabond",
     "j_perkeo",
     "j_chicot",
     "j_credit_card",
@@ -885,6 +889,16 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 6
         label = "Spare Trousers"
+    elif item.center_key == "j_vagabond":
+        joker_type = VagabondJoker
+        expected_rarity = 3
+        expected_base_cost = 8
+        label = "Vagabond"
+    elif item.center_key == "j_wee":
+        joker_type = WeeJoker
+        expected_rarity = 3
+        expected_base_cost = 8
+        label = "Wee Joker"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1

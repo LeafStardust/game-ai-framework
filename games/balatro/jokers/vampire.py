@@ -25,14 +25,18 @@ class VampireJoker(Joker):
 
     def _consume_scoring_enhancements(self, context: JokerContext) -> None:
         scoring_cards = context.data.get("scoring_cards", context.cards)
+        # One mark per card for this hand, even if Midas Mask adds Gold again.
+        consumed = context.data.setdefault("vampired_cards", set())
         enhanced_cards = [
             card
             for card in scoring_cards
             if card.enhancement is not None
+            and id(card) not in consumed
             and not bool(getattr(card, "debuffed", False))
         ]
 
         for card in enhanced_cards:
+            consumed.add(id(card))
             card.enhancement = None
 
         self.x_mult += 0.1 * len(enhanced_cards)

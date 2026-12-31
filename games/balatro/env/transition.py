@@ -92,6 +92,8 @@ from games.balatro.jokers.swashbuckler import SwashbucklerJoker
 from games.balatro.jokers.throwback import ThrowbackJoker
 from games.balatro.jokers.golden_ticket import GoldenTicketJoker
 from games.balatro.jokers.trading_card import TradingCardJoker
+from games.balatro.jokers.vagabond import VagabondJoker
+from games.balatro.jokers.wee_joker import WeeJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -247,6 +249,8 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     GoldenTicketJoker,
     TradingCardJoker,
     SpareTrousersJoker,
+    VagabondJoker,
+    WeeJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,
@@ -1194,7 +1198,7 @@ class ShopTransitionEngine:
                     from games.balatro.env.spectral_inventory import require_held_spectral_authority
 
                     require_held_spectral_authority(run)
-                if item.center_key in ("j_8_ball", "j_hallucination", "j_cartomancer", "j_superposition"):
+                if item.center_key in ("j_8_ball", "j_hallucination", "j_cartomancer", "j_superposition", "j_vagabond"):
                     from games.balatro.env.shop_consumable_generation_state import (
                         require_held_tarot_authority,
                     )
