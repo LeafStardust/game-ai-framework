@@ -28,8 +28,9 @@ See the [32-Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md) for individual e
 - [x] Check Telescope, Observatory and Omen Globe against their pack and scoring consumers.
 - [x] Check Director's Cut and Retcon against Boss selection, cost, repeated use and restore.
 - [x] Track known Blank usage before the unlock threshold without changing older saves.
-- [ ] Cover Magic Trick and Illusion in shop generation, purchase and permanent deck changes.
-- [ ] Resolve profile unlock eligibility at the tenth Blank purchase before allowing that boundary.
+- [ ] Verify ordinary Voucher retention, redemption and replacement on Boss defeat.
+- [x] Cover Magic Trick and Illusion in shop generation, purchase and permanent deck changes. Check reverse purchases, Coupon, discount, save and the next draw.
+- [x] Check the tenth Blank with profile unlocks enabled, disabled and unknown. Only the enabled case unlocks Antimatter.
 
 ## Tags
 

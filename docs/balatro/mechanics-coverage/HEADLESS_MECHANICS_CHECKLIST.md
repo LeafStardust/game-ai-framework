@@ -23,8 +23,8 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 6. Planets and poker hands | Verified within the admitted scope. All 12 hands, Planet acquisition and use, Observatory, and known Meteor variants are covered. See held work for dependencies. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
 | 7. Jokers | 150 of 150 rows complete for listed variants. All 145 ordinary purchases verified with required inputs. The Soul covers five Legendaries. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
 | 8. Booster packs | All 32 paid centers verified for entry, restore, skip and return. Automatic Charm and Meteor variants belong to Section 10. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
-| 9. Vouchers | **Active.** Next cover Magic Trick and Illusion. Blank profile unlock remains guarded. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
-| 10. Tags | Supported outcomes have evidence. Remaining generation, queue, and stacking cases are open. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
+| 9. Vouchers | **Active.** Check ordinary offer retention through Boss defeat. All 32 redemption paths have supported cases. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
+| 10. Tags | Start with Orbital generation, then check queue and stacking cases. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
 | 11. Shop and economy | Supported prices, rerolls, and payouts have evidence. | [Economy](HEADLESS_SYSTEMS_CHECKLIST.md#economy) |
 | 12. Blinds and Bosses | Per-Boss checks cover entry, play, discard, disable, and cleanup. | [Headless Boss checklist](HEADLESS_BOSS_CHECKLIST.md) |
 | 13. Run progression | Supported transitions reach Ante 8. Remaining round and run-end cases are open. | [Progression](HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression) |
@@ -85,7 +85,7 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 **Implemented.** [Voucher capabilities](../../../games/balatro/env/voucher_capabilities.py) list exact consequences by boundary. Voucher Tag supports up to two extra shop offers with a separate RNG stream and visible-offer suppression.
 
-**Boundaries and evidence.** Larger stacks exceed the current schema. Blank fallback uses retained metadata. Unknown usage and the Antimatter unlock threshold block redemption. See the [32-Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md) for redemption coverage.
+**Boundaries and evidence.** Larger stacks exceed the current schema. Blank fallback uses retained metadata. Unknown Blank counts or missing threshold authority block redemption. See the [32-Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md) for redemption coverage.
 
 ### Tags
 

@@ -38,10 +38,10 @@ For every Voucher, check offer eligibility and prerequisite visibility, purchase
 | Planet Tycoon | `planet_rate = 32` | future main-shop type RNG | [x] Supported | Replace the Planet rate and verify coexistence with other type weights. |
 | Seed Money | `interest_cap = 50` cents-equivalent source field ($10 interest cap) | round cashout economy | [x] Supported | Check interest at either side of the new cap, debt, and payout order. |
 | Money Tree | `interest_cap = 100` ($20 interest cap) | round cashout economy | [x] Supported | Check the higher cap, stacking with interest Jokers, and restore. |
-| Blank | no run-mechanics mutation in `apply_to_run`; redemption advances unlock/meta progression and ownership dependency | ownership/meta unlock | [ ] Partial. Known uses 0 through 8 only | Check persistent ownership, unlock progression, replacement offer and avoidance of double counting. |
+| Blank | no run-mechanics mutation in `apply_to_run`; redemption advances unlock/meta progression and ownership dependency | ownership/meta unlock | [x] Known count and explicit unlock mode at threshold | Check persistent ownership, unlock progression, replacement offer and avoidance of double counting. |
 | Antimatter | Joker card limit `+1` | Joker capacity | [x] Already unlocked with Blank owned | Verify prerequisite and purchase, slot limit and interaction with Negative. |
-| Magic Trick | `playing_card_rate = 4` | future main-shop playing-card generation | [ ] Blocked pending playing-card offers and purchases | Verify playing-card type weight and seeded generation, acquisition and permanent deck insertion. |
-| Illusion | Enables enhancement and edition rolls on shop playing cards. No seal roll in this path. | future card generation / RNG | [ ] Blocked pending playing-card offers and purchases | Verify modifier odds, actual card variants, pricing and placement after purchase. |
+| Magic Trick | `playing_card_rate = 4` | future main-shop playing-card generation | [x] Supported with profile and physical deck authority | Verify playing-card type weight and seeded generation, acquisition and permanent deck insertion. |
+| Illusion | Enables enhancement and edition rolls on shop playing cards. No seal roll in this path. | future card generation / RNG | [x] Supported with profile and physical deck authority | Verify modifier odds, actual card variants, pricing and placement after purchase. |
 | Hieroglyph | Ante `-1`; retained `blind_ante -1`; reset/current hands `-1` | Ante/blind progression + hand resource | [x] Supported | Verify Ante and blind Ante step, hand limits, blind schedule and restore. |
 | Petroglyph | Ante `-1`; retained `blind_ante -1`; reset/current discards `-1` | Ante/blind progression + discard resource | [x] Supported | Verify Ante step, discard bounds, stacked voucher state and next round. |
 | Director's Cut | ownership enables one $10 Boss reroll per Ante via `boss_rerolled` state | blind generation / economy / action vocabulary | [x] Supported | Verify exact reroll pool, once-per-Ante gate, price and flag reset. |
@@ -51,7 +51,9 @@ For every Voucher, check offer eligibility and prerequisite visibility, purchase
 
 ## Current boundaries
 
-- CI 52950779075 verified `188d007b` with 6,218 passed and 1,618 deselected. See [the roadmap](../../../ROADMAP.md) for the active task.
-- The first nine Blank redemptions require an explicit profile count. Unknown counts and the tenth purchase remain unavailable. Buying Blank alone never grants Antimatter.
-- Director's Cut permits one paid Boss reroll per Ante. Retcon permits repeat purchases of the reroll while affordable. Querying availability must leave RNG unchanged.
-- For Magic Trick and Illusion, check `functions/UI_definitions.lua` for the type poll and edition rolls. Preserve their order even when another shop category wins. Verify both purchases and later draws before enabling either Voucher.
+- CI 52965002036 verified `f6f884d8` with 6,261 passed and 1,618 deselected. See [the roadmap](../../../ROADMAP.md) for the active task.
+- Blank needs a known count. From the tenth redemption, explicit profile unlock authority controls Antimatter. A missing mode cannot be inferred from the seed.
+- Director's Cut permits one paid Boss reroll per Ante. Retcon repeats it while affordable. Querying availability leaves RNG unchanged.
+- Illusion checks the career purchase count at the main menu. Buying the twentieth card in a shop does not immediately unlock the Voucher.
+- The ordinary offer is reserved at reset and replaced on Boss defeat. A purchase clears the reservation. A Voucher Tag uses its own stream.
+- Magic Trick and Illusion require exact shop, profile and deck metadata. Verify enhancement and edition rolls, discounts, Coupon, creation order, restoration and subsequent draws when expanding those boundaries.
