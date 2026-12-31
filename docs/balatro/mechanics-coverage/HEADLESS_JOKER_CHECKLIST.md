@@ -1,8 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 139 of 150 Jokers.** Of the remaining 11, 6 are ordinary purchases and five are Legendaries from The Soul.
+**Generated shop acquisition verified for 144 of 150 Jokers.** To Do List is the only ordinary purchase left. All five Legendaries come from The Soul.
 
-**132 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. To Do List awaits Lua hand order. Troubadour is the next independent audit. Held card sales remain open for Perkeo and Campfire.
+**149 of 150 rows have all listed checks complete.** These checks cover the specified variants. To Do List needs authoritative visible hand order before acquisition and rotation.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -58,7 +58,9 @@ CI 52906207076 verified Trading Card, including single-card Hook triggers and de
 
 CI 52906803015 verified The Tribe, Triboulet and The Trio through acquisition, play and sale.
 
-Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
+CI 52912639937 verified the listed checks from Troubadour through Zany, Castle, Certificate, Showman, Oops, Campfire and Perkeo. The last ordinary purchase awaiting evidence is To Do List.
+
+Glass Joker requires an unlocked offer. Canio, Chicot, Perkeo, Triboulet and Yorick have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
 The 58-item shop acquisition baseline is from `be2f431d` for Red Deck / White Stake. The [baseline CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.
 
@@ -130,7 +132,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Gain X1 per eligible destroyed face. A Glass face counts once. Ordinary discard and debuffed faces do not count. CI 52686719604.
 - `j_campfire`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Check Joker sales, debuff, destruction, save and Boss reset. In the main shop sell a held Tarot, Planet or Spectral. Verify exact proceeds, +0.25 XMult per active Campfire, no use triggers and invalid price rejection.
+  - [x] Effects. Check Joker sales, debuff, destruction, save and Boss reset. In the main shop sell a held Tarot, Planet or Spectral. Verify exact proceeds, +0.25 XMult per active Campfire, no use triggers and invalid price rejection.
 - `j_card_sharp`
   - [x] Buy the seed 277 Card Sharp for $6. Verify purchase, restore, discovery and sale.
   - [x] Effects. Triple the second and subsequent plays of the same hand in the round. Check a different hand and round reset.
@@ -139,7 +141,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Generate one Tarot on Blind selection. Check suppression, full slots, restore, no duplicate event and guarded removal order.
 - `j_castle`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Verify seeded target rotation and +3 Chips per matching discard. Include Wild, Stone, non-matches, The Head, forced discards and restored scoring.
+  - [x] Effects. Verify seeded target rotation and +3 Chips per matching discard. Include Wild, Stone, non-matches, The Head, forced discards and restored scoring.
 - `j_cavendish`
   - [x] Check fresh exclusion and seed 40 offer after Gros Michel extinction. Verify $4 purchase, discovery, restore, sale and pool return.
   - [x] Effects. Check X3, one in 1000 round-end extinction at seed 400, survival, debuff and preservation of the Gros Michel flag.
@@ -148,7 +150,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. At blind selection destroy only the immediate right neighbor for twice its sell price. Check Egg value, no sale events, empty or protected slots, queued removal, order, resource changes and stale metadata.
 - `j_certificate`
   - [x] Verify fresh lock, seed 45 unlocked purchase for $6, discovery, sale and restore.
-  - [ ] Effects. After the first ordinary draw add a sealed card to hand and the permanent deck. Check all four seals, original suit, hand sorting, physical identity, unchanged draw pile, capacity, debuff and no second creation on redraw. Check Blueprint, The Plant, suit debuffs, The Pillar, resource and requirement Boss openings. Keep facing, special Boss order and unverified acquisition callbacks guarded.
+  - [x] Effects. After the first ordinary draw add a sealed card to hand and the permanent deck. Check all four seals, original suit, hand sorting, physical identity, unchanged draw pile, capacity, debuff and no second creation on redraw. Check Blueprint, The Plant, suit debuffs, The Pillar, resource and requirement Boss openings. Keep facing, special Boss order and unverified acquisition callbacks guarded.
 - `j_chaos`
   - [x] Verify seed 105 purchase for $4, discovery, restore and sale.
   - [x] Effects. Track free rerolls separately from the paid price. Check zero cash, multiple copies, after a paid reroll, D6, removal, stale counters, Flash Card and the next shop.
@@ -362,7 +364,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
 - `j_oops`
   - [x] Generated shop acquisition.
   - [x] Effects. Unlocked seed 51 slot 0 costs $4. Check normal odds with one and two active copies, debuff, sale, guaranteed outcomes and exact RNG consumption. Include Lucky, Glass, Bloodstone, Business Card, 8 Ball, Hallucination, both banana extinctions and The Wheel Boss.
-  - [ ] Wheel of Fortune with Oops. Test one and two active copies, guaranteed hits, misses, creation-order selection, Foil, Holographic and Polychrome prices, save, score and sale. Keep other unsupported outcomes masked.
+  - [x] Wheel of Fortune with Oops. Test one and two active copies, guaranteed hits, misses, creation-order selection, Foil, Holographic and Polychrome prices, save, score and sale. Keep other unsupported outcomes masked.
 - `j_order`
   - [x] Generated shop acquisition.
   - [x] Effects. Unlocked seed 66 slot 1 costs $8. Verify X3 on Straights and Straight Flushes, high and low Ace, invalid wraps, Four Fingers, Shortcut, Blueprint, sale and restore.
@@ -375,7 +377,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. At shop exit, an empty inventory consumes no roll. Otherwise each active trigger selects from the held cards using the perkeo stream. Verify original identity, Negative copy, capacity, sale value, ordering, Blueprint and repeated shop exits.
   - [x] Preserve the six existing PPO training contract digests and all action v9 column meanings before changing the inventory interface.
   - [x] Check Negative edition, price, Gift Card value, distinct copies and slot release on use. Selling Perkeo leaves existing copies intact.
-  - [ ] At the next shop, sell a Negative copy or its original by physical index. Check capacity, Gift Card proceeds, pool suppression and save. Preserve every existing action index and prior contract digest.
+  - [x] At the next shop, sell a Negative copy or its original by physical index. Check capacity, Gift Card proceeds, pool suppression and save. Preserve every existing action index and prior contract digest.
   - [x] Verify a fourth item and repeated copies remain observable and individually usable for untargeted, single-target and multi-target actions. Never truncate inventory or overwrite earlier slots.
   - [x] Simulate a wider active policy. Evaluate old models with their own output width and restore unfinished rollouts with the recorded action and observation sizes. Reject mixed masks.
   - [x] Version both policy inputs and actions. Check old session restore, masks, carryover and replay without mixing old rollouts into the new contract. Verify each added action round-trips with the selected card and the original target order.
@@ -405,7 +407,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Seed 10 slot 1 costs $6. On blind selection reserve at most two slots per trigger. Test zero, one and two vacancies, Blueprint, debuff, sale, duplicate suppression, discovery, saved order and the rif edition stream. Reject unsupported outcomes and uncertain queue order atomically.
 - `j_ring_master`
   - [x] Generated shop acquisition.
-  - [ ] Verify two distinct Sigils from seed 12 survive final sale, save and Crimson Heart suppression. Restore visibility rules on reactivation. Reject unverified duplicates.
+  - [x] Verify two distinct Sigils from seed 12 survive final sale, save and Crimson Heart suppression. Restore visibility rules on reactivation. Reject unverified duplicates.
   - [x] Effects. Buy unlocked seed 224 slot 1 for $5. Reopen owned and visible Jokers, Tarot and Planet centers without lifting softlocks. Check duplicate purchases and pack choices, then restore suppression on last sale while keeping other copies. Verify held generation, Spectrals, saved pools and first versus last Showman removal.
 - `j_rocket`
   - [x] Generated shop acquisition for the supported variant.
@@ -516,35 +518,35 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Unlocked shop purchase, discovery, restore, sale and pool return.
   - [x] Effects. Triple Three of a Kind, Full House and Four of a Kind. Check Blueprint and a Pair.
 - `j_troubadour`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 3. Add two draw slots and subtract one hand per round. Check missing or exhausted counters, opening draw, restore and sale.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 3. Add two draw slots and subtract one hand per round. Check missing or exhausted counters, opening draw, restore and sale.
 - `j_trousers`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 63 slot 1. Add 2 Mult before scoring Two Pair or Full House. Check Blueprint, persistence, Four of a Kind exclusion and sale.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 63 slot 1. Add 2 Mult before scoring Two Pair or Full House. Check Blueprint, persistence, Four of a Kind exclusion and sale.
 - `j_turtle_bean`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 439. Start with five extra draw slots, lose one per round end and expire after five. Verify restore, sale, refill and pool return.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 439. Start with five extra draw slots, lose one per round end and expire after five. Verify restore, sale, refill and pool return.
 - `j_vagabond`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 230. Create a Tarot at $4 or less before payouts. Check Blueprint, full inventory, shared capacity and RNG order.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 230. Create a Tarot at $4 or less before payouts. Check Blueprint, full inventory, shared capacity and RNG order.
 - `j_vampire`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 69. Strip active scoring cards once per hand, retaining original hand predicates. Verify Stone reveal, Midas Mask order, copies and debuffs.
+  - [x] Effects. Seed 69. Strip active scoring cards once per hand, retaining original hand predicates. Verify Stone reveal, Midas Mask order, copies and debuffs.
 - `j_walkie_talkie`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 77. Add 10 Chips and 4 Mult per scored 4 or 10. Check repeats, Stone and debuffs.
+  - [x] Effects. Seed 77. Add 10 Chips and 4 Mult per scored 4 or 10. Check repeats, Stone and debuffs.
 - `j_wee`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 66 slot 1. Add 8 permanent Chips per scored 2 before payout. Check retriggers, Blueprint, sale, restore and debuffs.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 66 slot 1. Add 8 permanent Chips per scored 2 before payout. Check retriggers, Blueprint, sale, restore and debuffs.
 - `j_wily`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 17 slot 1. Add 100 Chips for Three of a Kind, Full House or Four of a Kind. Exclude Pair.
+  - [x] Effects. Seed 17 slot 1. Add 100 Chips for Three of a Kind, Full House or Four of a Kind. Exclude Pair.
 - `j_wrathful_joker`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 43 slot 1. Add 3 Mult per scored Spade, including Wild, debuffs and retriggers.
+  - [x] Effects. Seed 43 slot 1. Add 3 Mult per scored Spade, including Wild, debuffs and retriggers.
 - `j_yorick`
-  - [ ] The Soul only. Verify vacancy, discovery, save and sale. Exclude this Legendary from ordinary shop purchases.
-  - [ ] Effects. ETH-574 option 1. Add X1 every 23 discarded cards. Verify bulk carryover, Blueprint, forced discards, both observed counters and invalid saves.
+  - [x] The Soul only. Verify vacancy, discovery, save and sale. Exclude this Legendary from ordinary shop purchases.
+  - [x] Effects. ETH-574 option 1. Add X1 every 23 discarded cards. Verify bulk carryover, Blueprint, forced discards, both observed counters and invalid saves.
 - `j_zany`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 78. Add 12 Mult for Three of a Kind, Full House or Four of a Kind. Exclude Pair.
+  - [x] Effects. Seed 78. Add 12 Mult for Three of a Kind, Full House or Four of a Kind. Exclude Pair.

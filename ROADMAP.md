@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52906803015](https://github.com/LeafStardust/game-ai-framework/actions/runs/52906803015)
-verified implementation `b8a752d7` with 5,878 passed and 1,618 deselected.
+GitHub Actions [run 52912639937](https://github.com/LeafStardust/game-ai-framework/actions/runs/52912639937)
+verified implementation `59b43f70` with 5,954 passed and 1,618 deselected.
 
 ## Objective
 
@@ -91,7 +91,8 @@ also covers the first observation and saved allowances.
 CI 52549486962 verified 67da31c5 (4,941 passed and 1,618 deselected).
 
 Historical three-discard results stay separate. PPO training contracts
-v13 and v14 bind four discards, observation v19 and action v10.
+v15 and v16 bind four discards, observation v19 and action v11.
+Historical v13 and v14 retain observation v19 and action v10.
 Historical v11 and v12 retain observation v18 and action v9.
 The v7 through v10 contracts retain observation v17 and their own
 discard rules for historical reads and fixture replay.
@@ -170,15 +171,40 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 139 of 150.
-Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. To Do List awaits the original Lua hand order. Verify pending CI in
-order for Troubadour through Turtle Bean (`f4560e8f`), Vagabond through Zany
-except Yorick (`18e50598`) and Yorick (`49fa65e2`). Audit the remaining
-open rows starting with Castle and Certificate. Keep Campfire and Perkeo
-open until held consumable sales are actionable. Training stays paused.
+**Section 7 of 13, Jokers.** Verified shop acquisition covers 144 of 145
+ordinary Jokers. All five Legendaries have separate Soul coverage.
+The [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
+has 149 of 150 rows complete for their listed checks. To Do List needs live
+hand order. Continue the independent [Spectral checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals)
+for Legendary and Rare editions, Ectoplasm, Hex and Ankh.
+Verify pending Actions for the creation draw (`72d3b2d9`), Legendary
+editions (`ab4f46d8`) and Spectral targeting (`20dccb81`).
+Collect the visible hand order at the initial blind selection and first
+shop in two fresh Red/White runs. Compare within and across runs.
+Do not infer target order from the seed or a sorted display. Keep the
+purchase masked until the source order at the draw is authoritative.
+Verify target visibility, acquisition, scoring, rotation, restore and sale
+before starting Section 8. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52912639937 verified `59b43f70` (5,954 passed and 1,618 deselected).
+The prior run 52912107399 timed out without a final count. This green
+run includes the copied Certificate test repair and the diagnostic. The
+diagnostic verifies two matching samples on fixtures. Live order is pending.
+
+Troubadour and Turtle Bean adjust resources. Spare Trousers, Vampire,
+Wee Joker and Yorick retain growth. Vagabond checks cash before payouts.
+Walkie Talkie, Wily Joker, Wrathful Joker and Zany have scoring coverage.
+Yorick comes from The Soul and counts forced discards. Castle skips
+debuffed discards. Certificate covers copied openings and supported Boss
+draws. Facing and unverified special Boss order remain guarded. Showman
+preserves supported duplicates. Oops doubles Wheel odds.
+Successful Wheel rolls target eligible Jokers in creation order.
+
+Main-shop held consumable sales support Campfire and Perkeo. Action v11
+appends 183 sales after all 5,916 v10 columns. Observation v19 retains
+5,268 inputs. Tests used constructed models. Original weights were untouched.
 
 CI 52906803015 verified `b8a752d7` (5,878 passed and 1,618 deselected).
 The Tribe and The Trio require unlocked offers. Triboulet remains exclusive
@@ -225,11 +251,14 @@ Throwback reflects skips before and after acquisition. Golden Ticket
 requires an unlocked record and a Gold card. Its scored dollars reach
 Bull before settlement. To the Moon multiplies capped interest units.
 
-The To Do List gate still needs runtime evidence. Vanilla builds a visible
-hand array with `pairs(G.GAME.hands)` at creation and excludes the previous
-target at round end (card.lua 311-324 and 2975-2981). The existing live
-reader sorts hand names. Do not substitute display order. A local probe
-of seed 5 slot 1 rejected a forced purchase without changing the save.
+Vanilla builds a visible hand array with `pairs(G.GAME.hands)` at creation
+and excludes the previous target at round end (card.lua 311-324 and
+2975-2981). From the repository root, run the read-only diagnostic at
+each requested live boundary in VS Code PowerShell.
+
+```powershell
+python -B -m games.balatro.live.joker_generation_pool_state | Tee-Object -FilePath "$env:TEMP\balatro-hand-order.jsonl" -Append
+```
 
 CI 52895241531 verified `2a92ef13` (5,808 passed and 1,618 deselected).
 Scary Face and Scholar award each qualifying scoring trigger. Blueprint
@@ -256,8 +285,8 @@ Spectrals stays guarded.
 CI 52893182462 verified `5b21cbe1` (5,786 passed and 1,618 deselected).
 ETH-55 can award Perkeo. Shop exits process active triggers in order,
 including Blueprint and repeated Negative copies. Copies keep distinct
-targets, prices and capacity through save and use. Selling held consumables
-still has no action. Historical model files remain untouched.
+targets, prices and capacity through save and use. Held consumable sales came
+later with action v11. Historical model files remain untouched.
 Photograph and Raised Fist resolve scoring and held-card order. Popcorn
 and Ramen decay at round end and on discard respectively. Red Card grows
 on pack skips. Reserved Parking uses held faces. Ride the Bus counts scored
@@ -271,7 +300,7 @@ The original 3,465 features and 1,416 actions retain their order.
 All 183 slots have identity, price, sale value and Negative visibility
 plus direct and targeted actions. The bound covers three ordinary
 slots and six triggers at each of up to 30 Red/White shops.
-PPO contracts v13/v14 are current. The six v7 through v12 contracts
+PPO contracts v13/v14 applied at that checkpoint. The six v7 through v12 contracts
 remain readable with their own model and rollout widths. Historical
 sessions cannot collect under the expanded interface. No training ran.
 
@@ -303,7 +332,7 @@ Mr. Bones saves a failed last hand at 25% or more without changing the
 score or requirement. A saved round pays no blind reward. Mystic Summit
 uses zero remaining discards. Obelisk compares previous hand counts,
 resets on a tie for first and grows only once before copies score.
-Both held and pack Wraith can draw Obelisk. Vagabond remains guarded.
+Both held and pack Wraith can draw Obelisk. Pack Wraith now covers Vagabond.
 
 Odd Todd and Onyx Agate count individual scoring triggers. Oops! All 6s
 doubles supported odds per active copy. Guaranteed rolls still consume
@@ -334,7 +363,7 @@ scoring activation. Seed 10 with Red Seal grows twice and pays $40.
 Blueprint copies the multiplier without adding growth. Losing the last
 permanent Lucky card removes Lucky Cat from the eligible pool. Lusty
 Joker, Mad Joker, Madness and Mail-In Rebate have focused effect tests.
-Revisit Campfire, Castle and Certificate before closing Section 7.
+Campfire, Castle and Certificate received follow-up checks above.
 
 CI 52784463840 verified `02ad4fa2` (5,627 passed and 1,618 deselected).
 Selling a visible Luchador during supported Boss play restores the
@@ -429,8 +458,8 @@ Legendary draw from The Soul. Credit Card changes affordability and Chaos
 grants a free reroll. Dusk stacks with Red Seal and copied triggers.
 The PPO regressions retain the previous legal purchase sequences and check
 each action against the current mask. Training and checkpoints are unchanged.
-Keep Campfire consumable sales, Castle's
-remaining discard checks and Certificate Boss draws open.
+Campfire sales, Castle discards and supported Certificate Boss draws
+were checked later in Section 7.
 
 CI 52747596269 verified `fe12e90a` (5,383 passed and 1,618 deselected).
 8 Ball and Abstract now have scoring checks. Acrobat triples only the final
@@ -1587,7 +1616,7 @@ seeded lifecycle fixtures were kept on their original decision paths.
 - Automatic Charm entry requires the unkeyed pack variant. Keep both
   explicit variants available. Active-hand Judgement needs every eligible
   Joker outcome to be playable without revealing a private draw. Keep
-  Fortune Teller restore with the Joker lifecycle.
+  unverified Boss timing guarded. Fortune Teller restore is covered.
 
 - Stone acquisition needs exact coverage for vanilla's unkeyed random
   negative IDs in rank comparisons between Stone cards, along with Boss
