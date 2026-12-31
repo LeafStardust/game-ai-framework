@@ -554,15 +554,18 @@ def test_env_ppo_training_session_restore_rejects_schema_and_run_drift():
 @pytest.mark.parametrize("digest", [
     "9d3340812333b5c3bc0e0db1ba5175269885228c34b5d0870d8ff47539b6028a",
     "ac2b9fc42d84899936bf05aa3e44188b62c72095eae3c6809ceae355647b1880",
+    "6366e28ebe4c7fecfc2907d23159f1d666b2100c88294faa4d93f65230136312",
+    "c13a35bd2437d2263f5cf6d77368d8519bfd7a2ca9957808ffa07d685249ac1b",
 ])
-def test_env_ppo_v17_four_discard_session_is_read_only_after_gift_card(digest):
+def test_env_ppo_four_discard_session_is_read_only_after_inventory_expansion(digest):
     import numpy as np
     from games.balatro.env.ppo_contract import ppo_training_contract_for_digest
     from games.balatro.env.ppo_model import PPOActorCritic
 
     old = ppo_training_contract_for_digest(digest)
-    assert old.observation_size == 3462 and old.initial_discards == 4
-    assert old.observation_version == "balatro-red-white-public-observation-v17"
+    width = old.observation_size
+    assert width in (3462, 3465) and old.initial_discards == 4
+    assert old.observation_version == f"balatro-red-white-public-observation-v{17 if width == 3462 else 18}"
     run = PPOTrainingRun.from_seed("GIFT", contract=old)
     saved = PPOTrainingSession(run, _factory()).serialize()
     restored = PPOTrainingSession.restore(run, _factory(), saved)
@@ -573,12 +576,14 @@ def test_env_ppo_v17_four_discard_session_is_read_only_after_gift_card(digest):
     assert restored.serialize() == saved
     model = restored.learner.model
     mask = np.ones((1, old.action_size), dtype=bool)
-    model.evaluate_batch(np.zeros((1, 3462)), mask)
+    model.evaluate_batch(np.zeros((1, width)), mask)
     with pytest.raises(PPOContractError, match="observation shape"):
-        model.evaluate_batch(np.zeros((1, 3465)), mask)
+        model.evaluate_batch(np.zeros((1, 5268)), mask)
     fresh = PPOActorCritic(PPOTrainingRun.from_seed("GIFT"))
-    assert np.array_equal(fresh.parameters["w1"][:3462], model.parameters["w1"])
-    assert not np.any(fresh.parameters["w1"][3462:])
+    assert np.array_equal(fresh.parameters["w1"][:width], model.parameters["w1"])
+    assert not np.any(fresh.parameters["w1"][width:])
+    assert np.array_equal(fresh.parameters["policy_w"][:, :1416], model.parameters["policy_w"])
+    assert not np.any(fresh.parameters["policy_w"][:, 1416:])
 
 
 def test_saved_policy_evaluation_uses_its_original_action_columns(monkeypatch):

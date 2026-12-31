@@ -9,6 +9,7 @@ from typing import Iterable, Sequence
 
 from games.balatro.env.actions import EnvAction, validate_training_action
 from games.balatro.env.observation_encoding import (
+    BASE_CONSUMABLE_SLOTS,
     MAX_CONSUMABLES,
     MAX_HAND_CARDS,
     MAX_JOKERS,
@@ -20,7 +21,7 @@ from games.balatro.env.observation_encoding import (
 from games.balatro.env_contract import training_action_contracts
 
 
-PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v9"
+PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v10"
 MAX_PACK_CHOICES = 5
 MAX_TARGETED_PACK_CHOICES = MAX_PACK_CHOICES
 _LEGACY_PACK_CHOICES = 4
@@ -68,7 +69,7 @@ _PARAMETERIZED_CAPACITIES = {
     "OPEN_PACK": ("slot", MAX_SHOP_BOOSTERS),
     "SELL_JOKER": ("joker_index", MAX_JOKERS),
     "CHOOSE_PACK_OPTION": ("option_index", _LEGACY_PACK_CHOICES),
-    "USE_CONSUMABLE": ("consumable_index", MAX_CONSUMABLES),
+    "USE_CONSUMABLE": ("consumable_index", BASE_CONSUMABLE_SLOTS),
 }
 
 
@@ -103,16 +104,26 @@ def _build_slots() -> tuple[ActionSlot, ...]:
     for target in range(MAX_HAND_CARDS):
         slots.append(ActionSlot(len(slots), "CHOOSE_PACK_OPTION", pack_id, (("select_three_target", target),)))
     consumable_id = next(slot.action_id for slot in slots if slot.alias == "USE_CONSUMABLE")
-    for index in range(MAX_CONSUMABLES):
+    for index in range(BASE_CONSUMABLE_SLOTS):
         for target in range(MAX_HAND_CARDS):
             parameters = (("consumable_index", index), ("target_index", target))
             slots.append(ActionSlot(len(slots), "USE_CONSUMABLE", consumable_id, parameters))
-    for index in range(MAX_CONSUMABLES):
+    for index in range(BASE_CONSUMABLE_SLOTS):
         for count in (2, 3):
             parameters = (("consumable_index", index), ("begin_held_targets", count))
             slots.append(ActionSlot(len(slots), "USE_CONSUMABLE", consumable_id, parameters))
     for target in range(MAX_HAND_CARDS):
         slots.append(ActionSlot(len(slots), "USE_CONSUMABLE", consumable_id, (("select_held_target", target),)))
+    # Append after the entire v9 layout, including shared target continuations.
+    for index in range(BASE_CONSUMABLE_SLOTS, MAX_CONSUMABLES):
+        base = (("consumable_index", index),)
+        slots.append(ActionSlot(len(slots), "USE_CONSUMABLE", consumable_id, base))
+        for target in range(MAX_HAND_CARDS):
+            params = (*base, ("target_index", target))
+            slots.append(ActionSlot(len(slots), "USE_CONSUMABLE", consumable_id, params))
+        for count in (2, 3):
+            params = (("begin_held_targets", count), *base)
+            slots.append(ActionSlot(len(slots), "USE_CONSUMABLE", consumable_id, params))
     return tuple(slots)
 
 

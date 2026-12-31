@@ -20,7 +20,7 @@ from games.balatro.state import BalatroState
 
 def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert PUBLIC_ACTION_SCHEMA.version == PUBLIC_ACTION_VERSION
-    assert PUBLIC_ACTION_SCHEMA.shape == (1416,)
+    assert PUBLIC_ACTION_SCHEMA.shape == (5916,)
     assert [(slot.index, slot.alias, slot.params) for slot in PUBLIC_ACTION_SCHEMA.slots[:4]] == [
         (0, "END_SHOP", ()),
         (1, "BUY_JOKER", (("slot", 0),)),
@@ -47,7 +47,7 @@ def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert action_from_index(1387).payload() == {"consumable_index": 2, "target_index": 21}
     assert action_from_index(1388).payload() == {"consumable_index": 0, "begin_held_targets": 2}
     assert action_from_index(1415).payload() == {"select_held_target": 21}
-    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 1386
+    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 5886
 
 
 def test_env_o_v9_policy_columns_retain_their_meaning():
@@ -162,3 +162,20 @@ def test_env_o_targeted_pack_choices_append_after_existing_actions():
     invalid = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0, "target_index": False})
     with pytest.raises(PublicActionEncodingError, match="outside the versioned schema"):
         action_index(invalid)
+
+
+@pytest.mark.parametrize("index", [3, 4, 182])
+def test_extended_held_slots_have_independent_direct_and_targeted_actions(index):
+    actions = tuple(
+        EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": index, **extra})
+        for extra in ({}, {"target_index": 0}, {"target_index": 21},
+                      {"begin_held_targets": 2}, {"begin_held_targets": 3})
+    )
+    start = 1416 + 25 * (index - 3)
+    expected = [start + n for n in (0, 1, 22, 23, 24)]
+    assert [action_index(action) for action in actions] == expected
+    assert tuple(action_from_index(i) for i in expected) == actions
+    mask = legal_action_mask(actions)
+    assert [i for i, bit in enumerate(mask.values) if bit] == expected
+    with pytest.raises(PublicActionEncodingError):
+        action_index(EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 183}))

@@ -46,13 +46,18 @@ _V9_ACTION = "balatro-red-white-public-action-v9"
 _V9_ACTION_WIDTH = 1416
 _V17_OBSERVATION = "balatro-red-white-public-observation-v17"
 _V17_WIDTH = 3462
-_V17_VERSIONS = (
-    (0, _THREE_DISCARD_VERSION), (1, _THREE_DISCARD_PROGRESS_VERSION),
-    (0, _V17_VERSION), (1, _V17_PROGRESS_VERSION),
+_V18_OBSERVATION = "balatro-red-white-public-observation-v18"
+_HISTORICAL_INTERFACES = (
+    (0, _THREE_DISCARD_VERSION, _V17_OBSERVATION, _V17_WIDTH),
+    (1, _THREE_DISCARD_PROGRESS_VERSION, _V17_OBSERVATION, _V17_WIDTH),
+    (0, _V17_VERSION, _V17_OBSERVATION, _V17_WIDTH),
+    (1, _V17_PROGRESS_VERSION, _V17_OBSERVATION, _V17_WIDTH),
+    (0, "balatro-red-white-ppo-training-v11", _V18_OBSERVATION, 3465),
+    (1, "balatro-red-white-ppo-progress-reward-training-v12", _V18_OBSERVATION, 3465),
 )
-PPO_TRAINING_CONTRACT_VERSION = "balatro-red-white-ppo-training-v11"
+PPO_TRAINING_CONTRACT_VERSION = "balatro-red-white-ppo-training-v13"
 PPO_PROGRESS_TRAINING_CONTRACT_VERSION = (
-    "balatro-red-white-ppo-progress-reward-training-v12"
+    "balatro-red-white-ppo-progress-reward-training-v14"
 )
 PPO_TRAINING_RUN_SCHEMA = "balatro-red-white-ppo-run-v3"
 PPO_POLICY_OUTPUT_SCHEMA = "balatro-red-white-ppo-policy-output-v3"
@@ -131,10 +136,10 @@ class PPOTrainingContract:
         # Keep registered contracts immutable. Further changes require a new version.
         shared = {
             "algorithm": PPO_ALGORITHM,
-            "observation_version": "balatro-red-white-public-observation-v18",
-            "observation_size": 3465,
-            "action_version": _V9_ACTION,
-            "action_size": _V9_ACTION_WIDTH,
+            "observation_version": "balatro-red-white-public-observation-v19",
+            "observation_size": 5268,
+            "action_version": "balatro-red-white-public-action-v10",
+            "action_size": 5916,
             "action_sample_domain": PPO_ACTION_SAMPLE_DOMAIN,
             "promotion_contract_version": B0_PROMOTION_CONTRACT_VERSION,
             "training_seed_policy": PPO_TRAINING_SEED_POLICY,
@@ -172,10 +177,10 @@ class PPOTrainingContract:
         historical = tuple(
             {
                 **registered[index], "version": version,
-                "observation_version": _V17_OBSERVATION, "observation_size": _V17_WIDTH,
+                "observation_version": observation, "observation_size": width,
                 "action_version": _V9_ACTION, "action_size": _V9_ACTION_WIDTH,
             }
-            for index, version in _V17_VERSIONS
+            for index, version, observation, width in _HISTORICAL_INTERFACES
         )
         if asdict(self) not in registered + historical:
             raise PPOContractError("PPO training contract has drifted")
@@ -221,9 +226,9 @@ PPO_PROGRESS_TRAINING_CONTRACT = PPOTrainingContract(
 _CURRENT_TRAINING_CONTRACTS = (PPO_TRAINING_CONTRACT, PPO_PROGRESS_TRAINING_CONTRACT)
 _HISTORICAL_TRAINING_CONTRACTS = tuple(
     replace(_CURRENT_TRAINING_CONTRACTS[index], version=version,
-            observation_version=_V17_OBSERVATION, observation_size=_V17_WIDTH,
+            observation_version=observation, observation_size=width,
             action_version=_V9_ACTION, action_size=_V9_ACTION_WIDTH)
-    for index, version in _V17_VERSIONS
+    for index, version, observation, width in _HISTORICAL_INTERFACES
 )
 PPO_THREE_DISCARD_TRAINING_CONTRACT = _HISTORICAL_TRAINING_CONTRACTS[0]
 

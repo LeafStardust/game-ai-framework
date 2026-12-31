@@ -177,10 +177,10 @@ class PPOActorCritic:
         Observation v4 adds two present/value pairs to each of six Joker slots.
         Later versions append deck, discard, pack, and Tag features.
         Existing deterministic corpora retain their exact untrained policy while
-        the zero-initialized new rows remain trainable. Registered v17 checkpoints retain
+        the zero-initialized new rows remain trainable. Registered v17 and v18 checkpoints retain
         their original input width when restored for historical comparison.
         """
-        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v18":
+        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v19":
             raise PPOContractError("PPO model observation initializer is not versioned")
         feature_names = PUBLIC_OBSERVATION_SCHEMA.feature_names
         added_suffixes = (
@@ -197,7 +197,7 @@ class PPOActorCritic:
         if len(added_indices) != 24:
             raise PPOContractError("PPO v4 Joker observation expansion drifted")
         if (
-            len(feature_names) != 3465
+            len(feature_names) != 5268
             or feature_names[2480] != "owned_deck.52.present"
             or feature_names[3320] != "pack.jokers.0.present"
             or feature_names[3337] != "tags.pending_double_count"
@@ -211,13 +211,16 @@ class PPOActorCritic:
             or feature_names[3455:3458] != (
                 "pack.arcana_selection.option", "pack.arcana_selection.first", "pack.arcana_selection.second",
             )
-            or feature_names[3462:] != tuple(f"consumables.{i}.sell_cost" for i in range(3))
+            or feature_names[3462:3645] != tuple(f"consumables.{i}.sell_cost" for i in range(183))
+            or feature_names[3645:3828] != tuple(f"consumables.{i}.negative" for i in range(183))
+            or feature_names[3828] != "consumables.3.present"
+            or feature_names[-1] != "consumables.182.discovered"
             or feature_names[3458:3462] != (
                 "pack.held_arcana_selection.slot", "pack.held_arcana_selection.count",
                 "pack.held_arcana_selection.first", "pack.held_arcana_selection.second",
             )
         ):
-            raise PPOContractError("PPO v18 observation expansion drifted")
+            raise PPOContractError("PPO v19 observation expansion drifted")
         legacy_indices = tuple(
             index for index in range(2480) if index not in added_indices
         )
