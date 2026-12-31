@@ -133,6 +133,8 @@ from games.balatro.jokers.sock_and_buskin import SockAndBuskinJoker
 from games.balatro.jokers.splash import SplashJoker
 from games.balatro.jokers.steel_joker import SteelJoker
 from games.balatro.jokers.stone_joker import StoneJoker
+from games.balatro.jokers.turtle_bean import TurtleBeanJoker
+from games.balatro.jokers.spare_trousers import SpareTrousersJoker
 from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.the_duo import TheDuoJoker
 from games.balatro.jokers.the_family import TheFamilyJoker
@@ -244,6 +246,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     ThrowbackJoker,
     GoldenTicketJoker,
     TradingCardJoker,
+    SpareTrousersJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,
@@ -1121,6 +1124,18 @@ class ShopTransitionEngine:
             materialize_generated_shop_joker_for_acquisition,
         )
 
+        if type(item) is TroubadourJoker or (
+            type(item) is GeneratedShopJokerItem and item.center_key == "j_troubadour"
+        ):
+            if (
+                state.round_reset_hands_observed is not True
+                or type(state.round_reset_hands) is not int or state.round_reset_hands < 1
+                or type(state.hand_size) is not int or state.hand_size < 1
+            ):
+                return False
+        if type(item) is GeneratedShopJokerItem and item.center_key == "j_turtle_bean":
+            if type(state.hand_size) is not int or state.hand_size < 1:
+                return False
         if type(item) is StuntmanJoker or (
             type(item) is GeneratedShopJokerItem and item.center_key == "j_stuntman"
         ):
@@ -1215,7 +1230,7 @@ class ShopTransitionEngine:
         if type(item) is DrunkardJoker:
             return bool(state.round_reset_discards_observed)
         if type(item) is TroubadourJoker:
-            return bool(state.round_reset_hands_observed) and state.round_reset_hands >= 1
+            return True
         return type(item) is MerryAndyJoker
 
     @staticmethod
@@ -1229,6 +1244,8 @@ class ShopTransitionEngine:
             state.hand_size -= 2
         elif type(joker) is DrunkardJoker:
             state.round_reset_discards += 1
+        elif type(joker) is TurtleBeanJoker:
+            state.hand_size += joker.hand_size
         elif type(joker) is TroubadourJoker:
             state.hand_size += 2
             state.round_reset_hands -= 1

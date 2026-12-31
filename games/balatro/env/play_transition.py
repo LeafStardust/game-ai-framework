@@ -152,6 +152,9 @@ from games.balatro.jokers.trading_card import TradingCardJoker
 from games.balatro.jokers.the_tribe import TheTribeJoker
 from games.balatro.jokers.the_trio import TheTrioJoker
 from games.balatro.jokers.triboulet import TribouletJoker
+from games.balatro.jokers.troubadour import TroubadourJoker
+from games.balatro.jokers.turtle_bean import TurtleBeanJoker
+from games.balatro.jokers.spare_trousers import SpareTrousersJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -500,6 +503,9 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 TheTribeJoker,
                 TheTrioJoker,
                 TribouletJoker,
+                TroubadourJoker,
+                TurtleBeanJoker,
+                SpareTrousersJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,
@@ -788,6 +794,10 @@ def apply_supported_ordinary_play(
             if _boss_name(next_state) == "The Flint"
             else BalatroScorer()
         )
+        # Use the original poker hand before Vampire reveals any Stone ranks.
+        trousers = [joker for joker in next_state.jokers if type(joker) is SpareTrousersJoker]
+        for joker in trousers:
+            joker.advance(selected, hand_rules_for_state(next_state))
         before_score = [
             joker for joker in next_state.jokers
             if type(joker) in (DNAJoker, MidasMaskJoker, RunnerJoker, VampireJoker)
@@ -801,6 +811,8 @@ def apply_supported_ordinary_play(
             )
             if before_score else {}
         )
+        if trousers:
+            joker_data["trousers_advanced"] = True
         # Vanilla evaluates Acrobat after spending this hand (card.lua 3688).
         joker_data["final_hand"] = next_state.hands_remaining == 0
         joker_data["round_play_count"] = next_state.round_hand_play_counts[hand_name]

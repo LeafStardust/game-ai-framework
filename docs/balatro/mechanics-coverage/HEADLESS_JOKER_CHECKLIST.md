@@ -513,13 +513,13 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Triple Three of a Kind, Full House and Four of a Kind. Check Blueprint and a Pair.
 - `j_troubadour`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Increase hand size and reduce hands, including resource bounds and removal.
+  - [ ] Effects. Unlocked seed 3. Add two draw slots and subtract one hand per round. Check missing or exhausted counters, opening draw, restore and sale.
 - `j_trousers`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Two Pair predicate, growth timing, and Full House interaction.
+  - [ ] Effects. Seed 63 slot 1. Add 2 Mult before scoring Two Pair or Full House. Check Blueprint, persistence, Four of a Kind exclusion and sale.
 - `j_turtle_bean`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Current extra hand size, round decay, removal, and draw-capacity reset.
+  - [ ] Effects. Seed 439. Start with five extra draw slots, lose one per round end and expire after five. Verify restore, sale, refill and pool return.
 - `j_vagabond`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Tarot when money is at or below the threshold, checking scoring and payout timing.

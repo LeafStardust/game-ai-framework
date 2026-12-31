@@ -1938,6 +1938,7 @@ def _deal_hanged_man_with_joker(key):
         "j_hanging_chad": (1, 4),
         "j_hit_the_road": (3, 8),
         "j_swashbuckler": (1, 4), "j_throwback": (2, 6), "j_ticket": (1, 5),
+        "j_troubadour": (2, 6),
         "j_stuntman": (3, 7),
         "j_merry_andy": (2, 7),
         "j_mr_bones": (2, 5),
@@ -2068,7 +2069,7 @@ def test_env_r4_hanged_man_blocks_glass_for_inconsistent_joker_round_target(key,
     assert not run.consumable_usage_counts
 
 
-@pytest.mark.parametrize("key,slots,discards", [("j_drunkard", 8, 5), ("j_juggler", 9, 4), ("j_merry_andy", 7, 7), ("j_stuntman", 6, 4)])
+@pytest.mark.parametrize("key,slots,discards", [("j_drunkard", 8, 5), ("j_juggler", 9, 4), ("j_merry_andy", 7, 7), ("j_stuntman", 6, 4), ("j_troubadour", 10, 4), ("j_turtle_bean", 13, 4)])
 def test_env_r4_hanged_man_preserves_generated_resource_joker_through_refill(key, slots, discards):
     from games.balatro.env.consumable_use import use_held_targeted_tarot_exact
     from games.balatro.env.play_transition import apply_supported_ordinary_play

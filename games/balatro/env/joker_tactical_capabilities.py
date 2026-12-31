@@ -89,6 +89,9 @@ from games.balatro.jokers.trading_card import TradingCardJoker
 from games.balatro.jokers.the_tribe import TheTribeJoker
 from games.balatro.jokers.the_trio import TheTrioJoker
 from games.balatro.jokers.triboulet import TribouletJoker
+from games.balatro.jokers.troubadour import TroubadourJoker
+from games.balatro.jokers.turtle_bean import TurtleBeanJoker
+from games.balatro.jokers.spare_trousers import SpareTrousersJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -176,6 +179,7 @@ INCOMPATIBLE_COPY_CENTERS = frozenset({
     "j_ring_master",
     "j_satellite",
     "j_smeared",
+    "j_troubadour", "j_turtle_bean",
     "j_merry_andy",
     "j_mr_bones",
     "j_oops",
@@ -232,6 +236,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_tribe",
     "j_trio",
     "j_triboulet",
+    "j_trousers",
     "j_onyx_agate",
     "j_order",
     "j_lucky_cat",
@@ -456,6 +461,16 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_trio"
         elif type(joker) is TribouletJoker:
             expected_center = "j_triboulet"
+        elif type(joker) is TroubadourJoker:
+            expected_center = "j_troubadour"
+        elif type(joker) is TurtleBeanJoker:
+            if not joker.has_active_bonus():
+                return False
+            expected_center = "j_turtle_bean"
+        elif type(joker) is SpareTrousersJoker:
+            if type(joker.mult) is not int or joker.mult < 0 or joker.mult % 2:
+                return False
+            expected_center = "j_trousers"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (

@@ -4284,3 +4284,84 @@ def test_triboulet_soul_restore_sale_shop_mask_and_scored_royals():
     assert play(stone, (2,)).public.score == 55
     blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
     assert play(_active(blueprint + royals), (2, 3)).public.score == 30 * 2 * 16
+
+
+
+def test_troubadour_offer_opening_hands_and_sale():
+    from games.balatro.env.voucher_capabilities import expected_red_deck_round_resources_for_vouchers
+
+    owned = _buy(_unlocked_shop(3, "j_troubadour", 6))
+    assert owned.generated_center_discovered("j_troubadour") and owned.public.money == 6
+    assert (owned.public.hand_size, owned.public.round_reset_hands) == (10, 3)
+    assert expected_red_deck_round_resources_for_vouchers(owned.public) == (3, 4)
+    sold = sell_joker_exact(owned, 0)
+    assert (sold.public.hand_size, sold.public.round_reset_hands, sold.public.money) == (8, 4, 9)
+    assert "j_troubadour" in eligible_joker_keys_from_state(sold, 2)
+    owned.public.phase = "BLIND_SELECT"
+    owned.public.shop_active = False
+    opened = start_supported_nonboss_blind(owned)
+    assert (len(opened.public.hand), opened.public.hands_remaining) == (10, 3)
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("round_reset_hands_observed", False), ("round_reset_hands", 0), ("round_reset_hands", True),
+])
+def test_troubadour_rejects_missing_or_exhausted_hands(field, value):
+    run = _unlocked_shop(3, "j_troubadour", 6)
+    setattr(run.public, field, value)
+    assert EnvAction.from_alias("BUY_JOKER", {"slot": 0}) not in ShopTransitionEngine().legal_actions(run)
+
+
+def test_turtle_bean_decays_only_at_round_end_until_removal_and_sale_reverses_remaining_bonus():
+    from games.balatro.env.voucher_capabilities import expected_red_deck_tactical_hand_size
+
+    owned = _buy(_shop(439))
+    assert owned.generated_center_discovered("j_turtle_bean") and owned.public.money == 6
+    assert "j_turtle_bean" not in eligible_joker_keys_from_state(owned, 2)
+    for bonus in range(5, 0, -1):
+        owned = HeadlessRunState.restore(owned.serialize())
+        assert expected_red_deck_tactical_hand_size(owned.public) == owned.public.hand_size == 8 + bonus
+        assert encode_public_observation(EnvStateFrame(owned.public)).values[
+            PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.0.hand_size")
+        ] == bonus
+        sold = sell_joker_exact(owned, 0)
+        assert (sold.public.hand_size, sold.public.money) == (8, 9)
+        opening = owned.copy()
+        opening.public.phase = "BLIND_SELECT"
+        opening.public.shop_active = False
+        opened = start_supported_nonboss_blind(opening)
+        assert len(opened.public.hand) == 8 + bonus
+        assert opened.public.jokers[0].hand_size == bonus
+        owned = apply_round_end_joker_extinction(owned)
+    assert not owned.public.jokers and owned.public.hand_size == 8
+    assert "j_turtle_bean" in eligible_joker_keys_from_state(owned, 2)
+    assert owned.public.money == 6
+
+
+def test_spare_trousers_current_score_full_house_and_blueprint_only_copy_mult():
+    owned = _buy(_shop(63), 1)
+    assert owned.generated_center_discovered("j_trousers") and owned.public.money == 6
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 9 and "j_trousers" in eligible_joker_keys_from_state(sold, 2)
+    play = apply_supported_ordinary_play
+    pair = play(_active(owned.public.jokers), (0, 1, 2, 3))
+    assert pair.public.score == 62 * (2 + 2)
+    saved = HeadlessRunState.restore(pair.serialize())
+    assert saved.public.jokers[0].mult == 2
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    full = play(_active(blueprint + saved.public.jokers, 4), (0, 1, 2, 3, 4))
+    assert full.public.score == 84 * (4 + 4 + 4)
+    assert full.public.jokers[1].mult == 4
+    four = play(_active(saved.public.jokers, 45), (0, 1, 2, 3))
+    assert four.public.score == 104 * (7 + 2)
+
+
+@pytest.mark.parametrize(("seed", "slot", "field", "value"), [
+    (439, 0, "hand_size", 0), (439, 0, "hand_size", 6), (439, 0, "hand_size", True),
+    (63, 1, "mult", -2), (63, 1, "mult", 1),
+])
+def test_turtle_bean_and_trousers_reject_invalid_saved_growth(seed, slot, field, value):
+    snapshot = _buy(_shop(seed), slot).serialize()
+    snapshot["public"]["jokers"][0][field] = value
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(snapshot)

@@ -1220,7 +1220,7 @@ def test_env_ppo_backend_acquires_generated_golden_and_admits_superposition():
     assert backend.run.public.jokers == []
 
 
-def test_env_ppo_backend_acquires_generated_bull_and_masks_spare_trousers():
+def test_env_ppo_backend_offers_bull_and_spare_trousers_then_buys_bull():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     environment = BalatroHeadlessEnvironment(backend)
     environment.reset(seed=63)
@@ -1236,9 +1236,7 @@ def test_env_ppo_backend_acquires_generated_bull_and_masks_spare_trousers():
         ("j_trousers", 2, 6, 6, False),
     )
     assert buy in environment.legal_actions()
-    assert EnvAction.from_alias("BUY_JOKER", {"slot": 1}) not in (
-        environment.legal_actions()
-    )
+    assert EnvAction.from_alias("BUY_JOKER", {"slot": 1}) in environment.legal_actions()
 
     environment.step(buy)
 

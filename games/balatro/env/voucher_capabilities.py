@@ -9,6 +9,8 @@ single global "supported Voucher" flag.
 from __future__ import annotations
 
 from games.balatro.state import BalatroState
+from games.balatro.jokers.turtle_bean import TurtleBeanJoker
+from games.balatro.jokers.troubadour import TroubadourJoker
 from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.merry_andy import MerryAndyJoker
 from games.balatro.jokers.juggler import JugglerJoker
@@ -330,6 +332,12 @@ def expected_red_deck_tactical_hand_size(state: BalatroState, *, ouija_uses: int
     for joker in state.jokers:
         if type(joker) is JugglerJoker:
             center, delta = "j_juggler", 1
+        elif type(joker) is TroubadourJoker:
+            center, delta = "j_troubadour", 2
+        elif type(joker) is TurtleBeanJoker:
+            if not joker.has_active_bonus():
+                return None
+            center, delta = "j_turtle_bean", joker.hand_size
         elif type(joker) is StuntmanJoker:
             center, delta = "j_stuntman", -2
         elif type(joker) is MerryAndyJoker:
@@ -368,6 +376,11 @@ def expected_red_deck_round_resources_for_vouchers(
         return None
     discards = initial + int("v_wasteful" in owned) + int("v_recyclomancy" in owned)
     for joker in state.jokers:
+        if type(joker) is TroubadourJoker:
+            if joker.debuffed is not False or getattr(joker, "center", None) != "j_troubadour":
+                return None
+            hands -= 1
+            continue
         if type(joker) not in (MerryAndyJoker, DrunkardJoker):
             continue
         if joker.debuffed is not False:

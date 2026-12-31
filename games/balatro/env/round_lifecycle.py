@@ -76,6 +76,7 @@ from games.balatro.jokers.rocket import RocketJoker
 from games.balatro.jokers.vampire import VampireJoker
 from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.hallucination import HallucinationJoker
+from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.troubadour import TroubadourJoker
 from games.balatro.state import BalatroState
@@ -260,7 +261,13 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
         MarbleJoker,
         MadnessJoker,
     )
-    if any(type(joker) not in supported_types for joker in state.jokers):
+    if any(
+        type(joker) not in supported_types and not (
+            type(joker) is TurtleBeanJoker and joker.has_active_bonus()
+            and getattr(joker, "center", None) == "j_turtle_bean"
+        )
+        for joker in state.jokers
+    ):
         raise HeadlessTransitionError(
             "blind-start Joker lifecycle contains unsupported identity"
         )

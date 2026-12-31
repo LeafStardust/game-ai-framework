@@ -90,6 +90,7 @@ from games.balatro.jokers.supernova import SupernovaJoker
 from games.balatro.jokers.midas_mask import MidasMaskJoker
 from games.balatro.jokers.mime import MimeJoker
 from games.balatro.scoring import BalatroScorer
+from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.stuntman import StuntmanJoker
 from games.balatro.jokers.to_the_moon import ToTheMoonJoker
 from games.balatro.jokers.troubadour import TroubadourJoker
@@ -149,6 +150,7 @@ _ROUND_END_INERT_JOKER_TYPES = (
     MidasMaskJoker,
     StuntmanJoker,
     DrunkardJoker,
+    TurtleBeanJoker,
     TroubadourJoker,
     ToTheMoonJoker,
     MerryAndyJoker,
@@ -314,13 +316,28 @@ def apply_round_end_egg_growth(run: HeadlessRunState) -> None:
 
 
 def apply_round_end_joker_extinction(run: HeadlessRunState) -> HeadlessRunState:
-    from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
+    from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact, remove_validated_owned_joker
     from games.balatro.env.shop_generation_state import record_gros_michel_extinction
 
     normal = normal_probability_multiplier(run.public, event="Extinction")
     gros_michel_extinct = False
     extinct_indices = []
     for index, joker in enumerate(run.public.jokers):
+        if type(joker) is TurtleBeanJoker:
+            if (
+                not joker.has_active_bonus() or getattr(joker, "center", None) != "j_turtle_bean"
+                or joker.debuffed is not False or getattr(joker, "edition", None) is not None
+                or getattr(joker, "eternal", False) is not False
+                or type(run.public.hand_size) is not int or run.public.hand_size <= joker.hand_size
+            ):
+                raise HeadlessTransitionError("round end requires exact Turtle Bean capacity")
+            if joker.hand_size == 1:
+                run.require_joker_order_state()
+                extinct_indices.append(index)
+            else:
+                joker.apply(JokerContext(state=run.public, trigger="ROUND_ENDED"))
+                run.public.hand_size -= 1
+            continue
         if type(joker) is PopcornJoker:
             if type(joker.mult) is not int or joker.mult not in PopcornJoker.ACTIVE_VALUES:
                 raise HeadlessTransitionError("round end requires exact Popcorn Mult")
@@ -357,7 +374,11 @@ def apply_round_end_joker_extinction(run: HeadlessRunState) -> HeadlessRunState:
     if gros_michel_extinct:
         run = record_gros_michel_extinction(run)
     for index in reversed(extinct_indices):
-        run = destroy_inventory_only_joker_exact(run, index)
+        if type(run.public.jokers[index]) is TurtleBeanJoker:
+            # Removal reverses the last slot, just as selling the Bean would.
+            run = remove_validated_owned_joker(run, index)
+        else:
+            run = destroy_inventory_only_joker_exact(run, index)
     return run
 
 
