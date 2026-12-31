@@ -81,6 +81,7 @@ from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.showman import ShowmanJoker
 from games.balatro.jokers.rough_gem import RoughGemJoker
+from games.balatro.jokers.satellite import SatelliteJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -222,6 +223,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     RiffRaffJoker,
     ShowmanJoker,
     RoughGemJoker,
+    SatelliteJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,
@@ -348,8 +350,29 @@ class HeadlessRunState:
             raise HeadlessTransitionError("Fortune Teller requires exact Tarot usage")
         return count
 
-    def validate_fortune_teller(self) -> None:
+    def require_used_planets(self) -> frozenset[str]:
+        from games.balatro.planets import PLANET_BY_CENTER
+
+        total = self.consumable_usage_totals.get("planet", 0)
+        uses = {key: self.consumable_usage_counts.get(key, 0) for key in PLANET_BY_CENTER}
+        if (
+            self.consumable_usage_observed is not True or type(total) is not int
+            or any(type(value) is not int or value < 0 for value in uses.values())
+            or total != sum(uses.values())
+        ):
+            raise HeadlessTransitionError("Satellite requires exact Planet usage")
+        return frozenset(key for key, count in uses.items() if count)
+
+    def initialize_usage_growth(self, joker) -> None:
+        if type(joker) is FortuneTellerJoker:
+            joker.mult = self.require_tarot_count()
+        elif type(joker) is SatelliteJoker:
+            joker.dollars = len(self.require_used_planets())
+
+    def validate_usage_growth(self) -> None:
         for joker in self.public.jokers:
+            if type(joker) is SatelliteJoker and joker.dollars != len(self.require_used_planets()):
+                raise HeadlessTransitionError("Satellite disagrees with Planet usage")
             if type(joker) is FortuneTellerJoker and joker.mult != self.require_tarot_count():
                 raise HeadlessTransitionError("Fortune Teller disagrees with Tarot usage")
 
@@ -1033,8 +1056,7 @@ class ShopTransitionEngine:
             item, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
             idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank,
         )
-        if type(joker) is FortuneTellerJoker:
-            joker.mult = run.require_tarot_count()
+        run.initialize_usage_growth(joker)
         if not item.discovered:
             profile = run.require_tag_profile_state()
             run.generation_discovery[item.center_key] = True
@@ -1092,6 +1114,8 @@ class ShopTransitionEngine:
                 run.validate_chaos_rerolls()
                 if not copy_roster_is_exact(state.jokers, item.center_key):
                     return False
+                if item.center_key == "j_satellite":
+                    run.require_used_planets()
                 if item.center_key == "j_fortune_teller":
                     run.require_tarot_count()
                 if item.center_key == "j_astronomer":

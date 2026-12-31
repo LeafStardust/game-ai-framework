@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass
 
+from games.balatro.jokers.satellite import SatelliteJoker
 from games.balatro.jokers.showman import showman_active
 from games.balatro.blinds.blind import BlindType
 from games.balatro.card import BalatroCard
@@ -195,6 +196,8 @@ def _apply_planet_effect(run: HeadlessRunState, planet: PlanetCard) -> None:
     planet.use(ConsumableContext(state=run.public))
     _record_consumable_use(run, PLANET_CENTER_BY_NAME[planet.name], "planet")
     for joker in run.public.jokers:
+        if type(joker) is SatelliteJoker:
+            joker.dollars = len(run.require_used_planets())
         if type(joker) is ConstellationJoker:
             joker.on_planet_used()
 

@@ -610,6 +610,7 @@ def choose_pack_option_exact(
             offered, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
             idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank,
         )
+        next_run.initialize_usage_growth(joker)
     if next_run.public.joker_generation_pool_observed and next_run.pack_choices_remaining == 1:
         # Live used_jokers suppression covers every visible Buffoon option while
         # the pack is open. Closing the pack re-admits each unchosen Joker; the

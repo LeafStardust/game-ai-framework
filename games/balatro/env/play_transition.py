@@ -132,6 +132,7 @@ from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.showman import ShowmanJoker
 from games.balatro.jokers.rough_gem import RoughGemJoker
+from games.balatro.jokers.satellite import SatelliteJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -397,7 +398,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
     if state.blind is None:
         raise HeadlessTransitionError("R4 baseline Play requires an active blind")
 
-    run.validate_fortune_teller()
+    run.validate_usage_growth()
     if any(type(joker) is ErosionJoker for joker in state.jokers):
         if ErosionJoker.missing_card_count(state) is None:
             raise HeadlessTransitionError("Erosion needs the permanent deck and its starting size")
@@ -456,6 +457,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 RiffRaffJoker,
                 ShowmanJoker,
                 RoughGemJoker,
+                SatelliteJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,

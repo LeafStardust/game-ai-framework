@@ -400,7 +400,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 58 slot 1 costs $5. A Straight or Straight Flush adds 15 Chips before scoring. Copies see the new amount without growing the original twice. Check non-Straights, save and sale.
 - `j_satellite`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Round-end payout per distinct Planet used, including prior use, repeats and Black Hole.
+  - [ ] Effects. Seed 122 slot 0 with Satellite unlocked costs $6. Pay $1 per distinct Planet used, including before purchase. Repeats and Black Hole add nothing. Check visible dollars, saved history, sale and rejection of inconsistent counts.
 - `j_scary_face`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Chips per scored face, including Pareidolia, Stone exclusion and repeats.

@@ -3,6 +3,9 @@ from games.balatro.joker import Joker, JokerContext
 
 class SatelliteJoker(Joker):
 
+    def __init__(self):
+        self.dollars = 0
+
     def apply(self, context: JokerContext) -> JokerContext:
         if context.trigger != "ROUND_ENDED":
             return context

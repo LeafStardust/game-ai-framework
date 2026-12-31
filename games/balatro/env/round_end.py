@@ -31,6 +31,7 @@ from games.balatro.env.voucher_capabilities import (
     shop_pricing_vouchers_are_exact,
 )
 from games.balatro.joker import JokerContext
+from games.balatro.jokers.satellite import SatelliteJoker
 from games.balatro.jokers.cloud_9 import Cloud9Joker
 from games.balatro.jokers.delayed_gratification import DelayedGratificationJoker
 from games.balatro.jokers.drunkard import DrunkardJoker
@@ -157,6 +158,7 @@ _ROUND_END_DOLLAR_JOKER_TYPES = (
     GoldenJoker,
     Cloud9Joker,
     DelayedGratificationJoker,
+    SatelliteJoker,
     RocketJoker,
 )
 
@@ -383,6 +385,13 @@ def _round_end_joker_dollars(run: HeadlessRunState) -> int:
                 raise HeadlessTransitionError("discards_remaining cannot be negative")
             data["discards_used"] = discards_used
             data["discards_remaining"] = discards_remaining
+        elif type(joker) is SatelliteJoker:
+            planets = run.require_used_planets()
+            if joker.dollars != len(planets):
+                raise HeadlessTransitionError("Satellite disagrees with Planet usage")
+            if joker.debuffed:
+                continue
+            data["used_planets"] = planets
         elif type(joker) is RocketJoker:
             if not joker.has_valid_payout():
                 raise HeadlessTransitionError("Rocket requires an odd positive payout and $2 growth")

@@ -117,6 +117,7 @@ from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.showman import ShowmanJoker
 from games.balatro.jokers.rough_gem import RoughGemJoker
+from games.balatro.jokers.satellite import SatelliteJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -186,6 +187,7 @@ JOKER_GROWTH_FIELDS = {
     "j_popcorn": "mult", "j_ramen": "x_mult",
     "j_red_card": "mult",
     "j_ride_the_bus": "mult",
+    "j_satellite": "dollars",
     "j_ice_cream": "chips",
     "j_loyalty_card": "hands",
     "j_invisible": "rounds",
@@ -730,6 +732,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 7
         label = "Rough Gem"
+    elif item.center_key == "j_satellite":
+        joker_type = SatelliteJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Satellite"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1

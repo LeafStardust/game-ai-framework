@@ -3601,3 +3601,65 @@ def test_runner_straight_growth_precedes_scoring_without_copying_growth():
     flush = _active(blueprint + saved.public.jokers + fingers, 9)
     scored = apply_supported_ordinary_play(flush, (0, 1, 3, 4, 7))
     assert scored.public.jokers[1].chips == 30 and scored.public.score == (100 + 48 + 60) * 8
+
+
+
+def test_satellite_uses_distinct_planet_history_before_and_after_purchase():
+    from games.balatro.env.round_end import _round_end_joker_dollars
+
+    shop = _unlocked_shop(122, "j_satellite", 6)
+    assert _round_end_joker_dollars(_buy(shop)) == 0
+    owned = _buy(use_celestial_offer_exact(shop, "c_mercury"))
+    assert owned.public.money == 6 and owned.generated_center_discovered("j_satellite")
+    assert _round_end_joker_dollars(owned) == 1
+    again = use_planet_exact(generate_forced_held_consumables(owned, "c_mercury"), 0)
+    hole = use_celestial_offer_exact(again, "c_black_hole")
+    assert _round_end_joker_dollars(hole) == 1
+    run = HeadlessRunState.restore(use_celestial_offer_exact(hole, "c_venus").serialize())
+    assert run.require_used_planets() == {"c_mercury", "c_venus"}
+    assert _round_end_joker_dollars(run) == 2
+    observation = encode_public_observation(EnvStateFrame(run.public))
+    assert observation.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.0.dollars")] == 2
+    sold = sell_joker_exact(run, 0)
+    assert sold.public.money == 9 and _round_end_joker_dollars(sold) == 0
+    run.public.jokers[0].debuffed = True
+    assert _round_end_joker_dollars(run) == 0
+
+
+def test_satellite_rejects_unknown_inconsistent_or_forged_planet_usage():
+    shop = _unlocked_shop(122, "j_satellite", 6)
+    saved = _buy(shop).serialize()
+    saved["public"]["jokers"][0]["dollars"] = 1
+    with pytest.raises(HeadlessTransitionError, match="Planet usage"):
+        HeadlessRunState.restore(saved)
+    action = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
+    shop.consumable_usage_observed = False
+    assert action not in ShopTransitionEngine().legal_actions(shop)
+    shop.consumable_usage_observed = True
+    shop.consumable_usage_totals["planet"] = 1
+    assert action not in ShopTransitionEngine().legal_actions(shop)
+
+
+
+def test_satellite_buffoon_pick_inherits_prior_usage_and_pays_once_at_cashout():
+    from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
+    from games.balatro.env.round_end import cash_out_baseline_ordinary_blind
+
+    run = pristine_red_white_reset(16)
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.tags = ["tag_buffoon"]
+    run.public.joker_generation_pools["2"].append({
+        "key": "j_satellite", "rarity": 2, "cost": 6, "unlocked": True,
+        "no_pool_flag": None, "yes_pool_flag": None,
+    })
+    opened = open_pending_tag_pack_exact(use_celestial_offer_exact(run, "c_mercury"))
+    assert opened.pack_choices[2].center_key == "j_satellite"
+    picked = PackTransitionEngine().step(opened, EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 2}))
+    assert picked.public.jokers[0].dollars == 1
+    closed = PackTransitionEngine().step(picked, EnvAction.from_alias("SKIP_PACK"))
+    started = start_supported_nonboss_blind(HeadlessRunState.restore(closed.serialize()))
+    started.public.phase = "ROUND_EVAL"
+    started.public.score = started.public.blind.requirement
+    result = cash_out_baseline_ordinary_blind(started)
+    assert result.public.money == 4 + started.public.blind.reward + started.public.hands_remaining + 1
