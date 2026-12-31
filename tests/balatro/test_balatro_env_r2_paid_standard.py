@@ -8,6 +8,40 @@ from games.balatro.env.ppo_contract import PPORolloutBoundary
 from games.balatro.env.shop_booster_generation import GeneratedShopBoosterItem
 
 
+def test_mega_standard_gold_then_steel_survive_next_pack_and_next_blind():
+    from games.balatro.env.shop_booster_generation import (
+        VANILLA_BOOSTER_CENTERS, materialize_normal_shop_booster,
+    )
+
+    env = make_ppo_training_environment(0)
+    env.reset(seed=3)
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    shop = env._backend.run
+    shop.public.shop_boosters.clear()
+    centers = {item.center_key: item for item in VANILLA_BOOSTER_CENTERS}
+    first = materialize_normal_shop_booster(shop, centers["p_standard_mega_2"], booster_position=1)
+    second = materialize_normal_shop_booster(shop, centers["p_arcana_normal_2"], booster_position=2)
+    shop.public.shop_boosters = [first, replace(second, price=0, coupon_original_price=4)]
+    top = [(c.rank, c.suit) for c in shop.draw_pile[-8:]]
+    opening = EnvAction.from_alias("OPEN_PACK", {"slot": 0})
+    env.step(opening)
+    for index in (0, 2):
+        env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": index}))
+    env.restore(env.serialize())
+    run = env._backend.run
+    steel, gold = run.draw_pile[:2]
+    assert (gold.rank, gold.suit, gold.enhancement) == ("7", "Hearts", "Gold")
+    assert (steel.rank, steel.suit, steel.enhancement, steel.edition) == ("2", "Clubs", "Steel", "Foil")
+    assert run.require_playing_card_order()[-2] is gold
+    assert run.require_playing_card_order()[-1] is steel
+    env.step(opening)
+    assert sorted((c.rank, c.suit) for c in env.frame.state.hand) == sorted(top)
+    env.step(EnvAction.from_alias("SKIP_PACK"))
+    env.step(EnvAction.from_alias("END_SHOP"))
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert len(env._backend.run.require_playing_card_order()) == 54
+
+
 @pytest.mark.parametrize("variant,cost,count,picks", [
     ("normal", 4, 3, 1), ("jumbo", 6, 5, 1), ("mega", 8, 5, 2),
 ])

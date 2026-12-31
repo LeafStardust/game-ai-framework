@@ -79,6 +79,46 @@ def test_normal_arcana_stops_after_three_offers():
     assert run.rng_snapshot() == before
 
 
+def test_paid_mega_arcana_restores_three_targets_then_applies_two_in_shifted_slot():
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.ppo_campaign import make_ppo_training_environment
+    from games.balatro.env.shop_booster_generation import (
+        VANILLA_BOOSTER_CENTERS, materialize_normal_shop_booster,
+    )
+
+    env = make_ppo_training_environment(0)
+    env.reset(seed="B2189F31")
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    shop = env._backend.run
+    center = next(c for c in VANILLA_BOOSTER_CENTERS if c.center_key == "p_arcana_mega_1")
+    shop.public.shop_boosters.pop()
+    shop.public.shop_boosters.append(materialize_normal_shop_booster(shop, center, booster_position=2))
+    env.step(EnvAction.from_alias("OPEN_PACK", {"slot": 1}))
+    assert env.frame.pack_choices == ("c_sun", "c_chariot", "c_lovers", "c_empress", "c_world")
+    run = env._backend.run
+    creation = {id(c): i for i, c in enumerate(run.require_playing_card_order())}
+    targeted = [creation[id(c)] for c in run.public.hand[:3]]
+    original = [c.suit for c in run.require_playing_card_order()]
+    choose = "CHOOSE_PACK_OPTION"
+    env.step(EnvAction.from_alias(choose, {"option_index": 0, "begin_three_targets": 1}))
+    for target in (0, 1, 2):
+        payload = env.serialize()
+        env.restore(payload)
+        assert env.serialize() == payload and env.frame.pack_choices_remaining == 2
+        env.step(EnvAction.from_alias(choose, {"select_three_target": target}))
+    assert env.frame.pack_choices[2] == "c_empress" and env.frame.pack_choices_remaining == 1
+    assert [card.suit for card in env._backend.run.require_playing_card_order()] == [
+        "Hearts" if i in targeted else suit for i, suit in enumerate(original)
+    ]
+    env.step(EnvAction.from_alias(choose, {"option_index": 2, "target_index": 0, "second_target_index": 1}))
+    env.restore(env.serialize())
+    assert env.frame.state.phase == "SHOP"
+    assert sum(c.enhancement == "Mult" for c in env._backend.run.draw_pile) == 2
+    env.step(EnvAction.from_alias("END_SHOP"))
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert len(env._backend.run.require_playing_card_order()) == 52
+
+
 @pytest.mark.parametrize(("variant", "cost", "count", "picks", "coupon"), [
     ("normal", 4, 3, 1, False), ("jumbo", 6, 5, 1, False),
     ("mega", 8, 5, 2, False), ("normal", 4, 3, 1, True),
