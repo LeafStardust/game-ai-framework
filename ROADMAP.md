@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52887585652](https://github.com/LeafStardust/game-ai-framework/actions/runs/52887585652)
-verified implementation `ff2f2a68` with 5,743 passed and 1,618 deselected.
+GitHub Actions [run 52893182462](https://github.com/LeafStardust/game-ai-framework/actions/runs/52893182462)
+verified implementation `5b21cbe1` with 5,786 passed and 1,618 deselected.
 
 ## Objective
 
@@ -170,13 +170,25 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 112 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 118 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Verify Perkeo shop exits and copy use in `48410e85` before
-checking those effects. Continue Photograph, Popcorn, Raised Fist and
-Ramen, including Perkeo round-end eligibility. Training stays paused.
+in order. Verify Showman, Rocket, Rough Gem, Runner, Satellite, Scary Face, Scholar,
+S?ance, Seeing Double, Seltzer and Shoot the Moon against CI through `e7b88bc1`.
+Continue with Shortcut, Sixth Sense, Sly Joker and Smeared Joker. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52893182462 verified `5b21cbe1` (5,786 passed and 1,618 deselected).
+ETH-55 can award Perkeo. Shop exits process active triggers in order,
+including Blueprint and repeated Negative copies. Copies keep distinct
+targets, prices and capacity through save and use. Selling held consumables
+still has no action. Historical model files remain untouched.
+Photograph and Raised Fist resolve scoring and held-card order. Popcorn
+and Ramen decay at round end and on discard respectively. Red Card grows
+on pack skips. Reserved Parking uses held faces. Ride the Bus counts scored
+faces and is available through shop and Judgement. Riff-raff reserves
+vacancies before the deal. Unowned outcomes and ambiguous queues remain
+guarded. This includes the Perkeo blind-start and Ride the Bus fixes.
 
 CI 52887585652 verified `ff2f2a68` (5,743 passed and 1,618 deselected).
 Observation v19 has 5,268 inputs. Action v10 has 5,916 outputs.
@@ -192,13 +204,12 @@ CI 52803588874 verified `26c99943` (5,737 passed and 1,618 deselected).
 Saved policy evaluation checks masks against its own output columns.
 Unfinished rollouts restore both widths from the recorded contract.
 The regression simulates an extra action. Historical masks still load
-and masks from the wider interface are rejected. The active inventory
-has not expanded. Perkeo remains guarded.
+and masks from the wider interface are rejected. That checkpoint preceded
+the inventory expansion and Perkeo gameplay.
 
 CI 52802539936 verified `e1556980` (5,736 passed and 1,618 deselected).
-The Ethereal pack at ETH-55 offers Sigil and The Soul. The Soul draws
-Perkeo, which remains unavailable. Sigil and Skip stay legal. Rejected
-use leaves the full snapshot unchanged. This verifies rejection only.
+At that checkpoint ETH-55 rejected The Soul when it drew Perkeo.
+The new acquisition test supersedes that rejection.
 
 PPO v7 through v12 retain their exact contract digests, action v9 and
 all 1,416 policy columns. Observation v17 has 3,462 inputs and v18 has
@@ -995,9 +1006,9 @@ one canonical owner. It rolls the 1-in-4 chance, selects an editionless
 base Joker on success in physical order, then rolls the guaranteed
 non-Negative edition using the same keyed stream. It preserves price
 and sale semantics and rejects any inexact candidate pool before RNG.
-Negative playing-card offers remain excluded. Negative consumables and
-Perkeo are deferred to their owning lifecycle, alongside other Joker
-types whose edited outcomes are still unavailable.
+Negative playing-card offers remain excluded. Section 7 covers
+Perkeo and Negative consumables. Other unsupported edited outcomes
+remain guarded.
 Immediate single-card uses of The Lovers, The Empress, The Hierophant,
 and The Magician passed deterministic CI. The Lovers regression covers
 a restored Mega pack after The Tower. Two-card selections, held use,

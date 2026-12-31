@@ -1,8 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 112 of 150 Jokers.** Of the remaining 38, 33 are ordinary purchases and five are Legendaries from The Soul.
+**Generated shop acquisition verified for 118 of 150 Jokers.** Of the remaining 32, 27 are ordinary purchases and five are Legendaries from The Soul.
 
-**91 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Perkeo is the current audit. The policy supports additional slots. Shop-exit gameplay awaits CI.
+**99 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Showman is the current audit. Held card sales remain open for Perkeo and Campfire.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -41,6 +41,8 @@ CI 52802539936 verified the Perkeo rejection case and saved PPO contracts v7 thr
 CI 52803588874 verified saved policy evaluation and rollout restoration with a wider active interface in tests.
 
 CI 52887585652 verified the expanded inventory interface and historical sessions.
+
+CI 52893182462 verified Perkeo shop exits, Negative copy use and the checked effects from Photograph through Riff-raff.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -354,38 +356,39 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition.
   - [x] Effects. Seed 374 slot 0 costs $5. Check ranks and Stone for scoring, discard, destruction, Gold conversion and Boss targeting, including The Plant and The Mark. Revisit Business Card, Faceless Joker and Midas Mask.
 - `j_perkeo`
-  - [ ] Legendary acquisition from The Soul only. Verify vacancy, discovery, restore and sale. Keep it excluded from ordinary shop purchases.
-  - [x] Until acquisition is supported, ETH-55 masks The Soul when it draws Perkeo. Sigil and Skip stay legal. Rejection leaves the entire save unchanged.
-  - [ ] Effects. At shop exit, an empty inventory consumes no roll. Otherwise each active trigger selects from the held cards using the perkeo stream. Verify original identity, Negative copy, capacity, sale value, ordering, Blueprint and repeated shop exits.
+  - [x] Legendary acquisition from The Soul only. Verify vacancy, discovery, restore and sale. Keep it excluded from ordinary shop purchases.
+  - [x] ETH-55 offers Sigil, The Soul and Skip. The Soul grants Perkeo without changing the source offer. Verify blind start and round end retain the Joker.
+  - [x] Effects. At shop exit, an empty inventory consumes no roll. Otherwise each active trigger selects from the held cards using the perkeo stream. Verify original identity, Negative copy, capacity, sale value, ordering, Blueprint and repeated shop exits.
   - [x] Preserve the six existing PPO training contract digests and all action v9 column meanings before changing the inventory interface.
-  - [ ] Record Negative on the held card. Check sale value, added capacity and its release when the copy is used or sold. Restore copies as distinct cards even if the original leaves.
-  - [ ] Verify a fourth item and repeated copies remain observable and individually usable for untargeted, single-target and multi-target actions. Never truncate inventory or overwrite earlier slots.
+  - [x] Check Negative edition, price, Gift Card value, distinct copies and slot release on use. Selling Perkeo leaves existing copies intact.
+  - [ ] Selling a held consumable needs its own action. Check selling a Negative copy frees its slot and removing the original leaves the copy.
+  - [x] Verify a fourth item and repeated copies remain observable and individually usable for untargeted, single-target and multi-target actions. Never truncate inventory or overwrite earlier slots.
   - [x] Simulate a wider active policy. Evaluate old models with their own output width and restore unfinished rollouts with the recorded action and observation sizes. Reject mixed masks.
   - [x] Version both policy inputs and actions. Check old session restore, masks, carryover and replay without mixing old rollouts into the new contract. Verify each added action round-trips with the selected card and the original target order.
 - `j_photograph`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. First scored face only, including Pareidolia, Stone, debuff, Red Seal, copies and kickers. Check the effect ends on sale.
+  - [x] Effects. First scored face only, including Pareidolia, Stone, debuff, Red Seal, copies and kickers. Check the effect ends on sale.
 - `j_popcorn`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 50 slot 0 costs $5. Start at +20 Mult. Check each round deducts four after scoring, Blueprint does not duplicate decay, debuffs, restore and removal at zero without sale rewards.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 50 slot 0 costs $5. Start at +20 Mult. Check each round deducts four after scoring, Blueprint does not duplicate decay, debuffs, restore and removal at zero without sale rewards.
 - `j_raised_fist`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Check twice the lowest eligible held rank, ties, debuffed cards, Stone exclusion, Mime, Red Seal, Blueprint, ordering and an empty hand.
+  - [x] Effects. Check twice the lowest eligible held rank, ties, debuffed cards, Stone exclusion, Mime, Red Seal, Blueprint, ordering and an empty hand.
 - `j_ramen`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 230 slot 1 costs $6. Verify X2 and decay by X0.01 per discarded card, including The Hook. Check the last trigger, multiple discards, sale, restore, copy and removal without proceeds.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 230 slot 1 costs $6. Verify X2 and decay by X0.01 per discarded card, including The Hook. Check the last trigger, multiple discards, sale, restore, copy and removal without proceeds.
 - `j_red_card`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Buy seed 26 slot 0 for $5. Skip a fresh pack or the last pick after a partial choice for +3 Mult once. Completing the pack gives nothing. Check debuff, Blueprint, sale and restored growth.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Buy seed 26 slot 0 for $5. Skip a fresh pack or the last pick after a partial choice for +3 Mult once. Completing the pack gives nothing. Check debuff, Blueprint, sale and restored growth.
 - `j_reserved_parking`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Buy seed 153 slot 0 for $6. Check the parking stream for each held face, Red Seal, Mime, Blueprint and Pareidolia. Oops guarantees $1 per trigger without skipping the roll. Debuffed cards and played faces do not roll. Check pending cash and sale.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Buy seed 153 slot 0 for $6. Check the parking stream for each held face, Red Seal, Mime, Blueprint and Pareidolia. Oops guarantees $1 per trigger without skipping the roll. Debuffed cards and played faces do not roll. Check pending cash and sale.
 - `j_ride_the_bus`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Buy seed 7 slot 0 for $6. No scored faces adds one before scoring. Ignore kickers and debuffed faces. Reset on a scored face including Pareidolia. Verify Blueprint does not grow twice, restore and sale.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Buy seed 7 slot 0 for $6. No scored faces adds one before scoring. Ignore kickers and debuffed faces. Reset on a scored face including Pareidolia. Verify Blueprint does not grow twice, restore and sale.
 - `j_riff_raff`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 10 slot 1 costs $6. On blind selection reserve at most two slots per trigger. Test zero, one and two vacancies, Blueprint, debuff, sale, duplicate suppression, discovery, saved order and the rif edition stream. Reject unsupported outcomes and uncertain queue order atomically.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 10 slot 1 costs $6. On blind selection reserve at most two slots per trigger. Test zero, one and two vacancies, Blueprint, debuff, sale, duplicate suppression, discovery, saved order and the rif edition stream. Reject unsupported outcomes and uncertain queue order atomically.
 - `j_ring_master`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Buy unlocked seed 224 slot 1 for $5. Reopen owned and visible Jokers, Tarot and Planet centers without lifting softlocks. Check duplicate purchases and pack choices, then restore suppression on last sale while keeping other copies. Verify held generation, Spectrals, saved pools and first versus last Showman removal.
