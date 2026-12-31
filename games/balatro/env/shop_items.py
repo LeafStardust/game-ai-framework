@@ -134,6 +134,8 @@ from games.balatro.jokers.swashbuckler import SwashbucklerJoker
 from games.balatro.jokers.throwback import ThrowbackJoker
 from games.balatro.jokers.golden_ticket import GoldenTicketJoker
 from games.balatro.jokers.trading_card import TradingCardJoker
+from games.balatro.jokers.the_tribe import TheTribeJoker
+from games.balatro.jokers.the_trio import TheTrioJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -240,6 +242,9 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_swashbuckler",
     "j_ticket",
     "j_trading",
+    "j_tribe",
+    "j_trio",
+    "j_triboulet",
     "j_perkeo",
     "j_chicot",
     "j_credit_card",
@@ -849,6 +854,16 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 6
         label = "Trading Card"
+    elif item.center_key == "j_tribe":
+        joker_type = TheTribeJoker
+        expected_rarity = 3
+        expected_base_cost = 8
+        label = "The Tribe"
+    elif item.center_key == "j_trio":
+        joker_type = TheTrioJoker
+        expected_rarity = 3
+        expected_base_cost = 8
+        label = "The Trio"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1

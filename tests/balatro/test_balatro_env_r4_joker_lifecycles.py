@@ -4213,3 +4213,74 @@ def test_hook_single_card_trades_before_scoring_and_leaves_first_voluntary_disca
     assert later.public.money == 10 and len(later.public.owned_deck) == 50
     assert later.public.hand_levels["HIGH_CARD"] == 2
     assert later.public.discards_used == 1 and later.public.discards_remaining == 3
+
+
+
+@pytest.mark.parametrize(("key", "seed"), [("j_tribe", 230), ("j_trio", 386)])
+def test_tribe_and_trio_unlocked_purchase_restore_and_sale(key, seed):
+    owned = _buy(_unlocked_shop(seed, key, 8, 3))
+    assert owned.public.money == 4 and owned.generated_center_discovered(key)
+    assert key not in eligible_joker_keys_from_state(owned, 3)
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 8 and key in eligible_joker_keys_from_state(sold, 3)
+
+
+def test_tribe_flush_wild_straight_flush_and_copy():
+    tribe = _buy(_unlocked_shop(230, "j_tribe", 8, 3)).public.jokers
+    play = apply_supported_ordinary_play
+    assert play(_active(tribe, 9), (0, 1, 2, 4, 7)).public.score == 83 * 4 * 2
+    mixed = _active(tribe, 9)
+    assert play(mixed, (0, 1, 3, 4, 5)).public.score == 81 * 4
+    mixed.public.hand[3].enhancement = "Wild"
+    assert play(mixed, (0, 1, 3, 4, 5)).public.score == 151 * 8 * 2
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    assert play(_active(blueprint + tribe, 9), (0, 1, 2, 4, 5)).public.score == 151 * 8 * 4
+
+
+def test_trio_counts_stronger_hands_once_and_allows_copy():
+    trio = _buy(_unlocked_shop(386, "j_trio", 8, 3)).public.jokers
+    play = apply_supported_ordinary_play
+    assert play(_active(trio, 4), (0, 1)).public.score == 30 * 2
+    assert play(_active(trio, 4), (0, 1, 2)).public.score == 60 * 3 * 3
+    assert play(_active(trio, 4), (0, 1, 2, 3, 4)).public.score == 84 * 4 * 3
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    assert play(_active(blueprint + trio, 45), (0, 1, 2, 3)).public.score == 104 * 7 * 9
+
+
+def test_triboulet_soul_restore_sale_shop_mask_and_scored_royals():
+    from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
+    from games.balatro.env.shop_items import GeneratedShopJokerItem
+
+    run = pristine_red_white_reset("ETH-1144")
+    run.public.ante = 2
+    run.public.shop_inflation_observed = True
+    run.draw_pile = list(run.require_playing_card_order())
+    run.tags.append("tag_ethereal")
+    offer = open_pending_tag_pack_exact(run)
+    result = PackTransitionEngine().step(offer, EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0}))
+    result.public.phase = "SHOP"
+    result.public.shop_active = True
+    result.blind_progression_state = replace(result.blind_progression_state, blind_ante=2, small_status="Defeated")
+    owned = HeadlessRunState.restore(result.serialize())
+    assert owned.generated_center_discovered("j_triboulet")
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == owned.public.money + 10
+    assert "j_triboulet" in eligible_joker_keys_from_state(sold, 4)
+    sold.public.money = 20
+    sold.public.shop_jokers = [GeneratedShopJokerItem("j_triboulet", 4, 20, None, 20, True)]
+    assert EnvAction.from_alias("BUY_JOKER", {"slot": 0}) not in ShopTransitionEngine().legal_actions(sold)
+
+    royals = owned.public.jokers
+    play = apply_supported_ordinary_play
+    assert play(_active(royals), (0, 1, 2)).public.score == 32 * 2
+    assert play(_active(royals, 9), (2, 3)).public.score == 30 * 2 * 4
+    kings = _active(royals)
+    kings.public.hand[2].seal = "Red"
+    assert play(kings, (2, 3)).public.score == 40 * 2 * 8
+    _set_suit_debuff(kings, "The Goad", "Spades")
+    assert play(kings, (2, 3)).public.score == 20 * 2 * 2
+    stone = _active(royals)
+    stone.public.hand[2].enhancement = "Stone"
+    assert play(stone, (2,)).public.score == 55
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    assert play(_active(blueprint + royals), (2, 3)).public.score == 30 * 2 * 16

@@ -502,15 +502,15 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] First discard of one card earns $3. Remove the exact selected card from the hand and permanent deck. Do not also append it to the discard pile. Check original and copy identities and the replacement draw.
   - [ ] Check Glass destruction, Canio, Purple Seal at full and open capacity, Burnt Joker, and The Hook. Compare later or multiple-card discards, debuff, and Blueprint incompatibility.
 - `j_tribe`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Flush predicate and XMult, including Wild and qualifying stronger hands.
+  - [ ] Unlocked shop purchase, discovery, restore, sale and pool return.
+  - [ ] Effects. Double Flushes, including Wild and Straight Flush. Check Blueprint and a non-Flush.
 - `j_triboulet`
   - [ ] The Soul only. Verify vacancy, discovery, save and sale. Exclude this Legendary from ordinary shop purchases.
   - [x] The Soul effect verified for unedited Triboulet in [CI](https://github.com/LeafStardust/game-ai-framework/actions/runs/47530396024). Available from guarded Ethereal pack entry when The Soul resolves to this variant.
   - [ ] Effects. Scored Kings and Queens, including repeats, debuffs, and Stone exclusion.
 - `j_trio`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Three of a Kind predicate and XMult, including stronger qualifying hands.
+  - [ ] Unlocked shop purchase, discovery, restore, sale and pool return.
+  - [ ] Effects. Triple Three of a Kind, Full House and Four of a Kind. Check Blueprint and a Pair.
 - `j_troubadour`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Increase hand size and reduce hands, including resource bounds and removal.

@@ -86,6 +86,9 @@ from games.balatro.jokers.swashbuckler import SwashbucklerJoker
 from games.balatro.jokers.throwback import ThrowbackJoker
 from games.balatro.jokers.golden_ticket import GoldenTicketJoker
 from games.balatro.jokers.trading_card import TradingCardJoker
+from games.balatro.jokers.the_tribe import TheTribeJoker
+from games.balatro.jokers.the_trio import TheTrioJoker
+from games.balatro.jokers.triboulet import TribouletJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -226,6 +229,9 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_swashbuckler",
     "j_throwback",
     "j_ticket",
+    "j_tribe",
+    "j_trio",
+    "j_triboulet",
     "j_onyx_agate",
     "j_order",
     "j_lucky_cat",
@@ -444,6 +450,12 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_ticket"
         elif type(joker) is TradingCardJoker:
             expected_center = "j_trading"
+        elif type(joker) is TheTribeJoker:
+            expected_center = "j_tribe"
+        elif type(joker) is TheTrioJoker:
+            expected_center = "j_trio"
+        elif type(joker) is TribouletJoker:
+            expected_center = "j_triboulet"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (
