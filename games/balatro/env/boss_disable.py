@@ -57,8 +57,11 @@ def require_disabled_boss_tactics(run: HeadlessRunState) -> None:
             _SUPPORTED_SIMPLE_DISABLE_BOSSES | _STATIC_SUIT_BOSSES | FACING_BOSS_NAMES
             | _REQUIREMENT_DISABLE_DIVISORS.keys()
             | {"The Water", "The Needle", "The Manacle", "The Pillar", "The Plant",
-               "Verdant Leaf", "Cerulean Bell"}
+               "Verdant Leaf", "Cerulean Bell", "Amber Acorn", "Crimson Heart"}
         )
+        or (state.boss_name == "Crimson Heart" and (
+            getattr(blind, "prepped", False) or any(joker.debuffed for joker in state.jokers)
+        ))
         or blind.modifiers or blind.tag_key is not None
         or type(blind.requirement) is not int or blind.requirement <= 0
         or state.blind_score != blind.requirement

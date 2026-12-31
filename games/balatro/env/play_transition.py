@@ -33,7 +33,7 @@ from games.balatro.env.boss_facing import (
     draw_mark_post_play_cards,
     draw_wheel_post_play_cards,
 )
-from games.balatro.env.boss_hand import apply_arm_debuff_hand_level
+from games.balatro.env.boss_hand import apply_arm_debuff_hand_level, apply_ox_debuff_hand_economy
 from games.balatro.env.boss_play import (
     apply_hook_press_play_discards_from_played_pile,
     apply_tooth_press_play_economy_from_played_pile,
@@ -52,6 +52,7 @@ from games.balatro.env.consumable_centers import (
     VANILLA_PLANET_CENTER_ORDER,
     VANILLA_TAROT_CENTER_ORDER,
 )
+from games.balatro.env.boss_draw import apply_cerulean_bell_drawn_to_hand, consume_forced_selection
 from games.balatro.env.deal import draw_one_supported_card_to_hand
 from games.balatro.env.joker_sale import require_verdant_leaf_debuff_state
 from games.balatro.env.round_zones import (
@@ -285,7 +286,8 @@ def _require_plain_base_cards(
         or _boss_name(run.public) == "The Plant"
         or _boss_name(run.public) in {
             "The Psychic", "The Flint", "The Needle", "The Water", "The Eye", "The Mouth",
-            "The Arm", "The Tooth", *FACING_BOSS_NAMES,
+            "The Arm", "The Tooth", "The Ox", "The Serpent", "Cerulean Bell",
+            "Amber Acorn", "Crimson Heart", *FACING_BOSS_NAMES,
             "The Hook", "The Manacle", "The Pillar", "Verdant Leaf",
         }
     )
@@ -299,7 +301,7 @@ def _require_plain_base_cards(
             or card.edition not in EXACT_PLAYING_CARD_EDITIONS
             or card.seal not in EXACT_PLAYING_CARD_SEALS
             or not permanent_bonus_is_exact(card)
-            or card.forced_selection
+            or (card.forced_selection and _boss_name(run.public) != "Cerulean Bell")
         ):
             raise HeadlessTransitionError(
                 "R4 baseline Play does not yet own modified/debuffed/forced/face-down card effects"
@@ -442,6 +444,11 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         "The Tooth",
         "The Hook",
         "The Pillar",
+        "The Ox",
+        "Amber Acorn",
+        "Crimson Heart",
+        "Cerulean Bell",
+        "The Serpent",
         "The Arm",
         *FACING_BOSS_NAMES,
         "The Eye",
@@ -569,7 +576,8 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
             boss_name == "Verdant Leaf"
             or not generated_joker_tactical_callbacks_are_exact(
                 state.jokers, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
-                idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank
+                idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank,
+                crimson_active=state.boss_name == "Crimson Heart" and not state.blind.disabled,
             )
         ):
             raise HeadlessTransitionError(
@@ -681,7 +689,15 @@ def apply_supported_ordinary_play(
     state = run.public
     indices = normalize_visible_card_indices(card_indices, hand_size=len(state.hand))
 
-    next_run = run.copy()
+    if state.boss_name == "Crimson Heart" and not state.blind.disabled:
+        from games.balatro.actions import PLAY_CARDS, BalatroAction
+        from games.balatro.env.crimson_heart import arm_crimson_heart_after_play
+
+        action = BalatroAction(PLAY_CARDS, cards=[state.hand[i] for i in indices])
+        next_run = arm_crimson_heart_after_play(run, action)
+    else:
+        next_run = run.copy()
+    consume_forced_selection(next_run, indices)
     next_state = next_run.public
     selected = [next_state.hand[index] for index in indices]
     selected_ids = {id(card) for card in selected}
@@ -776,6 +792,10 @@ def apply_supported_ordinary_play(
         # whole-hand scoring debuff. Vanilla applies it immediately before the
         # ordinary score reads that hand level.
         next_run = apply_arm_debuff_hand_level(next_run, hand_name)
+        next_state = next_run.public
+        selected = list(next_run.played_pile)
+    elif next_state.boss_name == "The Ox" and not next_state.blind.disabled:
+        next_run = apply_ox_debuff_hand_economy(next_run, hand_name)
         next_state = next_run.public
         selected = list(next_run.played_pile)
     elif not next_state.blind.disabled:
@@ -991,6 +1011,10 @@ def apply_supported_ordinary_play(
     if next_state.hands_remaining < 1:
         return resolve_exhausted_hand(next_run)
 
+    if next_state.boss_name == "The Serpent" and not next_state.blind.disabled:
+        from games.balatro.env.serpent_draw import draw_serpent_post_action_cards
+
+        return draw_serpent_post_action_cards(next_run)
     if _is_fish_context(next_state):
         return draw_fish_post_play_cards(next_run)
     if _is_wheel_context(next_state):
@@ -1006,4 +1030,10 @@ def apply_supported_ordinary_play(
     ):
         next_run = draw_one_supported_card_to_hand(next_run)
 
+    if next_run.public.boss_name == "Crimson Heart" and not next_run.public.blind.disabled:
+        from games.balatro.env.crimson_heart import apply_crimson_heart_drawn_to_hand
+
+        return apply_crimson_heart_drawn_to_hand(next_run)
+    if next_run.public.boss_name == "Cerulean Bell" and next_run.public.hand:
+        return apply_cerulean_bell_drawn_to_hand(next_run)
     return next_run

@@ -159,6 +159,9 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
         from games.balatro.env.shop_voucher_generation import reserve_round_voucher
         next_run = reserve_round_voucher(next_run)
     next_state = next_run.public
+    from games.balatro.env.boss_hand import next_ox_target
+
+    next_state.round_most_played_hand = next_ox_target(run)
     next_state.money = money + payout
     next_run.saved_by_mr_bones = False
     next_state.phase = "SHOP"

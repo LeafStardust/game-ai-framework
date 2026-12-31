@@ -395,9 +395,18 @@ def copy_roster_is_exact(jokers, incoming=None) -> bool:
 def generated_joker_tactical_callbacks_are_exact(
     jokers: list[Any], *, ancient_suit: str | None = None,
     idol_target: tuple[str, str] | None = None,
-    castle_suit: str | None = None, mail_rebate_rank: str | None = None
+    castle_suit: str | None = None, mail_rebate_rank: str | None = None,
+    crimson_active: bool = False,
 ) -> bool:
     """Return whether every owned Joker has only the currently owned callbacks."""
+    if crimson_active:
+        # These passive scores are suppressed by the scorer. Acquisition,
+        # growth and resource callbacks need their own disable inverses.
+        if any(type(joker) not in (
+            FlatMultJoker, JollyJoker, ZanyJoker, MadJoker, CrazyJoker,
+            DrollJoker, SlyJoker, WilyJoker, CleverJoker, DeviousJoker, CraftyJoker,
+        ) for joker in jokers) or sum(joker.debuffed is True for joker in jokers) != 1:
+            return False
     if not copy_roster_is_exact(jokers):
         return False
     for joker in jokers:
@@ -842,6 +851,6 @@ def generated_joker_tactical_callbacks_are_exact(
             return False
         if not joker_edition_lifecycle_is_exact(type(joker), getattr(joker, "edition", None), center_key=expected_center):
             return False
-        if getattr(joker, "debuffed", False) is not False:
+        if type(getattr(joker, "debuffed", False)) is not bool or (getattr(joker, "debuffed", False) and not crimson_active):
             return False
     return True

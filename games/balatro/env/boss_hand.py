@@ -26,6 +26,27 @@ def _require_classified_hand(run: HeadlessRunState, hand_name: str, *, boss_name
         )
 
 
+def next_ox_target(run: HeadlessRunState) -> str | None:
+    """Freeze the cumulative leader on Boss defeat, before the next Ante."""
+    from games.balatro.hand import PokerHand
+
+    counts = run.public.hand_play_counts
+    names = {hand.value for hand in PokerHand}
+    if (type(counts) is not dict or set(counts) != names
+            or any(type(value) is not int or value < 0 for value in counts.values())):
+        return None
+    most = max(counts.values())
+    leaders = {name for name, count in counts.items() if count == most}
+    if len(leaders) == 1:
+        return next(iter(leaders))
+    # state_events.lua leaves _order at 100. Every tied entry replaces
+    # the previous one, so only the observed Lua pairs order resolves ties.
+    order = run.joker_hand_order
+    if type(order) is not tuple or len(order) != len(names) or set(order) != names:
+        return None
+    return next(name for name in reversed(order) if name in leaders)
+
+
 def apply_ox_debuff_hand_economy(
     run: HeadlessRunState,
     hand_name: str,

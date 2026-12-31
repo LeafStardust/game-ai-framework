@@ -14,6 +14,19 @@ from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionErr
 _CERULEAN_BELL_KEY = "cerulean_bell"
 
 
+def consume_forced_selection(run: HeadlessRunState, indices: tuple[int, ...]) -> None:
+    """Validate the selected hand on an isolated run before moving cards."""
+    state = run.public
+    if state.boss_name != "Cerulean Bell" or getattr(state.blind, "disabled", False):
+        if any(card.forced_selection for card in state.hand):
+            raise HeadlessTransitionError("unexpected forced selection")
+        return
+    forced = [card for card in run.require_playing_card_order() if card.forced_selection]
+    if len(forced) != 1 or not any(state.hand[index] is forced[0] for index in indices):
+        raise HeadlessTransitionError("Cerulean Bell requires its forced card")
+    forced[0].forced_selection = False
+
+
 def apply_cerulean_bell_drawn_to_hand(run: HeadlessRunState) -> HeadlessRunState:
     """Mirror Cerulean Bell's exact ``Blind:drawn_to_hand`` forced selection.
 

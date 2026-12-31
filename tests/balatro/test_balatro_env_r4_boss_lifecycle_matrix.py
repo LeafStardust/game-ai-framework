@@ -1,0 +1,210 @@
+"""Seeded legal Boss draws with isolated round fixtures, independent of policy strength."""
+
+import pytest
+
+from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.boss_selection import BOSS_METADATA_BY_KEY, BossSelectionState, select_normal_boss
+from games.balatro.env.blind_progression import activate_selected_blind_progression, project_retained_boss_choice
+from games.balatro.env.select_blind import select_blind_exact
+from games.balatro.env.boss_disable import disable_supported_boss
+from games.balatro.env.play_transition import apply_supported_ordinary_play as play
+from games.balatro.env.boss_round_resolution import resolve_supported_boss_round
+from games.balatro.env.tactical_transition import apply_supported_tactical_discard as discard
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+
+
+# Use a fresh usage table at the test Ante, with the reset draw already consumed.
+BOSSES = {
+    "The Hook": (0, 7),
+    "The Mouth": (1, 7),
+    "The Eye": (2, 7),
+    "The Goad": (3, 7),
+    "The Water": (4, 7),
+    "The Plant": (5, 7),
+    "The Psychic": (6, 7),
+    "The Wheel": (7, 7),
+    "The Flint": (13, 7),
+    "The Window": (14, 7),
+    "The Head": (18, 7),
+    "The Club": (25, 7),
+    "The Needle": (26, 7),
+    "The Manacle": (27, 7),
+    "The Mark": (29, 7),
+    "The House": (34, 7),
+    "The Arm": (36, 7),
+    "The Wall": (38, 7),
+    "The Tooth": (40, 7),
+    "The Fish": (41, 7),
+    "The Ox": (42, 7),
+    "The Pillar": (49, 7),
+    "The Serpent": (57, 7),
+    "Cerulean Bell": (0, 8),
+    "Crimson Heart": (1, 8),
+    "Amber Acorn": (2, 8),
+    "Violet Vessel": (4, 8),
+    "Verdant Leaf": (5, 8),
+}
+
+
+def _choice(name):
+    seed, ante = BOSSES[name]
+    run = pristine_red_white_reset(seed)
+    run, usage, boss = select_normal_boss(run, BossSelectionState(), ante=ante)
+    assert boss.boss_name == name
+    run.boss_selection_state = usage
+    progress = run.require_blind_progression_state()
+    progress.blind_ante = run.public.ante = ante
+    progress.small_status = progress.big_status = "Defeated"
+    progress.boss_name = name
+    progress.boss_status = "Select"
+    progress.blind_on_deck = "Boss"
+    project_retained_boss_choice(run)
+    if name == "The Ox":
+        run.public.round_most_played_hand = "HIGH_CARD"
+    return run
+
+
+def _start(name):
+    return select_blind_exact(activate_selected_blind_progression(_choice(name)))
+
+
+def _five(state):
+    return tuple(sorted(range(len(state.hand)), key=lambda i: not state.hand[i].forced_selection)[:5])
+
+
+@pytest.mark.parametrize("name", sorted(BOSSES))
+@pytest.mark.parametrize("disable", [False, True])
+def test_boss_entry_win_loss_and_restore(name, disable):
+    assert set(BOSSES) == {meta.name for meta in BOSS_METADATA_BY_KEY.values()}
+    active = _start(name)
+    if disable:
+        active = disable_supported_boss(active)
+    before = active.serialize()
+    run = HeadlessRunState.restore(before)
+    assert run.public.blind.disabled is disable
+    indices = _five(run.public)
+    run.public.hands_remaining = 1
+    loss = play(run, indices)
+    assert loss.public.phase == "GAME_OVER"
+    assert loss.public.score < loss.public.blind.requirement
+
+    run.public.hand_levels = dict.fromkeys(run.public.hand_levels, 1000)
+    cleared = play(run, indices)
+    assert cleared.public.phase == "ROUND_EVAL"
+    assert cleared.public.score >= cleared.public.blind.requirement
+    assert active.serialize() == before
+    if run.public.ante == 7:
+        shop = resolve_supported_boss_round(
+            cleared, cleared.require_blind_progression_state(),
+            cleared.require_boss_selection_state(), cleared.require_tag_profile_state(),
+        ).run
+        assert shop.public.round_most_played_hand == cleared.public.last_played_hand
+        assert shop.public.ante == 8 and shop.public.phase == "SHOP"
+        assert not any(card.debuffed or card.forced_selection for card in shop.require_playing_card_order())
+    else:
+        from games.balatro.env.episode_backend import require_ante_8_win_boundary
+
+        require_ante_8_win_boundary(cleared)
+
+
+@pytest.mark.parametrize("cash", [-12, 0, 20])
+@pytest.mark.parametrize("target,disabled", [("HIGH_CARD", False), ("PAIR", False), ("HIGH_CARD", True)])
+def test_ox_uses_prior_ante_target_and_clears_debt_as_well_as_cash(cash, target, disabled):
+    run = _start("The Ox")
+    run.public.round_most_played_hand = target
+    run.public.hand[0].enhancement = "Stone"
+    run.public.money = cash
+    if disabled:
+        run = disable_supported_boss(run)
+    result = play(run, (0,))
+    assert result.public.money == (0 if target == "HIGH_CARD" and not disabled else cash)
+    assert result.public.score == 55
+    assert result.public.round_most_played_hand == target
+    assert run.public.money == cash
+
+
+def test_ox_unknown_tie_stays_unavailable_and_last_observed_tie_wins():
+    from games.balatro.env.boss_hand import next_ox_target
+
+    run = _start("The Ox")
+    run.public.hand_play_counts["PAIR"] = 3
+    assert next_ox_target(run) == "PAIR"
+    run.public.hand_play_counts["FLUSH"] = 3
+    assert next_ox_target(run) is None
+    run.joker_hand_order = (
+        "FLUSH_HOUSE", "FULL_HOUSE", "FLUSH", "PAIR", "HIGH_CARD", "STRAIGHT_FLUSH",
+        "STRAIGHT", "TWO_PAIR", "FLUSH_FIVE", "FIVE_OF_A_KIND", "THREE_OF_A_KIND", "FOUR_OF_A_KIND",
+    )
+    assert next_ox_target(run) == "PAIR"
+    run.public.round_most_played_hand = None
+    before = run.serialize()
+    with pytest.raises(HeadlessTransitionError, match="most-played hand"):
+        play(run, (0,))
+    assert run.serialize() == before
+
+
+@pytest.mark.parametrize("action", [play, discard])
+@pytest.mark.parametrize("count", [1, 5])
+def test_serpent_draws_three_after_action_and_resumes_capacity_after_disable(action, count):
+    run = _start("The Serpent")
+    run.public.hand[0].enhancement = "Stone"
+    indices = tuple(range(count))
+    after = action(run, indices)
+    assert len(after.public.hand) == 8 - count + 3
+    assert len(after.draw_pile) == 41
+    disabled = action(disable_supported_boss(run), indices)
+    assert len(disabled.public.hand) == 8 and len(disabled.draw_pile) == 44 - count
+    assert len(run.draw_pile) == 44
+
+
+@pytest.mark.parametrize("action", [play, discard])
+def test_bell_requires_forced_stone_and_reselects_after_refill(action):
+    run = _start("Cerulean Bell")
+    state = run.public
+    assert [i for i, c in enumerate(state.hand) if c.forced_selection] == [2]
+    state.hand[2].enhancement = "Stone"
+    before = run.serialize()
+    with pytest.raises(HeadlessTransitionError, match="forced card"):
+        action(run, (0,))
+    assert run.serialize() == before
+    after = action(run, (2,))
+    assert [i for i, c in enumerate(after.public.hand) if c.forced_selection] == [6]
+    assert sum(c.forced_selection for c in after.require_playing_card_order()) == 1
+    assert not any(c.forced_selection for c in disable_supported_boss(after).require_playing_card_order())
+    assert action(HeadlessRunState.restore(before), (2,)).serialize() == after.serialize()
+
+
+def _showdown(name, count):
+    from games.balatro.env.shop_joker_generation import (
+        OrdinaryShopJokerDescriptor, acquire_generated_owned_joker,
+    )
+
+    run = _choice(name)
+    run.public.shop_inflation_observed = True
+    for key, cost in [("j_joker", 2), ("j_jolly", 3), ("j_sly", 3)][:count]:
+        run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, key, 1, cost, None, 0))
+    started = select_blind_exact(activate_selected_blind_progression(run))
+    started.public.hand[0].enhancement = "Stone"
+    return started
+
+
+@pytest.mark.parametrize("count", [0, 1, 2, 3])
+def test_crimson_discard_keeps_target_play_scores_then_rotates(count):
+    run = _showdown("Crimson Heart", count)
+    before = [j.debuffed for j in run.public.jokers]
+    assert before == [i == 0 for i in range(count)]
+    assert [j.debuffed for j in discard(run, (0,)).public.jokers] == before
+    after = play(run, (0,))
+    assert after.public.score == 55
+    assert [j.debuffed for j in after.public.jokers] == [i == min(1, count - 1) for i in range(count)]
+    disabled = disable_supported_boss(run)
+    assert not any(j.debuffed for j in disabled.public.jokers)
+    assert play(disabled, (0,)).public.score == (275 if count else 55)
+
+
+def test_amber_stone_play_and_disable_preserve_shuffled_physical_order():
+    run = _showdown("Amber Acorn", 3)
+    for state in (run, disable_supported_boss(run)):
+        played = play(state, (0,))
+        assert played.public.score == 275
+        assert [joker.center for joker in played.public.jokers] == ["j_joker", "j_sly", "j_jolly"]

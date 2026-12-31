@@ -20,6 +20,7 @@ from games.balatro.env.boss_facing import (
 )
 from games.balatro.env.boss_resources import require_active_manacle_state
 from games.balatro.env.boss_selection import BOSS_KEY_BY_NAME
+from games.balatro.env.boss_draw import apply_cerulean_bell_drawn_to_hand, consume_forced_selection
 from games.balatro.env.deal import draw_one_supported_card_to_hand
 from games.balatro.env.play_transition import apply_supported_ordinary_play
 from games.balatro.env.public_observation import public_tactical_observation
@@ -47,18 +48,15 @@ MAX_TACTICAL_ACTIONS = 4096
 # capacity-limited draw after a discard. Fish is included because its existing
 # post-discard owner proves that ``prepped`` is clear and makes the replacement
 # cards face up. House is ordinary after ``discards_used`` advances. Serpent
-# and Cerulean Bell have distinct redraw behavior and remain
-# fail-closed here until that behavior is composed at this boundary. Water
+# shares the resource checks but draws from its own post-action rule. Water
 # removes every current discard at blind start, so no legal discard exists.
 _ORDINARY_DISCARD_BOSS_NAMES = frozenset(BOSS_KEY_BY_NAME) - {
     "The Manacle",
     "The Needle",
     "The Psychic",
     "The Water",
-    "The Serpent",
     "The Wheel",
     "The Mark",
-    "Cerulean Bell",
 }
 
 
@@ -275,7 +273,8 @@ def _require_baseline_discard_callbacks_exact(run: HeadlessRunState) -> None:
 
         if generated_joker_tactical_callbacks_are_exact(
             state.jokers, ancient_suit=run.ancient_suit, castle_suit=run.castle_suit,
-            idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank
+            idol_target=run.idol_target, mail_rebate_rank=run.mail_rebate_rank,
+            crimson_active=state.boss_name == "Crimson Heart" and not state.blind.disabled,
         ):
             return
         raise HeadlessTransitionError(
@@ -327,6 +326,7 @@ def apply_supported_tactical_discard(
         )
 
     next_run = run.copy()
+    consume_forced_selection(next_run, indices)
     next_run = resolve_discard_cards(next_run, [next_run.public.hand[index] for index in indices])
     next_state = next_run.public
     next_state.discards_remaining -= 1
@@ -336,6 +336,10 @@ def apply_supported_tactical_discard(
     # physical deck tail. Each primitive draw also restores vanilla hand sort and
     # canonicalizes the public deck without exposing hidden draw order.
     active_boss = None if getattr(next_state.blind, "disabled", False) else next_state.boss_name
+    if active_boss == "The Serpent":
+        from games.balatro.env.serpent_draw import draw_serpent_post_action_cards
+
+        return draw_serpent_post_action_cards(next_run)
     if active_boss == "The Fish":
         next_run = draw_fish_post_discard_cards(next_run)
     elif active_boss == "The Wheel":
@@ -346,6 +350,8 @@ def apply_supported_tactical_discard(
         while len(next_run.public.hand) < next_run.public.hand_size and next_run.draw_pile:
             next_run = draw_one_supported_card_to_hand(next_run)
 
+    if next_run.public.boss_name == "Cerulean Bell" and next_run.public.hand:
+        return apply_cerulean_bell_drawn_to_hand(next_run)
     return next_run
 
 

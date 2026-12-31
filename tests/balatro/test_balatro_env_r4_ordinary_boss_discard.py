@@ -171,17 +171,11 @@ def test_env_r4_audited_ordinary_boss_discard_refills_exactly(boss_name):
         assert all(card.facing_observed for card in result.public.hand)
 
 
-@pytest.mark.parametrize(
-    "boss_name",
-    ("The Serpent", "Cerulean Bell"),
-)
-def test_env_r4_special_boss_redraws_remain_fail_closed_atomically(boss_name):
-    run = _boss_run(boss_name)
+def test_bell_discard_rejects_missing_forced_card_atomically():
+    run = _boss_run("Cerulean Bell")
     before = serialize_headless_run_state(run)
-
-    with pytest.raises(HeadlessTransitionError, match=repr(boss_name)):
+    with pytest.raises(HeadlessTransitionError, match="requires its forced card"):
         apply_supported_tactical_discard(run, (0,))
-
     assert serialize_headless_run_state(run) == before
 
 
