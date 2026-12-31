@@ -12,6 +12,8 @@ For each Arcana, Celestial, Spectral, Standard, and Buffoon variant, check sourc
 - [ ] Finish Arcana targeting and pick coverage. Multi-card choices and paid deck changes outside next-blind support remain open.
 - [x] Open free Mega Arcana from Charm when its exact variant is supplied. Verify skip progression, discovery, snapshot restore, and return (CI 48992886957).
 - [ ] Obtain the unkeyed variant authority for automatic Charm and Meteor entry.
+- [x] Buy Normal, Jumbo and Mega Celestial packs. Check Planet order, Coupon and Astronomer pricing, mid-pack restore, picks, skips and shop return (CI 52939644437).
+- [x] Buy Normal, Jumbo and Mega Buffoon packs. Check ordered offers, capacity, restore and removal after each pick (CI 52939644437).
 - [ ] Audit remaining paid pack variants and close their offer, pick, skip, and cleanup gaps.
 - [ ] Audit remaining Mega Standard modifiers and Buffoon edition or resource-changing picks.
 

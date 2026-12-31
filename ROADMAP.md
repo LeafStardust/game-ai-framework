@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52930863669](https://github.com/LeafStardust/game-ai-framework/actions/runs/52930863669)
-verified implementation `6e1bfbc8` with 6,106 passed and 1,618 deselected.
+GitHub Actions [run 52939644437](https://github.com/LeafStardust/game-ai-framework/actions/runs/52939644437)
+verified implementation `0966a0e6` with 6,118 passed and 1,618 deselected.
 
 ## Objective
 
@@ -91,7 +91,8 @@ also covers the first observation and saved allowances.
 CI 52549486962 verified 67da31c5 (4,941 passed and 1,618 deselected).
 
 Historical three-discard results stay separate. PPO training contracts
-v17 and v18 bind four discards, observation v20 and action v11.
+v19 and v20 bind four discards, observation v21 and action v11.
+Historical v17 and v18 retain observation v20 and action v11.
 Historical v15 and v16 retain observation v19 and action v11.
 Historical v13 and v14 retain observation v19 and action v10.
 Historical v11 and v12 retain observation v18 and action v9.
@@ -172,12 +173,21 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 8 of 13, Booster packs.** Start with paid Celestial packs.
-Compare existing shop entry and pack generation against Normal, Jumbo and
-Mega variants. Verify price, offer order, picks, skip, mid-pack restore and
-return to the same shop. Keep unsupported entry paths closed. Track the
-remaining families in the [pack checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs).
-Training stays paused.
+**Section 8 of 13, Booster packs.** Paid Celestial and Buffoon entry is
+green for Normal, Jumbo and Mega. Check the cumulative Actions logs through
+`f98f9b25` for Standard deck insertion, Spectral targets, generated Joker
+effects, pack callbacks, duplicate discovery and multi-pick restore before
+closing the [pack checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs).
+Keep automatic Charm and Meteor entry guarded until Section 10 supplies
+their unkeyed variants. Training stays paused.
+
+### Section 8 evidence and boundaries
+
+CI 52939644437 verified `0966a0e6` (6,118 passed and 1,618 deselected).
+The earlier Celestial run exposed a stale shop mask. The second slot now
+offers the affordable Mega Celestial action. Tests cover the exact Planet
+order, Coupon and Astronomer prices, pick, skip, restore and shop return.
+Jumbo and Mega Buffoon retain four ordered offers and remove picked slots.
 
 ### Section 7 evidence and boundaries
 
@@ -1660,7 +1670,7 @@ seeded lifecycle fixtures were kept on their original decision paths.
 
 ## Held work
 
-- Section 8 covers paid Celestial variants and remaining entry paths. Section 9
+- Section 8 tracks paid pack restore and callback checks. Section 9
   covers Telescope and Observatory redemption. Automatic Meteor entry
   needs the unkeyed variant in Section 10. Keep additional Boss and
   unverified phase interactions guarded.
