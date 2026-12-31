@@ -1925,8 +1925,14 @@ def _deal_hanged_man_with_joker(key):
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.shop_consumable_generation_state import generate_forced_held_consumables
     from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+    from games.balatro.env.to_do_list_round import draw_target
 
-    start = pristine_red_white_reset(0)
+    # Supply the captured table only for the Joker whose creation needs it.
+    order = (
+        "FLUSH_HOUSE", "FULL_HOUSE", "FLUSH", "PAIR", "HIGH_CARD", "STRAIGHT_FLUSH",
+        "STRAIGHT", "TWO_PAIR", "FLUSH_FIVE", "FIVE_OF_A_KIND", "THREE_OF_A_KIND", "FOUR_OF_A_KIND",
+    ) if key == "j_todo_list" else None
+    start = pristine_red_white_reset(0, joker_hand_order=order)
     start.public.shop_inflation_observed = True
     assert (start.public.hand_size, start.public.round_reset_discards) == (8, 4)
     unlocked = {
@@ -1987,6 +1993,7 @@ def _deal_hanged_man_with_joker(key):
     )
     owned = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
         run=start, center_key=key, rarity=item["rarity"], base_cost=item["cost"], edition=None, resamples=0,
+        target_hand=draw_target(start) if key == "j_todo_list" else None,
     ))
     run = generate_forced_held_consumables(start_supported_nonboss_blind(owned), "c_hanged_man")
     # Marble shuffles 53 cards before drawing. Both fixtures remove an original.
