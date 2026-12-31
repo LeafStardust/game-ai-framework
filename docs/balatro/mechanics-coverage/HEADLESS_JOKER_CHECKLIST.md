@@ -1,8 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 119 of 150 Jokers.** Of the remaining 31, 26 are ordinary purchases and five are Legendaries from The Soul.
+**Generated shop acquisition verified for 120 of 150 Jokers.** Of the remaining 30, 25 are ordinary purchases and five are Legendaries from The Soul.
 
-**99 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Rocket is the current audit. Held card sales remain open for Perkeo and Campfire.
+**102 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Satellite is the current audit. Held card sales remain open for Perkeo and Campfire.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -45,6 +45,8 @@ CI 52887585652 verified the expanded inventory interface and historical sessions
 CI 52893182462 verified Perkeo shop exits, Negative copy use and the checked effects from Photograph through Riff-raff.
 
 CI 52893564556 verified Showman purchase, duplicate offers and final sale with supported inventories.
+
+CI 52894162345 verified Rocket, Rough Gem and Runner.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -397,13 +399,13 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Buy unlocked seed 224 slot 1 for $5. Reopen owned and visible Jokers, Tarot and Planet centers without lifting softlocks. Check duplicate purchases and pack choices, then restore suppression on last sale while keeping other copies. Verify held generation, Spectrals, saved pools and first versus last Showman removal.
 - `j_rocket`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Ordinary rounds pay the current amount. Each Boss raises it by $2 before paying. Reject impossible growth on cash-out and restore.
+  - [x] Effects. Ordinary rounds pay the current amount. Each Boss raises it by $2 before paying. Reject impossible growth on cash-out and restore.
 - `j_rough_gem`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 180 with Rough Gem unlocked costs $7. Reserve $1 for each scored Diamond, Wild, repeat or copy. Bull sees that money before settlement. Check non-scoring cards and sale.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 180 with Rough Gem unlocked costs $7. Reserve $1 for each scored Diamond, Wild, repeat or copy. Bull sees that money before settlement. Check non-scoring cards and sale.
 - `j_runner`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 58 slot 1 costs $5. A Straight or Straight Flush adds 15 Chips before scoring. Copies see the new amount without growing the original twice. Check non-Straights, save and sale.
+  - [x] Effects. Seed 58 slot 1 costs $5. A Straight or Straight Flush adds 15 Chips before scoring. Copies see the new amount without growing the original twice. Check non-Straights, save and sale.
 - `j_satellite`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Seed 122 slot 0 with Satellite unlocked costs $6. Pay $1 per distinct Planet used, including before purchase. Repeats and Black Hole add nothing. Check visible dollars, saved history, sale and rejection of inconsistent counts.

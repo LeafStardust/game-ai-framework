@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52893564556](https://github.com/LeafStardust/game-ai-framework/actions/runs/52893564556)
-verified implementation `b4e7a403` with 5,791 passed and 1,618 deselected.
+GitHub Actions [run 52894162345](https://github.com/LeafStardust/game-ai-framework/actions/runs/52894162345)
+verified implementation `099111e7` with 5,799 passed and 1,618 deselected.
 
 ## Objective
 
@@ -170,13 +170,17 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 119 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 120 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Verify Rocket, Rough Gem, Runner, Satellite, Scary Face, Scholar,
-Seance, Seeing Double, Seltzer and Shoot the Moon through `e7b88bc1`.
-Continue with Shortcut, Sixth Sense, Sly Joker and Smeared Joker. Training stays paused.
+in order. Verify the pending checks from Satellite through Smeared Joker in `d154012f`.
+Continue with Smiley Face, Sock and Buskin, Space Joker and Splash. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52894162345 verified `099111e7` (5,799 passed and 1,618 deselected).
+Rocket upgrades before paying on a Boss win. Invalid payout sequences
+fail closed. Rough Gem reserves Diamond earnings until settlement. Bull
+sees them immediately. Runner grows once before copied scoring.
 
 CI 52893564556 verified `b4e7a403` (5,791 passed and 1,618 deselected).
 Showman reopens visible Joker, Tarot and Planet centers, retaining the
