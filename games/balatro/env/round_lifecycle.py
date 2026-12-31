@@ -421,9 +421,13 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
 
         if queued_destructions or disable_requests or reserved_tarots or data.get("marble_stones"):
             raise HeadlessTransitionError("Riff-raff requires verified blind-start queue order")
+        # Riff-raff resolves after this round's allowances have been set.
+        # Apply only the new discard grant, preserving earlier blind effects.
+        prior_allowance = next_run.public.round_reset_discards
         for _ in range(reserved_jokers):
             descriptor = generate_ordinary_shop_joker_descriptor(next_run, key_append="rif", forced_rarity=1)
             next_run = acquire_generated_owned_joker(descriptor)
+        next_run.public.discards_remaining += next_run.public.round_reset_discards - prior_allowance
 
     if data.get("marble_stones"):
         from games.balatro.env.deal import add_marble_stones_before_shuffle

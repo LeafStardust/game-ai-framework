@@ -3569,13 +3569,22 @@ def test_riff_raff_purchase_sale_resample_and_blueprint_share_capacity():
     assert len(inactive.public.jokers) == 2 and inactive.rng_snapshot() == start.rng_snapshot()
 
 
-def test_riff_raff_unowned_draw_and_ambiguous_queue_leave_start_unchanged():
+@pytest.mark.parametrize("bonus", [0, 2])
+def test_riff_raff_foil_drunkard_grants_one_discard_and_keeps_odd_todd(bonus):
     start = _riff_start(10)
+    start.round_bonus_discards = bonus
     before = start.serialize()
-    with pytest.raises(HeadlessTransitionError, match="generated Joker acquisition"):
-        start_supported_nonboss_blind(start)
+    result = start_supported_nonboss_blind(start)
+    state = HeadlessRunState.restore(result.serialize()).public
+    assert [(joker.center, joker.edition, joker.sell_cost) for joker in state.jokers[1:]] == [
+        ("j_drunkard", "Foil", 3), ("j_odd_todd", None, 2),
+    ]
+    assert state.discards_remaining == 5 + bonus
+    assert state.round_reset_discards == 5
     assert start.serialize() == before
 
+
+def test_riff_raff_ambiguous_queue_leaves_start_unchanged():
     combined = _riff_start(0)
     combined.public.jokers.extend(_marble_start().public.jokers)
     combined.joker_order_state = JokerOrderState(list(combined.public.jokers), list(combined.public.jokers))

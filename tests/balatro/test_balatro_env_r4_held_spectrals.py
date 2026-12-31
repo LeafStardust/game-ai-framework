@@ -511,11 +511,33 @@ def test_held_ankh_preserves_chosen_original_and_restores_removed_center():
     assert "j_even_steven" in {row["key"] for row in used.public.joker_generation_pools["1"]}
 
 
+@pytest.mark.parametrize(("seed", "edition", "hand", "slots"), [
+    (26, "Polychrome", 8, 5), (38, "Negative", 7, 6),
+])
+def test_held_edition_accepts_even_steven_in_exact_pool(seed, edition, hand, slots):
+    from games.balatro.env.consumable_use import ConsumableTransitionEngine, use_supported_consumable_exact
+
+    run = _held_joker_spectral(seed, "SHOP", second=True)
+    before = run.serialize()
+    assert ConsumableTransitionEngine().legal_actions(run)
+    used = use_supported_consumable_exact(run, 0)
+    state = type(run).restore(used.serialize()).public
+    assert [joker.center for joker in state.jokers] == (
+        ["j_even_steven"] if seed == 26 else ["j_joker", "j_even_steven"]
+    )
+    assert (state.jokers[-1].edition, state.jokers[-1].sell_cost) == (edition, 4)
+    assert (state.hand_size, state.joker_slots) == (hand, slots)
+    assert not state.consumables and run.serialize() == before
+
+
 @pytest.mark.parametrize("seed", [26, 38])
 def test_held_random_edition_rejects_every_unsupported_pool_before_drawing(seed, monkeypatch):
     from games.balatro.env.consumable_use import ConsumableTransitionEngine, use_supported_consumable_exact
 
     run = _held_joker_spectral(seed, "SHOP", second=True)
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, "j_fibonacci", 2, 8, None, 0))
     before = run.serialize()
 
     def reject(*args, **kwargs):
