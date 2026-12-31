@@ -71,6 +71,45 @@ def _visible_poker_hands(decoder, game: dict) -> tuple[str, ...]:
     return tuple(sorted(visible))
 
 
+def _ordered_visible_hands(decoder, root) -> tuple[str, ...]:
+    """Read-only evidence for To Do List. Keep the sorted policy input separate."""
+    from games.balatro.hand import PokerHand
+    from games.balatro.live.runtime.luajit_strict_tables import hash_items_strict, string_fields_strict
+    from games.balatro.planets import SECRET_PLANET_UNLOCK_HANDS
+
+    def pointer(value):
+        if value is None or value.kind != "table":
+            raise ValueError("missing poker hand table")
+        return int(value.value)
+
+    game = string_fields_strict(decoder, pointer(root.get("GAME")))
+    hands = pointer(game.get("hands"))
+    # LuaJIT lj_tab_next traverses array slots first, then ascending hash
+    # nodes. The vanilla hand table has only string keys (game.lua 2002-13).
+    if decoder.array_items_strict(hands):
+        raise ValueError("unexpected numbered poker hands")
+    expected = {hand.value for hand in PokerHand}
+    secret = set(SECRET_PLANET_UNLOCK_HANDS.values())
+    visible = []
+    for key, value in hash_items_strict(decoder, hands):
+        if key.kind != "string" or not isinstance(key.value, str):
+            raise ValueError("invalid poker hand key")
+        name = key.value.upper().replace(" ", "_")
+        if name not in expected:
+            raise ValueError("unknown or repeated poker hand")
+        expected.remove(name)
+        flag = string_fields_strict(decoder, pointer(value)).get("visible")
+        if flag is None or flag.kind != "boolean" or type(flag.value) is not bool:
+            raise ValueError("unknown hand visibility")
+        if flag.value:
+            visible.append(key.value)
+        elif name not in secret:
+            raise ValueError("hidden ordinary poker hand")
+    if expected:
+        raise ValueError("incomplete poker hand order")
+    return tuple(visible)
+
+
 def _prepare_center_cache(pools_value) -> None:
     global _CENTER_CACHE_POOL_POINTER
     try:
@@ -234,6 +273,20 @@ class JokerGenerationPoolLiveMemoryObserver(
     changes.
     """
 
+    def capture_hand_order(self) -> tuple[str, tuple[str, ...]]:
+        """Sample one stable live boundary without advancing the game or its RNG."""
+        def sample():
+            decoder, _, root = self._root()
+            phase = live_memory_observer._phase_name(decoder, root)
+            if phase not in {"BLIND_SELECT", "SHOP"}:
+                raise ValueError("pause at blind selection or in the main shop")
+            return phase, _ordered_visible_hands(decoder, root)
+
+        first = sample()
+        if sample() != first:
+            raise ValueError("hand order changed during capture")
+        return first
+
     def observe(self) -> LiveBalatroSnapshot:
         decoder, _, root = self._root()
         payload, phase, state_complete = (
@@ -284,3 +337,10 @@ class JokerGenerationPoolLiveMemoryObserver(
             state_complete=state_complete,
             payload=payload,
         )
+
+
+
+if __name__ == "__main__":
+    with JokerGenerationPoolLiveMemoryObserver() as observer:
+        phase, hands = observer.capture_hand_order()
+    print(json.dumps({"phase": phase, "visible_hand_order": hands}))

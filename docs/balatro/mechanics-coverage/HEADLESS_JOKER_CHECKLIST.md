@@ -497,7 +497,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
 - `j_todo_list`
   - [ ] Generated shop acquisition.
   - [ ] Seed 5 offers To Do List at slot 1 for $4. Keep purchase masked while target selection is unresolved. Reject a forced purchase without changing the save or RNG.
-  - [ ] Capture the ordered visible hand names from Lua before each draw. The existing reader sorts them. Display order and the run seed cannot recover that sequence.
+  - [ ] Capture visible hand names before each draw. At a stable blind selection or shop, compare two complete reads in LuaJIT traversal order. Reject missing, repeated or changing keys and uncertain visibility. Never substitute sorted names or infer another run’s order from a seed.
   - [ ] Follow the to_do stream at creation, including unpurchased offers. Verify the initial target, visibility in the shop and inventory, purchase, sale and save restoration.
   - [ ] At round end draw from visible hands excluding the old target. Check newly revealed secret hands, copies, debuffs, $4 on a matching scoring hand and no payment on a different hand.
 - `j_trading`
