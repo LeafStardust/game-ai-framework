@@ -415,10 +415,10 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Unlocked seed 104 slot 1 costs $6. Check X2 for a scored Club and another suit. Assign each Wild once after natural suits. A single black card can supply both under Smeared. Check kickers, copies and sale.
 - `j_selzer`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Repeat every scored card for a fixed number of hands, then expire with correct timing.
+  - [ ] Effects. Buy seed 6 for $6. Retrigger scored cards for ten hands, including the last. Blueprint copies the retrigger only. Check Red Seal, blocked hands, debuffs, save, sale and expiry without proceeds.
 - `j_shoot_the_moon`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Mult per held Queen, including held repeats, debuffs and ordering.
+  - [ ] Effects. Buy unlocked seed 12 for $5. Add 13 Mult per held Queen in order. Verify Steel, Red Seal, Mime, Blueprint, played Queens, debuffs and sale.
 - `j_shortcut`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Straights with one-rank gaps, Ace treatment and Four Fingers composition.

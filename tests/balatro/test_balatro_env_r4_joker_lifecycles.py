@@ -3715,3 +3715,81 @@ def test_seeing_double_wild_assignment_club_kicker_and_copies():
     blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
     copied = _active(blueprint + owned.public.jokers)
     assert apply_supported_ordinary_play(copied, (0, 1)).public.score == 256
+
+
+
+def test_seltzer_copied_retriggers_stack_with_seals_and_consume_one_hand():
+    owned = _buy(_shop(6))
+    assert owned.public.money == 6 and sell_joker_exact(owned, 0).public.money == 9
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + owned.public.jokers)
+    run.public.hand[0].seal = "Red"
+    scored = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0, 1, 5)).serialize())
+    assert scored.public.score == (10 + 7 * 11) * 2
+    assert scored.public.jokers[1].rounds_remaining == 9
+    assert run.public.jokers[1].rounds_remaining == 10
+    assert encode_public_observation(EnvStateFrame(scored.public)).values[
+        PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.1.rounds_remaining")
+    ] == 9
+
+
+@pytest.mark.parametrize("blocked", [False, True])
+def test_seltzer_last_hand_includes_retriggers_then_expires_even_if_blocked(blocked):
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    start = pristine_red_white_reset(0 if blocked else 48)
+    start.public.shop_inflation_observed = True
+    start = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=start, center_key="j_selzer", rarity=2, base_cost=6, edition=None, resamples=0,
+    ))
+    run = start_supported_nonboss_blind(start)
+    run.public.jokers[0].rounds_remaining = 1
+    if blocked:
+        assert run.blind_progression_state.boss_name == "The Psychic"
+        run.public.boss_name = "The Psychic"
+        run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    scored = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0, 1)).serialize())
+    assert scored.public.score == (0 if blocked else (10 + 44) * 2)
+    assert not scored.public.jokers and scored.public.money == run.public.money
+    assert "j_selzer" in eligible_joker_keys_from_state(scored, 2)
+
+
+@pytest.mark.parametrize("bad", [0, 11, True, 2.5])
+def test_seltzer_rejects_impossible_remaining_hands(bad):
+    saved = _buy(_shop(6)).serialize()
+    saved["public"]["jokers"][0]["rounds_remaining"] = bad
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(saved)
+
+
+def test_shoot_the_moon_repeats_held_queens_in_order_only_while_active():
+    owned = _buy(_unlocked_shop(12, "j_shoot_the_moon", 5, 1))
+    assert owned.public.money == 7 and sell_joker_exact(owned, 0).public.money == 9
+    run = _active(owned.public.jokers, 9)
+    assert apply_supported_ordinary_play(run, (2, 3)).public.score == 60
+    assert apply_supported_ordinary_play(run, (0,)).public.score == 16 * 27
+    run.public.hand[2].enhancement = "Steel"
+    assert apply_supported_ordinary_play(run, (0,)).public.score == 16 * (1.5 + 26)
+    run.public.hand[2].enhancement = None
+    _set_suit_debuff(run, "The Goad", "Spades")
+    assert apply_supported_ordinary_play(run, (1,)).public.score == 5 * 14
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    mime = _buy(_shop(107), 1).public.jokers
+    copied = _active(blueprint + owned.public.jokers + mime, 9)
+    copied.public.hand[2].seal = "Red"
+    assert apply_supported_ordinary_play(copied, (0,)).public.score == 16 * (1 + 5 * 26)
+
+
+
+def test_seltzer_debuff_and_round_end_do_not_consume_hands():
+    from games.balatro.joker import JokerContext
+
+    run = _buy(_shop(6))
+    joker, = run.public.jokers
+    joker.apply(JokerContext(state=run.public, trigger="ROUND_ENDED"))
+    joker.debuffed = True
+    before = JokerContext(state=run.public, trigger="HAND_PLAYED")
+    joker.apply(before)
+    joker.apply(JokerContext(state=run.public, trigger="AFTER_HAND"))
+    assert "retrigger_played_cards" not in before.data
+    assert joker.rounds_remaining == 10

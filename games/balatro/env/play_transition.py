@@ -134,6 +134,8 @@ from games.balatro.jokers.showman import ShowmanJoker
 from games.balatro.jokers.rough_gem import RoughGemJoker
 from games.balatro.jokers.satellite import SatelliteJoker
 from games.balatro.jokers.seeing_double import SeeingDoubleJoker
+from games.balatro.jokers.seltzer import SeltzerJoker
+from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -460,6 +462,8 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 RoughGemJoker,
                 SatelliteJoker,
                 SeeingDoubleJoker,
+                SeltzerJoker,
+                ShootTheMoonJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,
@@ -828,7 +832,7 @@ def apply_supported_ordinary_play(
                         poker_hand, selected, rules=hand_rules_for_state(scoring_state),
                     )
                 joker_data["scoring_cards"] = joker_data["pre_score_scoring_cards"]
-            if name in ("DuskJoker", "HackJoker", "HangingChadJoker"):
+            if name in ("DuskJoker", "HackJoker", "HangingChadJoker", "SeltzerJoker"):
                 joker.apply(JokerContext(state=scoring_state, trigger="HAND_PLAYED", data=joker_data))
         hand_score = scorer.score(
             poker_hand,
@@ -880,7 +884,12 @@ def apply_supported_ordinary_play(
 
     for index in reversed(range(len(next_state.jokers))):
         joker = next_state.jokers[index]
-        if type(joker) is IceCreamJoker and joker.chips == 0:
+        if type(joker) is SeltzerJoker:
+            joker.apply(JokerContext(state=next_state, trigger="AFTER_HAND"))
+        if (
+            type(joker) is IceCreamJoker and joker.chips == 0
+            or type(joker) is SeltzerJoker and joker.rounds_remaining == 0
+        ):
             from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
 
             next_run = destroy_inventory_only_joker_exact(next_run, index)
