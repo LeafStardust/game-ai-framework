@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52985032531](https://github.com/LeafStardust/game-ai-framework/actions/runs/52985032531)
-verified implementation `e155f904` with 6,371 passed and 1,618 deselected.
+GitHub Actions [run 52988981468](https://github.com/LeafStardust/game-ai-framework/actions/runs/52988981468)
+verified implementation `6394a100` with 6,393 passed and 1,618 deselected.
 
 ## Objective
 
@@ -163,8 +163,8 @@ from CI evidence, and record any genuinely blocked cases under Held work.
 8. **Booster packs.** Paid variants verified within the listed boundaries.
 9. **Vouchers.** All 32 have verified cases, including ordinary offer retention.
 10. **Tags.** All 24 checked within the admitted scope. See input limits below.
-11. **Shop and economy (active).** Finish prices, rerolls, payouts, and cash-out.
-12. **Blinds and Bosses.** Complete the standalone Boss lifecycle checklist.
+11. **Shop and economy.** Pricing and settlement verified within scope. Money Tree live parity stays held.
+12. **Blinds and Bosses (active).** Complete the standalone Boss lifecycle checklist.
 13. **Run progression.** Close the remaining round, Ante, and run-end paths.
 
 Check public observations and legal actions as part of each section.
@@ -176,10 +176,21 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 11 of 13, Shop and economy.** Verify the remaining interaction
-cases in the [economy checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#economy).
-Start with pricing and cash-out through ordinary and Boss rounds. Keep
-Money Tree live parity on hold, training paused and checkpoints untouched.
+**Section 12 of 13, Blinds and Bosses.** Check the full lifecycle against
+the [Boss checklist](docs/balatro/mechanics-coverage/HEADLESS_BOSS_CHECKLIST.md).
+Start with the active Play gaps in The Ox and The Serpent, then Cerulean
+Bell, Crimson Heart and Amber Acorn. A legal-pool probe hit the active
+Boss guard for those five. Recheck all 28 for selection, active effects,
+legal actions, disable, loss, victory and cleanup before Section 13.
+Keep Money Tree live parity on hold, training paused and checkpoints untouched.
+
+### Section 11 evidence and boundaries
+
+CI 52988981468 verified `6394a100` (6,393 passed and 1,618 deselected). Gold and Red Seal pay before
+interest, including debt and cap boundaries. Golden Joker and Investment
+pay afterwards. Ordinary and Boss cash-outs reject repeat collection.
+Negative Misprint keeps its correct sale price and extra slot through
+inflation, Clearance Sale, Liquidation, free or paid purchase and restore.
 
 ### Section 10 evidence and boundaries
 

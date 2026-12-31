@@ -55,8 +55,9 @@ For every Tag, check first-eligible Ante, seeded generation, visible choice, ski
 ## Economy
 
 - [x] Chaos grants a free reroll per active copy and preserves the scheduled paid price. Verify observation after restore.
-- [ ] Verify remaining payout interactions through round end and Boss cash-out.
-  - Check ordinary and Boss rewards, last-hand wins, hands-left payout, Gold and Blue Seal order, interest caps and debt, Joker and Tag awards, and payout exactly once. For shop actions check buy and sell rounding, edition adjustments, discount plus inflation, free offers, insufficient funds, reroll escalation and next-shop reset.
+- [x] Verify ordinary and Boss payouts through debt, thresholds and interest caps, with zero or three hands remaining.
+  - [x] Gold and Red Seal pay before interest. Blue Seal respects remaining capacity. Golden Joker and Boss-only Investment pay afterwards. Reject a second cash-out.
+  - [x] Apply inflation and edition charges before discounts. Check free offers in debt, unaffordable purchases, paid and free rerolls, shop reset, sale rounding and Negative slot release.
 - [ ] Money Tree live parity check remains on hold.
 
 ## Blinds, Bosses, and progression
