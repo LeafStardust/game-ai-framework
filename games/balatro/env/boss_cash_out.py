@@ -155,6 +155,9 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
     payout = (0 if saved else reward) + hands_remaining + joker_dollars + interest + investment_dollars
     history_reset = clear_played_this_ante_for_new_ante(defeated)
     next_run = repopulate_round_end_deck(history_reset)
+    if next_run.public.voucher_generation_pool_observed:
+        from games.balatro.env.shop_voucher_generation import reserve_round_voucher
+        next_run = reserve_round_voucher(next_run)
     next_state = next_run.public
     next_state.money = money + payout
     next_run.saved_by_mr_bones = False

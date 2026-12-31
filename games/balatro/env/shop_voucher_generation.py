@@ -173,6 +173,23 @@ def poll_observed_normal_voucher_key(run: HeadlessRunState) -> NormalVoucherPoll
     return poll_normal_voucher_key(run, voucher_pool_from_observed_state(run))
 
 
+def reserve_round_voucher(run: HeadlessRunState) -> HeadlessRunState:
+    """Roll at new-game setup or Boss defeat, before the following shops."""
+    poll = poll_observed_normal_voucher_key(run)
+    poll.run.round_voucher = (poll.center_key,)
+    return poll.run
+
+
+def validate_round_voucher(run: HeadlessRunState) -> None:
+    selection = run.round_voucher
+    if type(selection) is not tuple or len(selection) > 1:
+        raise HeadlessTransitionError("invalid retained round Voucher")
+    if selection:
+        pool = voucher_pool_from_observed_state(run)
+        if type(selection[0]) is not str or selection[0] not in pool or selection[0] == _UNAVAILABLE:
+            raise HeadlessTransitionError("retained round Voucher is outside the observed pool")
+
+
 def poll_observed_tag_voucher_key(run: HeadlessRunState) -> NormalVoucherPoll:
     """Poll the Tag stream after suppressing offers already visible in this shop."""
     pool = voucher_pool_from_observed_state(run)

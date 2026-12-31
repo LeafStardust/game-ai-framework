@@ -160,6 +160,8 @@ def pristine_red_white_reset(
     run = initialize_pristine_played_this_ante_history(run)
     run = initialize_pristine_ppo_generation_authority(run)
     run = initialize_pristine_ppo_boss_authority(run)
+    from games.balatro.env.shop_voucher_generation import reserve_round_voucher
+    run = reserve_round_voucher(run)
     reset_idol_target(run)
     reset_mail_rebate_rank(run)
     reset_ancient_round_suit(run)

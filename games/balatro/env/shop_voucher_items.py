@@ -58,6 +58,13 @@ def describe_observed_normal_shop_voucher(
     if not isinstance(run, HeadlessRunState):
         raise TypeError("run must be HeadlessRunState")
 
+    if run.round_voucher is not None:
+        from games.balatro.env.shop_voucher_generation import validate_round_voucher
+
+        validate_round_voucher(run)
+        if not run.round_voucher:
+            raise HeadlessTransitionError("ordinary round Voucher has already been redeemed")
+        return _describe_polled_voucher(NormalVoucherPoll(run, run.round_voucher[0], 0))
     return _describe_polled_voucher(poll_observed_normal_voucher_key(run))
 
 
@@ -122,6 +129,7 @@ def record_voucher_purchase(run: HeadlessRunState, slot: int, key: str, price: i
     """Commit payment, ownership, discovery and future catalogue eligibility."""
     state = run.public
     state.money -= price
+    run.round_voucher = ()
     state.shop_vouchers.pop(slot)
     if key == "v_blank":
         run.blank_redeems += 1

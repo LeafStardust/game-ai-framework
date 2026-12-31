@@ -40,7 +40,7 @@ class GeneratedNormalShopInventory:
 
     run: HeadlessRunState
     main: GeneratedMainShop
-    voucher: GeneratedShopVoucherItem
+    voucher: GeneratedShopVoucherItem | None
     boosters: GeneratedNormalShopBoosters
 
 
@@ -99,6 +99,8 @@ def generate_progression_normal_shop_inventory(
     banned_booster_keys: Collection[str] = (),
 ) -> GeneratedNormalShopInventory:
     """Generate a normal shop with first-shop status owned by progression."""
+    if run.round_voucher is None:
+        raise HeadlessTransitionError("shop progression requires retained round Voucher history")
     first_shop = first_shop_from_retained_progression(run)
     return generate_normal_shop_inventory(
         run,
@@ -202,7 +204,11 @@ def generate_normal_shop_inventory(
         run.reroll_cost = 0
 
     main = generate_base_main_shop(run)
-    voucher_run, voucher = generate_observed_normal_shop_voucher(main.run)
+    if main.run.round_voucher == ():
+        voucher_run, voucher = main.run, None
+    else:
+        voucher_run, voucher = generate_observed_normal_shop_voucher(main.run)
+        voucher_run.round_voucher = (voucher.center_key,)
     if first_shop:
         boosters = generate_first_normal_shop_boosters(
             voucher_run,

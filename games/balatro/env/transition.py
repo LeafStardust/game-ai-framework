@@ -355,6 +355,9 @@ class HeadlessRunState:
     pillar_debuff_snapshot: tuple[tuple[bool, ...], tuple[bool, ...]] | None = None
     removed_original_cards: tuple[tuple[str, str], ...] = ()
     original_card_changes: tuple[tuple[tuple[str, str], tuple[str, str]], ...] = ()
+    # None is an older or isolated state without selection history. An empty
+    # tuple records redemption. A singleton retains the ordinary center.
+    round_voucher: tuple[str, ...] | None = None
     profile_unlocks_enabled: bool | None = None
     playing_cards_bought: int | None = None
     blank_redeems: int | None = None
@@ -429,6 +432,9 @@ class HeadlessRunState:
         return 0 if self.chaos_rerolls else self.reroll_cost
 
     def __post_init__(self) -> None:
+        if self.round_voucher is not None:
+            from games.balatro.env.shop_voucher_generation import validate_round_voucher
+            validate_round_voucher(self)
         if self.profile_unlocks_enabled is not None and type(self.profile_unlocks_enabled) is not bool:
             raise ValueError("profile unlock mode must be explicit")
         if self.playing_cards_bought is not None and (

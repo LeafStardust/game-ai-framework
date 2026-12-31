@@ -3151,8 +3151,8 @@ def test_env_ppo_rollout_crosses_exact_paint_brush_boss_tactics(
         "SELECT_BLIND",
     ]
 
-    assert _observation_feature(episode.boundaries[6].observation, "vouchers.owned.v_blank") == 0.0
-    assert _observation_feature(episode.boundaries[7].observation, "vouchers.owned.v_blank") == 1.0
+    assert _observation_feature(episode.boundaries[6].observation, "vouchers.owned.v_magic_trick") == 0.0
+    assert _observation_feature(episode.boundaries[7].observation, "vouchers.owned.v_magic_trick") == 1.0
     assert episode.boundaries[7].money == 1
     before = episode.boundaries[5]
     after = episode.boundaries[6]

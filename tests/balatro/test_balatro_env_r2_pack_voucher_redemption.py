@@ -147,6 +147,27 @@ def test_clearance_sale_reprices_the_full_shop_including_playing_cards(coupon):
     assert BUY not in engine.legal_actions(run)
 
 
+def test_missing_round_voucher_history_cannot_silently_poll_a_later_shop():
+    from games.balatro.env.shop_inventory_generation import generate_progression_normal_shop_inventory
+
+    run = _shop("v_blank")
+    run.round_voucher = None
+    restored = HeadlessRunState.restore(run.serialize())
+    assert "round_voucher" not in restored.serialize()["private"]
+    before = restored.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="round Voucher history"):
+        generate_progression_normal_shop_inventory(restored, first_buffoon_variant=1)
+    assert restored.rng_snapshot() == before
+
+
+@pytest.mark.parametrize("bad", [["v_blank"], ("UNKNOWN",), ("v_blank", "v_blank"), ("v_illusion",)])
+def test_invalid_round_voucher_history_is_not_serializable(bad):
+    run = _shop("v_blank")
+    run.round_voucher = bad
+    with pytest.raises(HeadlessTransitionError, match="round Voucher"):
+        run.serialize()
+
+
 def test_first_blank_tracks_profile_history_and_preserves_locked_antimatter():
     run = _shop("v_blank")
     assert run.blank_redeems == 0

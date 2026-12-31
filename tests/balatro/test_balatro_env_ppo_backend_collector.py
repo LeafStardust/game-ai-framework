@@ -245,6 +245,39 @@ def test_env_ppo_backend_invalid_tactical_or_snapshot_state_fails_closed():
         invalid.restore({**before, "schema": "old"})
 
 
+@pytest.mark.parametrize("buy", [False, True])
+def test_round_voucher_is_reserved_once_until_boss_defeat(buy):
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed="CLEAR")
+    backend.run.public.hand_levels["HIGH_CARD"] = 1000
+    initial = backend.run.rng_snapshot()["nodes"]["Voucher"]
+    assert backend.run.round_voucher == ("v_directors_cut",)
+    for index in range(4):
+        env.step(EnvAction.from_alias("SELECT_BLIND"))
+        run = backend.run
+        expected = ("v_wasteful",) if index >= 2 else (
+            () if buy and index == 1 else ("v_directors_cut",)
+        )
+        assert run.round_voucher == expected
+        assert tuple(item.center_key for item in run.public.shop_vouchers) == expected
+        node = run.rng_snapshot()["nodes"]["Voucher"]
+        if index < 2:
+            assert node == initial
+        elif index == 2:
+            assert node != initial
+            after_boss = node
+        else:
+            assert node == after_boss
+        if index == 0 and buy:
+            env.step(EnvAction.from_alias("BUY_VOUCHER", {"slot": 0}))
+            assert backend.run.round_voucher == ()
+        restored = type(run).restore(backend.run.serialize())
+        assert restored.round_voucher == backend.run.round_voucher
+        assert restored.rng_snapshot() == backend.run.rng_snapshot()
+        env.step(EnvAction.from_alias("END_SHOP"))
+
+
 def test_env_ppo_backend_clear_cashout_exposes_exact_generated_first_shop():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     environment = BalatroHeadlessEnvironment(backend)
