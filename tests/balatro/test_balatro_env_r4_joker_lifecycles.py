@@ -4135,3 +4135,21 @@ def test_to_the_moon_copies_multiply_only_capped_interest_units(money, expected)
     run = pristine_red_white_reset(12)
     run.public.jokers = [ToTheMoonJoker(), ToTheMoonJoker()]
     assert _round_end_interest_dollars(run, money, 25) == expected
+
+
+
+def test_superposition_ignores_stone_ace_in_a_four_fingers_straight():
+    from games.balatro.card import BalatroCard
+
+    hands = _buy(_shop(50), 1).public
+    hands.jokers += _buy(_shop(92), 1).public.jokers
+    cards = [BalatroCard(rank, suit) for rank, suit in zip(
+        ("4", "5", "6", "7"), ("Clubs", "Spades", "Hearts", "Diamonds"),
+    )]
+    cards.append(BalatroCard("A", "Clubs", enhancement="Stone"))
+    rewards = []
+    BalatroScorer().score(
+        PokerHand.STRAIGHT, hands, cards, include_card_chips=True,
+        joker_data={"created_consumables": rewards},
+    )
+    assert rewards == []

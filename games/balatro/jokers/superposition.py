@@ -14,23 +14,19 @@ class SuperpositionJoker(Joker):
         evaluator = HandEvaluator()
         contains_straight = evaluator.contains(cards, PokerHand.STRAIGHT, rules=rules)
 
-        if contains_straight and "pre_score_scoring_cards" in context.data:
-            straight_cards = context.data["pre_score_scoring_cards"]
-        elif contains_straight:
-            straight_cards = evaluator.scoring_cards(
-                PokerHand.STRAIGHT,
-                cards,
-                rules=rules,
-            )
+        if contains_straight:
+            scoring = context.data.get("pre_score_scoring_cards")
+            if scoring is None:
+                scoring = evaluator.scoring_cards(PokerHand.STRAIGHT, cards, rules=rules)
+            has_ace = any(card.has_rank("A") for card in scoring)
         else:
-            # Build/semantic probes may provide an authoritative classified hand
-            # without constructing matching synthetic cards. Live projection always
-            # supplies hand_rules, so exact runtime evaluation never uses this fallback.
+            # The build analyzer varies the printed rank independently of a
+            # supplied hand label. Runtime scoring always supplies hand rules.
             if "hand_rules" in context.data or context.poker_hand != PokerHand.STRAIGHT:
                 return context
-            straight_cards = cards
+            has_ace = any(getattr(card, "rank", None) == "A" for card in cards)
 
-        if not any(card.has_rank("A") for card in straight_cards):
+        if not has_ace:
             return context
 
         # Category marker only; live projection resolves random identity separately.
