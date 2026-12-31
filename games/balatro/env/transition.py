@@ -86,6 +86,7 @@ from games.balatro.jokers.seeing_double import SeeingDoubleJoker
 from games.balatro.jokers.seltzer import SeltzerJoker
 from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
 from games.balatro.jokers.space_joker import SpaceJoker
+from games.balatro.jokers.square_joker import SquareJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -232,6 +233,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     SeltzerJoker,
     ShootTheMoonJoker,
     SpaceJoker,
+    SquareJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,
@@ -1146,7 +1148,7 @@ class ShopTransitionEngine:
                     return False
                 if item.center_key == "j_erosion" and ErosionJoker.missing_card_count(state) is None:
                     return False
-                if item.center_key == "j_drivers_license" and state.owned_deck is None:
+                if item.center_key in ("j_drivers_license", "j_steel_joker", "j_stone") and state.owned_deck is None:
                     return False
                 if item.center_key in ("j_dna", "j_sixth_sense") and (
                     state.owned_deck is None or not run.has_bounded_base_copy_order(run.require_playing_card_order())

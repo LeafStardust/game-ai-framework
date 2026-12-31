@@ -3919,3 +3919,71 @@ def test_space_joker_oops_and_splash_rejected_hand():
     run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
     blocked = apply_supported_ordinary_play(run, (0, 1))
     assert blocked.public.score == 0 and "space" not in blocked.rng.nodes
+
+
+
+def test_square_grows_before_copies_only_for_four_played_cards():
+    owned = _buy(_shop(99))
+    assert owned.public.money == 8 and sell_joker_exact(owned, 0).public.money == 10
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + owned.public.jokers)
+    for indices in ((0, 1, 2), (0, 1, 2, 3, 4)):
+        assert apply_supported_ordinary_play(run, indices).public.jokers[1].chips == 0
+    result = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0, 1, 4, 5)).serialize())
+    assert result.public.score == (32 + 8) * 2 and result.public.jokers[1].chips == 4
+    saved = result.serialize()
+    saved["public"]["jokers"][1]["chips"] = 3
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(saved)
+
+
+@pytest.mark.parametrize("seed,slot,enhancement,key,price", [
+    (82, 0, "Steel", "j_steel_joker", 7), (39, 1, "Stone", "j_stone", 6),
+])
+def test_permanent_enhancement_counts_follow_copy_replacement_and_removal(seed, slot, enhancement, key, price):
+    from games.balatro.env.card_removal import remove_retained_hand_cards
+    from games.balatro.env.dna_copy import append_new_playing_card_to_hand
+
+    shop = pristine_red_white_reset(seed)
+    assert key not in eligible_joker_keys_from_state(shop, 2)
+    shop.require_playing_card_order()[0].enhancement = enhancement
+    shop.public.phase = "SHOP"
+    shop.public.shop_active = shop.public.shop_inflation_observed = True
+    shop.public.money = 12
+    owned = _buy(generate_base_main_shop(shop).run, slot)
+    assert owned.public.money == 12 - price and owned.generated_center_discovered(key)
+    sold = sell_joker_exact(owned, 0)
+    assert key in eligible_joker_keys_from_state(sold, 2)
+    sold.require_playing_card_order()[0].enhancement = None
+    assert key not in eligible_joker_keys_from_state(sold, 2)
+    run = _active(owned.public.jokers)
+    source = run.public.deck[0]
+    source.enhancement = enhancement
+
+    one = 76 if enhancement == "Steel" else 114
+    # The copied Steel card also supplies its own held X1.5 before Steel Joker.
+    two = 134 if enhancement == "Steel" else 164
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == one
+    append_new_playing_card_to_hand(run, replace(source))
+    copied = run.public.hand[-1]
+    assert BalatroScorer().score(
+        PokerHand.PAIR, run.public, run.public.hand[:2], include_card_chips=True,
+    ).total == two
+    remove_retained_hand_cards(run, [copied], spectral=False, track_original_removals=True)
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == one
+    source.enhancement = "Bonus"
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 64
+
+
+def test_stencil_uses_physical_slots_before_copy_projection():
+    owned = _buy(_shop(32))
+    assert owned.public.money == 4 and sell_joker_exact(owned, 0).public.money == 8
+    stencils = owned.public.jokers
+    assert apply_supported_ordinary_play(_active(stencils), (0,)).public.score == 16 * 5
+    doubled = _active(stencils + _buy(_shop(32)).public.jokers)
+    assert apply_supported_ordinary_play(doubled, (0,)).public.score == 16 * 5 * 5
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    copied = _active(blueprint + stencils)
+    assert apply_supported_ordinary_play(copied, (0,)).public.score == 16 * 4 * 4
+    copied.public.joker_slots += 1
+    assert apply_supported_ordinary_play(copied, (0,)).public.score == 16 * 5 * 5

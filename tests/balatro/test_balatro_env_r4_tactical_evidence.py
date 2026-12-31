@@ -1959,10 +1959,12 @@ def _deal_hanged_man_with_joker(key):
         from games.balatro.env.shop_generation_state import record_gros_michel_extinction
 
         start = record_gros_michel_extinction(start)
-    if key == "j_lucky_cat":
+    if key in ("j_lucky_cat", "j_steel_joker", "j_stone"):
         from games.balatro.env.shop_generation_state import resolved_joker_generation_pools
 
-        start.require_playing_card_order()[0].enhancement = "Lucky"
+        start.require_playing_card_order()[0].enhancement = {
+            "j_lucky_cat": "Lucky", "j_steel_joker": "Steel", "j_stone": "Stone",
+        }[key]
         start.public.joker_generation_pools = resolved_joker_generation_pools(start)
     if key == "j_glass":
         start.require_playing_card_order()[0].enhancement = "Glass"

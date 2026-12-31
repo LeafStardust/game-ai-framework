@@ -124,6 +124,10 @@ from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
 from games.balatro.jokers.smeared_joker import SmearedJoker
 from games.balatro.jokers.space_joker import SpaceJoker
 from games.balatro.jokers.sock_and_buskin import SockAndBuskinJoker
+from games.balatro.jokers.square_joker import SquareJoker
+from games.balatro.jokers.steel_joker import SteelJoker
+from games.balatro.jokers.joker_stencil import JokerStencil
+from games.balatro.jokers.stone_joker import StoneJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -195,6 +199,7 @@ JOKER_GROWTH_FIELDS = {
     "j_ride_the_bus": "mult",
     "j_satellite": "dollars",
     "j_selzer": "rounds_remaining",
+    "j_square": "chips",
     "j_ice_cream": "chips",
     "j_loyalty_card": "hands",
     "j_invisible": "rounds",
@@ -220,6 +225,9 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_smeared",
     "j_space",
     "j_sock_and_buskin",
+    "j_steel_joker",
+    "j_stencil",
+    "j_stone",
     "j_perkeo",
     "j_chicot",
     "j_credit_card",
@@ -779,6 +787,26 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 6
         label = "Sock and Buskin"
+    elif item.center_key == "j_square":
+        joker_type = SquareJoker
+        expected_rarity = 1
+        expected_base_cost = 4
+        label = "Square Joker"
+    elif item.center_key == "j_steel_joker":
+        joker_type = SteelJoker
+        expected_rarity = 2
+        expected_base_cost = 7
+        label = "Steel Joker"
+    elif item.center_key == "j_stencil":
+        joker_type = JokerStencil
+        expected_rarity = 2
+        expected_base_cost = 8
+        label = "Joker Stencil"
+    elif item.center_key == "j_stone":
+        joker_type = StoneJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Stone Joker"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1

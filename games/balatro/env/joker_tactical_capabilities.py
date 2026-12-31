@@ -76,6 +76,10 @@ from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
 from games.balatro.jokers.smeared_joker import SmearedJoker
 from games.balatro.jokers.space_joker import SpaceJoker
 from games.balatro.jokers.sock_and_buskin import SockAndBuskinJoker
+from games.balatro.jokers.square_joker import SquareJoker
+from games.balatro.jokers.steel_joker import SteelJoker
+from games.balatro.jokers.joker_stencil import JokerStencil
+from games.balatro.jokers.stone_joker import StoneJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -206,6 +210,10 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_shoot_the_moon",
     "j_space",
     "j_sock_and_buskin",
+    "j_square",
+    "j_steel_joker",
+    "j_stencil",
+    "j_stone",
     "j_onyx_agate",
     "j_order",
     "j_lucky_cat",
@@ -400,6 +408,16 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_space"
         elif type(joker) is SockAndBuskinJoker:
             expected_center = "j_sock_and_buskin"
+        elif type(joker) is SquareJoker:
+            if type(joker.chips) is not int or joker.chips < 0 or joker.chips % 4:
+                return False
+            expected_center = "j_square"
+        elif type(joker) is SteelJoker:
+            expected_center = "j_steel_joker"
+        elif type(joker) is JokerStencil:
+            expected_center = "j_stencil"
+        elif type(joker) is StoneJoker:
+            expected_center = "j_stone"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (

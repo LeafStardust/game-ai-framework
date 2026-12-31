@@ -455,16 +455,16 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 25 costs $3. Score every eligible selected card. Check kickers, Stone, face retriggers, debuffs, rejected hands and sale.
 - `j_square`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Growth only on four played cards and whether the current hand sees it.
+  - [ ] Effects. Seed 99 costs $4. Add 4 Chips before the current score on exactly four played cards. Copies use the same growth. Check three, four and five cards, sale and restored Chips.
 - `j_steel_joker`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Count owned Steel cards after conversion, replacement, copy and destruction.
+  - [ ] Effects. Seed 82 costs $7 with Steel present. Verify X1.2 with one permanent Steel, X1.4 after copying and X1 after replacement. Check loss, sale and pool re-entry.
 - `j_stencil`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Empty Joker slots and Stencil exceptions, including Negative capacity and multiple copies.
+  - [ ] Effects. Seed 32 costs $8. Each physical Stencil ignores occupied Stencil slots. Check Blueprint counts as occupied, extra capacity, two Stencils and sale.
 - `j_stone`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Count permanent Stone cards and update pool eligibility after first gain or last loss.
+  - [ ] Effects. Seed 39 slot 1 costs $6 with Stone present. Add 25 Chips per permanent Stone in any zone. Check copies, sale, replacement and loss of the last Stone.
 - `j_stuntman`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Flat Chips and reduced hand size, including acquire/remove, round entry and Boss order.

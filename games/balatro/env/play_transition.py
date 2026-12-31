@@ -139,6 +139,10 @@ from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
 from games.balatro.jokers.smeared_joker import SmearedJoker
 from games.balatro.jokers.space_joker import SpaceJoker
 from games.balatro.jokers.sock_and_buskin import SockAndBuskinJoker
+from games.balatro.jokers.square_joker import SquareJoker
+from games.balatro.jokers.steel_joker import SteelJoker
+from games.balatro.jokers.joker_stencil import JokerStencil
+from games.balatro.jokers.stone_joker import StoneJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -405,6 +409,10 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("R4 baseline Play requires an active blind")
 
     run.validate_usage_growth()
+    if any(type(joker) in (StoneJoker, SteelJoker) for joker in state.jokers):
+        run.require_playing_card_order()
+    if any(type(joker) is JokerStencil for joker in state.jokers):
+        _require_exact_int("joker_slots", state.joker_slots, minimum=len(state.jokers))
     if any(type(joker) is ErosionJoker for joker in state.jokers):
         if ErosionJoker.missing_card_count(state) is None:
             raise HeadlessTransitionError("Erosion needs the permanent deck and its starting size")
@@ -470,6 +478,10 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 SmearedJoker,
                 SpaceJoker,
                 SockAndBuskinJoker,
+                SquareJoker,
+                SteelJoker,
+                JokerStencil,
+                StoneJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,
@@ -822,6 +834,13 @@ def apply_supported_ordinary_play(
                 if type(joker) is RideTheBusJoker:
                     joker.advance(scoring, rules)
             joker_data["bus_advanced"] = True
+        if any(type(joker) is JokerStencil for joker in next_state.jokers):
+            # Blueprint copies the multiplier but never vacates its own slot.
+            joker_data["stencil_multiplier"] = JokerStencil.multiplier(next_state)
+        for joker in next_state.jokers:
+            if type(joker) is SquareJoker:
+                joker.advance(selected)
+                joker_data["square_advanced"] = True
         joker_data["defer_scored_dollars"] = True
         joker_data["matador_triggered"] = matador_triggered
         scoring_state = next_state
