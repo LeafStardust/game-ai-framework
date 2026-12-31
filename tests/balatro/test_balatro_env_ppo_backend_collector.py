@@ -1497,7 +1497,7 @@ def test_env_ppo_backend_replays_first_shop_big_blind_and_later_shop_exactly():
     ) == (
         "j_ice_cream",
         "j_faceless",
-        "v_planet_merchant",
+        "v_wasteful",
         "p_buffoon_normal_2",
         "p_celestial_mega_1",
     )
@@ -1770,7 +1770,7 @@ def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
     ) == (
         "j_mad",
         "c_pluto",
-        "v_wasteful",
+        "v_tarot_merchant",
         "p_standard_normal_1",
         "p_arcana_jumbo_1",
     )
@@ -1874,7 +1874,7 @@ def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
     ) == (
         "j_space",
         "j_banner",
-        "v_magic_trick",
+        "v_wasteful",
         "p_arcana_normal_3",
         "p_buffoon_normal_2",
     )
@@ -1952,7 +1952,7 @@ def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
     ) == (
         "j_vagabond",
         "j_8_ball",
-        "v_paint_brush",
+        "v_grabber",
         "p_buffoon_normal_1",
         "p_arcana_normal_1",
     )
@@ -2027,7 +2027,7 @@ def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
     ) == (
         "j_gros_michel",
         "c_strength",
-        "v_tarot_merchant",
+        "v_paint_brush",
         "p_arcana_normal_1",
         "p_arcana_normal_3",
     )
@@ -2112,7 +2112,7 @@ def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
     ) == (
         "j_raised_fist",
         "j_credit_card",
-        "v_paint_brush",
+        "v_magic_trick",
         "p_standard_normal_1",
         "p_buffoon_normal_2",
     )
@@ -2176,7 +2176,7 @@ def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
     ) == (
         "j_burglar",
         "c_jupiter",
-        "v_paint_brush",
+        "v_blank",
         "p_celestial_normal_4",
         "p_celestial_normal_3",
     )
@@ -2252,7 +2252,7 @@ def test_env_ppo_backend_resolves_supported_boss_into_exact_next_ante_shop():
     ) == (
         "j_droll",
         "j_scary_face",
-        "v_hieroglyph",
+        "v_crystal_ball",
         "p_arcana_jumbo_2",
         "p_standard_normal_4",
     )

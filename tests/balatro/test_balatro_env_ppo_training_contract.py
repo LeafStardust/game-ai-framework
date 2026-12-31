@@ -271,10 +271,20 @@ def _observation_feature(observation, name):
     return observation.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index(name)]
 
 
-def _restore_three_discard_start(environment, *, seed):
+def _restore_three_discard_start(environment, *, seed, fixture_voucher=None):
     """Restore the original allowance and public hand history of three-discard fixtures."""
     environment.reset(seed=seed)
     snapshot = environment.serialize()
+    if fixture_voucher is not None:
+        # These historical tactical scenarios used the second Voucher draw as
+        # their starting purchase. Restore that explicit fixture condition once.
+        # All later shops follow ordinary Ante retention, including Boss resets.
+        from games.balatro.env.shop_voucher_generation import reserve_round_voucher
+        from games.balatro.env.transition import HeadlessRunState
+
+        fixture = reserve_round_voucher(HeadlessRunState.restore(snapshot["run"]))
+        assert fixture.round_voucher == (fixture_voucher,)
+        snapshot["run"] = fixture.serialize()
     public = snapshot["run"]["public"]
     assert public["round_reset_discards"] == 4
     # These historical snapshots exposed hands only after play. Keep the original
@@ -290,10 +300,10 @@ def _three_discard_run():
     return PPOTrainingRun.from_seed("RED-WHITE-PPO-V1", contract=PPO_THREE_DISCARD_TRAINING_CONTRACT)
 
 
-def _replay_three_discard_episode(environment, run, *, episode_index, policy):
+def _replay_three_discard_episode(environment, run, *, episode_index, policy, fixture_voucher=None):
     from games.balatro.env.ppo_rollout import _episode_from_initial_frame
 
-    _restore_three_discard_start(environment, seed=run.game_seed(episode_index))
+    _restore_three_discard_start(environment, seed=run.game_seed(episode_index), fixture_voucher=fixture_voucher)
     return _episode_from_initial_frame(environment, run, episode_index=episode_index, policy=policy)
 
 
@@ -320,6 +330,7 @@ def episode_39_with_overstock():
         episode_index=39,
         # Buying a Planet now exposes its playable identity. Replay the original
         # decisions so this fixture still reaches the recorded Overstock cash-out.
+        fixture_voucher="v_overstock_norm",
         policy=_fixed_action_policy([
             EnvAction.from_alias("SELECT_BLIND"),
             EnvAction.from_alias("BUY_CONSUMABLE", {"slot": 0}),
@@ -379,6 +390,7 @@ def episode_41_with_tarot_merchant():
         make_ppo_training_environment(1),
         run,
         episode_index=41,
+        fixture_voucher="v_tarot_merchant",
         policy=_fixed_action_policy((
             EnvAction.from_alias("SELECT_BLIND"),
             EnvAction.from_alias("BUY_CONSUMABLE", {"slot": 0}),
@@ -3232,6 +3244,7 @@ def episode_413_with_house_play_facing():
         make_ppo_training_environment(5),
         run,
         episode_index=413,
+        fixture_voucher="v_overstock_norm",
         policy=_fixed_action_policy((
             EnvAction.from_alias("SELECT_BLIND"),
             EnvAction.from_alias("END_SHOP"),
@@ -3295,6 +3308,7 @@ def episode_50_with_hieroglyph():
         episode_index=50,
         # The pre-purchase policy at 97c4d530 reached this Hieroglyph trace
         # with two consumable purchases. Verify each action against the current mask.
+        fixture_voucher="v_hieroglyph",
         policy=_fixed_action_policy([
             EnvAction.from_alias("SELECT_BLIND"),
             EnvAction.from_alias("END_SHOP"),
@@ -3995,7 +4009,7 @@ def test_env_ppo_trace_seed_buys_grows_and_sells_exact_flash_card():
 
 def test_env_ppo_trace_seed_buys_and_sells_gros_michel_without_extinction():
     environment = make_ppo_training_environment(0)
-    _restore_three_discard_start(environment, seed="3B8B6C3F")
+    _restore_three_discard_start(environment, seed="3B8B6C3F", fixture_voucher="v_reroll_surplus")
     for alias in ("SELECT_BLIND", "END_SHOP") * 2 + ("SELECT_BLIND",):
         environment.step(EnvAction.from_alias(alias))
 
@@ -4018,7 +4032,7 @@ def test_env_ppo_trace_seed_buys_and_sells_gros_michel_without_extinction():
 
 def test_env_ppo_trace_seed_buys_and_sells_exact_campfire():
     environment = make_ppo_training_environment(0)
-    _restore_three_discard_start(environment, seed="3B8B6C3F")
+    _restore_three_discard_start(environment, seed="3B8B6C3F", fixture_voucher="v_reroll_surplus")
     for alias in (
         "SELECT_BLIND", "END_SHOP", "SELECT_BLIND", "BUY_VOUCHER", "END_SHOP",
         "SELECT_BLIND", "BUY_VOUCHER", "END_SHOP", "SELECT_BLIND", "END_SHOP",
@@ -4042,7 +4056,7 @@ def test_env_ppo_trace_seed_buys_and_sells_exact_campfire():
 
 def test_env_ppo_trace_seed_buys_and_sells_exact_hallucination():
     environment = make_ppo_training_environment(0)
-    _restore_three_discard_start(environment, seed="3B8B6C3F")
+    _restore_three_discard_start(environment, seed="3B8B6C3F", fixture_voucher="v_reroll_surplus")
     for alias in (
         "SELECT_BLIND", "END_SHOP", "SELECT_BLIND", "BUY_VOUCHER", "END_SHOP",
         "SELECT_BLIND", "BUY_VOUCHER", "END_SHOP", "SELECT_BLIND",
