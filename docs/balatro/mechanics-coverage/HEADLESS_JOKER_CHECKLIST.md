@@ -62,6 +62,8 @@ CI 52912639937 verified the listed checks from Troubadour through Zany, Castle, 
 
 CI 52913245473 verified the To Do List creation draw and masked purchase. No target was inferred.
 
+CI 52914728064 verified Legendary editions for the checked cases.
+
 Glass Joker requires an unlocked offer. Canio, Chicot, Perkeo, Triboulet and Yorick have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
 The 58-item shop acquisition baseline is from `be2f431d` for Red Deck / White Stake. The [baseline CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.

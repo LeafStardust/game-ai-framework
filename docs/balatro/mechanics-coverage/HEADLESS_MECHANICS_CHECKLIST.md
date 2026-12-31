@@ -69,7 +69,7 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 **Implemented.** The [Joker checklist](HEADLESS_JOKER_CHECKLIST.md) verifies 144 of 150 generated shop acquisitions for their supported variants.
 
-**Boundaries and evidence.** To Do List is the sole unverified ordinary purchase. The Soul can generate unedited Triboulet, Canio, Chicot, Perkeo and Yorick. Generation, effects, callbacks, and downstream combinations must be tracked independently.
+**Boundaries and evidence.** To Do List is the sole unverified ordinary purchase. The Soul covers all five Legendaries with and without editions. Generation, effects, callbacks, and downstream combinations must be tracked independently.
 
 ### Packs
 

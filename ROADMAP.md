@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52913245473](https://github.com/LeafStardust/game-ai-framework/actions/runs/52913245473)
-verified implementation `72d3b2d9` with 5,957 passed and 1,618 deselected.
+GitHub Actions [run 52914728064](https://github.com/LeafStardust/game-ai-framework/actions/runs/52914728064)
+verified implementation `ab4f46d8` with 5,977 passed and 1,618 deselected.
 
 ## Objective
 
@@ -174,13 +174,13 @@ to track supported boundaries and open item-level audits.
 **Section 7 of 13, Jokers.** Verified shop acquisition covers 144 of 145
 ordinary Jokers. All five Legendaries have separate Soul coverage.
 The [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-has 147 of 150 rows complete. Invisible Joker and Madness have new
-ordering checks pending. To Do List needs live
-hand order. Continue the independent [Spectral checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals)
-for Legendary and Rare editions, Ectoplasm, Hex and Ankh.
-Verify pending Actions for Legendary editions (`ab4f46d8`) and Spectral
-targeting (`20dccb81`), Rare editions (`1b90234d`), held Wraith
-(`398343e7`) and the reordered Invisible Joker and Madness draws.
+has 147 of 150 rows complete. To Do List needs live hand-order evidence.
+Verify pending Actions for
+- Spectral target order (`20dccb81`)
+- Rare editions (`1b90234d`)
+- held Wraith (`398343e7`)
+- Madness and Invisible Joker order (`f6f08a56`)
+
 Collect the visible hand order at the initial blind selection and first
 shop in two fresh Red/White runs. Compare within and across runs.
 Do not infer target order from the seed or a sorted display. Keep the
@@ -189,6 +189,10 @@ Verify target visibility, acquisition, scoring, rotation, restore and sale
 before starting Section 8. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52914728064 verified `ab4f46d8` (5,977 passed and 1,618 deselected).
+The Soul covers all five Legendaries in all four editions. Tests check
+price, observation, restored scoring, slot grants, sale and destruction.
 
 CI 52913245473 verified `72d3b2d9` (5,957 passed and 1,618 deselected).
 To Do List advances its keyed stream once on creation, even if unsold.
