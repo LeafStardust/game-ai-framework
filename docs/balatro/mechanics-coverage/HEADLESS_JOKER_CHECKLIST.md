@@ -403,16 +403,16 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 122 slot 0 with Satellite unlocked costs $6. Pay $1 per distinct Planet used, including before purchase. Repeats and Black Hole add nothing. Check visible dollars, saved history, sale and rejection of inconsistent counts.
 - `j_scary_face`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Chips per scored face, including Pareidolia, Stone exclusion and repeats.
+  - [ ] Effects. Buy seed 13 slot 1 for $4. Each scored face adds 30 Chips on every trigger. Compare ordinary Stone with Pareidolia, Red Seal and sale.
 - `j_scholar`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Chips and Mult per scored Ace, including repeats and Stone exclusion.
+  - [ ] Effects. Buy seed 27 slot 1 for $4. Each scored Ace adds 20 Chips and 4 Mult on every trigger. Check Red Seal, Stone and sale.
 - `j_seance`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Straight Flush creates a Spectral if space exists, including seeded pool and copy callbacks.
+  - [ ] Effects. Buy seed 145 for $6. A Straight Flush generates a seeded Spectral per trigger up to capacity. Check Blueprint, duplicate suppression, restore, full slots and no RNG for other hands.
 - `j_seeing_double`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Require a scored Club plus another suit, checking distinct card assignment and Wild.
+  - [ ] Effects. Unlocked seed 104 slot 1 costs $6. Check X2 for a scored Club and another suit. Assign each Wild once after natural suits. A single black card can supply both under Smeared. Check kickers, copies and sale.
 - `j_selzer`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Repeat every scored card for a fixed number of hands, then expire with correct timing.

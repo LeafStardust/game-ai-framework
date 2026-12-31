@@ -4,7 +4,7 @@ from games.balatro.joker import Joker, JokerContext
 
 class SeeingDoubleJoker(Joker):
 
-    OTHER_SUITS = ("Hearts", "Diamonds", "Spades")
+    SUIT_ORDER = ("Clubs", "Diamonds", "Spades", "Hearts")
 
     def apply(self, context: JokerContext) -> JokerContext:
         if context.score is None:
@@ -13,17 +13,18 @@ class SeeingDoubleJoker(Joker):
         rules = context.data.get("hand_rules", {})
         scoring_cards = list(context.data.get("scoring_cards", context.cards))
 
-        for club_index, club_card in enumerate(scoring_cards):
-            if not card_matches_suit(club_card, "Clubs", rules):
-                continue
-            for other_index, other_card in enumerate(scoring_cards):
-                if other_index == club_index:
-                    continue
-                if any(
-                    card_matches_suit(other_card, suit, rules)
-                    for suit in self.OTHER_SUITS
-                ):
-                    context.score.x_mult *= 2
-                    return context
-
+        # A natural black card can fill two suits under Smeared. A Wild
+        # claims exactly one missing suit, after all natural assignments.
+        suits = {
+            suit for card in scoring_cards if getattr(card, "enhancement", None) != "Wild"
+            for suit in self.SUIT_ORDER if card_matches_suit(card, suit, rules)
+        }
+        for card in scoring_cards:
+            if getattr(card, "enhancement", None) == "Wild":
+                for suit in self.SUIT_ORDER:
+                    if suit not in suits and card_matches_suit(card, suit, rules):
+                        suits.add(suit)
+                        break
+        if "Clubs" in suits and len(suits) > 1:
+            context.score.x_mult *= 2
         return context

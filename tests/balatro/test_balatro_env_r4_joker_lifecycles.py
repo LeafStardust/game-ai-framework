@@ -3663,3 +3663,55 @@ def test_satellite_buffoon_pick_inherits_prior_usage_and_pays_once_at_cashout():
     started.public.score = started.public.blind.requirement
     result = cash_out_baseline_ordinary_blind(started)
     assert result.public.money == 4 + started.public.blind.reward + started.public.hands_remaining + 1
+
+
+
+def test_scary_face_and_scholar_repeat_only_on_matching_scored_cards():
+    scary = _buy(_shop(13), 1)
+    scholar = _buy(_shop(27), 1)
+    for owned in (scary, scholar):
+        assert owned.public.money == 8 and sell_joker_exact(owned, 0).public.money == 10
+    run = _active(scary.public.jokers + scholar.public.jokers)
+    run.public.hand[0].seal = "Red"
+    run.public.hand[2].seal = "Red"
+    assert apply_supported_ordinary_play(run, (0, 1, 2)).public.score == (43 + 60) * 14
+    assert apply_supported_ordinary_play(run, (2,)).public.score == 25 + 60
+    run.public.hand[0].enhancement = "Stone"
+    assert apply_supported_ordinary_play(run, (0,)).public.score == 105
+    face = _active(scary.public.jokers + _buy(_shop(374)).public.jokers)
+    face.public.hand[0].enhancement = "Stone"
+    assert apply_supported_ordinary_play(face, (0,)).public.score == 5 + 50 + 30
+
+
+def test_seance_copy_uses_same_spectral_stream_up_to_capacity():
+    from games.balatro.env.spectral_inventory import generate_held_spectral
+
+    owned = _buy(_shop(145))
+    assert owned.public.money == 6 and owned.generated_center_discovered("j_seance")
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + owned.public.jokers, 9)
+    expected = run.copy()
+    for _ in range(2):
+        generate_held_spectral(expected)
+    scored = apply_supported_ordinary_play(run, (0, 1, 2, 4, 5))
+    assert scored.public.consumables == expected.public.consumables
+    assert scored.rng_snapshot() == expected.rng_snapshot()
+    assert HeadlessRunState.restore(scored.serialize()).public.consumables == expected.public.consumables
+    generate_held_spectral(run)
+    limited = apply_supported_ordinary_play(run, (0, 1, 2, 4, 5))
+    assert limited.public.consumables == expected.public.consumables
+    assert limited.rng_snapshot() == expected.rng_snapshot()
+
+
+def test_seeing_double_wild_assignment_club_kicker_and_copies():
+    owned = _buy(_unlocked_shop(104, "j_seeing_double", 6), 1)
+    assert owned.public.money == 6 and sell_joker_exact(owned, 0).public.money == 9
+    run = _active(owned.public.jokers)
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 128
+    assert apply_supported_ordinary_play(run, (2, 3, 5)).public.score == 60
+    run.public.hand[2].enhancement = "Wild"
+    assert apply_supported_ordinary_play(run, (2,)).public.score == 15
+    assert apply_supported_ordinary_play(run, (2, 3)).public.score == 120
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    copied = _active(blueprint + owned.public.jokers)
+    assert apply_supported_ordinary_play(copied, (0, 1)).public.score == 256

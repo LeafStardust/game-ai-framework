@@ -118,3 +118,10 @@ def test_seeing_double_respects_smeared_black_suit_equivalence():
     cards = [BalatroCard("10", "Clubs"), BalatroCard("10", "Clubs")]
 
     assert _project([SmearedJoker(), SeeingDoubleJoker()], cards) == 120
+
+
+
+def test_seeing_double_smeared_natural_black_counts_twice_but_wild_only_once():
+    jokers = [SmearedJoker(), SeeingDoubleJoker()]
+    assert _project(jokers, [BalatroCard("10", "Clubs")], PokerHand.HIGH_CARD) == 30
+    assert _project(jokers, [BalatroCard("10", "Spades", enhancement="Wild")], PokerHand.HIGH_CARD) == 15

@@ -133,6 +133,7 @@ from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.showman import ShowmanJoker
 from games.balatro.jokers.rough_gem import RoughGemJoker
 from games.balatro.jokers.satellite import SatelliteJoker
+from games.balatro.jokers.seeing_double import SeeingDoubleJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -458,6 +459,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 ShowmanJoker,
                 RoughGemJoker,
                 SatelliteJoker,
+                SeeingDoubleJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,

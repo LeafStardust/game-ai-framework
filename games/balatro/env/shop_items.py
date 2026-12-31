@@ -118,6 +118,7 @@ from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.showman import ShowmanJoker
 from games.balatro.jokers.rough_gem import RoughGemJoker
 from games.balatro.jokers.satellite import SatelliteJoker
+from games.balatro.jokers.seeing_double import SeeingDoubleJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -208,6 +209,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_riff_raff",
     "j_ring_master",
     "j_rough_gem",
+    "j_seeing_double",
     "j_perkeo",
     "j_chicot",
     "j_credit_card",
@@ -737,6 +739,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 6
         label = "Satellite"
+    elif item.center_key == "j_seeing_double":
+        joker_type = SeeingDoubleJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Seeing Double"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1
