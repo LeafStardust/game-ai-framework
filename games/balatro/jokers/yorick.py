@@ -8,6 +8,13 @@ class YorickJoker(Joker):
         self.discarded_cards = 0
         self.x_mult = 1.0
 
+    def has_exact_growth(self) -> bool:
+        return (
+            type(self.discarded_cards) is int and 0 <= self.discarded_cards < 23
+            and type(self.x_mult) is float and self.x_mult.is_integer()
+            and 1.0 <= self.x_mult < 2 ** 53
+        )
+
     def apply(self, context: JokerContext) -> JokerContext:
         if context.event is not None:
             if context.event.type == BalatroEventType.CARDS_DISCARDED:

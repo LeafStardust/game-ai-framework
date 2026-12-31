@@ -9,6 +9,7 @@ separate boundaries and remain fail-closed independently.
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from games.balatro.env.joker_tactical_capabilities import (
@@ -141,6 +142,7 @@ from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.spare_trousers import SpareTrousersJoker
 from games.balatro.jokers.vagabond import VagabondJoker
 from games.balatro.jokers.wee_joker import WeeJoker
+from games.balatro.jokers.yorick import YorickJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -200,30 +202,31 @@ class GeneratedShopJokerItem:
 # Counters are mandatory for these centers. Other admitted centers keep
 # the original item and debuff payload.
 JOKER_GROWTH_FIELDS = {
-    "j_ceremonial": "mult",
-    "j_green_joker": "mult", "j_flash": "mult", "j_runner": "chips",
-    "j_egg": "sell_value", "j_rocket": "dollars", "j_castle": "chips",
-    "j_campfire": "x_mult", "j_madness": "x_mult", "j_vampire": "x_mult",
-    "j_fortune_teller": "mult",
-    "j_hit_the_road": "x_mult",
-    "j_hologram": "x_mult",
-    "j_popcorn": "mult", "j_ramen": "x_mult",
-    "j_red_card": "mult",
-    "j_ride_the_bus": "mult",
-    "j_satellite": "dollars",
-    "j_selzer": "rounds_remaining",
-    "j_square": "chips",
-    "j_throwback": "x_mult",
-    "j_turtle_bean": "hand_size",
-    "j_trousers": "mult",
-    "j_wee": "chips",
-    "j_ice_cream": "chips",
-    "j_loyalty_card": "hands",
-    "j_invisible": "rounds",
-    "j_obelisk": "x_mult",
-    "j_lucky_cat": "x_mult",
-    "j_constellation": "x_mult",
-    "j_glass": "x_mult", "j_caino": "x_mult",
+    "j_ceremonial": ("mult",),
+    "j_green_joker": ("mult",), "j_flash": ("mult",), "j_runner": ("chips",),
+    "j_egg": ("sell_value",), "j_rocket": ("dollars",), "j_castle": ("chips",),
+    "j_campfire": ("x_mult",), "j_madness": ("x_mult",), "j_vampire": ("x_mult",),
+    "j_fortune_teller": ("mult",),
+    "j_hit_the_road": ("x_mult",),
+    "j_hologram": ("x_mult",),
+    "j_popcorn": ("mult",), "j_ramen": ("x_mult",),
+    "j_red_card": ("mult",),
+    "j_ride_the_bus": ("mult",),
+    "j_satellite": ("dollars",),
+    "j_selzer": ("rounds_remaining",),
+    "j_square": ("chips",),
+    "j_throwback": ("x_mult",),
+    "j_turtle_bean": ("hand_size",),
+    "j_trousers": ("mult",),
+    "j_wee": ("chips",),
+    "j_yorick": ("x_mult", "discarded_cards"),
+    "j_ice_cream": ("chips",),
+    "j_loyalty_card": ("hands",),
+    "j_invisible": ("rounds",),
+    "j_obelisk": ("x_mult",),
+    "j_lucky_cat": ("x_mult",),
+    "j_constellation": ("x_mult",),
+    "j_glass": ("x_mult",), "j_caino": ("x_mult",),
 }
 REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_baron", "j_baseball", "j_blackboard", "j_bloodstone",
@@ -291,10 +294,11 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
 })
 
 
-def restore_joker_growth(joker: Joker, value: object) -> None:
-    """Apply the saved counter to a freshly materialized Joker using Play's validation."""
-    field = JOKER_GROWTH_FIELDS[joker.center]
-    if field == "x_mult" and type(joker) not in (CanioJoker, GlassJoker, ConstellationJoker, RamenJoker):
+def restore_joker_growth(joker: Joker, values: Mapping[str, object]) -> None:
+    """Restore all counters together, then validate the same state that Play uses."""
+    fields = JOKER_GROWTH_FIELDS[joker.center]
+    if fields == ("x_mult",) and type(joker) not in (CanioJoker, GlassJoker, ConstellationJoker, RamenJoker):
+        value = values["x_mult"]
         # Once float spacing exceeds one increment the next trigger is lossy.
         step = {
             "j_throwback": 0.25, "j_campfire": 0.25, "j_madness": 0.5, "j_vampire": 0.1,
@@ -304,7 +308,8 @@ def restore_joker_growth(joker: Joker, value: object) -> None:
         }
         if type(value) is not float or not 1.0 <= value or math.ulp(value) > step[joker.center]:
             raise HeadlessTransitionError("invalid owned Joker growth")
-    setattr(joker, field, value)
+    for field in fields:
+        setattr(joker, field, values.get(field))
     # A freshly materialized Castle already carries the authoritative round suit.
     suit = joker.suit if type(joker) is CastleJoker else None
     if not generated_joker_tactical_callbacks_are_exact([joker], castle_suit=suit):
@@ -336,7 +341,7 @@ def owned_joker_metadata(joker: Joker, run: HeadlessRunState) -> GeneratedShopJo
     if type(joker) is not type(rebuilt) or type(getattr(joker, "debuffed", False)) is not bool:
         raise HeadlessTransitionError("headless snapshot requires an exact Joker and debuff")
     if center in JOKER_GROWTH_FIELDS:
-        restore_joker_growth(rebuilt, getattr(joker, JOKER_GROWTH_FIELDS[center], None))
+        restore_joker_growth(rebuilt, vars(joker))
     if gift_bonus(joker):
         restore_joker_gift(rebuilt, joker.gift_bonus)
     runtime = {key: value for key, value in vars(joker).items() if key != "debuffed"}
@@ -899,6 +904,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 3
         expected_base_cost = 8
         label = "Wee Joker"
+    elif item.center_key == "j_yorick":
+        joker_type = YorickJoker
+        expected_rarity = 4
+        expected_base_cost = 20
+        label = "Yorick"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1

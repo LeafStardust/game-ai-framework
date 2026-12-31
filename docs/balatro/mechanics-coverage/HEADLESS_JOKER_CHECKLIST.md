@@ -542,7 +542,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 43 slot 1. Add 3 Mult per scored Spade, including Wild, debuffs and retriggers.
 - `j_yorick`
   - [ ] The Soul only. Verify vacancy, discovery, save and sale. Exclude this Legendary from ordinary shop purchases.
-  - [ ] Effects. Growth after each complete discard-card quota, including carryover and bulk discards.
+  - [ ] Effects. ETH-574 option 1. Add X1 every 23 discarded cards. Verify bulk carryover, Blueprint, forced discards, both observed counters and invalid saves.
 - `j_zany`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Seed 78. Add 12 Mult for Three of a Kind, Full House or Four of a Kind. Exclude Pair.

@@ -157,6 +157,7 @@ from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.spare_trousers import SpareTrousersJoker
 from games.balatro.jokers.vagabond import VagabondJoker
 from games.balatro.jokers.wee_joker import WeeJoker
+from games.balatro.jokers.yorick import YorickJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -510,6 +511,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 SpareTrousersJoker,
                 VagabondJoker,
                 WeeJoker,
+                YorickJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,

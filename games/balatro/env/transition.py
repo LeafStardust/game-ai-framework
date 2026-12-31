@@ -94,6 +94,7 @@ from games.balatro.jokers.golden_ticket import GoldenTicketJoker
 from games.balatro.jokers.trading_card import TradingCardJoker
 from games.balatro.jokers.vagabond import VagabondJoker
 from games.balatro.jokers.wee_joker import WeeJoker
+from games.balatro.jokers.yorick import YorickJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -251,6 +252,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     SpareTrousersJoker,
     VagabondJoker,
     WeeJoker,
+    YorickJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,

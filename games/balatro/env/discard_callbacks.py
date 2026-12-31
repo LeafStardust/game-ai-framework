@@ -10,6 +10,7 @@ from games.balatro.joker import JokerContext
 from games.balatro.jokers.burnt_joker import BurntJoker
 from games.balatro.jokers.castle import CastleJoker
 from games.balatro.jokers.faceless_joker import FacelessJoker
+from games.balatro.jokers.yorick import YorickJoker
 from games.balatro.jokers.trading_card import TradingCardJoker
 from games.balatro.jokers.ramen import RamenJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
@@ -48,11 +49,16 @@ def resolve_discard_cards(
 
     jokers = [
         joker for joker in run.public.jokers
-        if type(joker) in (CastleJoker, FacelessJoker, GreenJoker, HitTheRoadJoker, MailInRebateJoker, RamenJoker, TradingCardJoker)
+        if type(joker) in (
+            CastleJoker, FacelessJoker, GreenJoker, HitTheRoadJoker, MailInRebateJoker,
+            RamenJoker, TradingCardJoker, YorickJoker,
+        )
         and not joker.debuffed
     ]
     removed = []
     if jokers and cards:
+        if any(type(joker) is YorickJoker and not joker.has_exact_growth() for joker in jokers):
+            raise HeadlessTransitionError("Yorick requires exact discard progress")
         if any(type(joker) is TradingCardJoker for joker in jokers) and (
             type(state.discards_used) is not int or state.discards_used < 0
             or type(state.money) is not int

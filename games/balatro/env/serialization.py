@@ -409,10 +409,9 @@ def _owned_joker_payload(joker: Any, run: HeadlessRunState) -> dict[str, Any]:
         "item": _shop_item_payload(metadata, "JOKER", owned=True),
         "debuffed": getattr(joker, "debuffed", False),
     }
-    field = JOKER_GROWTH_FIELDS.get(metadata.center_key)
     if gift_bonus(joker):
         payload["gift_bonus"] = joker.gift_bonus
-    if field is not None:
+    for field in JOKER_GROWTH_FIELDS.get(metadata.center_key, ()):
         payload[field] = getattr(joker, field)
     return payload
 
@@ -426,12 +425,11 @@ def _restore_owned_joker(payload: Any, private: Mapping[str, Any]) -> Joker:
         or metadata.discovered is not True or metadata.coupon_original_price is not None
     ):
         raise HeadlessTransitionError("unsupported owned Joker snapshot")
-    field = JOKER_GROWTH_FIELDS.get(metadata.center_key)
+    fields = JOKER_GROWTH_FIELDS.get(metadata.center_key, ())
     expected = {"item", "debuffed"}
     if "gift_bonus" in payload:
         expected.add("gift_bonus")
-    if field is not None:
-        expected.add(field)
+    expected.update(fields)
     if set(payload) != expected:
         raise HeadlessTransitionError("invalid owned Joker snapshot fields")
     joker = materialize_generated_shop_joker_for_acquisition(
@@ -439,8 +437,8 @@ def _restore_owned_joker(payload: Any, private: Mapping[str, Any]) -> Joker:
         idol_target=_restore_plain(private.get("idol_target")),
         castle_suit=private.get("castle_suit"), mail_rebate_rank=private.get("mail_rebate_rank"),
     )
-    if field is not None:
-        restore_joker_growth(joker, payload[field])
+    if fields:
+        restore_joker_growth(joker, payload)
     if "gift_bonus" in payload:
         restore_joker_gift(joker, payload["gift_bonus"])
     joker.debuffed = payload["debuffed"]

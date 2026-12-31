@@ -94,6 +94,7 @@ from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.spare_trousers import SpareTrousersJoker
 from games.balatro.jokers.vagabond import VagabondJoker
 from games.balatro.jokers.wee_joker import WeeJoker
+from games.balatro.jokers.yorick import YorickJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -242,6 +243,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_vagabond",
     "j_wee",
     "j_vampire",
+    "j_yorick",
     "j_onyx_agate",
     "j_order",
     "j_lucky_cat",
@@ -482,6 +484,10 @@ def generated_joker_tactical_callbacks_are_exact(
             if type(joker.chips) is not int or joker.chips < 0 or joker.chips % 8:
                 return False
             expected_center = "j_wee"
+        elif type(joker) is YorickJoker:
+            if not joker.has_exact_growth():
+                return False
+            expected_center = "j_yorick"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (

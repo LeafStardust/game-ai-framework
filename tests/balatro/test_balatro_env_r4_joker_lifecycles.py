@@ -4247,30 +4247,34 @@ def test_trio_counts_stronger_hands_once_and_allows_copy():
     assert play(_active(blueprint + trio, 45), (0, 1, 2, 3)).public.score == 104 * 7 * 9
 
 
-def test_triboulet_soul_restore_sale_shop_mask_and_scored_royals():
+def _soul_joker(seed, option, key):
     from games.balatro.env.pack import PackTransitionEngine, open_pending_tag_pack_exact
     from games.balatro.env.shop_items import GeneratedShopJokerItem
 
-    run = pristine_red_white_reset("ETH-1144")
+    run = pristine_red_white_reset(seed)
     run.public.ante = 2
     run.public.shop_inflation_observed = True
     run.draw_pile = list(run.require_playing_card_order())
     run.tags.append("tag_ethereal")
     offer = open_pending_tag_pack_exact(run)
-    result = PackTransitionEngine().step(offer, EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0}))
+    result = PackTransitionEngine().step(offer, EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": option}))
     result.public.phase = "SHOP"
     result.public.shop_active = True
     result.blind_progression_state = replace(result.blind_progression_state, blind_ante=2, small_status="Defeated")
     owned = HeadlessRunState.restore(result.serialize())
-    assert owned.generated_center_discovered("j_triboulet")
+    assert owned.generated_center_discovered(key)
     sold = sell_joker_exact(owned, 0)
     assert sold.public.money == owned.public.money + 10
-    assert "j_triboulet" in eligible_joker_keys_from_state(sold, 4)
+    assert key in eligible_joker_keys_from_state(sold, 4)
     sold.public.money = 20
-    sold.public.shop_jokers = [GeneratedShopJokerItem("j_triboulet", 4, 20, None, 20, True)]
+    sold.public.shop_jokers = [GeneratedShopJokerItem(key, 4, 20, None, 20, True)]
     assert EnvAction.from_alias("BUY_JOKER", {"slot": 0}) not in ShopTransitionEngine().legal_actions(sold)
 
-    royals = owned.public.jokers
+    return owned.public.jokers
+
+
+def test_triboulet_soul_restore_sale_shop_mask_and_scored_royals():
+    royals = _soul_joker("ETH-1144", 0, "j_triboulet")
     play = apply_supported_ordinary_play
     assert play(_active(royals), (0, 1, 2)).public.score == 32 * 2
     assert play(_active(royals, 9), (2, 3)).public.score == 30 * 2 * 4
@@ -4490,3 +4494,51 @@ def test_wrathful_spade_wild_repeats_and_debuff():
     _set_suit_debuff(run, "The Goad", "Spades")
     run.public.hand[3].debuffed = True
     assert apply_supported_ordinary_play(run, (2, 3)).public.score == 20
+
+
+
+def test_yorick_discard_quota_carries_across_hands_and_blueprint_copies_only_xmult():
+    owned = _soul_joker("ETH-574", 1, "j_yorick")
+    assert (owned[0].x_mult, owned[0].discarded_cards) == (1.0, 0)
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + owned)
+    for count in (5, 10, 15, 20):
+        run = apply_supported_tactical_discard(run, (0, 1, 2, 3, 4))
+        assert run.public.jokers[1].discarded_cards == count
+        assert run.public.jokers[1].x_mult == 1.0
+    next_round = _active(HeadlessRunState.restore(run.serialize()).public.jokers)
+    exact = apply_supported_tactical_discard(next_round, (0, 1, 2))
+    assert (exact.public.jokers[1].x_mult, exact.public.jokers[1].discarded_cards) == (2.0, 0)
+    over = apply_supported_tactical_discard(next_round, (0, 1, 2, 3, 4))
+    saved = HeadlessRunState.restore(over.serialize())
+    features = encode_public_observation(EnvStateFrame(saved.public)).values
+    for field in ("x_mult", "discarded_cards"):
+        assert features[PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.1." + field)] == 2
+    assert apply_supported_ordinary_play(_active(saved.public.jokers), (0,)).public.score == 16 * 4
+
+
+def test_yorick_counts_forced_hook_discards_without_spending_a_discard():
+    run = _active(_soul_joker("ETH-574", 1, "j_yorick"))
+    run.public.jokers[0].discarded_cards = 22
+    run.public.blind = Blind(BlindType.BOSS, 9999)
+    run.public.boss_name = "The Hook"
+    run.public.blind_score = 9999
+    result = apply_supported_ordinary_play(run, (0,))
+    assert result.public.score == 32
+    assert result.public.jokers[0].discarded_cards == 1
+    assert result.public.discards_used == 0 and result.public.discards_remaining == 4
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("discarded_cards", -1), ("discarded_cards", 23), ("discarded_cards", True),
+    ("x_mult", 1.5), ("x_mult", 0.0), ("x_mult", True), ("x_mult", None),
+])
+def test_yorick_rejects_corrupt_or_incomplete_growth(field, value):
+    snapshot = _active(_soul_joker("ETH-574", 1, "j_yorick")).serialize()
+    payload = snapshot["public"]["jokers"][0]
+    if value is None:
+        del payload[field]
+    else:
+        payload[field] = value
+    with pytest.raises(HeadlessTransitionError, match="growth|snapshot fields"):
+        HeadlessRunState.restore(snapshot)
