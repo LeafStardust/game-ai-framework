@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52912639937](https://github.com/LeafStardust/game-ai-framework/actions/runs/52912639937)
-verified implementation `59b43f70` with 5,954 passed and 1,618 deselected.
+GitHub Actions [run 52913245473](https://github.com/LeafStardust/game-ai-framework/actions/runs/52913245473)
+verified implementation `72d3b2d9` with 5,957 passed and 1,618 deselected.
 
 ## Objective
 
@@ -177,8 +177,8 @@ The [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.m
 has 149 of 150 rows complete for their listed checks. To Do List needs live
 hand order. Continue the independent [Spectral checks](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals)
 for Legendary and Rare editions, Ectoplasm, Hex and Ankh.
-Verify pending Actions for the creation draw (`72d3b2d9`), Legendary
-editions (`ab4f46d8`) and Spectral targeting (`20dccb81`).
+Verify pending Actions for Legendary editions (`ab4f46d8`) and Spectral
+targeting (`20dccb81`). Continue Wraith edition checks.
 Collect the visible hand order at the initial blind selection and first
 shop in two fresh Red/White runs. Compare within and across runs.
 Do not infer target order from the seed or a sorted display. Keep the
@@ -187,6 +187,11 @@ Verify target visibility, acquisition, scoring, rotation, restore and sale
 before starting Section 8. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52913245473 verified `72d3b2d9` (5,957 passed and 1,618 deselected).
+To Do List advances its keyed stream once on creation, even if unsold.
+Seed 5 slot 1 remains masked. A forced purchase leaves the save unchanged.
+Buffoon and Top-up creation preserve the input state.
 
 CI 52912639937 verified `59b43f70` (5,954 passed and 1,618 deselected).
 The prior run 52912107399 timed out without a final count. This green

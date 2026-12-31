@@ -60,6 +60,8 @@ CI 52906803015 verified The Tribe, Triboulet and The Trio through acquisition, p
 
 CI 52912639937 verified the listed checks from Troubadour through Zany, Castle, Certificate, Showman, Oops, Campfire and Perkeo. The last ordinary purchase awaiting evidence is To Do List.
 
+CI 52913245473 verified the To Do List creation draw and masked purchase. No target was inferred.
+
 Glass Joker requires an unlocked offer. Canio, Chicot, Perkeo, Triboulet and Yorick have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
 The 58-item shop acquisition baseline is from `be2f431d` for Red Deck / White Stake. The [baseline CI run](https://github.com/LeafStardust/game-ai-framework/actions/runs/46011926776) reported **3,997 passed, 1,621 deselected**.
@@ -498,9 +500,10 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Each copy adds one dollar per interest unit. Verify debt, $4/$5 threshold, cap, multiple copies and held Gold before interest.
 - `j_todo_list`
   - [ ] Generated shop acquisition.
-  - [ ] Seed 5 offers To Do List at slot 1 for $4. Keep purchase masked while target selection is unresolved. Reject a forced purchase without changing the save or RNG.
+  - [x] Seed 5 offers To Do List at slot 1 for $4. Keep purchase masked while target selection is unresolved. Reject a forced purchase without changing the save or RNG.
+  - [x] Advance the to_do stream once for a fresh offer, Buffoon or Top-up descriptor, including an unpurchased shop offer. Leave the source run unchanged.
   - [ ] Capture visible hand names before each draw. At a stable blind selection or shop, compare two complete reads in LuaJIT traversal order. Reject missing, repeated or changing keys and uncertain visibility. Never substitute sorted names or infer another run’s order from a seed.
-  - [ ] Follow the to_do stream at creation, including unpurchased offers. Verify the initial target, visibility in the shop and inventory, purchase, sale and save restoration.
+  - [ ] Verify the initial target drawn from the original order, visibility in the shop and inventory, purchase, sale and save restoration.
   - [ ] At round end draw from visible hands excluding the old target. Check newly revealed secret hands, copies, debuffs, $4 on a matching scoring hand and no payment on a different hand.
 - `j_trading`
   - [x] Generated shop acquisition.
