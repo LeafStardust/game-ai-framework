@@ -2839,6 +2839,29 @@ def test_misprint_seeded_range_and_independent_copy_rolls(seed, bonus, copied):
         assert "misprint" not in run.rng.nodes
 
 
+@pytest.mark.parametrize(("edition", "price", "score", "slots"), [
+    ("Foil", 6, 66 * 12, 5), ("Holographic", 7, 16 * 22, 5),
+    ("Polychrome", 9, 16 * 18, 5), ("Negative", 9, 16 * 12, 6),
+])
+def test_misprint_editions_preserve_one_roll_and_reverse_on_sale(edition, price, score, slots):
+    from dataclasses import replace
+
+    shop = _shop(18)
+    offers = shop.public.shop_jokers
+    offers[0] = replace(offers[0], edition=edition, price=price)
+    owned = _buy(shop)
+    assert (owned.public.money, owned.public.joker_slots) == (12 - price, slots)
+    run = _active(owned.public.jokers, 0)
+    run.public.joker_slots = slots
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    assert expected.randint("misprint", 0, 23) == 11
+    result = apply_supported_ordinary_play(run, (0,))
+    assert result.public.score == score
+    assert result.rng_snapshot() == expected.snapshot()
+    sold = sell_joker_exact(owned, 0)
+    assert (sold.public.money, sold.public.joker_slots) == (12 - price + price // 2, 5)
+
+
 def test_misprint_rejected_play_skips_random_draw():
     run = _owned_joker_boss(_buy(_shop(18)).public.jokers, "The Psychic")
     blocked = apply_supported_ordinary_play(run, (0,))

@@ -494,6 +494,18 @@ def test_top_up_green_growth_resolves_before_edition(edition, score, slots, sale
     )
 
 
+def test_top_up_seed_eight_retains_foil_misprint_after_juggler():
+    run = _top_up_run(8)
+    before = run.serialize()
+    assert can_skip_blind_exact(run)
+    result = restore_headless_run_state(skip_blind_exact(run).serialize())
+    assert [(joker.center, joker.edition) for joker in result.public.jokers] == [
+        ("j_juggler", None), ("j_misprint", "Foil"),
+    ]
+    assert "misprint" not in result.rng.nodes
+    assert run.serialize() == before
+
+
 def test_top_up_rechecks_capacity_after_a_negative_first_draw(monkeypatch):
     from dataclasses import replace
     from games.balatro.env import shop_joker_generation as generation
