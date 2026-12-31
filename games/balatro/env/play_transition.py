@@ -129,6 +129,7 @@ from games.balatro.jokers.ramen import RamenJoker
 from games.balatro.jokers.red_card import RedCardJoker
 from games.balatro.jokers.reserved_parking import ReservedParkingJoker
 from games.balatro.jokers.ride_the_bus import RideTheBusJoker
+from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -450,6 +451,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 RedCardJoker,
                 ReservedParkingJoker,
                 RideTheBusJoker,
+                RiffRaffJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,

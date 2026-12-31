@@ -23,6 +23,7 @@ from games.balatro.live.copy_projection import resolve_copy_target
 from games.balatro.joker import JokerContext
 from games.balatro.jokers.burglar import BurglarJoker
 from games.balatro.jokers.castle import CastleJoker
+from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.perkeo import PerkeoJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.cloud_9 import Cloud9Joker
@@ -275,22 +276,30 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
         "boss_disable_requests": 0,
     }
 
-    has_marble = any(type(joker) is MarbleJoker for joker in next_state.jokers)
-    if has_marble:
+    creates_cards = any(type(joker) in (MarbleJoker, RiffRaffJoker) for joker in next_state.jokers)
+    reserved_jokers = 0
+    if creates_cards:
         next_run.require_joker_order_state()
     reserved_tarots = 0
     queued_destructions = []
     for position, joker in enumerate(next_state.jokers):
         if any(joker is pending for pending in queued_destructions):
             continue
-        if has_marble and type(joker) in (MarbleJoker, BlueprintJoker, BrainstormJoker):
+        if creates_cards and type(joker) in (MarbleJoker, RiffRaffJoker, BlueprintJoker, BrainstormJoker):
             if type(joker.debuffed) is not bool or type(getattr(joker, "getting_sliced", False)) is not bool:
-                raise HeadlessTransitionError("Marble Joker requires exact activity flags")
+                raise HeadlessTransitionError("Blind creation requires exact activity flags")
             if joker.debuffed or getattr(joker, "getting_sliced", False):
                 continue
             target, resolved = resolve_copy_target(joker, next_state)
             if not resolved:
-                raise HeadlessTransitionError("Marble Joker copy target is ambiguous")
+                raise HeadlessTransitionError("Blind creation copy target is ambiguous")
+            if type(target) is RiffRaffJoker and not target.debuffed:
+                if type(next_state.joker_slots) is not int or next_state.joker_slots < 0:
+                    raise HeadlessTransitionError("Riff-raff requires exact Joker capacity")
+                free = next_state.joker_slots - len(next_state.jokers) - reserved_jokers
+                if free > 0:
+                    ctx = JokerContext(state=next_state, trigger="BLIND_SELECTED")
+                    reserved_jokers += min(free, target.apply(ctx).data["create_random_jokers"])
             if type(target) is MarbleJoker:
                 data = target.apply(JokerContext(state=next_state, trigger="BLIND_SELECTED", data=data)).data
             continue
@@ -394,6 +403,17 @@ def apply_supported_setting_blind_effects(run: HeadlessRunState) -> HeadlessRunS
 
     next_state.hands_remaining += hands_gained
     next_state.discards_remaining = discards_remaining
+
+    if reserved_jokers:
+        from games.balatro.env.shop_joker_generation import (
+            acquire_generated_owned_joker, generate_ordinary_shop_joker_descriptor,
+        )
+
+        if queued_destructions or disable_requests or reserved_tarots or data.get("marble_stones"):
+            raise HeadlessTransitionError("Riff-raff requires verified blind-start queue order")
+        for _ in range(reserved_jokers):
+            descriptor = generate_ordinary_shop_joker_descriptor(next_run, key_append="rif", forced_rarity=1)
+            next_run = acquire_generated_owned_joker(descriptor)
 
     if data.get("marble_stones"):
         from games.balatro.env.deal import add_marble_stones_before_shuffle

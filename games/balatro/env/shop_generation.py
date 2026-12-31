@@ -228,7 +228,7 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
     if key_append in {"sho", "uta", "rta"}:
         _validate_base_shop_boundary(run)
         return
-    if key_append == "top" and isinstance(run, HeadlessRunState):
+    if key_append in {"top", "rif"} and isinstance(run, HeadlessRunState):
         state = run.public
         require_exact_normal_shop_ante(state)
         if (
@@ -236,7 +236,11 @@ def _validate_joker_generation_boundary(run: HeadlessRunState, key_append: str) 
             or not shop_generation_vouchers_are_exact(state)
             or not run.pending_tags_are_exact()
         ):
-            raise HeadlessTransitionError("Top-up requires an exact blind-choice boundary")
+            raise HeadlessTransitionError("Top-up or Riff-raff requires an exact blind-choice boundary")
+        if key_append == "rif" and (
+            state.hand or state.round < 1 or state.blind is None or state.blind_score != state.blind.requirement
+        ):
+            raise HeadlessTransitionError("Riff-raff requires the pre-deal setting-blind boundary")
         return
     if key_append in {"jud", "wra", "sou"} and isinstance(run, HeadlessRunState):
         state = run.public

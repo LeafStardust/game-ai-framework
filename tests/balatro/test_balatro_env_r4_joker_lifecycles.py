@@ -3410,3 +3410,72 @@ def test_red_card_and_bus_fail_closed_on_unreachable_held_mult(seed, invalid):
     saved["public"]["jokers"][0]["mult"] = invalid
     with pytest.raises(HeadlessTransitionError, match="growth"):
         HeadlessRunState.restore(saved)
+
+
+def _riff_start(seed, slots=5):
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    run.public.joker_slots = slots
+    return acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=run, center_key="j_riff_raff", rarity=1, base_cost=6, edition=None, resamples=0,
+    ))
+
+
+@pytest.mark.parametrize("slots,expected", [
+    (1, []), (2, ["j_joker"]), (3, ["j_joker", "j_gros_michel"]),
+])
+def test_riff_raff_reserves_vacancies_before_deal_and_pays_no_cash(slots, expected):
+    start = _riff_start(0, slots)
+    before = start.serialize()
+    dealt = HeadlessRunState.restore(start_supported_nonboss_blind(start).serialize())
+    assert [j.center for j in dealt.public.jokers] == ["j_riff_raff", *expected]
+    assert bool(expected) == ("edirif1" in dealt.rng.nodes)
+    assert "etperpoll1" not in dealt.rng.nodes
+    assert "rarity1rif" not in dealt.rng.nodes
+    assert dealt.public.money == start.public.money and start.serialize() == before
+    for center in expected:
+        assert dealt.generated_center_discovered(center)
+        assert center not in eligible_joker_keys_from_state(dealt, 1)
+    assert len(dealt.public.hand) == 8
+
+
+def test_riff_raff_purchase_sale_resample_and_blueprint_share_capacity():
+    owned = _buy(_shop(10), 1)
+    assert owned.public.money == 6 and owned.generated_center_discovered("j_riff_raff")
+    assert sell_joker_exact(owned, 0).public.money == 9
+    assert "j_riff_raff" in eligible_joker_keys_from_state(sell_joker_exact(owned, 0), 1)
+    result = start_supported_nonboss_blind(_riff_start(3))
+    assert [j.center for j in result.public.jokers] == ["j_riff_raff", "j_banner", "j_golden"]
+    assert result.rng.nodes["Joker1rif1_resample2"] == 0.5236054460528
+    assert result.rng.nodes["edirif1"] == 0.3388111359247
+    start = _riff_start(1)
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers[0]
+    start.public.jokers.insert(0, blueprint)
+    start.joker_order_state = JokerOrderState(list(start.public.jokers), list(start.public.jokers))
+    result = start_supported_nonboss_blind(start)
+    assert [j.center for j in result.public.jokers] == [
+        "j_blueprint", "j_riff_raff", "j_gluttenous_joker", "j_sly", "j_lusty_joker",
+    ]
+    start.public.jokers[1].debuffed = True
+    from games.balatro.env.round_lifecycle import apply_supported_setting_blind_effects
+
+    inactive = apply_supported_setting_blind_effects(start)
+    assert len(inactive.public.jokers) == 2 and inactive.rng_snapshot() == start.rng_snapshot()
+
+
+def test_riff_raff_unowned_draw_and_ambiguous_queue_leave_start_unchanged():
+    start = _riff_start(10)
+    before = start.serialize()
+    with pytest.raises(HeadlessTransitionError, match="generated Joker acquisition"):
+        start_supported_nonboss_blind(start)
+    assert start.serialize() == before
+
+    combined = _riff_start(0)
+    combined.public.jokers.extend(_marble_start().public.jokers)
+    combined.joker_order_state = JokerOrderState(list(combined.public.jokers), list(combined.public.jokers))
+    before = combined.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="queue order"):
+        start_supported_nonboss_blind(combined)
+    assert combined.rng_snapshot() == before

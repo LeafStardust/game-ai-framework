@@ -385,7 +385,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Buy seed 7 slot 0 for $6. No scored faces adds one before scoring. Ignore kickers and debuffed faces. Reset on a scored face including Pareidolia. Verify Blueprint does not grow twice, restore and sale.
 - `j_riff_raff`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Generate up to two Common Jokers on blind selection, with pool and capacity limits.
+  - [ ] Effects. Seed 10 slot 1 costs $6. On blind selection reserve at most two slots per trigger. Test zero, one and two vacancies, Blueprint, debuff, sale, duplicate suppression, discovery, saved order and the rif edition stream. Reject unsupported outcomes and uncertain queue order atomically.
 - `j_ring_master`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Allow duplicate offers across pools, acquisition, and removal of the exception.

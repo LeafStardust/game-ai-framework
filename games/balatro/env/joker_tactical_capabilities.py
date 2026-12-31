@@ -66,6 +66,7 @@ from games.balatro.jokers.ramen import RamenJoker
 from games.balatro.jokers.red_card import RedCardJoker
 from games.balatro.jokers.reserved_parking import ReservedParkingJoker
 from games.balatro.jokers.ride_the_bus import RideTheBusJoker
+from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -175,6 +176,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_red_card",
     "j_reserved_parking",
     "j_ride_the_bus",
+    "j_riff_raff",
     "j_ice_cream",
     "j_idol",
     "j_loyalty_card",
@@ -354,6 +356,8 @@ def generated_joker_tactical_callbacks_are_exact(
             if type(joker.mult) is not int or joker.mult < 0:
                 return False
             expected_center = "j_ride_the_bus"
+        elif type(joker) is RiffRaffJoker:
+            expected_center = "j_riff_raff"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (

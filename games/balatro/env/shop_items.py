@@ -114,6 +114,7 @@ from games.balatro.jokers.ramen import RamenJoker
 from games.balatro.jokers.red_card import RedCardJoker
 from games.balatro.jokers.reserved_parking import ReservedParkingJoker
 from games.balatro.jokers.ride_the_bus import RideTheBusJoker
+from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -200,6 +201,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_chaos",
     "j_gift",
     "j_reserved_parking",
+    "j_riff_raff",
     "j_perkeo",
     "j_chicot",
     "j_credit_card",
@@ -713,6 +715,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 1
         expected_base_cost = 6
         label = "Ride the Bus"
+    elif item.center_key == "j_riff_raff":
+        joker_type = RiffRaffJoker
+        expected_rarity = 1
+        expected_base_cost = 6
+        label = "Riff-raff"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1
