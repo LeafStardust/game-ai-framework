@@ -85,6 +85,7 @@ from games.balatro.jokers.satellite import SatelliteJoker
 from games.balatro.jokers.seeing_double import SeeingDoubleJoker
 from games.balatro.jokers.seltzer import SeltzerJoker
 from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
+from games.balatro.jokers.space_joker import SpaceJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -230,6 +231,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     SeeingDoubleJoker,
     SeltzerJoker,
     ShootTheMoonJoker,
+    SpaceJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,

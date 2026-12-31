@@ -441,16 +441,16 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 51 slot 0 with Smeared unlocked costs $7. Check red Flush detection, black suit scoring, Wild, static Boss debuffs, removal and inactive state.
 - `j_smiley`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Mult per scored face, including Pareidolia, Stone exclusion and repeats.
+  - [ ] Effects. Seed 57 costs $4. Add 5 Mult per scored face including repeats and Pareidolia. Ordinary Stone hides rank. Check sale.
 - `j_sock_and_buskin`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Retrigger scoring face cards, including Pareidolia, Red Seal and order.
+  - [ ] Effects. Unlocked seed 122 costs $6. Retrigger each scored face once, including Pareidolia. Verify Blueprint, Red Seal, debuffs, kickers, sale and discovery.
 - `j_space`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Seeded level-up on the played hand, including miss, exact scoring timing and repeats.
+  - [ ] Effects. Seed 112 slot 1 costs $5. Roll space once per active trigger before base scoring. Check miss, hit, Blueprint, Oops, rejected hands, saved levels, sale and absence of Planet use.
 - `j_splash`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Every played card scores, including Boss rejection, debuffed cards and Stone.
+  - [ ] Effects. Seed 25 costs $3. Score every eligible selected card. Check kickers, Stone, face retriggers, debuffs, rejected hands and sale.
 - `j_square`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Growth only on four played cards and whether the current hand sees it.

@@ -122,6 +122,8 @@ from games.balatro.jokers.seeing_double import SeeingDoubleJoker
 from games.balatro.jokers.seltzer import SeltzerJoker
 from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
 from games.balatro.jokers.smeared_joker import SmearedJoker
+from games.balatro.jokers.space_joker import SpaceJoker
+from games.balatro.jokers.sock_and_buskin import SockAndBuskinJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -216,6 +218,8 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_seeing_double",
     "j_shoot_the_moon",
     "j_smeared",
+    "j_space",
+    "j_sock_and_buskin",
     "j_perkeo",
     "j_chicot",
     "j_credit_card",
@@ -765,6 +769,16 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 7
         label = "Smeared Joker"
+    elif item.center_key == "j_space":
+        joker_type = SpaceJoker
+        expected_rarity = 2
+        expected_base_cost = 5
+        label = "Space Joker"
+    elif item.center_key == "j_sock_and_buskin":
+        joker_type = SockAndBuskinJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Sock and Buskin"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1

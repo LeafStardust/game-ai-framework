@@ -5,7 +5,7 @@ from games.balatro.joker import Joker, JokerContext
 class SockAndBuskinJoker(Joker):
 
     def apply(self, context: JokerContext) -> JokerContext:
-        if context.trigger != "HAND_PLAYED":
+        if self.debuffed or context.trigger != "HAND_PLAYED":
             return context
 
         scoring_cards = context.data.get("scoring_cards", context.cards)

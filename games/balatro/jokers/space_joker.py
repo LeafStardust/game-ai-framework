@@ -9,6 +9,13 @@ class SpaceJoker(Joker):
 
     def apply(self, context: JokerContext) -> JokerContext:
 
+        if self.debuffed:
+            return context
+        if context.trigger == "BEFORE_SCORE" and "space_roll" in context.data:
+            if context.data["space_roll"]("space") < context.data["normal_probability"] / 4:
+                context.state.hand_levels[context.poker_hand.value] += 1
+            return context
+
         if context.trigger != "HAND_SCORED" or context.poker_hand is None:
             return context
 

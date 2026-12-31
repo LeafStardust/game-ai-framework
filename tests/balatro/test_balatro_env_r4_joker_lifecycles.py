@@ -3867,3 +3867,55 @@ def test_smeared_flushes_scoring_and_static_boss_use_the_same_active_suit_rules(
     assert apply_supported_ordinary_play(both, (2,)).public.score == 30
     both.public.jokers[0].debuffed = True
     assert not hand_rules_for_state(both.public)
+
+
+
+def test_sock_and_buskin_smiley_face_and_splash_use_scoring_faces_only():
+    sock = _buy(_unlocked_shop(122, "j_sock_and_buskin", 6))
+    smile = _buy(_shop(57))
+    splash = _buy(_shop(25))
+    assert sock.generated_center_discovered("j_sock_and_buskin")
+    assert [shop.public.money for shop in (sock, smile, splash)] == [6, 8, 9]
+    assert [sell_joker_exact(shop, 0).public.money for shop in (sock, smile, splash)] == [9, 10, 10]
+    pair = sock.public.jokers + smile.public.jokers
+    run = _active(pair)
+    assert apply_supported_ordinary_play(run, (0, 1, 2)).public.score == 64
+    run.public.hand[2].seal = "Red"
+    assert apply_supported_ordinary_play(run, (2,)).public.score == (5 + 30) * 16
+    run.public.hand[2].enhancement = "Stone"
+    assert apply_supported_ordinary_play(run, (2,)).public.score == 105
+    splash_run = _active(pair + splash.public.jokers)
+    assert apply_supported_ordinary_play(splash_run, (0, 1, 2)).public.score == (32 + 20) * 12
+    _set_suit_debuff(splash_run, "The Goad", "Spades")
+    assert apply_supported_ordinary_play(splash_run, (0, 1, 2)).public.score == 64
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    copied = _active(blueprint + pair + _buy(_shop(374)).public.jokers)
+    assert apply_supported_ordinary_play(copied, (0,)).public.score == (5 + 33) * 16
+
+
+@pytest.mark.parametrize("seed,copies,hits", [(48, False, 0), (10, False, 1), (10, True, 2), (9, True, 1)])
+def test_space_joker_checks_seeded_hits_before_scoring_and_saves_without_planet_use(seed, copies, hits):
+    owned = _buy(_shop(112), 1)
+    assert owned.public.money == 7 and sell_joker_exact(owned, 0).public.money == 9
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers if copies else []
+    run = _active(blueprint + owned.public.jokers, seed)
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    assert sum(expected.random("space") < 0.25 for _ in range(1 + int(copies))) == hits
+    result = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0,)).serialize())
+    assert result.rng_snapshot() == expected.snapshot()
+    assert result.public.hand_levels["HIGH_CARD"] == 1 + hits
+    assert run.public.hand[0].rank == "A"
+    assert result.public.score == (16 + 10 * hits) * (1 + hits)
+    assert result.consumable_usage_counts == run.consumable_usage_counts == {}
+    assert run.public.hand_levels["HIGH_CARD"] == 1
+
+
+def test_space_joker_oops_and_splash_rejected_hand():
+    space = _buy(_shop(112), 1).public.jokers
+    boosted = _active(space + _oops_owned().public.jokers, 12)
+    assert apply_supported_ordinary_play(boosted, (0,)).public.hand_levels["HIGH_CARD"] == 2
+    run = _active(space + _buy(_shop(25)).public.jokers, 0)
+    run.public.boss_name = "The Psychic"
+    run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    blocked = apply_supported_ordinary_play(run, (0, 1))
+    assert blocked.public.score == 0 and "space" not in blocked.rng.nodes
