@@ -2897,6 +2897,43 @@ def test_misprint_editions_preserve_one_roll_and_reverse_on_sale(edition, price,
     assert (sold.public.money, sold.public.joker_slots) == (12 - price + price // 2, 5)
 
 
+@pytest.mark.parametrize("coupon", [False, True])
+def test_discount_reprices_inflated_edition_before_purchase_and_again_after(coupon):
+    from dataclasses import replace
+    from games.balatro.env.shop_repricing import reprice_exact_generated_shop
+
+    shop = _shop(18)
+    shop.public.shop_inflation = 2
+    offers = shop.public.shop_jokers
+    offers[0] = replace(
+        offers[0], edition="Negative", price=0 if coupon else 11,
+        coupon_original_price=11 if coupon else None,
+    )
+    # $4 base + $5 edition + $2 inflation. Discount the total once.
+    discounted = reprice_exact_generated_shop(shop, discount_percent=25)
+    discounted.public.vouchers = ["v_clearance_sale"]
+    offer = discounted.public.shop_jokers[0]
+    assert (offer.price, offer.coupon_original_price) == ((0, 8) if coupon else (8, None))
+    discounted.public.money = -2 if coupon else 7
+    action = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
+    if not coupon:
+        before = discounted.serialize()
+        assert action not in ShopTransitionEngine().legal_actions(discounted)
+        assert discounted.serialize() == before
+        discounted.public.money += 1
+    owned = _buy(discounted)
+    assert owned.public.money == (-2 if coupon else 0)
+    assert (owned.public.jokers[0].cost, owned.public.jokers[0].sell_cost) == (8, 4)
+    assert owned.public.joker_slots == 6
+    reduced = reprice_exact_generated_shop(owned, discount_percent=50)
+    reduced.public.vouchers.append("v_liquidation")
+    restored = HeadlessRunState.restore(reduced.serialize())
+    assert (restored.public.jokers[0].cost, restored.public.jokers[0].sell_cost) == (5, 2)
+    sold = sell_joker_exact(restored, 0)
+    assert sold.public.money == owned.public.money + 2
+    assert sold.public.joker_slots == 5
+
+
 def test_misprint_rejected_play_skips_random_draw():
     run = _owned_joker_boss(_buy(_shop(18)).public.jokers, "The Psychic")
     blocked = apply_supported_ordinary_play(run, (0,))

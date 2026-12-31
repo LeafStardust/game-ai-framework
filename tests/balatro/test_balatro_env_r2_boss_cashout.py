@@ -41,6 +41,27 @@ def _finish(run: HeadlessRunState, *, score: int = 120, hands: int = 1) -> Headl
     return dealt
 
 
+@pytest.mark.parametrize("cash,interest", [(-12, 0), (-2, 0), (-1, 1), (19, 5), (54, 5)])
+@pytest.mark.parametrize("hands", [0, 3])
+def test_last_hand_cashout_counts_red_gold_before_interest_and_excludes_awards(cash, interest, hands):
+    from games.balatro.jokers.golden_joker import GoldenJoker
+
+    run = _finish(_boss_round("The Psychic", money=cash), hands=hands)
+    run.public.hand[0].enhancement = "Gold"
+    run.public.hand[0].seal = "Red"
+    run.public.jokers = [GoldenJoker()]
+    run.tags = ["tag_investment"]
+    before = run.rng_snapshot()
+    paid = cash_out_supported_boss(run)
+    # Gold and Red give $6 before interest. Golden Joker pays $4 afterwards.
+    assert paid.public.money == cash + 6 + interest + hands + 4 + 5 + 25
+    assert paid.tags == []
+    assert run.public.money == cash and run.rng_snapshot() == before
+    assert run.tags == ["tag_investment"]
+    with pytest.raises(HeadlessTransitionError):
+        cash_out_supported_boss(paid)
+
+
 def test_env_r2_boss_cashout_consumes_investment_without_raising_interest():
     run = _finish(_boss_round("The Psychic", money=4), hands=1)
     run.tags = ["tag_investment", "tag_double", "tag_investment"]

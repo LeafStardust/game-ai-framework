@@ -47,6 +47,27 @@ def _ids(cards):
     return {id(card) for card in cards}
 
 
+@pytest.mark.parametrize("cash,interest", [(-12, 0), (-2, 0), (-1, 1), (19, 5), (54, 5)])
+@pytest.mark.parametrize("hands", [0, 3])
+def test_last_hand_cashout_counts_red_gold_before_interest_and_excludes_awards(cash, interest, hands):
+    from games.balatro.jokers.golden_joker import GoldenJoker
+
+    run = _cleared_run(money=cash, hands_remaining=hands)
+    run.public.hand[0].enhancement = "Gold"
+    run.public.hand[0].seal = "Red"
+    run.public.jokers = [GoldenJoker()]
+    run.tags = ["tag_investment"]
+    before = run.rng_snapshot()
+    paid = cash_out_baseline_ordinary_blind(run)
+    # Gold and Red give $6 before interest. Golden Joker pays $4 afterwards.
+    assert paid.public.money == cash + 6 + interest + hands + 4 + 3
+    assert paid.tags == ["tag_investment"]
+    assert run.public.money == cash and run.rng_snapshot() == before
+    assert run.tags == ["tag_investment"]
+    with pytest.raises(HeadlessTransitionError):
+        cash_out_baseline_ordinary_blind(paid)
+
+
 def test_env_r2_cashout_preserves_vampire_growth_without_payout():
     run = _cleared_run()
     baseline = cash_out_baseline_ordinary_blind(run)
