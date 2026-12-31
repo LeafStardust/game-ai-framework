@@ -478,16 +478,16 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 50 slot 1 costs $4. Only a scored Ace plus Straight creates a seeded Tarot. Verify Ace low and high, no Ace, Blueprint, full slots and mixed Spectral rewards.
 - `j_swashbuckler`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Other Jokers' sell values, including editions, Egg/Gift growth and reorder.
+  - [ ] Effects. Unlocked seed 23 costs $4. Sum the other physical sell values after Egg and Gift growth, sale and reorder. Verify Blueprint copies the source total. Keep unsupported edition variants guarded.
 - `j_throwback`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Count skipped Blinds before and after acquisition, including Boss and Tag progression.
+  - [ ] Effects. Unlocked seed 92 slot 1 costs $6. Verify X1.25 after one prior skip, X1.5 after another skip, disabled Boss skipping and exact saved growth.
 - `j_ticket`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Money per scored Gold card, including repeats, debuffs and scoring payout order.
+  - [ ] Effects. Seed 72 costs $5 only with unlock and Gold in the deck. A scored Gold pays $4 per trigger. Check Bull, copies, debuffs, repeats, sale and loss of the last Gold.
 - `j_to_the_moon`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Extra interest per $5 with cap, debt, rounding and multiple copies.
+  - [ ] Effects. Each copy adds one dollar per interest unit. Verify debt, $4/$5 threshold, cap, multiple copies and held Gold before interest.
 - `j_todo_list`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Seeded hand rotation, qualifying hand payout, hidden-hand eligibility and round reset.

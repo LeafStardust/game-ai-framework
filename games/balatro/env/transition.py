@@ -88,6 +88,9 @@ from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
 from games.balatro.jokers.space_joker import SpaceJoker
 from games.balatro.jokers.square_joker import SquareJoker
 from games.balatro.jokers.superposition import SuperpositionJoker
+from games.balatro.jokers.swashbuckler import SwashbucklerJoker
+from games.balatro.jokers.throwback import ThrowbackJoker
+from games.balatro.jokers.golden_ticket import GoldenTicketJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -236,6 +239,9 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     SpaceJoker,
     SquareJoker,
     SuperpositionJoker,
+    SwashbucklerJoker,
+    ThrowbackJoker,
+    GoldenTicketJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,
@@ -376,6 +382,8 @@ class HeadlessRunState:
         return frozenset(key for key, count in uses.items() if count)
 
     def initialize_usage_growth(self, joker) -> None:
+        if type(joker) is ThrowbackJoker:
+            joker.x_mult = 1.0 + self.skips * 0.25
         if type(joker) is FortuneTellerJoker:
             joker.mult = self.require_tarot_count()
         elif type(joker) is SatelliteJoker:
@@ -383,6 +391,8 @@ class HeadlessRunState:
 
     def validate_usage_growth(self) -> None:
         for joker in self.public.jokers:
+            if type(joker) is ThrowbackJoker and joker.x_mult != 1.0 + self.skips * 0.25:
+                raise HeadlessTransitionError("Throwback disagrees with skipped Blinds")
             if type(joker) is SatelliteJoker and joker.dollars != len(self.require_used_planets()):
                 raise HeadlessTransitionError("Satellite disagrees with Planet usage")
             if type(joker) is FortuneTellerJoker and joker.mult != self.require_tarot_count():

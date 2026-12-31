@@ -357,7 +357,7 @@ class BalatroScorer:
                 if type(joker) is LuckyCatJoker and not getattr(joker, "debuffed", False)
                 or type(joker).__name__ in self.ON_SCORED_JOKER_CLASS_NAMES
                 or (
-                    type(joker).__name__ == "RoughGemJoker"
+                    type(joker).__name__ in ("RoughGemJoker", "GoldenTicketJoker")
                     and (context_data or {}).get("defer_scored_dollars")
                 )
                 or (

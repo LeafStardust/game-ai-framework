@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from games.balatro.jokers.throwback import ThrowbackJoker
 from games.balatro.blinds.blind import Blind, BlindType
 from games.balatro.env.blind_progression import project_retained_boss_choice
 from games.balatro.env.blind_requirement import red_white_base_blind_amount
@@ -153,7 +154,11 @@ def skip_blind_exact(
     next_progression.set_status(successor, "Select")
     next_progression.blind_on_deck = successor
     next_run.blind_progression_state = next_progression
+    next_run.validate_usage_growth()
     next_run.skips += 1
+    for joker in next_run.public.jokers:
+        if type(joker) is ThrowbackJoker:
+            next_run.initialize_usage_growth(joker)
 
     next_state = next_run.public
     if tag_key == "tag_double":

@@ -535,3 +535,17 @@ def test_ethereal_backend_masks_aura_for_edited_target():
     legal = backend.legal_actions()
     assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1, "target_index": 0}) not in legal
     assert EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 1, "target_index": 1}) in legal
+
+
+
+def test_throwback_tracks_a_real_skip_without_mutating_the_input():
+    from games.balatro.jokers.throwback import ThrowbackJoker
+
+    run = _run()
+    run.skips = 1
+    joker = ThrowbackJoker()
+    joker.x_mult = 1.25
+    run.public.jokers = [joker]
+    result = skip_blind_exact(run)
+    assert result.skips == 2 and result.public.jokers[0].x_mult == 1.5
+    assert run.skips == 1 and joker.x_mult == 1.25

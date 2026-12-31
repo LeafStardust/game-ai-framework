@@ -1937,6 +1937,7 @@ def _deal_hanged_man_with_joker(key):
         "j_flower_pot": (2, 6),
         "j_hanging_chad": (1, 4),
         "j_hit_the_road": (3, 8),
+        "j_swashbuckler": (1, 4), "j_throwback": (2, 6), "j_ticket": (1, 5),
         "j_stuntman": (3, 7),
         "j_merry_andy": (2, 7),
         "j_mr_bones": (2, 5),
@@ -1967,6 +1968,8 @@ def _deal_hanged_man_with_joker(key):
             "j_lucky_cat": "Lucky", "j_steel_joker": "Steel", "j_stone": "Stone",
         }[key]
         start.public.joker_generation_pools = resolved_joker_generation_pools(start)
+    if key == "j_ticket":
+        start.require_playing_card_order()[0].enhancement = "Gold"
     if key == "j_glass":
         start.require_playing_card_order()[0].enhancement = "Glass"
     if key in unlocked:

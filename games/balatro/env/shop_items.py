@@ -130,6 +130,9 @@ from games.balatro.jokers.joker_stencil import JokerStencil
 from games.balatro.jokers.stone_joker import StoneJoker
 from games.balatro.jokers.superposition import SuperpositionJoker
 from games.balatro.jokers.stuntman import StuntmanJoker
+from games.balatro.jokers.swashbuckler import SwashbucklerJoker
+from games.balatro.jokers.throwback import ThrowbackJoker
+from games.balatro.jokers.golden_ticket import GoldenTicketJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -202,6 +205,7 @@ JOKER_GROWTH_FIELDS = {
     "j_satellite": "dollars",
     "j_selzer": "rounds_remaining",
     "j_square": "chips",
+    "j_throwback": "x_mult",
     "j_ice_cream": "chips",
     "j_loyalty_card": "hands",
     "j_invisible": "rounds",
@@ -232,6 +236,8 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_stone",
     "j_superposition",
     "j_stuntman",
+    "j_swashbuckler",
+    "j_ticket",
     "j_perkeo",
     "j_chicot",
     "j_credit_card",
@@ -274,7 +280,7 @@ def restore_joker_growth(joker: Joker, value: object) -> None:
     if field == "x_mult" and type(joker) not in (CanioJoker, GlassJoker, ConstellationJoker, RamenJoker):
         # Once float spacing exceeds one increment the next trigger is lossy.
         step = {
-            "j_campfire": 0.25, "j_madness": 0.5, "j_vampire": 0.1,
+            "j_throwback": 0.25, "j_campfire": 0.25, "j_madness": 0.5, "j_vampire": 0.1,
             "j_obelisk": ObeliskJoker.INCREMENT,
             "j_lucky_cat": 0.25,
             "j_hit_the_road": 0.5, "j_hologram": 0.25,
@@ -821,6 +827,21 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 3
         expected_base_cost = 7
         label = "Stuntman"
+    elif item.center_key == "j_swashbuckler":
+        joker_type = SwashbucklerJoker
+        expected_rarity = 1
+        expected_base_cost = 4
+        label = "Swashbuckler"
+    elif item.center_key == "j_throwback":
+        joker_type = ThrowbackJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Throwback"
+    elif item.center_key == "j_ticket":
+        joker_type = GoldenTicketJoker
+        expected_rarity = 1
+        expected_base_cost = 5
+        label = "Golden Ticket"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1

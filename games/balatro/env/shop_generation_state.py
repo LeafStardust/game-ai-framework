@@ -283,16 +283,20 @@ def resolved_joker_generation_pools(run: HeadlessRunState) -> dict[str, list[dic
     from games.balatro.env.ppo_training_profile import uses_ppo_generation_profile
 
     pools = _validate_observed_joker_generation_pools(run)
-    # Glass Joker is locked on a new profile. A retained unlocked record
-    # can come from an observed pool or a sale. Never infer the unlock
-    # merely from owning a Glass card.
-    glass = next((entry for entry in pools["2"] if entry["key"] == "j_glass"), None)
-    if glass is not None:
+    # A retained record can prove an unlock. The matching enhancement
+    # alone cannot. Filter the view without losing the unlock on the run.
+    for rarity, key, enhancement, label in (
+        ("2", "j_glass", "Glass", "Glass Joker"),
+        ("1", "j_ticket", "Gold", "Golden Ticket"),
+    ):
+        offer = next((entry for entry in pools[rarity] if entry["key"] == key), None)
+        if offer is None:
+            continue
         deck = run.public.owned_deck
-        if deck is None or glass.get("unlocked") is None:
-            raise HeadlessTransitionError("Glass Joker requires exact unlock and permanent deck state")
-        if not glass["unlocked"] or not any(card.enhancement == "Glass" for card in deck):
-            pools = {**pools, "2": [entry for entry in pools["2"] if entry is not glass]}
+        if deck is None or offer.get("unlocked") is None:
+            raise HeadlessTransitionError(f"{label} requires exact unlock and permanent deck state")
+        if not offer["unlocked"] or not any(card.enhancement == enhancement for card in deck):
+            pools = {**pools, rarity: [entry for entry in pools[rarity] if entry is not offer]}
     if not uses_ppo_generation_profile(run):
         return pools
 

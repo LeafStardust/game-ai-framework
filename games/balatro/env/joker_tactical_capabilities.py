@@ -82,6 +82,9 @@ from games.balatro.jokers.joker_stencil import JokerStencil
 from games.balatro.jokers.stone_joker import StoneJoker
 from games.balatro.jokers.superposition import SuperpositionJoker
 from games.balatro.jokers.stuntman import StuntmanJoker
+from games.balatro.jokers.swashbuckler import SwashbucklerJoker
+from games.balatro.jokers.throwback import ThrowbackJoker
+from games.balatro.jokers.golden_ticket import GoldenTicketJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -218,6 +221,9 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_stone",
     "j_superposition",
     "j_stuntman",
+    "j_swashbuckler",
+    "j_throwback",
+    "j_ticket",
     "j_onyx_agate",
     "j_order",
     "j_lucky_cat",
@@ -426,6 +432,14 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_superposition"
         elif type(joker) is StuntmanJoker:
             expected_center = "j_stuntman"
+        elif type(joker) is SwashbucklerJoker:
+            expected_center = "j_swashbuckler"
+        elif type(joker) is ThrowbackJoker:
+            if type(joker.x_mult) is not float or not 1.0 <= joker.x_mult or not (joker.x_mult * 4).is_integer():
+                return False
+            expected_center = "j_throwback"
+        elif type(joker) is GoldenTicketJoker:
+            expected_center = "j_ticket"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (

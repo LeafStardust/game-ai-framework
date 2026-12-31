@@ -4060,3 +4060,78 @@ def test_superposition_low_high_ace_and_capacity_share_seeded_reward_order():
     result = apply_supported_ordinary_play(copied, high)
     assert result.public.consumables == filled.public.consumables
     assert apply_supported_ordinary_play(filled, high).rng_snapshot() == filled.rng_snapshot()
+
+
+
+def test_swashbuckler_uses_physical_other_sell_values_after_gifts_and_reorder():
+    from games.balatro.env.round_end import apply_round_end_sell_growth
+
+    owned = _buy(_unlocked_shop(23, "j_swashbuckler", 4, 1))
+    assert owned.public.money == 8 and sell_joker_exact(owned, 0).public.money == 10
+    egg = _buy(_shop(60)).public.jokers
+    gift = _buy(_shop(66)).public.jokers
+    run = _active(owned.public.jokers + egg + gift)
+    apply_round_end_sell_growth(run)
+    swash, egg, gift = run.public.jokers
+    assert egg.sell_cost == 6
+    for jokers in ([swash, egg, gift], [gift, egg, swash]):
+        result = apply_supported_ordinary_play(_active(jokers), (0,))
+        assert result.public.score == 16 * (1 + 6 + gift.sell_cost)
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    copied = _active(blueprint + [swash, egg])
+    assert apply_supported_ordinary_play(copied, (0,)).public.score == 16 * (1 + 2 * (5 + 6))
+
+
+def test_throwback_requires_saved_skip_count_and_inherits_prior_skips():
+    shop = _unlocked_shop(92, "j_throwback", 6)
+    shop.skips = 1
+    owned = _buy(shop, 1)
+    assert owned.public.money == 6 and sell_joker_exact(owned, 0).public.money == 9
+    assert owned.public.jokers[0].x_mult == 1.25
+    run = _active(owned.public.jokers)
+    run.skips = 1
+    assert apply_supported_ordinary_play(run, (0,)).public.score == 20
+    snapshot = owned.serialize()
+    snapshot["private"]["skips"] = 2
+    with pytest.raises(HeadlessTransitionError, match="skipped Blinds"):
+        HeadlessRunState.restore(snapshot)
+
+
+def test_golden_ticket_requires_unlock_and_gold_then_reserves_scored_dollars():
+    run = pristine_red_white_reset(72)
+    run.public.phase = "SHOP"
+    run.public.shop_active = run.public.shop_inflation_observed = True
+    run.public.money = 12
+    source = run.require_playing_card_order()[0]
+    source.enhancement = "Gold"
+    assert "j_ticket" not in eligible_joker_keys_from_state(run, 1)
+    run.public.joker_generation_pools["1"].append({
+        "key": "j_ticket", "rarity": 1, "cost": 5, "unlocked": True,
+        "no_pool_flag": None, "yes_pool_flag": None,
+    })
+    owned = _buy(generate_base_main_shop(run).run)
+    assert owned.public.money == 7 and owned.generated_center_discovered("j_ticket")
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 9
+    sold.require_playing_card_order()[0].enhancement = None
+    assert "j_ticket" not in eligible_joker_keys_from_state(sold, 1)
+    sold.require_playing_card_order()[0].enhancement = "Gold"
+    assert "j_ticket" in eligible_joker_keys_from_state(sold, 1)
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    active = _active(blueprint + owned.public.jokers + _buy(_shop(1)).public.jokers)
+    active.public.hand[0].enhancement = "Gold"
+    active.public.hand[0].seal = "Red"
+    scored = apply_supported_ordinary_play(active, (0, 1))
+    assert scored.public.money == 20 and scored.public.score == (43 + 2 * 20) * 2
+    _set_suit_debuff(active, "The Head", "Hearts")
+    assert apply_supported_ordinary_play(active, (0, 1)).public.money == 4
+
+
+@pytest.mark.parametrize("money,expected", [(-4, 0), (4, 0), (5, 3), (24, 12), (25, 15), (60, 15)])
+def test_to_the_moon_copies_multiply_only_capped_interest_units(money, expected):
+    from games.balatro.env.round_end import _round_end_interest_dollars
+    from games.balatro.jokers.to_the_moon import ToTheMoonJoker
+
+    run = pristine_red_white_reset(12)
+    run.public.jokers = [ToTheMoonJoker(), ToTheMoonJoker()]
+    assert _round_end_interest_dollars(run, money, 25) == expected
