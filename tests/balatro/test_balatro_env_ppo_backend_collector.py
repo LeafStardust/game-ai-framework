@@ -2501,6 +2501,29 @@ def test_env_ppo_d6_double_activates_once_per_shop_and_restores_price():
     assert backend.run.reroll_cost == backend.run.base_reroll_cost == 5
 
 
+@pytest.mark.parametrize("copies", [0, 1, 2])
+def test_mixed_shop_tags_expire_independently_and_investment_only_pays_at_boss(copies):
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=1)
+    backend.run.public.hand_levels["HIGH_CARD"] = 1000
+    backend.run.tags = ["tag_investment", "tag_coupon", "tag_d_six"] * copies
+    for shop, ordinary_cash in enumerate((10, 19, 30, 41)):
+        env.step(EnvAction.from_alias("SELECT_BLIND"))
+        env.restore(env.serialize())
+        state = env.frame.state
+        assert state.phase == "SHOP"
+        assert state.money == ordinary_cash + (25 * copies if shop >= 2 else 0)
+        assert env.frame.info["reroll_cost"] == (0 if shop < copies else 5)
+        assert len(state.shop_boosters) == 2
+        assert all((offer.price == 0) == (shop < copies) for offer in state.shop_boosters)
+        remaining = ["tag_investment"] * copies if shop < 2 else []
+        if shop + 1 < copies:
+            remaining.extend(["tag_coupon", "tag_d_six"])
+        assert backend.run.tags == remaining
+        env.step(EnvAction.from_alias("END_SHOP"))
+
+
 def test_env_ppo_coupon_prices_survive_restore_and_follow_each_offer():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)

@@ -253,7 +253,7 @@ class PPOHeadlessBackend:
         pending_d6 = run.tags.count("tag_d_six")
         if pending_d6:
             info["pending_d6_tags"] = pending_d6
-        if state.phase == "SHOP" and run.d6_reroll_count is not None:
+        if state.phase == "SHOP":
             info["reroll_cost"] = run.current_reroll_cost
         orbital_hand = offered_orbital_hand(run)
         if orbital_hand is not None:

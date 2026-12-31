@@ -850,6 +850,29 @@ def test_chaos_free_reroll_retains_paid_increases_and_sale_restores_price():
     assert owned.chaos_rerolls == 1 and owned.reroll_cost == 7
 
 
+def test_chaos_public_reroll_cost_survives_restore_and_reveals_paid_price():
+    from games.balatro.env.episode_backend import PPOHeadlessBackend, PPO_HEADLESS_BACKEND_SCHEMA
+    from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA, encode_public_observation
+
+    shop = _shop(105)
+    shop.reroll_cost = 7
+    owned = _buy(shop)
+    free = reroll_base_main_shop(owned).run
+    paid = reroll_base_main_shop(free).run
+    from unittest.mock import Mock
+
+    backend = PPOHeadlessBackend(Mock(spec=["decide"]))
+    for run, expected in ((shop, 7), (owned, 0), (free, 7), (paid, 8)):
+        frame = backend.restore({
+            "schema": PPO_HEADLESS_BACKEND_SCHEMA, "tactical_actions": 0, "run": run.serialize(),
+        })
+        assert frame.info["reroll_cost"] == expected
+        fields = PUBLIC_OBSERVATION_SCHEMA.feature_names
+        values = encode_public_observation(frame).values
+        assert values[fields.index("shop.reroll_cost.present")] == 1
+        assert values[fields.index("shop.reroll_cost")] == expected
+
+
 def test_chaos_stacks_before_d6_and_triggers_flash_card_without_cash():
     from games.balatro.jokers.flash_card import FlashCardJoker
 
