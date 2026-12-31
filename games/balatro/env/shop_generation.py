@@ -23,7 +23,7 @@ from games.balatro.env.joker_centers import current_joker_pool_from_eligible_key
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import (
     expected_main_shop_slots_for_vouchers,
-    shop_generation_vouchers_are_exact,
+    shop_type_poll_vouchers_are_exact,
 )
 from games.balatro.state import BalatroState
 
@@ -32,6 +32,7 @@ from games.balatro.state import BalatroState
 class ShopCardTypePoll:
     run: HeadlessRunState
     card_type: str
+    playing_card_edition: str | None = None
 
 
 @dataclass(frozen=True)
@@ -75,7 +76,7 @@ def _shop_rates_for_state(state: BalatroState) -> tuple[tuple[str, float], ...]:
         ("Joker", 20.0),
         ("Tarot", float(tarot)),
         ("Planet", float(planet)),
-        ("Base", 0.0),
+        ("Base", 4.0 if "v_magic_trick" in state.vouchers else 0.0),
         ("Spectral", 0.0),
     )
 
@@ -170,7 +171,7 @@ def _validate_base_shop_boundary(run: HeadlessRunState) -> None:
     if state.phase != "SHOP" or not state.shop_active:
         raise HeadlessTransitionError("base shop generation requires an active SHOP")
     require_exact_normal_shop_ante(state)
-    if not shop_generation_vouchers_are_exact(state):
+    if not shop_type_poll_vouchers_are_exact(state):
         raise HeadlessTransitionError(
             "base shop generation does not own current voucher modifiers"
         )
@@ -188,15 +189,30 @@ def _validate_base_shop_boundary(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("base shop generation requires ungenerated inventory")
 
 
+def _poll_shop_slot(run: HeadlessRunState, rates: tuple[tuple[str, float], ...]) -> ShopCardTypePoll:
+    """Advance the private working copy. Only playing cards roll an edition here."""
+    roll = run.rng.random(f"cdt{run.public.ante}") * sum(weight for _, weight in rates)
+    # The shop constructs its whole type table before selecting the winning row.
+    illusion = "v_illusion" in run.public.vouchers
+    enhanced = illusion and run.rng.random("illusion") > 0.6
+    kind = _shop_type_from_polled_rate(roll, rates)
+    edition = None
+    if kind == "Base" and illusion:
+        if enhanced:
+            kind = "Enhanced"
+        if run.rng.random("illusion") > 0.8:
+            variant = run.rng.random("illusion")
+            edition = "Polychrome" if variant > 0.85 else "Holographic" if variant > 0.5 else "Foil"
+    return ShopCardTypePoll(run, kind, edition)
+
+
 def poll_base_shop_card_type(run: HeadlessRunState) -> ShopCardTypePoll:
     """Poll one source-exact base shop card type without choosing an identity."""
     _validate_base_shop_boundary(run)
 
     next_run = run.copy()
     rates = _shop_rates_for_state(run.public)
-    total_rate = sum(rate for _, rate in rates)
-    polled_rate = next_run.rng.random(f"cdt{run.public.ante}") * total_rate
-    return ShopCardTypePoll(next_run, _shop_type_from_polled_rate(polled_rate, rates))
+    return _poll_shop_slot(next_run, rates)
 
 
 def poll_base_main_shop_types(run: HeadlessRunState) -> ShopMainTypeSequence:
@@ -216,10 +232,8 @@ def poll_base_main_shop_types(run: HeadlessRunState) -> ShopMainTypeSequence:
     next_run = run.copy()
     card_types: list[str] = []
     rates = _shop_rates_for_state(run.public)
-    total_rate = sum(rate for _, rate in rates)
     for _ in range(slot_count):
-        polled_rate = next_run.rng.random(f"cdt{run.public.ante}") * total_rate
-        card_types.append(_shop_type_from_polled_rate(polled_rate, rates))
+        card_types.append(_poll_shop_slot(next_run, rates).card_type)
 
     return ShopMainTypeSequence(next_run, tuple(card_types))
 

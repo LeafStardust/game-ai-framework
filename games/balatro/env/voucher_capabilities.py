@@ -85,14 +85,19 @@ SHOP_BASE_GENERATION_VOUCHER_KEYS = (
 # zero effect on ordinary paid rerolls. Keep this boundary independent so adding
 # or withholding support for another shop-generation consequence cannot silently
 # change whether reroll cost itself is exact.
-REROLL_COST_EXACT_VOUCHER_KEYS = (
-    SHOP_BASE_GENERATION_VOUCHER_KEYS
+REROLL_COST_EXACT_VOUCHER_KEYS = SHOP_BASE_GENERATION_VOUCHER_KEYS | frozenset(
+    {"v_magic_trick", "v_illusion"}
+)
+
+
+SHOP_TYPE_POLL_VOUCHER_KEYS = SHOP_BASE_GENERATION_VOUCHER_KEYS | frozenset(
+    {"v_magic_trick", "v_illusion"}
 )
 
 
 def _owned_supported_vouchers(
     state: BalatroState,
-    supported_keys: frozenset[str] = SHOP_BASE_GENERATION_VOUCHER_KEYS,
+    supported_keys: frozenset[str] = SHOP_TYPE_POLL_VOUCHER_KEYS,
 ) -> set[str] | None:
     vouchers = state.vouchers
     if not isinstance(vouchers, list):
@@ -106,6 +111,8 @@ def _owned_supported_vouchers(
     if any(key not in supported_keys for key in vouchers):
         return None
     owned = set(vouchers)
+    if "v_illusion" in owned and "v_magic_trick" not in owned:
+        return None
     if "v_retcon" in owned and "v_directors_cut" not in owned:
         return None
     if "v_observatory" in owned and "v_telescope" not in owned:
@@ -453,6 +460,14 @@ def interest_cap_vouchers_are_exact(state: BalatroState) -> bool:
 
 
 def shop_generation_vouchers_are_exact(state: BalatroState) -> bool:
+    # Type polls alone do not establish offer insertion or purchase support.
+    return (
+        _owned_supported_vouchers(state, SHOP_BASE_GENERATION_VOUCHER_KEYS) is not None
+        and shop_type_poll_vouchers_are_exact(state)
+    )
+
+
+def shop_type_poll_vouchers_are_exact(state: BalatroState) -> bool:
     expected_edition = expected_joker_edition_rate_for_vouchers(state)
     expected_discount = expected_shop_discount_percent_for_vouchers(state)
     expected_tarot = expected_tarot_rate_for_vouchers(state)

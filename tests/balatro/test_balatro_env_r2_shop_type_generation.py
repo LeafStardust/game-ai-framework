@@ -21,6 +21,69 @@ def _run(seed: str = "TESTSEED", *, ante: int = 1) -> HeadlessRunState:
     return HeadlessRunState(public=state, seed=seed)
 
 
+@pytest.mark.parametrize(("rolls", "kind", "edition"), [
+    ([0.6, 0.8], "Base", None),
+    ([0.61, 0.81, 0.5], "Enhanced", "Foil"),
+    ([0.61, 0.81, 0.85], "Enhanced", "Holographic"),
+    ([0.4, 0.81, 0.86], "Base", "Polychrome"),
+])
+def test_illusion_shop_slot_thresholds(monkeypatch, rolls, kind, edition):
+    run = _run()
+    run.public.vouchers = ["v_magic_trick", "v_illusion"]
+    run.public.vouchers_observed = True
+    draws = iter([0.99, *rolls])
+    keys = []
+
+    def draw(self, key):
+        keys.append(key)
+        return next(draws)
+
+    monkeypatch.setattr(type(run.rng), "random", draw)
+    result = poll_base_shop_card_type(run)
+    assert (result.card_type, result.playing_card_edition) == (kind, edition)
+    assert keys == ["cdt1"] + ["illusion"] * len(rolls)
+
+
+def test_illusion_advances_on_other_categories_and_between_slots(monkeypatch):
+    run = _run()
+    run.public.vouchers = ["v_magic_trick", "v_illusion"]
+    run.public.vouchers_observed = True
+    rolls = iter([0.2, 0.9, 0.99, 0.3, 0.9, 0.2])
+    keys = []
+
+    def draw(self, key):
+        keys.append(key)
+        return next(rolls)
+
+    monkeypatch.setattr(type(run.rng), "random", draw)
+    assert poll_base_main_shop_types(run).card_types == ("Joker", "Base")
+    assert keys == ["cdt1", "illusion", "cdt1", "illusion", "illusion", "illusion"]
+
+
+def test_magic_trick_alone_adds_four_weight_without_illusion_draws(monkeypatch):
+    run = _run()
+    run.public.vouchers = ["v_magic_trick"]
+    run.public.vouchers_observed = True
+    draws = iter([28 / 32, 28.01 / 32])
+
+    def draw(self, key):
+        assert key == "cdt1"
+        return next(draws)
+
+    monkeypatch.setattr(type(run.rng), "random", draw)
+    assert poll_base_main_shop_types(run).card_types == ("Planet", "Base")
+
+
+def test_illusion_requires_magic_trick_before_polling():
+    run = _run()
+    run.public.vouchers = ["v_illusion"]
+    run.public.vouchers_observed = True
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="voucher"):
+        poll_base_shop_card_type(run)
+    assert before == run.rng_snapshot()
+
+
 def test_env_r2_base_shop_type_weight_boundaries_match_vanilla_order():
     assert _shop_type_from_polled_rate(0.5) == "Joker"
     assert _shop_type_from_polled_rate(20.0) == "Joker"
