@@ -9,6 +9,9 @@ from games.balatro.env.consumable_use import (
     use_held_targeted_tarot_exact,
 )
 from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
+from games.balatro.env.observation_encoding import EDITION_ORDER, PUBLIC_OBSERVATION_SCHEMA, encode_public_observation
+from games.balatro.env.state import EnvStateFrame
 from games.balatro.env.joker_sale import sell_joker_exact
 from games.balatro.env.pack import PackTransitionEngine
 from games.balatro.env.play_transition import apply_supported_ordinary_play
@@ -292,10 +295,11 @@ def test_generated_trance_snapshot_requires_a_target_and_preserves_mixed_invento
         played.serialize()
 
 
-@pytest.mark.parametrize("key,rarity,cost", [("j_glass", 2, 6), ("j_caino", 4, 20)])
-def test_destruction_joker_rejects_unsupported_edition(key, rarity, cost):
-    with pytest.raises(HeadlessTransitionError, match="acquisition is not exact"):
-        acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(_start(), key, rarity, cost, "Foil", 0))
+@pytest.mark.parametrize("key,rarity,cost,edition", [("j_glass", 2, 6, "Foil"), ("j_caino", 4, 20, "Unknown")])
+def test_destruction_joker_rejects_unsupported_edition(key, rarity, cost, edition):
+    reason = "unsupported Joker edition" if edition == "Unknown" else "acquisition is not exact"
+    with pytest.raises(HeadlessTransitionError, match=reason):
+        acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(_start(), key, rarity, cost, edition, 0))
 
 
 def test_pareidolia_canio_counts_removed_stone_and_ace_as_faces():
@@ -350,3 +354,53 @@ def test_two_trading_cards_pay_twice_and_destroy_only_the_selected_copy():
     assert len(result.public.owned_deck) == 52 and not result.removed_original_cards
     assert not result.discard_pile and len(result.draw_pile) == len(run.draw_pile)
     assert sum((c.rank, c.suit) == (original.rank, original.suit) for c in result.public.hand) == 1
+
+
+@pytest.mark.parametrize("center,seeds", [
+    ("j_caino", (144, 322, 1076, 3130)),
+    ("j_triboulet", (210, 139, 2781, 1732)),
+    ("j_yorick", (251, 1032, 1959, 1895)),
+    ("j_chicot", (268, 173, 971, 3296)),
+    ("j_perkeo", (57, 64, 1110, 429)),
+])
+@pytest.mark.parametrize("index,edition,cost,score", [
+    (0, "Foil", 22, 164),
+    (1, "Holographic", 23, 384),
+    (2, "Polychrome", 25, 96),
+    (3, "Negative", 25, 64),
+])
+def test_soul_seeded_edition_lifecycle(center, seeds, index, edition, cost, score):
+    run = _pack(_start(seeds[index]), "c_soul")
+    engine = PackTransitionEngine()
+    choose = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
+    full = run.copy()
+    full.public.joker_slots = 0
+    before = full.rng_snapshot()
+    assert choose not in engine.legal_actions(full)
+    assert full.rng_snapshot() == before
+    result = _restore(engine.step(run, choose))
+    joker, = result.public.jokers
+    assert (joker.center, joker.edition, joker.cost, joker.sell_cost) == (center, edition, cost, cost // 2)
+    assert result.public.joker_slots == 5 + (edition == "Negative")
+    assert result.generated_center_discovered(center)
+    assert center not in eligible_joker_keys_from_state(result, 4)
+    obs = encode_public_observation(EnvStateFrame(result.public))
+    assert obs.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index("jokers.0.edition")] == EDITION_ORDER.index(edition) + 1
+
+    # Two Aces leave the five independent Legendary effects neutral.
+    active = _start(48)
+    active.public.jokers = result.public.jokers
+    active.joker_order_state = result.joker_order_state
+    active.public.joker_slots = result.public.joker_slots
+    played = apply_supported_ordinary_play(start_supported_nonboss_blind(active), (0, 1))
+    assert played.public.score == score
+
+    destroyed = _restore(destroy_inventory_only_joker_exact(result, 0))
+    assert destroyed.public.money == run.public.money
+    result.public.phase = "SHOP"
+    result.public.shop_active = True
+    sold = _restore(sell_joker_exact(result, 0))
+    assert sold.public.money == run.public.money + cost // 2
+    for removed in (sold, destroyed):
+        assert not removed.public.jokers and removed.public.joker_slots == 5
+        assert center in eligible_joker_keys_from_state(removed, 4)

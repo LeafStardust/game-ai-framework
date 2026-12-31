@@ -428,7 +428,8 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
   - [x] At Ante 1 seed 3, copy one visible card during play. Check two independent copies, restore, playing or discarding from a ten-card hand and refilling only below capacity. Reject hidden or unsupported sources, excess copies, Pillar history and Hologram callbacks. CI 52713756618 passed.
 - **The Soul**. Legendary pool, uniqueness, pricing and capacity, unsupported outcomes, and acquisition sources.
   - [x] The Soul can generate unedited Triboulet or Canio. Seed 8 in Arcana verifies Canio discovery, capacity, sell value and restore. CI 52686719604.
-  - [ ] Section 7 covers Yorick, Chicot, Perkeo and Legendary editions. The Soul remains a special pack offer.
+  - [ ] Confirm unedited Yorick, Chicot and Perkeo from The Soul. The Soul remains a special pack offer.
+  - [ ] At an Arcana Soul choice, exercise all five Legendaries with Foil, Holographic, Polychrome and Negative. Use seeds 144, 210, 251, 268 and 57 for Foil and the fixed edition cases in the destruction tests. Verify discovery, prices, observed edition, restored scoring, slot grants, sale, destruction and pool return. Reject a full inventory before the draw and reject unknown editions.
 - **Black Hole**. All twelve hands, hidden-hand state, order versus other levels, and all use paths.
   - [x] Guarded immediate use: Level all twelve hands.
   - [x] Black Hole levels all twelve hands in Spectral and Mega Celestial packs and cannot enter the regular held pool. CI 52717441783 passed.
