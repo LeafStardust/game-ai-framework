@@ -23,7 +23,7 @@ from games.balatro.env.joker_centers import current_joker_pool_from_eligible_key
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import (
     expected_main_shop_slots_for_vouchers,
-    shop_type_poll_vouchers_are_exact,
+    shop_generation_vouchers_are_exact,
 )
 from games.balatro.state import BalatroState
 
@@ -171,7 +171,7 @@ def _validate_base_shop_boundary(run: HeadlessRunState) -> None:
     if state.phase != "SHOP" or not state.shop_active:
         raise HeadlessTransitionError("base shop generation requires an active SHOP")
     require_exact_normal_shop_ante(state)
-    if not shop_type_poll_vouchers_are_exact(state):
+    if not shop_generation_vouchers_are_exact(state):
         raise HeadlessTransitionError(
             "base shop generation does not own current voucher modifiers"
         )
@@ -182,6 +182,7 @@ def _validate_base_shop_boundary(run: HeadlessRunState) -> None:
         (
             state.shop_jokers,
             state.shop_consumables,
+            state.shop_playing_cards,
             state.shop_boosters,
             state.shop_vouchers,
         )

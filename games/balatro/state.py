@@ -68,6 +68,7 @@ class BalatroState(GameState):
         self.consumables: list = []
         self.shop_jokers: list = []
         self.shop_consumables: list = []
+        self.shop_playing_cards: list = []
         self.shop_boosters: list = []
         self.shop_vouchers: list = []
         self.shop_active = False
@@ -181,6 +182,7 @@ class BalatroState(GameState):
         new_state.consumables = self.consumables.copy()
         new_state.shop_jokers = self.shop_jokers.copy()
         new_state.shop_consumables = self.shop_consumables.copy()
+        new_state.shop_playing_cards = self.shop_playing_cards.copy()
         new_state.shop_boosters = self.shop_boosters.copy()
         new_state.shop_vouchers = self.shop_vouchers.copy()
         new_state.shop_active = self.shop_active
@@ -278,6 +280,7 @@ class BalatroState(GameState):
         new_state.consumables = self.consumables.copy()
         new_state.shop_jokers = self.shop_jokers.copy()
         new_state.shop_consumables = self.shop_consumables.copy()
+        new_state.shop_playing_cards = self.shop_playing_cards.copy()
         new_state.shop_boosters = self.shop_boosters.copy()
         new_state.shop_vouchers = self.shop_vouchers.copy()
         new_state.hand_levels = self.hand_levels.copy()
@@ -301,6 +304,7 @@ class BalatroState(GameState):
             and type(self.consumables) is list
             and type(self.shop_jokers) is list
             and type(self.shop_consumables) is list
+            and type(self.shop_playing_cards) is list
             and type(self.shop_boosters) is list
             and type(self.shop_vouchers) is list
             and type(self.vouchers) is list
@@ -345,6 +349,7 @@ class BalatroState(GameState):
             "consumables",
             "shop_jokers",
             "shop_consumables",
+            "shop_playing_cards",
             "shop_boosters",
             "shop_vouchers",
             "vouchers",

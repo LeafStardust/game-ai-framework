@@ -121,6 +121,7 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
         (
             state.shop_jokers,
             state.shop_consumables,
+            state.shop_playing_cards,
             state.shop_boosters,
             state.shop_vouchers,
         )
@@ -173,6 +174,7 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
     next_run.reset_shop_rerolls()
     next_state.shop_jokers.clear()
     next_state.shop_consumables.clear()
+    next_state.shop_playing_cards.clear()
     next_state.shop_boosters.clear()
     next_state.shop_vouchers.clear()
     return next_run

@@ -1013,6 +1013,7 @@ class ShopTransitionEngine:
             state.phase = "BLIND_SELECT"
             state.shop_jokers.clear()
             state.shop_consumables.clear()
+            state.shop_playing_cards.clear()
             state.shop_boosters.clear()
             state.shop_vouchers.clear()
             return next_run

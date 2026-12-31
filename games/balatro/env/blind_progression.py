@@ -436,6 +436,7 @@ def exit_shop_to_selected_blind(
         project_retained_boss_choice(next_run)
     next_state.shop_jokers.clear()
     next_state.shop_consumables.clear()
+    next_state.shop_playing_cards.clear()
     next_state.shop_boosters.clear()
     next_state.shop_vouchers.clear()
     return next_run

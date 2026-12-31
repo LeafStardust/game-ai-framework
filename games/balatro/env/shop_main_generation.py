@@ -29,6 +29,7 @@ from games.balatro.env.shop_generation_state import (
     eligible_joker_keys_from_state,
     suppress_visible_shop_jokers_from_generation_pool,
 )
+from games.balatro.env.shop_playing_card_items import GeneratedShopPlayingCardItem, generate_shop_playing_card
 from games.balatro.env.shop_items import (
     GeneratedShopJokerItem,
     insert_generated_shop_joker_item,
@@ -45,7 +46,7 @@ from games.balatro.env.voucher_capabilities import (
 )
 
 
-GeneratedMainShopItem = GeneratedShopJokerItem | GeneratedShopConsumableItem
+GeneratedMainShopItem = GeneratedShopJokerItem | GeneratedShopConsumableItem | GeneratedShopPlayingCardItem
 
 
 @dataclass(frozen=True)
@@ -75,7 +76,7 @@ def _preflight_main_shop_generation(run: HeadlessRunState) -> None:
         raise HeadlessTransitionError("main shop slot count is not exact")
     if not run.pending_tags_are_exact():
         raise HeadlessTransitionError("main shop generation does not own active Tag modifiers")
-    if any((state.shop_jokers, state.shop_consumables, state.shop_boosters, state.shop_vouchers)):
+    if any((state.shop_jokers, state.shop_consumables, state.shop_playing_cards, state.shop_boosters, state.shop_vouchers)):
         raise HeadlessTransitionError("main shop generation requires ungenerated inventory")
 
     if not isinstance(state.shop_inflation_observed, bool) or not state.shop_inflation_observed:
@@ -125,6 +126,8 @@ def _generate_unmodified_main_shop_item(
         return generated, replace(item, price=0, coupon_original_price=item.price)
 
     type_poll = poll_base_shop_card_type(run)
+    if type_poll.card_type in ("Base", "Enhanced"):
+        return generate_shop_playing_card(type_poll)
     if type_poll.card_type == "Joker":
         descriptor = generate_ordinary_shop_joker_descriptor(type_poll.run)
         return materialize_shop_joker_descriptor(descriptor)
@@ -170,6 +173,12 @@ def _insert_generated_main_item(
         return insert_generated_shop_joker_item(run, item)
     if isinstance(item, GeneratedShopConsumableItem):
         return insert_generated_shop_consumable_item(run, item)
+    if isinstance(item, GeneratedShopPlayingCardItem):
+        from games.balatro.env.shop_playing_card_items import validate_playing_card_inventory
+        result = run.copy()
+        result.public.shop_playing_cards.append(item)
+        validate_playing_card_inventory(result.public)
+        return result
     raise HeadlessTransitionError("unsupported generated main-shop item")
 
 
@@ -228,6 +237,7 @@ def generate_one_base_main_shop_addition(run: HeadlessRunState) -> GeneratedMain
 
     existing_jokers = list(state.shop_jokers)
     existing_consumables = list(state.shop_consumables)
+    existing_playing_cards = list(state.shop_playing_cards)
     existing_boosters = list(state.shop_boosters)
     existing_vouchers = list(state.shop_vouchers)
 
@@ -235,6 +245,7 @@ def generate_one_base_main_shop_addition(run: HeadlessRunState) -> GeneratedMain
     generation_view.staged_shop_jokers = tuple(existing_jokers)
     generation_view.public.shop_jokers = []
     generation_view.public.shop_consumables = []
+    generation_view.public.shop_playing_cards = []
     generation_view.public.shop_boosters = []
     generation_view.public.shop_vouchers = []
     _preflight_main_shop_generation(generation_view)
@@ -253,6 +264,7 @@ def generate_one_base_main_shop_addition(run: HeadlessRunState) -> GeneratedMain
     generated_run.staged_shop_jokers = ()
     generated_run.public.shop_jokers = existing_jokers
     generated_run.public.shop_consumables = existing_consumables
+    generated_run.public.shop_playing_cards = existing_playing_cards
     generated_run.public.shop_boosters = existing_boosters
     generated_run.public.shop_vouchers = existing_vouchers
     published = _insert_generated_main_item(generated_run, item)

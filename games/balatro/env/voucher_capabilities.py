@@ -460,14 +460,6 @@ def interest_cap_vouchers_are_exact(state: BalatroState) -> bool:
 
 
 def shop_generation_vouchers_are_exact(state: BalatroState) -> bool:
-    # Type polls alone do not establish offer insertion or purchase support.
-    return (
-        _owned_supported_vouchers(state, SHOP_BASE_GENERATION_VOUCHER_KEYS) is not None
-        and shop_type_poll_vouchers_are_exact(state)
-    )
-
-
-def shop_type_poll_vouchers_are_exact(state: BalatroState) -> bool:
     expected_edition = expected_joker_edition_rate_for_vouchers(state)
     expected_discount = expected_shop_discount_percent_for_vouchers(state)
     expected_tarot = expected_tarot_rate_for_vouchers(state)

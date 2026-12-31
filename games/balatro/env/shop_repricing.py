@@ -170,6 +170,7 @@ def reprice_exact_generated_shop(
 
     next_state.shop_jokers = [reprice_main_offer(item) for item in next_state.shop_jokers]
     next_state.shop_consumables = [reprice_main_offer(item) for item in next_state.shop_consumables]
+    next_state.shop_playing_cards = [reprice_main_offer(item) for item in next_state.shop_playing_cards]
     next_state.shop_vouchers = [
         replace(
             item,

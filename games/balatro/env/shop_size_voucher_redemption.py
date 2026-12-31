@@ -77,7 +77,7 @@ def _validated_shop_size_voucher(
     current_slots = expected_main_shop_slots_for_vouchers(state)
     if current_slots is None:
         raise HeadlessTransitionError("current main-shop capacity is not exact")
-    occupied = len(state.shop_jokers) + len(state.shop_consumables)
+    occupied = len(state.shop_jokers) + len(state.shop_consumables) + len(state.shop_playing_cards)
     if occupied != current_slots:
         raise HeadlessTransitionError(
             "shop-size Voucher currently requires a complete pre-redemption main shop"
@@ -97,7 +97,7 @@ def _validated_shop_size_voucher(
     preview_result = generate_one_base_main_shop_addition(preview)
     preview_occupied = (
         len(preview_result.run.public.shop_jokers)
-        + len(preview_result.run.public.shop_consumables)
+        + len(preview_result.run.public.shop_consumables) + len(preview_result.run.public.shop_playing_cards)
     )
     if preview_occupied != target_slots:
         raise HeadlessTransitionError(
@@ -126,7 +126,7 @@ def redeem_exact_shop_size_voucher(
 
     purchased = _apply_purchase_without_generation(run, slot, key, price)
     result = generate_one_base_main_shop_addition(purchased).run
-    occupied = len(result.public.shop_jokers) + len(result.public.shop_consumables)
+    occupied = len(result.public.shop_jokers) + len(result.public.shop_consumables) + len(result.public.shop_playing_cards)
     if occupied != target_slots:
         raise HeadlessTransitionError(
             "shop-size Voucher produced inconsistent post-redemption capacity"

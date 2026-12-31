@@ -440,7 +440,7 @@ def _require_exact_voucher_shop_state(
 ) -> tuple[int, float, float, float, int, int]:
     """Validate supported Voucher consequences needed at cash-out/shop entry."""
     state = run.public
-    if not shop_generation_vouchers_are_exact(state):
+    if not shop_generation_vouchers_are_exact(state) or "v_magic_trick" in state.vouchers:
         raise HeadlessTransitionError(
             "ordinary cash-out does not own current Voucher generation modifiers"
         )
@@ -536,6 +536,7 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
         (
             state.shop_jokers,
             state.shop_consumables,
+            state.shop_playing_cards,
             state.shop_boosters,
             state.shop_vouchers,
         )
@@ -598,6 +599,7 @@ def cash_out_baseline_ordinary_blind(run: HeadlessRunState) -> HeadlessRunState:
 
     next_state.shop_jokers.clear()
     next_state.shop_consumables.clear()
+    next_state.shop_playing_cards.clear()
     next_state.shop_boosters.clear()
     next_state.shop_vouchers.clear()
     return next_run

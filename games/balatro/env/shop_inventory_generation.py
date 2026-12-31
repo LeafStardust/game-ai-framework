@@ -231,6 +231,10 @@ def generate_normal_shop_inventory(
             replace(item, price=0, coupon_original_price=item.price)
             for item in state.shop_consumables
         ]
+        state.shop_playing_cards = [
+            replace(item, price=0, coupon_original_price=item.price)
+            for item in state.shop_playing_cards
+        ]
         state.shop_boosters = [
             replace(item, price=0, coupon_original_price=item.price)
             for item in state.shop_boosters

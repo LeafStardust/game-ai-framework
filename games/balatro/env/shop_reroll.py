@@ -26,6 +26,7 @@ from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 from games.balatro.env.shop_generation_state import (
     restore_removed_shop_jokers_to_generation_pool,
 )
+from games.balatro.env.shop_playing_card_items import GeneratedShopPlayingCardItem, validate_playing_card_inventory
 from games.balatro.env.shop_items import GeneratedShopJokerItem
 from games.balatro.env.shop_main_generation import GeneratedMainShop, generate_base_main_shop
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price
@@ -45,7 +46,7 @@ class PaidBaseShopReroll:
     run: HeadlessRunState
     previous_cost: int
     next_cost: int
-    items: tuple[GeneratedShopJokerItem | GeneratedShopConsumableItem, ...]
+    items: tuple[GeneratedShopJokerItem | GeneratedShopConsumableItem | GeneratedShopPlayingCardItem, ...]
 
 
 def validate_paid_base_reroll(run: HeadlessRunState) -> None:
@@ -95,7 +96,8 @@ def validate_paid_base_reroll(run: HeadlessRunState) -> None:
     expected_slots = expected_main_shop_slots_for_vouchers(state)
     if expected_slots is None:
         raise HeadlessTransitionError("paid reroll main-shop capacity is not exact")
-    occupied = len(state.shop_jokers) + len(state.shop_consumables)
+    validate_playing_card_inventory(state)
+    occupied = len(state.shop_jokers) + len(state.shop_consumables) + len(state.shop_playing_cards)
     if occupied > expected_slots:
         raise HeadlessTransitionError(
             "paid reroll main-shop occupancy exceeds current capacity"
@@ -148,6 +150,7 @@ def reroll_base_main_shop(run: HeadlessRunState) -> PaidBaseShopReroll:
 
     next_run.public.shop_jokers = []
     next_run.public.shop_consumables = []
+    next_run.public.shop_playing_cards = []
     next_run.public.shop_boosters = []
     next_run.public.shop_vouchers = []
 

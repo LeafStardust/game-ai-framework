@@ -34,6 +34,7 @@ from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionErr
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.joker import Joker
 from games.balatro.planets import PLANET_BY_CENTER
+from games.balatro.env.shop_playing_card_items import GeneratedShopPlayingCardItem
 from games.balatro.state import BalatroState
 
 
@@ -42,12 +43,14 @@ _PRE_MARKER_SCHEMA = "balatro-headless-run-state-v4"
 _CARD_ZONE_FIELDS = frozenset({"deck", "owned_deck", "hand", "discard_pile"})
 _OPTIONAL_PROGRESSION_FIELDS = frozenset({"small_orbital_hand", "big_orbital_hand"})
 _SHOP_ITEM_TYPES = {
+    "PLAYING_CARD": GeneratedShopPlayingCardItem,
     "JOKER": GeneratedShopJokerItem,
     "CONSUMABLE": GeneratedShopConsumableItem,
     "BOOSTER": GeneratedShopBoosterItem,
     "VOUCHER": GeneratedShopVoucherItem,
 }
 _SHOP_FIELDS = {
+    "shop_playing_cards": "PLAYING_CARD",
     "shop_jokers": "JOKER",
     "shop_consumables": "CONSUMABLE",
     "shop_boosters": "BOOSTER",
@@ -217,6 +220,9 @@ def _shop_item_payload(item: Any, expected_kind: str, *, owned: bool = False) ->
 
 
 def _validate_shop_item(item: Any, kind: str, *, owned: bool = False) -> None:
+    if kind == "PLAYING_CARD":
+        item.validate()
+        return
     if kind == "JOKER" and item.target_hand is not None:
         from games.balatro.hand import PokerHand
 
@@ -391,6 +397,8 @@ def _validate_snapshot_consumable_capacity(state: BalatroState) -> None:
 
 
 def _validate_snapshot_inventory(run: HeadlessRunState) -> None:
+    from games.balatro.env.shop_playing_card_items import validate_playing_card_inventory
+    validate_playing_card_inventory(run.public)
     from games.balatro.env.shop_pricing import astronomer_active
     from games.balatro.env.shop_repricing import reprice_astronomer_items
 
@@ -530,6 +538,8 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         if name == "unplayed_cards":
             if value is not None:
                 raise HeadlessTransitionError("a derived Remaining view cannot be a snapshot zone")
+            continue
+        if name == "shop_playing_cards" and value == []:
             continue
         if name == "temporary_tag_hand_size" and value == 0:
             continue
@@ -694,7 +704,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     if any(private[key] is None for key in optional_fields & private.keys()):
         raise HeadlessTransitionError("invalid null optional field in headless snapshot")
 
-    optional_public = {"temporary_tag_hand_size"}
+    optional_public = {"temporary_tag_hand_size", "shop_playing_cards"}
     expected_public = set(vars(BalatroState())) - optional_public - {"unplayed_cards"}
     if not isinstance(public_payload, Mapping) or set(public_payload) - optional_public != expected_public:
         raise HeadlessTransitionError("headless public snapshot fields are incomplete")

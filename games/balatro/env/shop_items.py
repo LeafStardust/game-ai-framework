@@ -1239,7 +1239,7 @@ def insert_generated_shop_joker_item(
     capacity = expected_main_shop_slots_for_vouchers(state)
     if capacity is None:
         raise HeadlessTransitionError("main shop capacity is not exact")
-    occupied = len(state.shop_jokers) + len(state.shop_consumables)
+    occupied = len(state.shop_jokers) + len(state.shop_consumables) + len(state.shop_playing_cards)
     if occupied >= capacity:
         raise HeadlessTransitionError("main shop inventory is already full")
 
