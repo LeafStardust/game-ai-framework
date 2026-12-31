@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52895241531](https://github.com/LeafStardust/game-ai-framework/actions/runs/52895241531)
-verified implementation `2a92ef13` with 5,808 passed and 1,618 deselected.
+GitHub Actions [run 52901237990](https://github.com/LeafStardust/game-ai-framework/actions/runs/52901237990)
+verified implementation `6e3053a7` with 5,862 passed and 1,618 deselected.
 
 ## Objective
 
@@ -170,12 +170,54 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 122 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 136 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Verify pending checks from Seltzer through Stone Joker in `a7778502`.
-Continue with Stuntman, Supernova and Superposition. Training stays paused.
+in order. To Do List is blocked on authoritative Lua hand ordering, also needed
+for Orbital. Keep its purchase masked. Next independent work is Trading
+Card, The Tribe and Triboulet. Revisit all open rows before closing Section 7. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52901237990 verified `6e3053a7` (5,862 passed and 1,618 deselected).
+
+Seltzer counts hands, including blocked hands. Copies add retriggers
+without extra decay. The saved `rounds_remaining` field retains its name.
+Shoot the Moon pays held Queen Mult in order with Steel, Red Seal and Mime.
+
+Shortcut supports separated ranks with either Ace endpoint. Sixth Sense
+can destroy the selected copy while the original Six survives. Sly Joker
+pays once per qualifying hand. Smeared shares suit rules across scoring,
+Flush detection and static Boss debuffs.
+
+Smiley Face and Sock and Buskin resolve each scored face, including
+Pareidolia and Splash kickers. Space Joker rolls before base scoring.
+Blueprint can add a second level. Rejected hands consume no space roll.
+
+Square Joker grows before scoring and only once per four-card play.
+Steel and Stone count permanent cards through copying, replacement and
+removal. Joker Stencil counts physical slots before Blueprint copies.
+
+Stuntman adjusts hand size before The Manacle. Blueprint copies the
+Chips only. Supernova includes the current play. Superposition uses the
+`sup` stream when a Straight includes a scoring Ace. Seance and
+Superposition rewards consume available slots in trigger order.
+
+A Stone Ace cannot trigger Superposition. The build analyzer retains its
+independent Straight and Ace probes. This supersedes the failed checks
+on `95128683` and `1c3700e4` without changing their policy expectations.
+Episode 140 retains its original 15 actions and loss. Seltzer is now
+legal alongside Mad Joker. Superposition is legal alongside Golden Joker.
+
+Swashbuckler totals other sell values after Gift Card and Egg growth.
+Throwback reflects skips before and after acquisition. Golden Ticket
+requires an unlocked record and a Gold card. Its scored dollars reach
+Bull before settlement. To the Moon multiplies capped interest units.
+
+The To Do List gate still needs runtime evidence. Vanilla builds a visible
+hand array with `pairs(G.GAME.hands)` at creation and excludes the previous
+target at round end (card.lua 311-324 and 2975-2981). The existing live
+reader sorts hand names. Do not substitute display order. A local probe
+of seed 5 slot 1 rejected a forced purchase without changing the save.
 
 CI 52895241531 verified `2a92ef13` (5,808 passed and 1,618 deselected).
 Scary Face and Scholar award each qualifying scoring trigger. Blueprint

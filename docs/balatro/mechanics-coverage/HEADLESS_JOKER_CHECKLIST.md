@@ -1,8 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 122 of 150 Jokers.** Of the remaining 28, 23 are ordinary purchases and five are Legendaries from The Soul.
+**Generated shop acquisition verified for 136 of 150 Jokers.** Of the remaining 14, 9 are ordinary purchases and five are Legendaries from The Soul.
 
-**107 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Seltzer is the current audit. Held card sales remain open for Perkeo and Campfire.
+**128 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. To Do List awaits Lua hand order. Trading Card is the next independent audit. Held card sales remain open for Perkeo and Campfire.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -51,6 +51,8 @@ CI 52894162345 verified Rocket, Rough Gem and Runner.
 CI 52894877635 verified Satellite payouts, purchase and inherited Planet history.
 
 CI 52895241531 verified Scary Face, Scholar, Seance and Seeing Double.
+
+CI 52901237990 verified the checked effects from Seltzer through To the Moon.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -426,74 +428,79 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition.
   - [x] Effects. Unlocked seed 104 slot 1 costs $6. Check X2 for a scored Club and another suit. Assign each Wild once after natural suits. A single black card can supply both under Smeared. Check kickers, copies and sale.
 - `j_selzer`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Buy seed 6 for $6. Retrigger scored cards for ten hands, including the last. Blueprint copies the retrigger only. Check Red Seal, blocked hands, debuffs, save, sale and expiry without proceeds.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Buy seed 6 for $6. Retrigger scored cards for ten hands, including the last. Blueprint copies the retrigger only. Check Red Seal, blocked hands, debuffs, save, sale and expiry without proceeds.
 - `j_shoot_the_moon`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Buy unlocked seed 12 for $5. Add 13 Mult per held Queen in order. Verify Steel, Red Seal, Mime, Blueprint, played Queens, debuffs and sale.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Buy unlocked seed 12 for $5. Add 13 Mult per held Queen in order. Verify Steel, Red Seal, Mime, Blueprint, played Queens, debuffs and sale.
 - `j_shortcut`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 248 slot 1 allows repeated one-rank gaps. Check low and high Aces, invalid wrap and four-card Straights with Four Fingers.
+  - [x] Effects. Seed 248 slot 1 allows repeated one-rank gaps. Check low and high Aces, invalid wrap and four-card Straights with Four Fingers.
 - `j_sixth_sense`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 115 slot 1 costs $6. First hand of one Six destroys only the selected original or copy. Generate a Spectral when space exists. Full slots, later plays, Glass and DNA have separate tests.
+  - [x] Effects. Seed 115 slot 1 costs $6. First hand of one Six destroys only the selected original or copy. Generate a Spectral when space exists. Full slots, later plays, Glass and DNA have separate tests.
 - `j_sly`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 29 slot 1 costs $3. Check +50 Chips once on Pair or Two Pair, no benefit on High Card and removal on sale.
+  - [x] Effects. Seed 29 slot 1 costs $3. Check +50 Chips once on Pair or Two Pair, no benefit on High Card and removal on sale.
 - `j_smeared`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 51 slot 0 with Smeared unlocked costs $7. Check red Flush detection, black suit scoring, Wild, static Boss debuffs, removal and inactive state.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 51 slot 0 with Smeared unlocked costs $7. Check red Flush detection, black suit scoring, Wild, static Boss debuffs, removal and inactive state.
 - `j_smiley`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 57 costs $4. Add 5 Mult per scored face including repeats and Pareidolia. Ordinary Stone hides rank. Check sale.
+  - [x] Effects. Seed 57 costs $4. Add 5 Mult per scored face including repeats and Pareidolia. Ordinary Stone hides rank. Check sale.
 - `j_sock_and_buskin`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 122 costs $6. Retrigger each scored face once, including Pareidolia. Verify Blueprint, Red Seal, debuffs, kickers, sale and discovery.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 122 costs $6. Retrigger each scored face once, including Pareidolia. Verify Blueprint, Red Seal, debuffs, kickers, sale and discovery.
 - `j_space`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 112 slot 1 costs $5. Roll space once per active trigger before base scoring. Check miss, hit, Blueprint, Oops, rejected hands, saved levels, sale and absence of Planet use.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 112 slot 1 costs $5. Roll space once per active trigger before base scoring. Check miss, hit, Blueprint, Oops, rejected hands, saved levels, sale and absence of Planet use.
 - `j_splash`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 25 costs $3. Score every eligible selected card. Check kickers, Stone, face retriggers, debuffs, rejected hands and sale.
+  - [x] Effects. Seed 25 costs $3. Score every eligible selected card. Check kickers, Stone, face retriggers, debuffs, rejected hands and sale.
 - `j_square`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 99 costs $4. Add 4 Chips before the current score on exactly four played cards. Copies use the same growth. Check three, four and five cards, sale and restored Chips.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 99 costs $4. Add 4 Chips before the current score on exactly four played cards. Copies use the same growth. Check three, four and five cards, sale and restored Chips.
 - `j_steel_joker`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 82 costs $7 with Steel present. Verify X1.2 with one permanent Steel, X1.4 after copying and X1 after replacement. Check loss, sale and pool re-entry.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 82 costs $7 with Steel present. Verify X1.2 with one permanent Steel, X1.4 after copying and X1 after replacement. Check loss, sale and pool re-entry.
 - `j_stencil`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 32 costs $8. Each physical Stencil ignores occupied Stencil slots. Check Blueprint counts as occupied, extra capacity, two Stencils and sale.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 32 costs $8. Each physical Stencil ignores occupied Stencil slots. Check Blueprint counts as occupied, extra capacity, two Stencils and sale.
 - `j_stone`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 39 slot 1 costs $6 with Stone present. Add 25 Chips per permanent Stone in any zone. Check copies, sale, replacement and loss of the last Stone.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 39 slot 1 costs $6 with Stone present. Add 25 Chips per permanent Stone in any zone. Check copies, sale, replacement and loss of the last Stone.
 - `j_stuntman`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 62 costs $7. Add 250 Chips and reduce hand size by two. Check Blueprint, shop sale, opening draw and The Manacle. Guard unsupported pack resource mutations.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 62 costs $7. Add 250 Chips and reduce hand size by two. Check Blueprint, shop sale, opening draw and The Manacle. Guard unsupported pack resource mutations.
 - `j_supernova`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Seed 70 slot 1 costs $5. Use the inclusive run-wide count of the scored hand. Verify repeat hands, restore and sale.
+  - [x] Effects. Seed 70 slot 1 costs $5. Use the inclusive run-wide count of the scored hand. Verify repeat hands, restore and sale.
 - `j_superposition`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 50 slot 1 costs $4. Only a scored Ace plus Straight creates a seeded Tarot. Verify Ace low and high, no Ace, Blueprint, full slots and mixed Spectral rewards.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 50 slot 1 costs $4. Only a scored Ace plus Straight creates a seeded Tarot. Verify Ace low and high, no Ace, Blueprint, full slots and mixed Spectral rewards.
 - `j_swashbuckler`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 23 costs $4. Sum the other physical sell values after Egg and Gift growth, sale and reorder. Verify Blueprint copies the source total. Keep unsupported edition variants guarded.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 23 costs $4. Sum the other physical sell values after Egg and Gift growth, sale and reorder. Verify Blueprint copies the source total. Keep unsupported edition variants guarded.
 - `j_throwback`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 92 slot 1 costs $6. Verify X1.25 after one prior skip, X1.5 after another skip, disabled Boss skipping and exact saved growth.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 92 slot 1 costs $6. Verify X1.25 after one prior skip, X1.5 after another skip, disabled Boss skipping and exact saved growth.
 - `j_ticket`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Seed 72 costs $5 only with unlock and Gold in the deck. A scored Gold pays $4 per trigger. Check Bull, copies, debuffs, repeats, sale and loss of the last Gold.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Seed 72 costs $5 only with unlock and Gold in the deck. A scored Gold pays $4 per trigger. Check Bull, copies, debuffs, repeats, sale and loss of the last Gold.
 - `j_to_the_moon`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Each copy adds one dollar per interest unit. Verify debt, $4/$5 threshold, cap, multiple copies and held Gold before interest.
+  - [x] Effects. Each copy adds one dollar per interest unit. Verify debt, $4/$5 threshold, cap, multiple copies and held Gold before interest.
 - `j_todo_list`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Seeded hand rotation, qualifying hand payout, hidden-hand eligibility and round reset.
+  - [ ] Seed 5 offers To Do List at slot 1 for $4. Keep purchase masked while target selection is unresolved. Reject a forced purchase without changing the save or RNG.
+  - [ ] Capture the ordered visible hand names from Lua before each draw. The existing reader sorts them. Display order and the run seed cannot recover that sequence.
+  - [ ] Follow the to_do stream at creation, including unpurchased offers. Verify the initial target, visibility in the shop and inventory, purchase, sale and save restoration.
+  - [ ] At round end draw from visible hands excluding the old target. Check newly revealed secret hands, copies, debuffs, $4 on a matching scoring hand and no payment on a different hand.
 - `j_trading`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. First discard of one card, exact physical removal, Glass path, and money payout.
+  - [ ] Seed 45 shop slot 0 costs $6. Verify discovery, sale and save. When enabled, update the Judgement seed 7 rejection case using another unsupported result.
+  - [ ] First discard of one card earns $3. Remove the exact selected card from the hand and permanent deck. Do not also append it to the discard pile. Check original and copy identities and the replacement draw.
+  - [ ] Check Glass destruction, Canio, Purple Seal at full and open capacity, Burnt Joker, and The Hook. Compare later or multiple-card discards, debuff, and Blueprint incompatibility.
 - `j_tribe`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Flush predicate and XMult, including Wild and qualifying stronger hands.
