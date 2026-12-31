@@ -21,6 +21,12 @@ class ReservedParkingJoker(Joker):
         ):
             return context
 
+        roll = context.data.get("parking_roll")
+        if roll is not None:
+            if roll("parking") < context.data.get("normal_probability", 1) / 2:
+                context.score.scored_card_dollars += 1
+            return context
+
         if not bool(context.data.get("resolve_random_effects", True)):
             return context
 

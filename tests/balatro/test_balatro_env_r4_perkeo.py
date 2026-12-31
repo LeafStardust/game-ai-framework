@@ -159,3 +159,13 @@ def test_perkeo_survives_round_end_without_copying_until_shop_exit():
     assert not _unsupported_round_end_jokers(run.public.jokers)
     ended = apply_round_end_effects(run)
     assert len(ended.public.consumables) == 1 and ended.rng_snapshot() == run.rng_snapshot()
+
+
+def test_shop_exit_with_perkeo_can_start_next_blind_without_copying_again():
+    from games.balatro.env.blind_start import start_supported_nonboss_blind
+
+    exited = _exit(_shop("c_hermit"))
+    started = start_supported_nonboss_blind(exited)
+    assert started.public.phase == "SELECTING_HAND"
+    assert started.public.consumables == exited.public.consumables
+    assert started.rng.nodes["perkeo"] == exited.rng.nodes["perkeo"]

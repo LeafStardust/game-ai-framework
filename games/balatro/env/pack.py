@@ -58,6 +58,8 @@ from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exa
 from games.balatro.jokers.hallucination import HallucinationJoker
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, can_afford_shop_price, ShopTransitionEngine
 from games.balatro.jokers.juggler import JugglerJoker
+from games.balatro.events import BalatroEvent, BalatroEventType
+from games.balatro.joker import JokerContext
 from games.balatro.jokers.red_card import RedCardJoker
 from games.balatro.env.transition import _EXACT_R1_JOKER_ACQUISITION_TYPES
 
@@ -691,7 +693,9 @@ def skip_pack_exact(run: HeadlessRunState) -> HeadlessRunState:
         next_run = restore_removed_shop_jokers_to_generation_pool(next_run, next_run.pack_choices)
     for joker in next_run.public.jokers:
         if type(joker) is RedCardJoker:
-            joker.mult += 3
+            joker.apply(JokerContext(
+                state=next_run.public, event=BalatroEvent(BalatroEventType.BOOSTER_SKIPPED),
+            ))
     return _close_pack(next_run)
 
 

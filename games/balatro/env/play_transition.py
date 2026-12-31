@@ -126,6 +126,9 @@ from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.popcorn import PopcornJoker
 from games.balatro.jokers.ramen import RamenJoker
+from games.balatro.jokers.red_card import RedCardJoker
+from games.balatro.jokers.reserved_parking import ReservedParkingJoker
+from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -444,6 +447,9 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 HologramJoker,
                 PopcornJoker,
                 RamenJoker,
+                RedCardJoker,
+                ReservedParkingJoker,
+                RideTheBusJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,
@@ -751,6 +757,7 @@ def apply_supported_ordinary_play(
         joker_data["scoring_hand_play_count"] = next_state.hand_play_counts[hand_name]
         normal = normal_probability_multiplier(next_state, event="Play")
         joker_data["normal_probability"] = normal
+        joker_data["parking_roll"] = next_run.rng.random
         joker_data["business_roll"] = next_run.rng.random
         joker_data["bloodstone_roll"] = next_run.rng.random
         joker_data["misprint_roll"] = next_run.rng.randint
@@ -788,6 +795,13 @@ def apply_supported_ordinary_play(
             for joker in next_state.jokers:
                 if type(joker) is ObeliskJoker:
                     joker.apply(JokerContext(state=next_state, trigger="BEFORE_SCORE", data=joker_data))
+        if any(type(joker) is RideTheBusJoker for joker in next_state.jokers):
+            rules = hand_rules_for_state(next_state)
+            scoring = scorer.scoring_cards(poker_hand, selected, rules=rules)
+            for joker in next_state.jokers:
+                if type(joker) is RideTheBusJoker:
+                    joker.advance(scoring, rules)
+            joker_data["bus_advanced"] = True
         joker_data["matador_triggered"] = matador_triggered
         scoring_state = next_state
         if any(type(joker) in (BlueprintJoker, BrainstormJoker) for joker in next_state.jokers):

@@ -23,6 +23,7 @@ from games.balatro.live.copy_projection import resolve_copy_target
 from games.balatro.joker import JokerContext
 from games.balatro.jokers.burglar import BurglarJoker
 from games.balatro.jokers.castle import CastleJoker
+from games.balatro.jokers.perkeo import PerkeoJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.cloud_9 import Cloud9Joker
 from games.balatro.jokers.drunkard import DrunkardJoker
@@ -86,6 +87,7 @@ PRISTINE_RED_WHITE_DISCARDS = 3 + 1
 
 _BLIND_START_INERT_JOKER_TYPES = (
     *(cls for cls in _EXACT_R1_JOKER_ACQUISITION_TYPES if cls is not MarbleJoker),
+    PerkeoJoker,
     *_OWNED_DECK_SCORING_TYPES,
     CastleJoker,
     Cloud9Joker,

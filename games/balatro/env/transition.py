@@ -75,6 +75,9 @@ from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.popcorn import PopcornJoker
 from games.balatro.jokers.ramen import RamenJoker
+from games.balatro.jokers.red_card import RedCardJoker
+from games.balatro.jokers.reserved_parking import ReservedParkingJoker
+from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -210,6 +213,9 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     HologramJoker,
     PopcornJoker,
     RamenJoker,
+    RedCardJoker,
+    ReservedParkingJoker,
+    RideTheBusJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,

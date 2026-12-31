@@ -20,18 +20,16 @@ class RideTheBusJoker(Joker):
         if context.event.type != BalatroEventType.HAND_SCORED:
             return context
 
-        scoring_cards = context.data.get("scoring_cards", context.cards)
-        has_face_card = any(
-            card_is_face(card, context.data.get("hand_rules"))
-            for card in scoring_cards
-        )
-
-        if has_face_card:
-            self.mult = 0
-        else:
-            self.mult += 1
-
+        if not context.data.get("bus_advanced"):
+            self.advance(context.data.get("scoring_cards", context.cards), context.data.get("hand_rules"))
         if context.score is not None:
             context.score.mult += self.mult
-
         return context
+
+    def advance(self, scoring_cards, rules):
+        # Only the physical Joker changes its counter, before copies score.
+        faces = any(
+            not getattr(card, "debuffed", False) and card_is_face(card, rules)
+            for card in scoring_cards
+        )
+        self.mult = 0 if faces else self.mult + 1

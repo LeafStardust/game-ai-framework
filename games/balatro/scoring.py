@@ -172,6 +172,7 @@ class BalatroScorer:
     ON_HELD_JOKER_CLASS_NAMES = frozenset(
         {
             "BaronJoker",
+            "ReservedParkingJoker",
             "RaisedFistJoker",
             "ShootTheMoonJoker",
         }
@@ -444,6 +445,7 @@ class BalatroScorer:
         state,
         *,
         extra_retriggers: int = 0,
+        joker_data: dict | None = None,
     ) -> None:
         """Resolve public held-card scoring effects in Balatro activation order."""
         held_cards = list(cards or [])
@@ -498,6 +500,7 @@ class BalatroScorer:
                     held_cards=active_cards,
                     trigger="HELD_CARD",
                     data={
+                        **(joker_data or {}),
                         "held_card": card,
                         "lowest_held_card": lowest,
                     },
@@ -612,6 +615,7 @@ class BalatroScorer:
                 score,
                 held_cards,
                 state,
+                joker_data=context_data,
                 extra_retriggers=max(
                     0, int(context_data.get("retrigger_held_abilities", 0) or 0)
                 ),

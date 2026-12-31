@@ -63,6 +63,9 @@ from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
 from games.balatro.jokers.popcorn import PopcornJoker
 from games.balatro.jokers.ramen import RamenJoker
+from games.balatro.jokers.red_card import RedCardJoker
+from games.balatro.jokers.reserved_parking import ReservedParkingJoker
+from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -169,6 +172,9 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_hit_the_road",
     "j_hologram",
     "j_popcorn", "j_ramen",
+    "j_red_card",
+    "j_reserved_parking",
+    "j_ride_the_bus",
     "j_ice_cream",
     "j_idol",
     "j_loyalty_card",
@@ -338,6 +344,16 @@ def generated_joker_tactical_callbacks_are_exact(
             if type(joker.x_mult) is not float or joker.x_mult not in RamenJoker.ACTIVE_VALUES:
                 return False
             expected_center = "j_ramen"
+        elif type(joker) is RedCardJoker:
+            if type(joker.mult) is not int or joker.mult < 0 or joker.mult % 3:
+                return False
+            expected_center = "j_red_card"
+        elif type(joker) is ReservedParkingJoker:
+            expected_center = "j_reserved_parking"
+        elif type(joker) is RideTheBusJoker:
+            if type(joker.mult) is not int or joker.mult < 0:
+                return False
+            expected_center = "j_ride_the_bus"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (

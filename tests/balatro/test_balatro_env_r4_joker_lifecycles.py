@@ -3321,3 +3321,92 @@ def test_food_joker_unreachable_saved_values_are_rejected(seed, slot, key, bad):
     payload["public"]["jokers"][0][key] = bad
     with pytest.raises(HeadlessTransitionError, match="growth"):
         HeadlessRunState.restore(payload)
+
+
+def test_red_card_once_per_skip_or_partial_skip_never_completed_pack():
+    from games.balatro.env.pack import PackTransitionEngine
+
+    run = _buy(_shop(26))
+    assert run.generated_center_discovered("j_red_card") and run.public.money == 7
+    assert sell_joker_exact(run, 0).public.money == 9
+    run.public.shop_active = False
+    run.public.phase = "PLANET_PACK"
+    run.pack_return_phase = "BLIND_SELECT"
+    run.pack_choices = ["c_pluto", "c_mercury", "c_venus", "c_earth", "c_mars"]
+    run.pack_choices_remaining = 2
+    engine = PackTransitionEngine()
+    skip = EnvAction.from_alias("SKIP_PACK")
+    pick = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
+    assert engine.step(run, skip).public.jokers[0].mult == 3
+    partial = engine.step(run, pick)
+    assert partial.public.jokers[0].mult == 0
+    assert engine.step(partial, pick).public.jokers[0].mult == 0
+    skipped = HeadlessRunState.restore(engine.step(partial, skip).serialize())
+    assert skipped.public.jokers[0].mult == 3
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    assert apply_supported_ordinary_play(_active(blueprint + skipped.public.jokers), (0, 1)).public.score == 256
+    run.public.jokers[0].debuffed = True
+    assert engine.step(run, skip).public.jokers[0].mult == 0
+
+
+def test_reserved_parking_seeded_rolls_per_held_face_and_no_roll_after_sale():
+    owned = _buy(_shop(153))
+    assert owned.generated_center_discovered("j_reserved_parking") and owned.public.money == 6
+    run = _active(owned.public.jokers)
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    assert sum(expected.random("parking") < 0.5 for _ in range(2)) == 2
+    parked = apply_supported_ordinary_play(run, (0, 1))
+    assert parked.public.money == 6 and parked.rng.nodes["parking"] == expected.nodes["parking"]
+    played = apply_supported_ordinary_play(run, (2, 3))
+    assert "parking" not in played.rng.nodes
+    sold = sell_joker_exact(owned, 0)
+    assert "parking" not in apply_supported_ordinary_play(_active(sold.public.jokers), (0,)).rng.nodes
+    _set_suit_debuff(run, "The Goad", "Spades")
+    one = BalatroRNG.from_snapshot(run.rng_snapshot())
+    one.random("parking")
+    assert apply_supported_ordinary_play(run, (0, 1)).rng.nodes["parking"] == one.nodes["parking"]
+
+
+def test_parking_copies_mime_pareidolia_and_guaranteed_rolls():
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + _buy(_shop(153)).public.jokers + _buy(_shop(107), 1).public.jokers
+                  + _buy(_shop(374)).public.jokers + _oops_owned().public.jokers)
+    run.public.hand[4].seal = "Red"
+    run.public.hand[5].enhancement = "Stone"
+    expected = BalatroRNG.from_snapshot(run.rng_snapshot())
+    for _ in range((6 * 2 + 1) * 2):
+        expected.random("parking")
+    parked = apply_supported_ordinary_play(run, (0, 1))
+    assert parked.public.money == 30 and parked.rng.nodes["parking"] == expected.nodes["parking"]
+
+
+def test_ride_the_bus_growth_precedes_copy_scoring_and_only_active_scored_faces_reset():
+    owned = _buy(_shop(7))
+    assert owned.generated_center_discovered("j_ride_the_bus") and owned.public.money == 6
+    assert sell_joker_exact(owned, 0).public.money == 9
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + owned.public.jokers)
+    result = HeadlessRunState.restore(apply_supported_ordinary_play(run, (0, 1, 2)).serialize())
+    assert result.public.score == 128 and result.public.jokers[1].mult == 1
+    run.public.jokers[1].mult = 5
+    reset = apply_supported_ordinary_play(run, (2, 3))
+    assert reset.public.score == 60 and reset.public.jokers[1].mult == 0
+    _set_suit_debuff(run, "The Goad", "Spades")
+    assert apply_supported_ordinary_play(run, (2,)).public.jokers[1].mult == 6
+    all_faces = _active(owned.public.jokers + _buy(_shop(374)).public.jokers)
+    assert apply_supported_ordinary_play(all_faces, (0, 1)).public.jokers[0].mult == 0
+
+
+def test_parking_dollars_count_for_bull_before_they_settle():
+    run = _active(_buy(_shop(153)).public.jokers + _buy(_shop(1)).public.jokers)
+    scored = apply_supported_ordinary_play(run, (0, 1))
+    assert scored.public.score == (32 + 2 * (4 + 2)) * 2
+    assert scored.public.money == 6
+
+
+@pytest.mark.parametrize("seed,invalid", [(26, 4), (7, -1), (7, 1.0)])
+def test_red_card_and_bus_fail_closed_on_unreachable_held_mult(seed, invalid):
+    saved = _buy(_shop(seed)).serialize()
+    saved["public"]["jokers"][0]["mult"] = invalid
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(saved)

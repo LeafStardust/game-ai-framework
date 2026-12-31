@@ -376,13 +376,13 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Seed 230 slot 1 costs $6. Verify X2 and decay by X0.01 per discarded card, including The Hook. Check the last trigger, multiple discards, sale, restore, copy and removal without proceeds.
 - `j_red_card`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Growth on pack skip, one callback per pack, including after a partial pick.
+  - [ ] Effects. Buy seed 26 slot 0 for $5. Skip a fresh pack or the last pick after a partial choice for +3 Mult once. Completing the pack gives nothing. Check debuff, Blueprint, sale and restored growth.
 - `j_reserved_parking`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Seeded money rolls per held face card, including Mime, Pareidolia and debuffs.
+  - [ ] Effects. Buy seed 153 slot 0 for $6. Check the parking stream for each held face, Red Seal, Mime, Blueprint and Pareidolia. Oops guarantees $1 per trigger without skipping the roll. Debuffed cards and played faces do not roll. Check pending cash and sale.
 - `j_ride_the_bus`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Grow on a hand with no scored faces and reset on a scored face.
+  - [ ] Effects. Buy seed 7 slot 0 for $6. No scored faces adds one before scoring. Ignore kickers and debuffed faces. Reset on a scored face including Pareidolia. Verify Blueprint does not grow twice, restore and sale.
 - `j_riff_raff`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Generate up to two Common Jokers on blind selection, with pool and capacity limits.
