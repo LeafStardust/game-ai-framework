@@ -578,7 +578,7 @@ def test_env_ppo_four_discard_session_is_read_only_after_inventory_expansion(dig
     mask = np.ones((1, old.action_size), dtype=bool)
     model.evaluate_batch(np.zeros((1, width)), mask)
     with pytest.raises(PPOContractError, match="observation shape"):
-        model.evaluate_batch(np.zeros((1, 5343)), mask)
+        model.evaluate_batch(np.zeros((1, 6442)), mask)
     fresh = PPOActorCritic(PPOTrainingRun.from_seed("GIFT"))
     assert np.array_equal(fresh.parameters["w1"][:width], model.parameters["w1"])
     assert not np.any(fresh.parameters["w1"][width:])

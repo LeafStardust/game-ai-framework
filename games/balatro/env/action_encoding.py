@@ -22,7 +22,7 @@ from games.balatro.env.observation_encoding import (
 from games.balatro.env_contract import contract_for, training_action_contracts
 
 
-PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v13"
+PUBLIC_ACTION_VERSION = "balatro-red-white-public-action-v14"
 MAX_PACK_CHOICES = 5
 MAX_TARGETED_PACK_CHOICES = MAX_PACK_CHOICES
 _LEGACY_PACK_CHOICES = 4
@@ -89,7 +89,7 @@ def _build_slots() -> tuple[ActionSlot, ...]:
         for payload in payloads:
             slots.append(ActionSlot(len(slots), contract.alias, contract.action_id, tuple(payload.items())))
     voucher_id = next(slot.action_id for slot in slots if slot.alias == "BUY_VOUCHER")
-    for slot in range(1, MAX_SHOP_VOUCHERS):
+    for slot in range(1, 3):
         slots.append(ActionSlot(len(slots), "BUY_VOUCHER", voucher_id, (("slot", slot),)))
     pack_id = next(slot.action_id for slot in slots if slot.alias == "CHOOSE_PACK_OPTION")
     for option in range(_LEGACY_PACK_CHOICES, MAX_PACK_CHOICES):
@@ -134,6 +134,8 @@ def _build_slots() -> tuple[ActionSlot, ...]:
     slots.append(ActionSlot(len(slots), "REROLL_BOSS", contract_for("REROLL_BOSS").action_id, ()))
     for index in range(MAX_SHOP_PLAYING_CARDS):
         slots.append(ActionSlot(len(slots), "BUY_CARD", contract_for("BUY_CARD").action_id, (("slot", index),)))
+    for slot in range(3, MAX_SHOP_VOUCHERS):
+        slots.append(ActionSlot(len(slots), "BUY_VOUCHER", voucher_id, (("slot", slot),)))
     return tuple(slots)
 
 

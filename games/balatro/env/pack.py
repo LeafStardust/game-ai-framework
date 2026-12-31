@@ -186,6 +186,29 @@ def open_paid_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
     return _resolve_pack_open(next_run)
 
 
+def validate_tag_pack_variants(run: HeadlessRunState) -> None:
+    """Require one recorded result per physical Charm or Meteor opening."""
+    records = run.tag_pack_variants
+    if type(records) is not tuple:
+        raise HeadlessTransitionError("invalid Tag variant history")
+    if not records:
+        return
+    if run.public.phase == "BLIND_SELECT":
+        key = getattr(run.public.blind, "tag_key", None)
+        count = 1 + run.tags.count("tag_double")
+    elif run.pack_return_phase == "BLIND_SELECT" and run.public.phase in {"TAROT_PACK", "PLANET_PACK"}:
+        key = "tag_charm" if run.public.phase == "TAROT_PACK" else "tag_meteor"
+        count = run.tags.count(key)
+    else:
+        raise HeadlessTransitionError("Tag variants outside their blind or pack")
+    if (
+        key not in ("tag_charm", "tag_meteor") or len(records) != count
+        or any(type(row) is not tuple or len(row) != 2 or row[0] != key
+               or type(row[1]) is not int or row[1] not in (1, 2) for row in records)
+    ):
+        raise HeadlessTransitionError("Tag variants must match every offered pack")
+
+
 def open_pending_tag_pack_exact(
     run: HeadlessRunState, *, charm_variant: int | None = None, meteor_variant: int | None = None,
 ) -> HeadlessRunState:
@@ -197,18 +220,31 @@ def open_pending_tag_pack_exact(
     # These two tags use an unkeyed Lua draw. Never substitute a seeded draw.
     if "tag_charm" in run.tags or "tag_meteor" in run.tags:
         meteor = "tag_meteor" in run.tags
+        tag = "tag_meteor" if meteor else "tag_charm"
+        if run.tag_pack_variants:
+            if (
+                charm_variant is not None or meteor_variant is not None
+                or len(run.tag_pack_variants) != run.tags.count(tag)
+                or any(row[0] != tag for row in run.tag_pack_variants)
+            ):
+                raise HeadlessTransitionError("conflicting Tag variant authority")
+            if meteor:
+                meteor_variant = run.tag_pack_variants[0][1]
+            else:
+                charm_variant = run.tag_pack_variants[0][1]
         center = resolve_meteor_pack_center(meteor_variant) if meteor else resolve_charm_pack_center(charm_variant)
         if (
             state.phase != "BLIND_SELECT" or state.shop_active or state.hand or run.played_pile
             or run.pack_choices or run.pack_return_phase is not None or run.pack_choices_remaining
-            or run.tags.count("tag_charm") + run.tags.count("tag_meteor") != 1
+            or run.tags.count("tag_charm") + run.tags.count("tag_meteor") != (len(run.tag_pack_variants) or 1)
             or PACK_TAG_KEYS.intersection(run.tags) or "tag_juggle" in run.tags
             or type(run.generated_center_discovered(center.center_key)) is not bool
             or run.tag_profile_state is None
         ):
             raise HeadlessTransitionError("Charm or Meteor opening requires an exact single pending pack and callbacks")
         staged = run.copy()
-        staged.tags.remove("tag_meteor" if meteor else "tag_charm")
+        staged.tags.remove(tag)
+        staged.tag_pack_variants = staged.tag_pack_variants[1:]
         if meteor:
             generated = generate_mega_celestial_pack(staged)
             next_run = generated.run
@@ -731,7 +767,7 @@ def _close_pack(next_run: HeadlessRunState) -> HeadlessRunState:
     next_run.pack_choices.clear()
     next_run.pack_choices_remaining = 0
     next_run.pack_return_phase = None
-    if next_run.public.phase == "BLIND_SELECT" and PACK_TAG_KEYS.intersection(next_run.tags):
+    if next_run.public.phase == "BLIND_SELECT" and (next_run.tag_pack_variants or PACK_TAG_KEYS.intersection(next_run.tags)):
         return open_pending_tag_pack_exact(next_run)
     return next_run
 

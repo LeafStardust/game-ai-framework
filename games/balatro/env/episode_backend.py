@@ -161,10 +161,18 @@ def pristine_red_white_reset(
     run = initialize_pristine_ppo_generation_authority(run)
     run = initialize_pristine_ppo_boss_authority(run)
     from games.balatro.env.shop_voucher_generation import reserve_round_voucher
+    from games.balatro.env.tag_selection import select_blind_tags
     run = reserve_round_voucher(run)
+    run, small, big = select_blind_tags(run, run.require_tag_profile_state(), ante=run.public.ante)
+    run.blind_progression_state.small_tag = run.public.blind.tag_key = small
+    run.blind_progression_state.big_tag = big
     reset_idol_target(run)
     reset_mail_rebate_rank(run)
     reset_ancient_round_suit(run)
+    if joker_hand_order is not None:
+        from games.balatro.env.orbital import cache_blind_choices
+        run.orbital_choices = ()
+        cache_blind_choices(run)
     reset_castle_round_suit(run)
     return run
 
@@ -230,6 +238,12 @@ class PPOHeadlessBackend:
         if state.phase == "BLIND_SELECT" and run.blind_progression_state is not None:
             info["offered_boss"] = run.blind_progression_state.boss_name
             info["boss_rerolled"] = run.blind_progression_state.boss_rerolled
+            if state.blind.type is BlindType.SMALL and run.blind_progression_state.big_tag:
+                info["upcoming_big_tag"] = run.blind_progression_state.big_tag
+                if run.blind_progression_state.big_orbital_hand:
+                    info["upcoming_big_orbital_hand"] = run.blind_progression_state.big_orbital_hand
+        if run.tags:
+            info["pending_tags"] = tuple(run.tags)
         pending_investments = run.tags.count("tag_investment")
         if pending_investments:
             info["pending_investment_tags"] = pending_investments

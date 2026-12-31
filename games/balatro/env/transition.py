@@ -344,6 +344,9 @@ class HeadlessRunState:
     consumable_usage_counts: dict[str, int] = field(default_factory=dict)
     consumable_usage_totals: dict[str, int] = field(default_factory=dict)
     generation_discovery: dict[str, bool] | None = None
+    # Observed unkeyed outcomes for the currently offered Tag, in opening order.
+    tag_pack_variants: tuple[tuple[str, int], ...] = ()
+    orbital_choices: tuple[tuple[int, str, str, str], ...] | None = None
     joker_hand_order: tuple[str, ...] | None = None
     castle_suit: str | None = None
     idol_target: tuple[str, str] | None = None
@@ -830,6 +833,14 @@ class HeadlessRunState:
             from games.balatro.env.pack import PACK_TAG_KEYS
 
             supported.update(PACK_TAG_KEYS)
+        if self.tag_pack_variants and self.public.phase in {"BLIND_SELECT", "TAROT_PACK", "PLANET_PACK"}:
+            for key in ("tag_charm", "tag_meteor"):
+                if self.tags.count(key) == len(self.tag_pack_variants) and all(
+                    type(row) is tuple and len(row) == 2 and row[0] == key
+                    and type(row[1]) is int and row[1] in (1, 2)
+                    for row in self.tag_pack_variants
+                ):
+                    supported.add(key)
         return all(tag in supported for tag in self.tags)
 
     def require_tag_profile_state(self) -> "TagProfileState":

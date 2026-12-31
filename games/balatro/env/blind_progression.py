@@ -438,6 +438,8 @@ def exit_shop_to_selected_blind(
     next_state.shop_consumables.clear()
     next_state.shop_playing_cards.clear()
     next_state.shop_boosters.clear()
+    from games.balatro.env.orbital import cache_blind_choices
+    cache_blind_choices(next_run)
     next_state.shop_vouchers.clear()
     return next_run
 

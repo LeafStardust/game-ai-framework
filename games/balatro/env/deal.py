@@ -293,7 +293,7 @@ def _certificate_count(state) -> int:
 def _deal_certificates(run: HeadlessRunState, count: int) -> None:
     """Create permanent cards after the normal opening draw and before sorting."""
     from games.balatro.env.dna_copy import append_new_playing_card_to_hand
-    from games.balatro.env.observation_encoding import MAX_HAND_CARDS
+    from games.balatro.env.observation_encoding import MAX_OWNED_CARDS
 
     from games.balatro.env.boss_debuffs import (
         STATIC_SUIT_DEBUFF_BOSS_NAMES, refresh_plant_face_debuffs,
@@ -316,7 +316,7 @@ def _deal_certificates(run: HeadlessRunState, count: int) -> None:
         or getattr(state.blind, "disabled", False)
         or state.owned_deck is None or not run.has_bounded_base_copy_order(order)
         or len(order) + count > MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
-        or len(state.hand) + count > MAX_HAND_CARDS
+        or len(state.hand) + count > MAX_OWNED_CARDS
     ):
         raise HeadlessTransitionError("Certificate requires an exact bounded opening draw")
     if boss in STATIC_SUIT_DEBUFF_BOSS_NAMES:
@@ -370,7 +370,7 @@ def deal_supported_round_start(run: HeadlessRunState) -> HeadlessRunState:
     next_state = next_run.public
     next_order = next_run.require_playing_card_order()
 
-    from games.balatro.env.observation_encoding import MAX_HAND_CARDS
+    from games.balatro.env.observation_encoding import MAX_OWNED_CARDS
     from games.balatro.env.tag_selection import JUGGLE_HAND_SIZE
 
     if next_state.temporary_tag_hand_size:
@@ -378,7 +378,7 @@ def deal_supported_round_start(run: HeadlessRunState) -> HeadlessRunState:
     juggle_bonus = JUGGLE_HAND_SIZE * next_run.tags.count("tag_juggle")
     if juggle_bonus:
         capacity = next_run.opening_draw_capacity or next_state.hand_size
-        if capacity + juggle_bonus > MAX_HAND_CARDS:
+        if capacity + juggle_bonus > MAX_OWNED_CARDS:
             raise HeadlessTransitionError("Juggle exceeds the supported hand capacity")
         next_state.temporary_tag_hand_size = juggle_bonus
         next_state.hand_size += juggle_bonus

@@ -18,7 +18,7 @@ from games.balatro.env.boss_selection import (
     BOSS_KEY_BY_NAME,
     reroll_retained_boss,
 )
-from games.balatro.env.observation_encoding import MAX_HAND_CARDS, MAX_SHOP_VOUCHERS
+from games.balatro.env.observation_encoding import MAX_OWNED_CARDS, MAX_SHOP_VOUCHERS
 from games.balatro.env.pack import PACK_TAG_KEYS, open_pending_tag_pack_exact
 from games.balatro.env.shop_joker_generation import apply_top_up_exact
 from games.balatro.env.tag_selection import (
@@ -102,6 +102,12 @@ def skip_blind_exact(
         "tag_investment", "tag_juggle", "tag_d_six", "tag_coupon", "tag_voucher",
         "tag_uncommon", "tag_rare", *PACK_TAG_KEYS, *SHOP_EDITION_TAGS,
     }
+    if run.tag_pack_variants:
+        from games.balatro.env.pack import validate_tag_pack_variants
+        validate_tag_pack_variants(run)
+        if charm_variant is not None or meteor_variant is not None:
+            raise HeadlessTransitionError("conflicting Tag variant authority")
+        deferred.add(tag_key)
     if charm_variant is not None:
         deferred.add("tag_charm")
     if meteor_variant is not None:
@@ -115,6 +121,8 @@ def skip_blind_exact(
         raise HeadlessTransitionError(f"SKIP_BLIND requires exact run counter for {tag_key}")
     orbital_hand = offered_orbital_hand(run) if tag_key == "tag_orbital" else None
     if tag_key == "tag_orbital":
+        from games.balatro.env.orbital import validate_presented_orbital_choices
+        validate_presented_orbital_choices(run)
         if not isinstance(orbital_hand, str) or orbital_hand not in PokerHand.__members__:
             raise HeadlessTransitionError("SKIP_BLIND requires an exact retained Orbital target")
         level = state.hand_levels.get(orbital_hand)
@@ -173,7 +181,7 @@ def skip_blind_exact(
                 raise HeadlessTransitionError("Voucher Tag exceeds the supported shop slots")
             if tag_key == "tag_juggle" and state.hand_size + JUGGLE_HAND_SIZE * (
                 next_run.tags.count("tag_juggle") + payout_count
-            ) > MAX_HAND_CARDS:
+            ) > MAX_OWNED_CARDS:
                 raise HeadlessTransitionError("Juggle exceeds the supported hand capacity")
             profile = next_run.require_tag_profile_state()
             next_run.tags.extend([tag_key] * payout_count)

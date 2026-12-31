@@ -28,7 +28,7 @@ from games.balatro.env.boss_selection import (
     BossSelectionState,
     select_normal_boss,
 )
-from games.balatro.env.tag_selection import TagProfileState, select_normal_tag
+from games.balatro.env.tag_selection import TagProfileState, select_blind_tags
 from games.balatro.env.transition import HeadlessRunState
 
 
@@ -116,16 +116,7 @@ def generate_post_boss_cashout_choices(
 
     # Source G.FUNCS.cash_out order: both blind tags are regenerated before
     # reset_blinds() calls get_new_boss().
-    next_run, small_tag = select_normal_tag(
-        run,
-        tag_profile,
-        ante=state.ante,
-    )
-    next_run, big_tag = select_normal_tag(
-        next_run,
-        tag_profile,
-        ante=state.ante,
-    )
+    next_run, small_tag, big_tag = select_blind_tags(run, tag_profile, ante=state.ante)
     next_run, next_boss_selection, next_boss = select_normal_boss(
         next_run,
         boss_selection,

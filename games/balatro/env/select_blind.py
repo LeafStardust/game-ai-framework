@@ -132,7 +132,9 @@ def select_blind_exact(run: HeadlessRunState) -> HeadlessRunState:
             raise HeadlessTransitionError(
                 "non-Boss SELECT_BLIND cannot carry authoritative boss state"
             )
-        return start_supported_nonboss_blind(run)
+        started = start_supported_nonboss_blind(run)
+        started.tag_pack_variants = ()
+        return started
 
     if blind_type is BlindType.BOSS:
         name = state.boss_name

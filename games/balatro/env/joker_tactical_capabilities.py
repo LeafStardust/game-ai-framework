@@ -182,6 +182,7 @@ _FULL_EDITION_CENTERS = {
     TheFamilyJoker: "j_family",
     TheOrderJoker: "j_order",
     TheTribeJoker: "j_tribe",
+    GreenJoker: "j_green_joker",
     StuntmanJoker: "j_stuntman",
     InvisibleJoker: "j_invisible",
     BrainstormJoker: "j_brainstorm",

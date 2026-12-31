@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v23"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v24"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
 _NORMAL_SPECTRAL_CHOICES = 2
@@ -81,7 +81,9 @@ MAX_SHOP_JOKERS = 3
 MAX_SHOP_CONSUMABLES = 3
 MAX_SHOP_BOOSTERS = 2
 MAX_SHOP_PLAYING_CARDS = 4
-MAX_SHOP_VOUCHERS = 3
+_V23_VOUCHER_SLOTS = 3
+MAX_SHOP_VOUCHERS = len(VOUCHER_KEYS)
+_PENDING_TAG_KEYS = tuple(key for key in TAG_KEYS if key not in ("tag_double", "tag_investment"))
 
 _JOKER_STATE_FIELDS = (
     "active", "chip_mod", "chips", "destroyed", "discarded_cards", "dollars",
@@ -196,7 +198,7 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(_slot_names("pack.jokers", _LEGACY_BUFFOON_CHOICES, _SHOP_ITEM_FIELDS))
     names.extend(("pack.choices_remaining", "tags.pending_double_count"))
     names.extend(("tags.pending_investment_count", "tags.offered_payout.present", "tags.offered_payout"))
-    names.extend(_slot_names("shop.vouchers", MAX_SHOP_VOUCHERS, _SHOP_ITEM_FIELDS, start=1))
+    names.extend(_slot_names("shop.vouchers", _V23_VOUCHER_SLOTS, _SHOP_ITEM_FIELDS, start=1))
     names.extend(_slot_names(
         "pack.jokers", MAX_OBSERVED_BUFFOON_CHOICES, _SHOP_ITEM_FIELDS,
         start=_LEGACY_BUFFOON_CHOICES,
@@ -222,6 +224,11 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(_slot_names(
         "shop.playing_cards", MAX_SHOP_PLAYING_CARDS, (*_CARD_FIELDS, "price", "coupon"),
     ))
+    names.extend(("tags.orbital_hand", "tags.upcoming_big", "tags.upcoming_big_orbital_hand"))
+    names.extend(f"tags.pending.{key}" for key in _PENDING_TAG_KEYS)
+    names.extend(("shop.reroll_cost.present", "shop.reroll_cost"))
+    names.extend(_slot_names("shop.vouchers", MAX_SHOP_VOUCHERS, _SHOP_ITEM_FIELDS, start=_V23_VOUCHER_SLOTS))
+    names.extend(_slot_names("hand", MAX_OWNED_CARDS, _CARD_FIELDS, start=MAX_HAND_CARDS))
     return tuple(names)
 
 
@@ -553,7 +560,12 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     if not isinstance(state.vouchers, list) or len(state.vouchers) != len(set(state.vouchers)) or any(key not in VOUCHER_KEYS for key in state.vouchers):
         raise PublicObservationEncodingError("owned Vouchers are not an exact supported set")
     values.extend(float(key in state.vouchers) for key in VOUCHER_KEYS)
-    values.extend(_fixed_cards(state.hand, MAX_HAND_CARDS, "hand"))
+    # Juggle expands a tactical hand for one blind. Pack targeting uses the
+    # regular hand slots and keeps its original action indices.
+    capacity = MAX_OWNED_CARDS if state.temporary_tag_hand_size else MAX_HAND_CARDS
+    hand = _fixed_cards(state.hand, capacity, "hand")
+    hand_prefix = MAX_HAND_CARDS * len(_CARD_FIELDS)
+    values.extend(hand[:hand_prefix])
     owned = _fixed_cards(state.owned_deck, MAX_OWNED_CARDS, "owned_deck", canonical=True)
     discard = _fixed_cards(state.discard_pile, MAX_DISCARD_CARDS, "discard", canonical=True)
     legacy_card_width = _LEGACY_DECK_SLOTS * len(_CARD_FIELDS)
@@ -598,7 +610,8 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         float(payout is not None),
         float(payout if payout is not None else 0),
     ))
-    values.extend(vouchers[len(_SHOP_ITEM_FIELDS):])
+    voucher_prefix = _V23_VOUCHER_SLOTS * len(_SHOP_ITEM_FIELDS)
+    values.extend(vouchers[len(_SHOP_ITEM_FIELDS):voucher_prefix])
     values.extend(pack[legacy_pack_width:])
     values.extend(_fixed_cards(standard_choices, MAX_OBSERVED_STANDARD_CHOICES, "pack.cards"))
     spectral_centers = (0.0,) * 4
@@ -703,6 +716,22 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
             raise PublicObservationEncodingError("missing shop playing-card metadata")
         values.extend(_card_values(item.materialize(), f"shop.playing_cards.{index}"))
         values.extend((float(item.price), float(item.coupon_original_price is not None)))
+    selecting = state.phase == "BLIND_SELECT"
+    for key, pool in (
+        ("offered_orbital_hand", HAND_KEYS),
+        ("upcoming_big_tag", TAG_KEYS),
+        ("upcoming_big_orbital_hand", HAND_KEYS),
+    ):
+        values.append(_index(frame.info.get(key) if selecting else None, pool, key, optional=True))
+    pending = frame.info.get("pending_tags", ())
+    if type(pending) not in (tuple, list) or any(key not in TAG_KEYS for key in pending):
+        raise PublicObservationEncodingError("invalid pending Tag queue")
+    values.extend(float(pending.count(key)) for key in _PENDING_TAG_KEYS)
+    cost = frame.info.get("reroll_cost") if state.phase == "SHOP" else None
+    values.extend((float(cost is not None), _number(cost, "shop.reroll_cost") if cost is not None else 0.0))
+    values.extend(vouchers[voucher_prefix:])
+    values.extend(hand[hand_prefix:])
+    values.extend([0.0] * ((MAX_OWNED_CARDS - capacity) * len(_CARD_FIELDS)))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

@@ -77,7 +77,7 @@ def test_env_o_schema_is_versioned_fixed_and_ordered():
     assert PUBLIC_OBSERVATION_SCHEMA.version == PUBLIC_OBSERVATION_VERSION
     assert encoded.schema_version == PUBLIC_OBSERVATION_VERSION
     assert encoded.shape == PUBLIC_OBSERVATION_SCHEMA.shape
-    assert encoded.shape == (5343,)
+    assert encoded.shape == (6442,)
     assert PUBLIC_OBSERVATION_SCHEMA.feature_names[:5] == (
         "frame.status", "frame.owner", "state.phase", "state.money", "state.ante"
     )
@@ -96,6 +96,9 @@ def test_boss_offer_preserves_all_v21_feature_positions():
     )
     assert sha256("\n".join(names[:5279]).encode()).hexdigest() == (
         "f6c44564544da13c13b322535b966771241b61abbda514059f1188100e6b0dd8"
+    )
+    assert sha256("\n".join(names[:5343]).encode()).hexdigest() == (
+        "30a3482c1c86d72a061c64f3ce1c0549662d88027c686b6711000fb664aa5fee"
     )
     assert names[5277:5279] == ("blind.offered_boss", "blind.boss_rerolled")
 
@@ -314,8 +317,8 @@ def test_env_o_v6_encodes_held_spectral_identity_in_existing_slots():
 
     encoded = encode_public_observation(frame)
 
-    assert encoded.shape == (5343,)
-    assert encoded.schema_version == "balatro-red-white-public-observation-v23"
+    assert encoded.shape == (6442,)
+    assert encoded.schema_version == "balatro-red-white-public-observation-v24"
     assert _at(encoded, "consumables.0.category") == 3.0
     assert _at(encoded, "consumables.0.center") == 35 + VANILLA_SPECTRAL_CENTER_ORDER.index("c_cryptid")
 

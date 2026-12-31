@@ -180,7 +180,7 @@ class PPOActorCritic:
         the zero-initialized new rows remain trainable. Registered v17 and v18 checkpoints retain
         their original input width when restored for historical comparison.
         """
-        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v23":
+        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v24":
             raise PPOContractError("PPO model observation initializer is not versioned")
         feature_names = PUBLIC_OBSERVATION_SCHEMA.feature_names
         added_suffixes = (
@@ -197,7 +197,7 @@ class PPOActorCritic:
         if len(added_indices) != 24:
             raise PPOContractError("PPO v4 Joker observation expansion drifted")
         if (
-            len(feature_names) != 5343
+            len(feature_names) != 6442
             or feature_names[2480] != "owned_deck.52.present"
             or feature_names[3320] != "pack.jokers.0.present"
             or feature_names[3337] != "tags.pending_double_count"
@@ -217,7 +217,9 @@ class PPOActorCritic:
             or feature_names[5267] != "consumables.182.discovered"
             or feature_names[5274] != "pack.jokers.3.target_hand"
             or feature_names[5279] != "shop.playing_cards.0.present"
-            or feature_names[-1] != "shop.playing_cards.3.coupon"
+            or feature_names[5342] != "shop.playing_cards.3.coupon"
+            or feature_names[5343] != "tags.orbital_hand"
+            or feature_names[-1] != "hand.81.original_suit_nominal"
             or feature_names[5277:5279] != ("blind.offered_boss", "blind.boss_rerolled")
             or feature_names[5275:5277] != ("pack.spectrals.2.center", "pack.spectrals.3.center")
             or feature_names[3458:3462] != (
@@ -225,7 +227,7 @@ class PPOActorCritic:
                 "pack.held_arcana_selection.first", "pack.held_arcana_selection.second",
             )
         ):
-            raise PPOContractError("PPO v23 observation expansion drifted")
+            raise PPOContractError("PPO v24 observation expansion drifted")
         legacy_indices = tuple(
             index for index in range(2480) if index not in added_indices
         )

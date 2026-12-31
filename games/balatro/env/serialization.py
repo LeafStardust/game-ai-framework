@@ -398,6 +398,10 @@ def _validate_snapshot_consumable_capacity(state: BalatroState) -> None:
 
 def _validate_snapshot_inventory(run: HeadlessRunState) -> None:
     from games.balatro.env.shop_playing_card_items import validate_playing_card_inventory
+    from games.balatro.env.orbital import validate_presented_orbital_choices
+    from games.balatro.env.pack import validate_tag_pack_variants
+    validate_tag_pack_variants(run)
+    validate_presented_orbital_choices(run)
     validate_playing_card_inventory(run.public)
     from games.balatro.env.shop_pricing import astronomer_active
     from games.balatro.env.shop_repricing import reprice_astronomer_items
@@ -597,6 +601,10 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
     from games.balatro.env.to_do_list_round import validate_offers
 
     validate_offers(run)
+    if run.tag_pack_variants:
+        private["tag_pack_variants"] = _plain_value(run.tag_pack_variants)
+    if run.orbital_choices is not None:
+        private["orbital_choices"] = _plain_value(run.orbital_choices)
     if run.joker_hand_order is not None:
         private["joker_hand_order"] = _plain_value(run.joker_hand_order)
     if run.castle_suit is not None:
@@ -704,7 +712,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         "ancient_suit",
         "initial_discard_allowance",
         "saved_by_mr_bones",
-        "idol_target", "castle_suit", "joker_hand_order", "mail_rebate_rank", "opening_draw_capacity",
+        "idol_target", "castle_suit", "joker_hand_order", "orbital_choices", "tag_pack_variants", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct", "blank_redeems", "playing_cards_bought",
         "profile_unlocks_enabled", "round_voucher",
         "pack_choices", "joker_order", "arcana_target_selection", "held_arcana_target_selection", "original_card_changes",

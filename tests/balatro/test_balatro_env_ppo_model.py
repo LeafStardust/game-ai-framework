@@ -67,9 +67,9 @@ def test_env_ppo_model_initialization_is_seeded_and_contract_shaped():
     assert PPO_MODEL_VERSION == "balatro-red-white-ppo-actor-critic-v5"
     assert PPO_OPTIMIZER_VERSION == "balatro-red-white-ppo-adam-v1"
     assert (ADAM_BETA1, ADAM_BETA2, ADAM_EPSILON) == (0.9, 0.999, 1e-8)
-    assert first.parameters["w1"].shape == (5343, 512)
+    assert first.parameters["w1"].shape == (6442, 512)
     assert first.parameters["w2"].shape == (512, 256)
-    assert first.parameters["policy_w"].shape == (256, 6104)
+    assert first.parameters["policy_w"].shape == (256, 6133)
     assert first.parameters["value_w"].shape == (256, 1)
 
 
@@ -131,6 +131,8 @@ def test_env_ppo_model_inference_masks_logits_and_returns_value_exactly():
 
 @pytest.mark.parametrize("digest,action_width", [
     ("3cd61179c15375f36b915eabdf9c28eda707e7ed211ecce779c21d24cdd19e41", 5916),
+    ("9e3155222683ea36c9e3329a01b0771936396ccf36ea21fb69884ab51e33daf8", 6104),
+    ("cd316417994793acf3b08ea57f5f03c86276e36cf0f3e135dfed6bf6e3cd4781", 6104),
     ("7e3307ba384f11d6b3d04ad05444f40364cf771f04ae9526c9b6ce6cb36e0e82", 6100),
     ("5901bdacb8ee3f60b381987a8e62d9d2273939057a9fa217af68e956b6908473", 6100),
     ("a582c2655ae92c790440db0902d175df4ce18eb3197477bb36f2e70f520c1cfe", 6099),

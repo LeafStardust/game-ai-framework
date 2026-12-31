@@ -288,21 +288,22 @@ def test_env_r3_investment_copies_remain_pending_through_restore_and_other_payou
     assert paid.rng_snapshot() == run.rng_snapshot()
 
 
-def test_env_r3_juggle_double_applies_to_next_deal_and_expires_at_round_end():
+@pytest.mark.parametrize("copies", [2, 5, 8])
+def test_env_r3_juggle_double_applies_to_next_deal_and_expires_at_round_end(copies):
     run = pristine_red_white_reset("JUGGLE")
     run.public.blind.tag_key = "tag_juggle"
     run.require_blind_progression_state().small_tag = "tag_juggle"
     run.require_blind_progression_state().big_tag = "tag_economy"
-    run.tags = ["tag_double"]
+    run.tags = ["tag_double"] * (copies - 1)
     run.public.hand_levels["HIGH_CARD"] = 1000
 
     pending = skip_blind_exact(run)
-    assert pending.tags == ["tag_juggle", "tag_juggle"]
+    assert pending.tags == ["tag_juggle"] * copies
     assert pending.public.hand_size == 8
     restored = restore_headless_run_state(pending.serialize())
     dealt = select_blind_exact(activate_selected_blind_progression(restored))
-    assert dealt.public.hand_size == len(dealt.public.hand) == 14
-    assert dealt.public.temporary_tag_hand_size == 6
+    assert dealt.public.hand_size == len(dealt.public.hand) == 8 + copies * 3
+    assert dealt.public.temporary_tag_hand_size == copies * 3
     assert dealt.tags == []
     dealt = restore_headless_run_state(dealt.serialize())
     won = apply_supported_ordinary_play(dealt, (0,))
@@ -314,12 +315,56 @@ def test_env_r3_juggle_double_applies_to_next_deal_and_expires_at_round_end():
     assert shop.public.temporary_tag_hand_size == 0
 
 
+@pytest.mark.parametrize(("key", "phase", "family"), [
+    ("tag_charm", "TAROT_PACK", "arcana"),
+    ("tag_meteor", "PLANET_PACK", "celestial"),
+])
+def test_observed_tag_variants_open_each_physical_copy_automatically(key, phase, family):
+    from games.balatro.env.pack import skip_pack_exact
+
+    run = pristine_red_white_reset(25)
+    run.public.blind.tag_key = run.blind_progression_state.small_tag = key
+    run.blind_progression_state.big_tag = "tag_voucher"
+    run.draw_pile = run.require_playing_card_order()
+    run.tags = ["tag_double"]
+    assert not can_skip_blind_exact(run)
+    run.tag_pack_variants = ((key, 2), (key, 1))
+    snapshot = run.serialize()
+    restored = restore_headless_run_state(snapshot)
+    assert can_skip_blind_exact(restored) and restored.serialize() == snapshot
+    first = skip_blind_exact(restored)
+    assert first.public.phase == phase and first.tag_pack_variants == ((key, 1),)
+    assert first.generated_center_discovered(f"p_{family}_mega_2") is True
+    second = skip_pack_exact(restore_headless_run_state(first.serialize()))
+    assert second.public.phase == phase and not second.tags and not second.tag_pack_variants
+    assert second.generated_center_discovered(f"p_{family}_mega_1") is True
+    done = skip_pack_exact(second)
+    assert done.public.phase == "BLIND_SELECT" and done.public.blind.tag_key == "tag_voucher"
+    assert done.public.money == run.public.money and done.skips == 1
+
+
+@pytest.mark.parametrize("bad", [
+    (("tag_meteor", 2),), (("tag_charm", True),), (("tag_charm", 3),),
+    (("tag_charm", 1), ("tag_charm", 2)),
+])
+def test_skip_rejects_unmatched_pack_variants_before_rng(bad):
+    run = pristine_red_white_reset(25)
+    run.public.blind.tag_key = run.blind_progression_state.small_tag = "tag_charm"
+    run.blind_progression_state.big_tag = "tag_voucher"
+    run.tag_pack_variants = bad
+    before = run.rng_snapshot()
+    assert not can_skip_blind_exact(run)
+    with pytest.raises(HeadlessTransitionError, match="variant"):
+        run.serialize()
+    assert run.rng_snapshot() == before
+
+
 def test_env_r3_juggle_masks_unrepresentable_stacks():
     run = pristine_red_white_reset("JUGGLE-LIMIT")
     run.public.blind.tag_key = "tag_juggle"
     run.require_blind_progression_state().small_tag = "tag_juggle"
     run.require_blind_progression_state().big_tag = "tag_economy"
-    run.tags = ["tag_double"] * 4
+    run.tags = ["tag_double"] * 24
     assert not can_skip_blind_exact(run)
 
 
@@ -413,13 +458,87 @@ def test_env_r3_top_up_double_fills_only_vacant_slots_on_owned_area_streams():
     assert full.rng_snapshot() == result.rng_snapshot()
 
 
-def test_env_r3_top_up_masks_unsupported_draw_without_consuming_rng():
+@pytest.mark.parametrize("vacancies", [0, 1, 2])
+def test_top_up_polychrome_green_joker_respects_vacancies(vacancies):
+    run = _top_up_run(2)
+    run.public.joker_slots = vacancies
+    before = run.serialize()
+    result = skip_blind_exact(run)
+    assert [j.center for j in result.public.jokers] == ["j_green_joker", "j_chaos"][:vacancies]
+    if vacancies:
+        green = result.public.jokers[0]
+        assert (green.edition, green.mult, green.sell_cost) == ("Polychrome", 0, 4)
+    else:
+        assert result.rng_snapshot() == run.rng_snapshot()
+    assert run.serialize() == before
+
+
+@pytest.mark.parametrize(("edition", "score", "slots", "sale"), [
+    (None, 32, 5, 2), ("Foil", 132, 5, 3), ("Holographic", 192, 5, 3),
+    ("Polychrome", 48, 5, 4), ("Negative", 32, 6, 4),
+])
+def test_top_up_green_growth_resolves_before_edition(edition, score, slots, sale):
+    from dataclasses import replace
+    from games.balatro.env.shop_joker_generation import (
+        acquire_generated_owned_joker, generate_top_up_joker_descriptor,
+    )
+
+    descriptor = generate_top_up_joker_descriptor(_top_up_run(2))
+    run = acquire_generated_owned_joker(replace(descriptor, edition=edition))
+    run.public.blind.tag_key = run.blind_progression_state.small_tag = "tag_economy"
+    deal = select_blind_exact(activate_selected_blind_progression(skip_blind_exact(run)))
+    result = apply_supported_ordinary_play(deal, (0,))
+    state = restore_headless_run_state(result.serialize()).public
+    assert (state.score, state.jokers[0].mult, state.joker_slots, state.jokers[0].sell_cost) == (
+        score, 1, slots, sale,
+    )
+
+
+def test_top_up_rechecks_capacity_after_a_negative_first_draw(monkeypatch):
+    from dataclasses import replace
+    from games.balatro.env import shop_joker_generation as generation
+
+    generate = generation.generate_top_up_joker_descriptor
+
+    def negative_first(run):
+        descriptor = generate(run)
+        return descriptor if run.public.jokers else replace(descriptor, edition="Negative")
+
+    monkeypatch.setattr(generation, "generate_top_up_joker_descriptor", negative_first)
+    run = _top_up_run(2)
+    run.public.joker_slots = 1
+    before = run.serialize()
+    state = skip_blind_exact(run).public
+    assert state.joker_slots == 2
+    assert [joker.center for joker in state.jokers] == ["j_green_joker", "j_chaos"]
+    assert run.serialize() == before
+
+
+def test_top_up_unsupported_second_acquisition_leaves_no_partial_joker(monkeypatch):
+    from dataclasses import replace
+    from games.balatro.env import shop_joker_generation as generation
+
+    generate = generation.generate_top_up_joker_descriptor
+
+    def unsupported_second(run):
+        descriptor = generate(run)
+        return replace(descriptor, edition="Unknown") if run.public.jokers else descriptor
+
+    monkeypatch.setattr(generation, "generate_top_up_joker_descriptor", unsupported_second)
     run = _top_up_run(2)
     before = run.serialize()
     assert not can_skip_blind_exact(run)
-    with pytest.raises(HeadlessTransitionError, match="acquisition is not exact"):
+    with pytest.raises(HeadlessTransitionError):
         skip_blind_exact(run)
     assert run.serialize() == before
+
+
+def test_top_up_rejects_invalid_capacity_without_advancing():
+    run = _top_up_run(2)
+    run.public.joker_slots = -1
+    before = run.rng_snapshot()
+    assert not can_skip_blind_exact(run)
+    assert run.rng_snapshot() == before
 
 
 def _ethereal_backend(seed):

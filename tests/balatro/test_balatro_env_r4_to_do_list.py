@@ -29,6 +29,75 @@ ORDER = (
 )
 
 
+def test_orbital_caches_every_choice_before_tags_and_reuses_the_ante():
+    from games.balatro.env.orbital import cache_blind_choices
+    from games.balatro.env.skip_blind import offered_orbital_hand, skip_blind_exact
+
+    run = pristine_red_white_reset(5, joker_hand_order=ORDER)
+    assert run.orbital_choices == ((1, "HIGH_CARD", "FLUSH", "FLUSH"),)
+    progress = run.blind_progression_state
+    assert progress.small_orbital_hand is progress.big_orbital_hand is None
+    progress.blind_ante = run.public.ante = 2
+    progress.small_tag = progress.big_tag = run.public.blind.tag_key = "tag_orbital"
+    cache_blind_choices(run)
+    assert run.orbital_choices[1] == (2, "PAIR", "FLUSH", "FOUR_OF_A_KIND")
+    restored = HeadlessRunState.restore(run.serialize())
+    before = restored.rng_snapshot()
+    cache_blind_choices(restored)
+    assert offered_orbital_hand(restored) == "PAIR"
+    assert restored.rng_snapshot() == before
+    big = skip_blind_exact(restored)
+    assert big.public.hand_levels["PAIR"] == 4
+    assert offered_orbital_hand(big) == "FLUSH"
+    assert big.rng_snapshot() == before
+    progress.blind_ante = run.public.ante = 1
+    progress.small_orbital_hand = progress.big_orbital_hand = None
+    cache_blind_choices(run)
+    assert offered_orbital_hand(run) == "HIGH_CARD"
+    assert run.rng_snapshot() == before
+
+
+def test_orbital_does_not_infer_lua_order_or_cache_from_seed():
+    from games.balatro.env.orbital import cache_blind_choices
+
+    run = pristine_red_white_reset(5)
+    before = run.rng_snapshot()
+    cache_blind_choices(run)
+    assert run.orbital_choices is None and "orbital" not in run.rng.nodes
+    assert "orbital_choices" not in run.serialize()["private"]
+    run.joker_hand_order = ORDER
+    cache_blind_choices(run)
+    assert run.orbital_choices is None and run.rng_snapshot() == before
+
+
+@pytest.mark.parametrize("bad", [
+    ((1, "PAIR", "PAIR", "FLUSH_HOUSE"),),
+    ((1, "PAIR", "PAIR"),),
+    ((True, "PAIR", "PAIR", "PAIR"),),
+    ((1, "PAIR", "PAIR", "PAIR"),) * 2,
+])
+def test_orbital_refuses_hidden_incomplete_or_duplicate_cache(bad):
+    run = pristine_red_white_reset(5, joker_hand_order=ORDER)
+    run.orbital_choices = bad
+    with pytest.raises(HeadlessTransitionError, match="Orbital"):
+        run.serialize()
+
+
+def test_orbital_stale_target_is_rejected_without_advancing_rng():
+    from games.balatro.env.skip_blind import can_skip_blind_exact
+
+    run = pristine_red_white_reset(5, joker_hand_order=ORDER)
+    progress = run.blind_progression_state
+    progress.small_tag = run.public.blind.tag_key = "tag_orbital"
+    progress.small_orbital_hand = "PAIR"
+    progress.big_tag = "tag_double"
+    before = run.rng_snapshot()
+    assert not can_skip_blind_exact(run)
+    with pytest.raises(HeadlessTransitionError, match="Orbital target"):
+        run.serialize()
+    assert run.rng_snapshot() == before
+
+
 def _shop():
     run = pristine_red_white_reset(5, joker_hand_order=ORDER)
     run.public.phase = "SHOP"

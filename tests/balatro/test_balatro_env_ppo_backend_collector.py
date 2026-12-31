@@ -195,7 +195,11 @@ def test_env_ppo_backend_composes_select_and_tactical_owners_to_exact_loss():
 
     assert environment.frame.status is RunStatus.RUNNING
     assert environment.frame.owner is TurnOwner.AGENT
-    assert environment.legal_actions() == (EnvAction.from_alias("SELECT_BLIND"),)
+    assert environment.frame.state.blind.tag_key == "tag_coupon"
+    assert environment.frame.info["upcoming_big_tag"] == "tag_double"
+    assert environment.legal_actions() == (
+        EnvAction.from_alias("SKIP_BLIND"), EnvAction.from_alias("SELECT_BLIND"),
+    )
 
     _, reward, terminated, truncated, info = environment.step(
         EnvAction.from_alias("SELECT_BLIND")
@@ -1475,7 +1479,10 @@ def test_env_ppo_backend_replays_first_shop_big_blind_and_later_shop_exactly():
         assert run.blind_progression_state.small_status == "Defeated"
         assert run.blind_progression_state.big_status == "Select"
         assert run.blind_progression_state.blind_on_deck == "Big"
-        assert current.legal_actions() == (EnvAction.from_alias("SELECT_BLIND"),)
+        assert current.frame.state.blind.tag_key == "tag_d_six"
+        assert current.legal_actions() == (
+            EnvAction.from_alias("SKIP_BLIND"), EnvAction.from_alias("SELECT_BLIND"),
+        )
         current.step(EnvAction.from_alias("SELECT_BLIND"))
 
     assert replay.serialize() == environment.serialize()
@@ -3020,6 +3027,43 @@ def test_env_ppo_hook_forced_discards_create_purple_seal_tarots():
     assert backend.run.unused_discards == 12
 
 
+@pytest.mark.parametrize(("key", "payout"), [("tag_handy", 1), ("tag_garbage", 4)])
+def test_counter_tag_pays_from_actual_completed_blind_and_restores(key, payout):
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=24)
+    backend.run.public.hand_levels["HIGH_CARD"] = 1000
+    backend.run.blind_progression_state.big_tag = key
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    assert (backend.run.hands_played, backend.run.unused_discards) == (1, 4)
+    env.step(EnvAction.from_alias("END_SHOP"))
+    env.restore(env.serialize())
+    assert env.frame.offered_tag_payout == payout
+    cash = env.frame.state.money
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert env.frame.state.money == cash + payout
+    assert env.frame.offered_tag_payout is None
+    assert (backend.run.hands_played, backend.run.unused_discards) == (1, 4)
+
+
+def test_opening_choices_and_pending_tag_counts_are_policy_visible():
+    from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA, TAG_KEYS
+
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    env = BalatroHeadlessEnvironment(backend)
+    env.reset(seed=1)
+    before = backend.run.rng_snapshot()
+    assert env.frame.state.blind.tag_key == "tag_juggle"
+    values = dict(zip(PUBLIC_OBSERVATION_SCHEMA.feature_names, env.frame.encoded_observation().values, strict=True))
+    assert values["tags.upcoming_big"] == TAG_KEYS.index("tag_double") + 1
+    env.restore(env.serialize())
+    env.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert env.frame.state.blind.tag_key == "tag_double"
+    values = dict(zip(PUBLIC_OBSERVATION_SCHEMA.feature_names, env.frame.encoded_observation().values, strict=True))
+    assert values["tags.upcoming_big"] == 0 and values["tags.pending.tag_juggle"] == 1
+    assert backend.run.rng_snapshot() == before
+
+
 def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
     backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
     env = BalatroHeadlessEnvironment(backend)
@@ -3032,20 +3076,22 @@ def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
     progression.big_tag = "tag_economy"
     run.tags = ["tag_double", "tag_double"]
     skip = EnvAction.from_alias("SKIP_BLIND")
-    assert skip not in env.legal_actions()
-    run.tags.pop()
+    assert skip in env.legal_actions()
     env.step(skip)
-    assert backend.run.tags == ["tag_voucher", "tag_voucher"]
+    assert backend.run.tags == ["tag_voucher"] * 3
     env.step(EnvAction.from_alias("SELECT_BLIND"))
 
     keys = [item.center_key for item in env.frame.state.shop_vouchers]
-    assert len(keys) == len(set(keys)) == 3
+    assert len(keys) == len(set(keys)) == 4
     assert backend.run.tags == []
     encoded = env.frame.encoded_observation()
     env.restore(env.serialize())
     assert env.frame.encoded_observation() == encoded
     for slot in (1, 2):
         assert encoded.values[3341 + 8 * (slot - 1)] == 1.0
+    from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_SCHEMA
+    names = PUBLIC_OBSERVATION_SCHEMA.feature_names
+    assert encoded.values[names.index("shop.vouchers.3.present")] == 1
     extra = next(
         action for action in env.legal_actions()
         if action.alias == "BUY_VOUCHER" and action.payload()["slot"] > 0

@@ -20,7 +20,7 @@ from games.balatro.state import BalatroState
 
 def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert PUBLIC_ACTION_SCHEMA.version == PUBLIC_ACTION_VERSION
-    assert PUBLIC_ACTION_SCHEMA.shape == (6104,)
+    assert PUBLIC_ACTION_SCHEMA.shape == (6133,)
     assert [(slot.index, slot.alias, slot.params) for slot in PUBLIC_ACTION_SCHEMA.slots[:4]] == [
         (0, "END_SHOP", ()),
         (1, "BUY_JOKER", (("slot", 0),)),
@@ -99,6 +99,18 @@ def test_buy_card_appends_to_v12():
     )
     for slot in range(4):
         assert action_from_index(6100 + slot) == EnvAction.from_alias("BUY_CARD", {"slot": slot})
+
+
+def test_more_voucher_offers_append_after_v13():
+    import json
+    from hashlib import sha256
+
+    columns = [(s.index, s.alias, s.action_id, s.params) for s in PUBLIC_ACTION_SCHEMA.slots[:6104]]
+    assert sha256(json.dumps(columns, separators=(",", ":")).encode()).hexdigest() == (
+        "d1db6866b939c3512a6683cc8074dca3a8a8a0c05dbc5bf3c2719568053b911f"
+    )
+    for slot in range(3, 32):
+        assert action_from_index(6104 + slot - 3) == EnvAction.from_alias("BUY_VOUCHER", {"slot": slot})
 
 
 def test_env_o_action_indices_round_trip_parameterized_slots():

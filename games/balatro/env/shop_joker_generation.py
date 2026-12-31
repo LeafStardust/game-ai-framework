@@ -121,8 +121,10 @@ def apply_top_up_exact(run: HeadlessRunState, copies: int) -> HeadlessRunState:
     state = run.public
     if type(state.joker_slots) is not int or state.joker_slots < 0:
         raise HeadlessTransitionError("Top-up requires exact Joker slot capacity")
-    count = min(copies * 2, max(0, state.joker_slots - len(state.jokers)))
-    for _ in range(count):
+    for _ in range(copies * 2):
+        # Acquiring a Negative Joker can open a slot for the next draw.
+        if len(run.public.jokers) >= run.public.joker_slots:
+            break
         run = acquire_generated_owned_joker(generate_top_up_joker_descriptor(run))
     return run
 

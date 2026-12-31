@@ -162,6 +162,15 @@ def select_normal_tag(
     return next_run, selected
 
 
+def select_blind_tags(
+    run: "HeadlessRunState", profile: TagProfileState, *, ante: int,
+) -> tuple["HeadlessRunState", str, str]:
+    """Small and Big use two successive draws from the same Ante stream."""
+    small_run, small = select_normal_tag(run, profile, ante=ante)
+    big_run, big = select_normal_tag(small_run, profile, ante=ante)
+    return big_run, small, big
+
+
 def acquire_double_tag(run: "HeadlessRunState") -> None:
     """Append one Double to an isolated run and record its discovery."""
     profile = run.require_tag_profile_state()
