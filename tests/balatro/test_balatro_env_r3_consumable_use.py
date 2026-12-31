@@ -332,6 +332,21 @@ def test_env_r3_wraith_draws_forced_rare_and_resets_cash(cash):
     assert run.public.money == cash and len(run.public.consumables) == 1
 
 
+def test_env_r3_wraith_grants_holographic_vagabond_and_clears_cash():
+    run = _judgement_run(53)
+    _set_held_spectral(run, "c_wraith")
+    before = run.rng_snapshot()
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    assert ConsumableTransitionEngine().legal_actions(run) == (action,)
+    assert run.rng_snapshot() == before
+    result = ShopTransitionEngine().step(run, action)
+    joker, = result.public.jokers
+    assert (joker.center, joker.edition, joker.cost, joker.sell_cost) == ("j_vagabond", "Holographic", 11, 5)
+    assert not result.public.consumables and result.public.money == 0
+    assert result.generated_center_discovered("j_vagabond")
+    assert len(run.public.consumables) == 1 and run.rng_snapshot() == before
+
+
 def test_env_r3_wraith_admits_obelisk_and_spends_only_the_held_card():
     run = _judgement_run(2)
     _set_held_spectral(run, "c_wraith")
@@ -344,7 +359,7 @@ def test_env_r3_wraith_admits_obelisk_and_spends_only_the_held_card():
 
 
 @pytest.mark.parametrize(("seed", "slots", "center"), [
-    (53, 5, "c_wraith"), (1, 0, "c_wraith"), (1, 5, "c_ankh"),
+    (1, 0, "c_wraith"), (1, 5, "c_ankh"),
 ])
 def test_env_r3_wraith_fails_closed_without_advancing_rng(seed, slots, center):
     run = _judgement_run(seed)

@@ -1507,7 +1507,7 @@ def test_env_r2_madness_and_midas_reject_unsupported_metadata(rarity, base_cost,
 
 
 @pytest.mark.parametrize(
-    ("rarity", "base_cost", "edition"), [(2, 8, None), (3, 7, None), (3, 8, "Foil")]
+    ("rarity", "base_cost", "edition"), [(2, 8, None), (3, 7, None), (3, 8, "Unknown")]
 )
 def test_env_r2_dna_materialization_rejects_unsupported_metadata(rarity, base_cost, edition):
     item = GeneratedShopJokerItem("j_dna", rarity, base_cost, edition, 8, True)

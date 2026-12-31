@@ -164,7 +164,28 @@ def joker_edition_slot_bonus(joker: Any) -> int:
     return int(getattr(joker, "edition", None) == "Negative")
 
 
-_LEGENDARY_CENTERS = {
+_FULL_EDITION_CENTERS = {
+    FlatMultJoker: "j_joker",
+    DNAJoker: "j_dna",
+    VagabondJoker: "j_vagabond",
+    BaronJoker: "j_baron",
+    ObeliskJoker: "j_obelisk",
+    BaseballCardJoker: "j_baseball",
+    AncientJoker: "j_ancient",
+    CampfireJoker: "j_campfire",
+    BlueprintJoker: "j_blueprint",
+    WeeJoker: "j_wee",
+    HitTheRoadJoker: "j_hit_the_road",
+    TheDuoJoker: "j_duo",
+    TheTrioJoker: "j_trio",
+    TheFamilyJoker: "j_family",
+    TheOrderJoker: "j_order",
+    TheTribeJoker: "j_tribe",
+    StuntmanJoker: "j_stuntman",
+    InvisibleJoker: "j_invisible",
+    BrainstormJoker: "j_brainstorm",
+    DriversLicenseJoker: "j_drivers_license",
+    BurntJoker: "j_burnt",
     CanioJoker: "j_caino",
     TribouletJoker: "j_triboulet",
     YorickJoker: "j_yorick",
@@ -176,10 +197,7 @@ _LEGENDARY_CENTERS = {
 def joker_edition_lifecycle_is_exact(joker_type: type, edition: Any, *, center_key: Any) -> bool:
     """Admit only editions whose scoring and inventory inverse are owned."""
     return edition is None or (
-        (
-            (joker_type is FlatMultJoker and center_key == "j_joker")
-            or (joker_type in _LEGENDARY_CENTERS and center_key == _LEGENDARY_CENTERS[joker_type])
-        )
+        joker_type in _FULL_EDITION_CENTERS and center_key == _FULL_EDITION_CENTERS[joker_type]
         and edition in ("Foil", "Holographic", "Polychrome", "Negative")
     ) or (
         joker_type is OopsAll6sJoker and center_key == "j_oops"

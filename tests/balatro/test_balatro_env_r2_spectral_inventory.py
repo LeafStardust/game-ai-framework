@@ -429,7 +429,7 @@ def test_pack_wraith_admits_obelisk_without_mutating_source():
     assert not run.public.jokers and run.rng_snapshot() == before
 
 
-def test_pack_wraith_rejects_wrong_selection_full_slots_and_unsupported_joker():
+def test_pack_wraith_guards_selection_and_capacity_then_acquires_vagabond_or_negative_ancient():
     run = _generated_pack(3)
     with pytest.raises(HeadlessTransitionError, match="exact Ethereal pack offer"):
         use_pack_wraith_exact(run, 0)
@@ -443,12 +443,79 @@ def test_pack_wraith_rejects_wrong_selection_full_slots_and_unsupported_joker():
     assert result.public.money == 0 and result.generated_center_discovered("j_vagabond")
     assert not offer.public.jokers
 
-    unsupported = _generated_pack("ETH-478")  # Negative Ancient Joker
-    before = unsupported.rng_snapshot()
-    with pytest.raises(HeadlessTransitionError, match="generated Joker acquisition is not exact"):
-        use_pack_wraith_exact(unsupported, 0)
-    assert not unsupported.public.jokers
-    assert unsupported.rng_snapshot() == before
+    offer = _generated_pack("ETH-478")
+    before = offer.rng_snapshot()
+    result = use_pack_wraith_exact(offer, 0)
+    joker, = result.public.jokers
+    assert (joker.center, joker.edition, joker.suit) == ("j_ancient", "Negative", result.ancient_suit)
+    assert (result.public.money, result.public.joker_slots) == (0, 6)
+    assert not offer.public.jokers and offer.rng_snapshot() == before
+
+
+@pytest.mark.parametrize("center,base_cost,seeds", [
+    ("j_dna", 8, (1007, 4120, 98, 35756)),
+    ("j_vagabond", 8, (600, 778, 15181, 6474)),
+    ("j_baron", 8, (485, 1112, 14815, 2466)),
+    ("j_obelisk", 8, (3459, 1277, 10188, 32106)),
+    ("j_baseball", 8, (807, 186, 15825, 9578)),
+    ("j_ancient", 8, (410, 3400, 134, 18073)),
+    ("j_campfire", 9, (540, 299, 2069, 5385)),
+    ("j_blueprint", 10, (867, 5667, 15580, 10813)),
+    ("j_wee", 8, (226, 586, 3774, 10554)),
+    ("j_hit_the_road", 8, (2034, 2786, 3615, 422)),
+    ("j_duo", 8, (375, 840, 19635, 18978)),
+    ("j_trio", 8, (143, 973, 13789, 7404)),
+    ("j_family", 8, (3464, 154, 3089, 3310)),
+    ("j_order", 8, (1093, 4846, 2513, 11685)),
+    ("j_tribe", 8, (102, 4583, 31420, 1706)),
+    ("j_stuntman", 7, (785, 212, 12933, 1523)),
+    ("j_invisible", 8, (4, 754, 7665, 7804)),
+    ("j_brainstorm", 10, (1209, 8217, 2723, 6433)),
+    ("j_drivers_license", 7, (263, 6726, 18885, 7355)),
+    ("j_burnt", 8, (550, 2215, 1557, 9870)),
+])
+@pytest.mark.parametrize("index,edition,surcharge", [
+    (0, "Foil", 2), (1, "Holographic", 3), (2, "Polychrome", 5), (3, "Negative", 5),
+])
+def test_pack_wraith_rare_edition_acquisition_and_removal(center, base_cost, seeds, index, edition, surcharge):
+    from games.balatro.env.actions import EnvAction
+    from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
+    from games.balatro.env.joker_sale import sell_joker_exact
+    from games.balatro.env.pack import PackTransitionEngine
+    from games.balatro.env.shop_generation_state import eligible_joker_keys_from_state
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _targeted_spectral_pack("c_hex", seeds[index])
+    run.public.shop_inflation_observed = True
+    if center not in eligible_joker_keys_from_state(run, 3):
+        run.public.joker_generation_pools["3"].append({
+            "key": center, "rarity": 3, "cost": base_cost, "unlocked": True,
+            "no_pool_flag": None, "yes_pool_flag": None,
+        })
+    engine = PackTransitionEngine()
+    choose = EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": 0})
+    result = HeadlessRunState.restore(engine.step(run, choose).serialize())
+    joker, = result.public.jokers
+    price = base_cost + surcharge
+    assert (joker.center, joker.edition, joker.cost, joker.sell_cost) == (center, edition, price, price // 2)
+    assert result.public.money == 0 and result.public.joker_slots == 5 + (edition == "Negative")
+    assert not result.pack_choices and result.consumable_usage_counts == {"c_wraith": 1}
+    assert result.generated_center_discovered(center)
+    assert center not in eligible_joker_keys_from_state(result, 3)
+    assert result.public.hand_size == (6 if center == "j_stuntman" else 8)
+    if center == "j_stuntman":
+        with pytest.raises(HeadlessTransitionError, match="inverse lifecycle"):
+            destroy_inventory_only_joker_exact(result, 0)
+    else:
+        removed = destroy_inventory_only_joker_exact(result, 0)
+        assert not removed.public.jokers and removed.public.joker_slots == 5
+        assert removed.public.money == 0 and center in eligible_joker_keys_from_state(removed, 3)
+    result.public.phase = "SHOP"
+    result.public.shop_active = True
+    sold = HeadlessRunState.restore(sell_joker_exact(result, 0).serialize())
+    assert not sold.public.jokers and sold.public.joker_slots == 5
+    assert sold.public.money == price // 2 and sold.public.hand_size == 8
+    assert center in eligible_joker_keys_from_state(sold, 3)
 
 
 def test_pack_soul_acquires_triboulet_from_seeded_legendary_pool():
