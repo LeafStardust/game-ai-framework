@@ -509,15 +509,18 @@ def test_copy_chain_follows_physical_order_without_replacing_inventory():
     assert apply_supported_ordinary_play(_active([brainstorm, flat, blueprint]), (0, 1)).public.score == 192
     drunkard, = _buy(_shop(2)).public.jokers
     assert apply_supported_ordinary_play(_active([blueprint, drunkard]), (0, 1)).public.score == 64
-    # Mime has exact copy coverage. Keep a cycle and a still unsupported
-    # opening-draw callback as the two negative controls.
     certificate, = _buy(_unlocked_shop(45, "j_certificate", 6)).public.jokers
-    for lineup in ([blueprint, brainstorm], [blueprint, certificate]):
-        invalid = _active(lineup)
-        before = invalid.rng_snapshot()
-        with pytest.raises(HeadlessTransitionError, match="callbacks"):
-            apply_supported_ordinary_play(invalid, (0, 1))
-        assert invalid.rng_snapshot() == before
+    copied = _active([blueprint, certificate])
+    assert len(copied.public.owned_deck) == 54
+    played = apply_supported_ordinary_play(copied, (0, 1))
+    assert len(played.public.owned_deck) == 54
+    assert played.rng_snapshot() == copied.rng_snapshot()
+
+    invalid = _active([blueprint, brainstorm])
+    before = invalid.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError, match="callbacks"):
+        apply_supported_ordinary_play(invalid, (0, 1))
+    assert invalid.rng_snapshot() == before
 
 
 def test_blueprint_preserves_trigger_phase_and_copier_rarity():
@@ -3018,7 +3021,7 @@ def _oops_owned():
     return _buy(_unlocked_shop(51, "j_oops", 4))
 
 
-def test_oops_purchase_sale_debuff_and_unowned_edition_guard():
+def test_oops_purchase_sale_debuff_and_wheel_eligibility():
     from games.balatro.env.consumable_use import _wheel_joker_pool
     from games.balatro.env.joker_tactical_capabilities import normal_probability_multiplier
 
@@ -3029,9 +3032,10 @@ def test_oops_purchase_sale_debuff_and_unowned_edition_guard():
     assert sold.public.money == 10 and "j_oops" in eligible_joker_keys_from_state(sold, 2)
     assert normal_probability_multiplier(sold.public, event="sale") == 1
     assert normal_probability_multiplier(owned.public, event="purchase") == 2
+    assert _wheel_joker_pool(owned) == owned.public.jokers
+    owned.public.jokers[0].debuffed = True
     with pytest.raises(HeadlessTransitionError):
         _wheel_joker_pool(owned)
-    owned.public.jokers[0].debuffed = True
     assert normal_probability_multiplier(owned.public, event="debuff") == 1
 
 
@@ -4706,3 +4710,68 @@ def test_held_sale_rejects_stale_price_bad_slot_and_invalid_callbacks():
     assert sale not in ShopTransitionEngine().legal_actions(shop)
     with pytest.raises(HeadlessTransitionError, match="price"):
         sell_consumable_exact(shop, 0)
+
+
+
+def _wheel_shop_with_oops(seed):
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+
+    shop = pristine_red_white_reset(seed)
+    shop.public.shop_inflation_observed = shop.public.shop_active = True
+    shop.public.phase = "SHOP"
+    shop.public.joker_generation_pools["2"].append({
+        "key": "j_oops", "rarity": 2, "cost": 4, "unlocked": True,
+        "no_pool_flag": None, "yes_pool_flag": None,
+    })
+    return acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+        run=shop, center_key="j_oops", rarity=2, base_cost=4, edition=None, resamples=0,
+    ))
+
+
+@pytest.mark.parametrize(("seed", "edition", "cost", "score"), [
+    (0, None, 4, 16), (10, "Foil", 6, 66), (15, "Holographic", 7, 176),
+    (21, "Polychrome", 9, 24),
+])
+def test_oops_wheel_doubles_threshold_and_keeps_edition_through_play_and_sale(seed, edition, cost, score):
+    from games.balatro.env.joker_tactical_capabilities import normal_probability_multiplier
+
+    shop = _wheel_shop_with_oops(seed)
+    shop = generate_forced_held_consumables(shop, "c_wheel_of_fortune")
+    expected = BalatroRNG.from_snapshot(shop.rng_snapshot())
+    key = "wheel_of_fortune"
+    roll = expected.random(key)
+    assert 0.25 <= roll and (roll < 0.5) == (edition is not None)
+    if edition is not None:
+        expected.pseudorandom_element_index(1, key)
+        expected.random(key)
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    result = ShopTransitionEngine().step(shop, action)
+    assert result.rng_snapshot() == expected.snapshot()
+    saved = HeadlessRunState.restore(result.serialize())
+    joker, = saved.public.jokers
+    assert (joker.edition, joker.cost, joker.sell_cost) == (edition, cost, cost // 2)
+    assert normal_probability_multiplier(saved.public, event="Wheel") == 2
+    assert apply_supported_ordinary_play(_active(saved.public.jokers), (0,)).public.score == score
+    assert sell_joker_exact(saved, 0).public.money == saved.public.money + cost // 2
+
+
+def test_oops_guaranteed_wheel_selects_creation_order_after_reorder():
+    from games.balatro.env.joker_tactical_capabilities import normal_probability_multiplier
+
+    shop = _wheel_shop_with_oops(0)
+    first = shop.public.jokers[0]
+    second = _oops_owned().public.jokers[0]
+    shop.public.jokers = [second, first]
+    shop.joker_order_state = JokerOrderState([first, second], [second, first])
+    shop = generate_forced_held_consumables(shop, "c_wheel_of_fortune")
+    expected = BalatroRNG.from_snapshot(shop.rng_snapshot())
+    key = "wheel_of_fortune"
+    assert expected.random(key) > 0.5
+    assert expected.pseudorandom_element_index(2, key) == 0
+    expected.random(key)
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    result = ShopTransitionEngine().step(shop, action)
+    assert result.rng_snapshot() == expected.snapshot()
+    assert [joker.edition for joker in result.public.jokers] == [None, "Holographic"]
+    assert normal_probability_multiplier(result.public, event="Wheel") == 4
+    assert normal_probability_multiplier(sell_joker_exact(result, 1).public, event="Wheel") == 2

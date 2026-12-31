@@ -72,6 +72,7 @@ from games.balatro.jokers.glass_joker import GlassJoker
 from games.balatro.jokers.constellation import ConstellationJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.flat_mult import FlatMultJoker
+from games.balatro.env.joker_tactical_capabilities import normal_probability_multiplier
 from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
 from games.balatro.planets import PLANET_CARDS, PLANET_CENTER_BY_NAME, has_exact_planet_identity
 from games.balatro.spectrals import (
@@ -570,17 +571,20 @@ def _editionless_pack_joker_indices(state, name: str) -> list[int]:
 
 def _wheel_joker_pool(run: HeadlessRunState) -> list:
     state = run.public
-    if (
-        state.deck_name != "RED" or state.stake_name != "WHITE"
-        or any(type(joker) is OopsAll6sJoker for joker in state.jokers)
-    ):
+    if state.deck_name != "RED" or state.stake_name != "WHITE":
         raise HeadlessTransitionError("Wheel requires exact normal probabilities")
+    normal_probability_multiplier(state, event="Wheel")
     indices = _editionless_pack_joker_indices(state, "Wheel")
     identities = {id(state.jokers[index]) for index in indices}
-    pool = [joker for joker in run.require_joker_order_state().physical_order if id(joker) in identities]
+    # pseudorandom_element sorts cards by their original sort_id.
+    pool = [joker for joker in run.require_joker_order_state().creation_order if id(joker) in identities]
     if any(
-        type(joker) is not FlatMultJoker or getattr(joker, "center", None) != "j_joker"
-        or getattr(joker, "base_cost", None) != 2 or joker.mult != 4
+        not (
+            (type(joker) is FlatMultJoker and getattr(joker, "center", None) == "j_joker"
+             and getattr(joker, "base_cost", None) == 2 and joker.mult == 4)
+            or (type(joker) is OopsAll6sJoker and getattr(joker, "base_cost", None) == 4
+                and getattr(joker, "rarity", None) == 2)
+        )
         or getattr(joker, "debuffed", False) is not False
         or type(getattr(joker, "cost", None)) is not int
         or type(getattr(joker, "sell_cost", None)) is not int
@@ -1654,7 +1658,8 @@ def _apply_tarot_effect(
     elif key == "c_wheel_of_fortune":
         pool = _wheel_joker_pool(next_run)
         stream = "wheel_of_fortune"
-        if next_run.rng.random(stream) < 0.25:
+        normal = normal_probability_multiplier(next_run.public, event="Wheel")
+        if next_run.rng.random(stream) < normal / 4:
             target = pool[next_run.rng.pseudorandom_element_index(len(pool), stream)]
             edition = edition_from_roll(next_run.rng.random(stream), 25, allow_negative=False)
             if edition is not None:

@@ -169,6 +169,9 @@ def joker_edition_lifecycle_is_exact(joker_type: type, edition: Any, *, center_k
     return edition is None or (
         joker_type is FlatMultJoker and center_key == "j_joker"
         and edition in ("Foil", "Holographic", "Polychrome", "Negative")
+    ) or (
+        joker_type is OopsAll6sJoker and center_key == "j_oops"
+        and edition in ("Foil", "Holographic", "Polychrome")
     )
 
 
@@ -269,7 +272,10 @@ def normal_probability_multiplier(state, *, event: str) -> int:
             continue
         if (
             type(joker) is not OopsAll6sJoker or getattr(joker, "center", None) != "j_oops"
-            or getattr(joker, "edition", None) is not None or type(joker.debuffed) is not bool
+            or type(joker.debuffed) is not bool
+            or not joker_edition_lifecycle_is_exact(
+                type(joker), getattr(joker, "edition", None), center_key="j_oops",
+            )
         ):
             raise HeadlessTransitionError(f"{event} probability modifier has unsupported identity or flags")
         normal = joker.apply(JokerContext(
