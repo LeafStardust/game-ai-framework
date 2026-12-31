@@ -1,8 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 121 of 150 Jokers.** Of the remaining 29, 24 are ordinary purchases and five are Legendaries from The Soul.
+**Generated shop acquisition verified for 122 of 150 Jokers.** Of the remaining 28, 23 are ordinary purchases and five are Legendaries from The Soul.
 
-**103 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Scary Face is the current audit. Held card sales remain open for Perkeo and Campfire.
+**107 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Seltzer is the current audit. Held card sales remain open for Perkeo and Campfire.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -49,6 +49,8 @@ CI 52893564556 verified Showman purchase, duplicate offers and final sale with s
 CI 52894162345 verified Rocket, Rough Gem and Runner.
 
 CI 52894877635 verified Satellite payouts, purchase and inherited Planet history.
+
+CI 52895241531 verified Scary Face, Scholar, Seance and Seeing Double.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -413,16 +415,16 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Seed 122 slot 0 with Satellite unlocked costs $6. Pay $1 per distinct Planet used, including before purchase. Repeats and Black Hole add nothing. Check visible dollars, saved history, sale and rejection of inconsistent counts.
 - `j_scary_face`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy seed 13 slot 1 for $4. Each scored face adds 30 Chips on every trigger. Compare ordinary Stone with Pareidolia, Red Seal and sale.
+  - [x] Effects. Buy seed 13 slot 1 for $4. Each scored face adds 30 Chips on every trigger. Compare ordinary Stone with Pareidolia, Red Seal and sale.
 - `j_scholar`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy seed 27 slot 1 for $4. Each scored Ace adds 20 Chips and 4 Mult on every trigger. Check Red Seal, Stone and sale.
+  - [x] Effects. Buy seed 27 slot 1 for $4. Each scored Ace adds 20 Chips and 4 Mult on every trigger. Check Red Seal, Stone and sale.
 - `j_seance`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Buy seed 145 for $6. A Straight Flush generates a seeded Spectral per trigger up to capacity. Check Blueprint, duplicate suppression, restore, full slots and no RNG for other hands.
+  - [x] Effects. Buy seed 145 for $6. A Straight Flush generates a seeded Spectral per trigger up to capacity. Check Blueprint, duplicate suppression, restore, full slots and no RNG for other hands.
 - `j_seeing_double`
-  - [ ] Generated shop acquisition.
-  - [ ] Effects. Unlocked seed 104 slot 1 costs $6. Check X2 for a scored Club and another suit. Assign each Wild once after natural suits. A single black card can supply both under Smeared. Check kickers, copies and sale.
+  - [x] Generated shop acquisition.
+  - [x] Effects. Unlocked seed 104 slot 1 costs $6. Check X2 for a scored Club and another suit. Assign each Wild once after natural suits. A single black card can supply both under Smeared. Check kickers, copies and sale.
 - `j_selzer`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Buy seed 6 for $6. Retrigger scored cards for ten hands, including the last. Blueprint copies the retrigger only. Check Red Seal, blocked hands, debuffs, save, sale and expiry without proceeds.

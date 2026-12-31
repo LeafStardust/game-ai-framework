@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52894877635](https://github.com/LeafStardust/game-ai-framework/actions/runs/52894877635)
-verified implementation `8e2d5724` with 5,803 passed and 1,618 deselected.
+GitHub Actions [run 52895241531](https://github.com/LeafStardust/game-ai-framework/actions/runs/52895241531)
+verified implementation `2a92ef13` with 5,808 passed and 1,618 deselected.
 
 ## Objective
 
@@ -170,12 +170,17 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 121 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 122 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Verify pending checks from Scary Face through Splash in `d5c50deb`.
-Continue with Square Joker, Steel Joker, Joker Stencil and Stone Joker. Training stays paused.
+in order. Verify pending checks from Seltzer through Stone Joker in `a7778502`.
+Continue with Stuntman, Supernova and Superposition. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52895241531 verified `2a92ef13` (5,808 passed and 1,618 deselected).
+Scary Face and Scholar award each qualifying scoring trigger. Blueprint
+copies Seance generation up to capacity. Seeing Double assigns Wild cards
+after natural suits, including black suits merged by Smeared.
 
 CI 52894877635 verified `8e2d5724` (5,803 passed and 1,618 deselected).
 Satellite initializes from recorded Planet uses in both shops and Buffoon
