@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52965002036](https://github.com/LeafStardust/game-ai-framework/actions/runs/52965002036)
-verified implementation `f6f884d8` with 6,261 passed and 1,618 deselected.
+GitHub Actions [run 52966322816](https://github.com/LeafStardust/game-ai-framework/actions/runs/52966322816)
+verified implementation `9c8c1625` with 6,268 passed and 1,618 deselected.
 
 ## Objective
 
@@ -175,15 +175,21 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 9 of 13, Vouchers.** Magic Trick and Illusion are verified.
-Check Actions for the ordinary Voucher lifetime correction through `9c8c1625`.
-Fresh runs reserve the offer once at reset and replace it after Boss defeat.
-Redemption clears it in between. The three-discard tactical fixtures explicitly
-set their starting offer where the historical purchase needs a second draw.
-Verify the fresh four-shop and eight-Ante regressions before moving to Tags.
+**Section 10 of 13, Tags.** Start with Orbital. Reuse the authoritative
+Lua hand order used by To Do List. Cache Small, Big and Boss in order at
+the first blind-choice display for each literal Ante, even without Orbital.
+Never infer order from display order or seed. Check opening Tag generation,
+hidden hands, repeats after Ante changes and visible target encoding.
+Follow the [Tag checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#tags).
 Keep training paused and historical checkpoints untouched.
 
 ### Section 9 evidence and boundaries
+
+CI 52966322816 verified `9c8c1625` (6,268 passed and 1,618 deselected).
+The ordinary Voucher is reserved on reset, persists across shops until
+redeemed and is replaced after Boss defeat. Four-shop and eight-Ante
+regressions cover its lifetime. Historical tactical tests explicitly
+supply their old opening offer where needed.
 
 CI 52965002036 verified `f6f884d8` (6,261 passed and 1,618 deselected).
 All 32 Vouchers have supported redemption paths under explicit preconditions.
