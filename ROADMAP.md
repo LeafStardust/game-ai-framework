@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52914728064](https://github.com/LeafStardust/game-ai-framework/actions/runs/52914728064)
-verified implementation `ab4f46d8` with 5,977 passed and 1,618 deselected.
+GitHub Actions [run 52915985648](https://github.com/LeafStardust/game-ai-framework/actions/runs/52915985648)
+verified implementation `20dccb81` with 5,987 passed and 1,618 deselected.
 
 ## Objective
 
@@ -176,10 +176,10 @@ ordinary Jokers. All five Legendaries have separate Soul coverage.
 The [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
 has 147 of 150 rows complete. To Do List needs live hand-order evidence.
 Verify pending Actions for
-- Spectral target order (`20dccb81`)
 - Rare editions (`1b90234d`)
 - held Wraith (`398343e7`)
 - Madness and Invisible Joker order (`f6f08a56`)
+- Legendary copies (`1a798aee`)
 
 Collect the visible hand order at the initial blind selection and first
 shop in two fresh Red/White runs. Compare within and across runs.
@@ -189,6 +189,15 @@ Verify target visibility, acquisition, scoring, rotation, restore and sale
 before starting Section 8. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52915985648 verified `20dccb81` (5,987 passed and 1,618 deselected).
+Ectoplasm, Hex and Ankh use creation order after filtering. Tests cover
+Legendary editions, Negative removal and copied Yorick progress.
+
+The first run 52915199017 timed out at 74%. Both 940cb9fe and 587d52e7
+changed docs only. Runs 52915476644 and 52915985648 each verified the
+same implementation with 5,987 passed and 1,618 deselected. After two
+timeouts the suite keeps the same selection with a 40-minute limit.
 
 CI 52914728064 verified `ab4f46d8` (5,977 passed and 1,618 deselected).
 The Soul covers all five Legendaries in all four editions. Tests check
