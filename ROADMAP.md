@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52916142869](https://github.com/LeafStardust/game-ai-framework/actions/runs/52916142869)
-verified implementation `1b90234d` with 6,067 passed and 1,618 deselected.
+GitHub Actions [run 52917314355](https://github.com/LeafStardust/game-ai-framework/actions/runs/52917314355)
+verified implementation `f6f08a56` with 6,076 passed and 1,618 deselected.
 
 ## Objective
 
@@ -174,12 +174,9 @@ to track supported boundaries and open item-level audits.
 **Section 7 of 13, Jokers.** Verified shop acquisition covers 144 of 145
 ordinary Jokers. All five Legendaries have separate Soul coverage.
 The [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-has 147 of 150 rows complete. To Do List needs live hand-order evidence.
-Verify pending Actions for
-- held Wraith (`398343e7`)
-- Madness and Invisible Joker order (`f6f08a56`)
-- Legendary copies (`1a798aee`)
-
+has 149 of 150 rows complete for their listed checks. To Do List is the
+remaining ordinary purchase and needs live hand-order evidence.
+Verify the final Legendary copy checks (`1a798aee`) against CI.
 Collect the visible hand order at the initial blind selection and first
 shop in two fresh Red/White runs. Compare within and across runs.
 Do not infer target order from the seed or a sorted display. Keep the
@@ -188,6 +185,16 @@ Verify target visibility, acquisition, scoring, rotation, restore and sale
 before starting Section 8. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52917314355 verified `f6f08a56` (6,076 passed and 1,618 deselected).
+Madness triggers in area order and skips queued targets. Invisible Joker
+copies a remaining card after sale. Both draw in creation order.
+
+Run 52917314355 tested 5870a8ca, a documentation-only update on top of
+f6f08a56. It includes the held Wraith changes in 398343e7.
+Held Wraith checks all public outcomes before taking a private draw.
+Seed 62 grants DNA on the opening hand. Ante 2 seed 3 grants Campfire
+inside an Arcana or Spectral pack without spending a pick.
 
 CI 52916142869 verified `1b90234d` (6,067 passed and 1,618 deselected).
 Wraith covers all 20 Rare centers in all four editions. Sales restore
@@ -405,7 +412,7 @@ that turn. Unsupported debuffed Joker play stays guarded.
 
 CI 52781450132 verified `a2839eaf` (5,593 passed and 1,618 deselected).
 Invisible Joker stays ready after two active round ends. Sale with
-another eligible Joker rolls once. Reordered targets are under review. A copy keeps its
+another eligible Joker rolls once in creation order. A copy keeps its
 growth, loses Negative and resets its own Invisible counter. Empty rows
 skip the roll. Every possible target must support the inventory-only
 copy path before a ready sale is legal. Unknown candidates stay blocked.
@@ -1631,8 +1638,7 @@ seeded lifecycle fixtures were kept on their original decision paths.
 
 - The [Spectral checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals) tracks
   edition and removal limits. Rare and Legendary editions have seeded coverage.
-  Held Wraith during play or another open pack needs every eligible
-  outcome to work without disclosing the next draw. Keep unverified
+  Held Wraith requires exact outcomes for every eligible reward. Keep unverified
   Boss interactions with Section 12 and empty-hand continuation
   after Immolate with Section 13.
 

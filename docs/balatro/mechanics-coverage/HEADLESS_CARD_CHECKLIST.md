@@ -388,7 +388,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Wraith**. Rare pool, zero cash, slot and unsupported roll guards, held and pack use.
   - [x] Guarded immediate use: Generate a supported Rare Joker and set cash to zero.
   - [x] At Ante 2 choose Wraith in a Spectral pack. Use the fixed seeds in the Spectral inventory tests for each of the 20 Rare centers in all four editions, with unlocks recorded before selection. Verify zero cash, edition price, discovery, consumed choice, restore, sale and capacity. Seed ETH-478 should grant a Negative Ancient Joker. Test a full area before RNG and keep unverified removal callbacks blocked.
-  - [ ] Spend held Wraith on the opening ordinary hand at seed 62 and in an open Arcana or Spectral pack at Ante 2 seed 3. Validate every possible Rare and edition without a private draw. Check zero cash, usage, save, unchanged hand and pack picks, subsequent play and no-RNG rejection for a full area, missing Ancient suit, unsupported Boss or inconsistent inventory.
+  - [x] Spend held Wraith on the opening ordinary hand at seed 62 and in an open Arcana or Spectral pack at Ante 2 seed 3. Validate every possible Rare and edition without a private draw. Check zero cash, usage, save, unchanged hand and pack picks, subsequent play and no-RNG rejection for a full area, missing Ancient suit, unsupported Boss or inconsistent inventory.
   - [x] Wraith can grant all 20 Rare Jokers with their required unlocks. Check base prices and all four edition surcharges. Stuntman destruction remains restricted to verified callbacks.
 - **Sigil**. Shared suit with exact seed, retained original suit and identity, hidden Stone bases and held use.
   - [x] Guarded immediate use: Convert hand suits to one seeded suit.
@@ -442,7 +442,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - [x] Restore regular Spectral rewards from Sixth Sense and Seance after Glass removal. Require the exact center, observed price, capacity and discovery, including a mixed inventory. Reject missing or extra fields, invalid prices and special centers. Compare enabled actions and RNG after restore and leave unsupported held use unavailable. CI 52689592084 passed.
 - [x] In an ordinary blind, check that a face-up Stone can receive a seal without exposing its base. Reject multiple or missing targets, unknown facing, invalid price, capacity, usage and discovery. Under The Mark, expose only face-up slots and preserve the other consumable after use. CI 52706850150 passed.
 - [x] At Ante 1, seed 48 with 160 of 300 chips, one hand and no discards, compare the frozen planner with and without Deja Vu. Expect a Red Seal on a King, then 304 chips after restore versus 284 without the seal. CI 52706850150 passed.
-- [x] Restore all 16 regular Spectrals from both Seance and Sixth Sense. Keep The Soul and Black Hole out of held inventory. Verify Wraith in the shop at seed 62, including DNA acquisition, price and discovery checks, and keep unsupported active and pack use unavailable. CI 52717441783 passed.
+- [x] Restore all 16 regular Spectrals from both Seance and Sixth Sense. Keep The Soul and Black Hole out of held inventory. Verify Wraith in the shop at seed 62, including DNA acquisition, price and discovery checks, with CI 52717441783. The Wraith entry above tracks subsequent active and pack checks.
 
 ## Planets and poker hands
 
