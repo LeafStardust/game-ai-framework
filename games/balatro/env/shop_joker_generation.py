@@ -40,15 +40,21 @@ class OrdinaryShopJokerDescriptor:
     base_cost: int
     edition: str | None
     resamples: int
+    target_hand: str | None = None
 
 
-def _initialize_generated_ability(run: HeadlessRunState, center_key: str) -> None:
+def _initialize_generated_ability(run: HeadlessRunState, center_key: str) -> str | None:
     """Apply creation draws to the center poll's private copy of the run."""
     if center_key == "j_todo_list":
+        if run.joker_hand_order is not None:
+            from games.balatro.env.to_do_list_round import draw_target
+
+            return draw_target(run)
         # card.lua 311-324. New cards have no previous target, so the first
         # draw always succeeds. The keyed state advances even for unsold
         # offers. No target can be assigned without the VM's visible hand order.
         run.rng.pseudoseed("to_do")
+    return None
 
 
 def generate_ordinary_shop_joker_descriptor(
@@ -73,7 +79,7 @@ def generate_ordinary_shop_joker_descriptor(
         rarity,
         center_poll.center_key,
     )
-    _initialize_generated_ability(center_poll.run, center_poll.center_key)
+    target = _initialize_generated_ability(center_poll.run, center_poll.center_key)
     pre_edition_run = center_poll.run
     if key_append not in {"jud", "wra", "sou", "rif"}:
         pre_edition_run = pre_edition_run.copy()
@@ -86,6 +92,7 @@ def generate_ordinary_shop_joker_descriptor(
         rarity=1 if center_poll.center_key == "j_joker" else rarity,
         base_cost=base_cost,
         edition=edition_poll.edition,
+        target_hand=target,
         resamples=center_poll.resamples,
     )
 
@@ -94,7 +101,7 @@ def generate_top_up_joker_descriptor(run: HeadlessRunState) -> OrdinaryShopJoker
     """Generate one forced-Common Joker directly into the owned area."""
     center = poll_base_shop_joker_center_from_state(run, 1, key_append="top")
     base_cost = joker_center_cost_from_state(center.run, 1, center.center_key)
-    _initialize_generated_ability(center.run, center.center_key)
+    target = _initialize_generated_ability(center.run, center.center_key)
     edition = poll_base_shop_joker_edition(center.run, key_append="top")
     return OrdinaryShopJokerDescriptor(
         run=edition.run,
@@ -102,6 +109,7 @@ def generate_top_up_joker_descriptor(run: HeadlessRunState) -> OrdinaryShopJoker
         rarity=1,
         base_cost=base_cost,
         edition=edition.edition,
+        target_hand=target,
         resamples=center.resamples,
     )
 
@@ -140,6 +148,7 @@ def acquire_generated_owned_joker(descriptor: OrdinaryShopJokerDescriptor) -> He
             inflation=state.shop_inflation,
             discount_percent=state.shop_discount_percent,
         ),
+        target_hand=descriptor.target_hand,
         discovered=descriptor.run.generated_center_discovered(descriptor.center_key),
     )
     run = suppress_visible_shop_jokers_from_generation_pool(descriptor.run, (item,))

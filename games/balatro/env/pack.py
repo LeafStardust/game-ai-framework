@@ -283,6 +283,7 @@ def _open_buffoon(
                 descriptor.base_cost, edition=descriptor.edition, inflation=0,
                 discount_percent=state.shop_discount_percent,
             ),
+            target_hand=descriptor.target_hand,
             discovered=descriptor.run.generated_center_discovered(descriptor.center_key),
         )
         next_run = suppress_visible_shop_jokers_from_generation_pool(descriptor.run, (option,))

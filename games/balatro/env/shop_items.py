@@ -189,6 +189,7 @@ class GeneratedShopJokerItem:
     price: int
     discovered: bool | None = None
     coupon_original_price: int | None = None
+    target_hand: str | None = None
 
     @property
     def kind(self) -> str:
@@ -1194,6 +1195,7 @@ def materialize_shop_joker_descriptor(
         base_cost=descriptor.base_cost,
         edition=descriptor.edition,
         price=price,
+        target_hand=descriptor.target_hand,
         discovered=descriptor.run.generated_center_discovered(center_key),
     )
     return descriptor.run.copy(), item

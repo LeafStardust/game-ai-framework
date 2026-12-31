@@ -111,7 +111,9 @@ def transition_reward(
     raise HeadlessTransitionError("unsupported PPO reward contract")
 
 
-def pristine_red_white_reset(seed: str | int) -> HeadlessRunState:
+def pristine_red_white_reset(
+    seed: str | int, *, joker_hand_order: tuple[str, ...] | None = None,
+) -> HeadlessRunState:
     """Build the exact fresh Red Deck / White Stake first-blind boundary."""
     from games.balatro.env.ancient_round import reset_ancient_round_suit
     from games.balatro.env.castle_round import reset_castle_round_suit
@@ -141,6 +143,7 @@ def pristine_red_white_reset(seed: str | int) -> HeadlessRunState:
     initialize_red_white_resources(state)
     run = HeadlessRunState(
         public=state,
+        joker_hand_order=joker_hand_order,
         seed=seed,
         hands_played=0,
         unused_discards=0,

@@ -175,11 +175,12 @@ to track supported boundaries and open item-level audits.
 ordinary Jokers. All five Legendaries have separate Soul coverage.
 The [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
 has 149 of 150 rows complete for their listed checks. To Do List is the
-remaining ordinary purchase. All four visible-order samples matched
-across two fresh Red/White runs at blind selection and the first shop.
-Next capture the complete hand table after relaunching Balatro. Compare
-the visible subsequence with the four records. Keep hidden entries out
-of target selection until their hand becomes visible.
+remaining ordinary purchase. Five live samples matched across three runs
+including a relaunch. The last capture included all twelve hand positions.
+Verify the explicit replay order, offer and rotation tests in Actions.
+Next expose the public offer target in shops and Buffoon packs while
+preserving old observations and training contracts. Then verify purchase,
+scoring and round-end rotation. No further hand-order capture is pending.
 Do not infer target order from the seed or a sorted display. Keep the
 purchase masked until the source order at the draw is authoritative.
 Verify target visibility, acquisition, scoring, rotation, restore and sale
@@ -296,7 +297,7 @@ Bull before settlement. To the Moon multiplies capped interest units.
 Vanilla builds a visible hand array with `pairs(G.GAME.hands)` at creation
 and excludes the previous target at round end (card.lua 311-324 and
 2975-2981). From the repository root, run the read-only diagnostic at
-each requested live boundary in VS Code PowerShell.
+a stable blind selection or shop in VS Code PowerShell for future parity checks.
 
 ```powershell
 python -B -m games.balatro.live.joker_generation_pool_state | Tee-Object -FilePath "$env:TEMP\balatro-hand-order.jsonl" -Append

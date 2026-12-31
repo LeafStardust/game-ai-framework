@@ -206,6 +206,8 @@ def _shop_item_payload(item: Any, expected_kind: str, *, owned: bool = False) ->
     if expected_kind == "CONSUMABLE" and payload.pop("edition") is not None:
         raise HeadlessTransitionError("shop offers cannot carry held editions")
     payload.pop("gift_bonus", None)
+    if payload.get("target_hand") is None:
+        payload.pop("target_hand", None)
     if payload.get("coupon_original_price") is None:
         payload.pop("coupon_original_price", None)
     return {
@@ -215,6 +217,11 @@ def _shop_item_payload(item: Any, expected_kind: str, *, owned: bool = False) ->
 
 
 def _validate_shop_item(item: Any, kind: str, *, owned: bool = False) -> None:
+    if kind == "JOKER" and item.target_hand is not None:
+        from games.balatro.hand import PokerHand
+
+        if item.center_key != "j_todo_list" or type(item.target_hand) is not str or item.target_hand not in PokerHand.__members__:
+            raise HeadlessTransitionError("invalid To Do List offer target")
     original_price = getattr(item, "coupon_original_price", None)
     can_be_free = (
         (kind == "CONSUMABLE" and item.card_type == "Planet")
@@ -264,7 +271,7 @@ def _restore_shop_item(value: Any, expected_kind: str, *, owned: bool = False) -
     expected_fields = {field.name for field in fields(item_type)} - {"gift_bonus"}
     if expected_kind == "CONSUMABLE":
         expected_fields.discard("edition")
-    optional_fields = expected_fields & {"coupon_original_price"}
+    optional_fields = expected_fields & {"coupon_original_price", "target_hand"}
     if (
         not isinstance(value, Mapping)
         or set(value) != {"type", "fields"}
@@ -577,6 +584,11 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
         private["mail_rebate_rank"] = run.mail_rebate_rank
     if run.ancient_suit is not None:
         private["ancient_suit"] = run.ancient_suit
+    from games.balatro.env.to_do_list_round import validate_offers
+
+    validate_offers(run)
+    if run.joker_hand_order is not None:
+        private["joker_hand_order"] = _plain_value(run.joker_hand_order)
     if run.castle_suit is not None:
         private["castle_suit"] = run.castle_suit
     # Preserve the historical wire format while the public counters prove
@@ -666,7 +678,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         "ancient_suit",
         "initial_discard_allowance",
         "saved_by_mr_bones",
-        "idol_target", "castle_suit", "mail_rebate_rank", "opening_draw_capacity",
+        "idol_target", "castle_suit", "joker_hand_order", "mail_rebate_rank", "opening_draw_capacity",
         "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct",
         "pack_choices", "joker_order", "arcana_target_selection", "held_arcana_target_selection", "original_card_changes",
         "hands_played", "unused_discards", "d6_reroll_count", "chaos_rerolls",

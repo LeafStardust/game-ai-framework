@@ -342,6 +342,7 @@ class HeadlessRunState:
     consumable_usage_counts: dict[str, int] = field(default_factory=dict)
     consumable_usage_totals: dict[str, int] = field(default_factory=dict)
     generation_discovery: dict[str, bool] | None = None
+    joker_hand_order: tuple[str, ...] | None = None
     castle_suit: str | None = None
     idol_target: tuple[str, str] | None = None
     mail_rebate_rank: str | None = None
@@ -436,6 +437,9 @@ class HeadlessRunState:
             raise HeadlessTransitionError("invalid retained Pillar debuff snapshot")
         if self.idol_target is not None and not idol_target_is_exact(self.idol_target):
             raise HeadlessTransitionError("invalid retained Idol target")
+        from games.balatro.env.to_do_list_round import validate_offers
+
+        validate_offers(self)
         if self.mail_rebate_rank is not None and (
             type(self.mail_rebate_rank) is not str or self.mail_rebate_rank not in MAIL_REBATE_RANKS
         ):
