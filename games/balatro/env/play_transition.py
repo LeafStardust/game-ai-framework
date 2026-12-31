@@ -107,6 +107,7 @@ from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
+from games.balatro.jokers.perkeo import PerkeoJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.credit_card import CreditCardJoker
 from games.balatro.jokers.delayed_gratification import DelayedGratificationJoker
@@ -123,6 +124,8 @@ from games.balatro.jokers.hanging_chad import HangingChadJoker
 from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
+from games.balatro.jokers.popcorn import PopcornJoker
+from games.balatro.jokers.ramen import RamenJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -429,6 +432,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 DaggerJoker,
                 CertificateJoker,
                 ChaosTheClownJoker,
+                PerkeoJoker,
                 ChicotJoker,
                 CreditCardJoker,
                 DelayedGratificationJoker, DriversLicenseJoker, TheDuoJoker, DuskJoker, ErosionJoker, TheFamilyJoker,
@@ -438,6 +442,8 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 HikerJoker,
                 HitTheRoadJoker,
                 HologramJoker,
+                PopcornJoker,
+                RamenJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,

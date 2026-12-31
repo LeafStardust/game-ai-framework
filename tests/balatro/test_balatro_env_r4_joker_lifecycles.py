@@ -3203,3 +3203,121 @@ def test_pareidolia_all_cards_are_faces_for_boss_debuff_and_facing(name):
         active = start_supported_deterministic_facing_boss(run)
         assert all(c.face_down for c in active.public.hand)
         assert all(c.face_down for c in apply_supported_ordinary_play(active, (0,)).public.hand)
+
+
+def _set_suit_debuff(run, boss, suit):
+    from games.balatro.blinds.blind import Blind, BlindType
+
+    run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    run.public.boss_name = boss
+    for card in run.public.hand + run.public.deck:
+        card.debuffed = card.suit == suit
+
+
+def test_photograph_first_scored_face_repeats_and_sale():
+    owned = _buy(_shop(61))
+    photo = owned.public.jokers
+    assert owned.generated_center_discovered("j_photograph")
+    assert apply_supported_ordinary_play(_active(photo), (0, 1, 2)).public.score == 64
+    kings = _active(photo)
+    assert apply_supported_ordinary_play(kings, (2, 3)).public.score == 120
+    kings.public.hand[2].seal = "Red"
+    assert apply_supported_ordinary_play(kings, (2, 3)).public.score == 320
+    _set_suit_debuff(kings, "The Goad", "Spades")
+    assert apply_supported_ordinary_play(kings, (2, 3)).public.score == 80
+    copied = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers + photo
+    assert apply_supported_ordinary_play(_active(copied), (2, 3)).public.score == 240
+    stone = _active(photo + _buy(_shop(374)).public.jokers)
+    stone.public.hand[0].enhancement = "Stone"
+    assert apply_supported_ordinary_play(stone, (0,)).public.score == 110
+    sold = sell_joker_exact(owned, 0)
+    assert apply_supported_ordinary_play(_active(sold.public.jokers), (2, 3)).public.score == 60
+
+
+def test_raised_fist_rightmost_tie_rank_and_retriggers():
+    from games.balatro.jokers.raised_fist import RaisedFistJoker
+
+    fist = _buy(_shop(15)).public.jokers
+    tied = _active(fist, 1)
+    assert [c.rank for c in tied.public.hand[-2:]] == ["2", "2"]
+    tied.public.hand[-1].seal = "Red"
+    assert apply_supported_ordinary_play(tied, (0,)).public.score == 16 * 9
+    _set_suit_debuff(tied, "The Club", "Clubs")
+    assert apply_supported_ordinary_play(tied, (0,)).public.score == 16
+    tied = _active(fist, 1)
+    tied.public.hand[-1].enhancement = "Stone"
+    assert apply_supported_ordinary_play(tied, (0,)).public.score == 16 * 5
+    assert RaisedFistJoker.lowest_held_target([]) is None
+
+    mime = _buy(_shop(107), 1).public.jokers
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + fist + mime)
+    run.public.hand[-1].seal = "Red"
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 32 * (2 + 3 * 2 * 6)
+
+
+def test_popcorn_round_end_once_after_scoring_even_with_blueprint():
+    from games.balatro.env.round_end import apply_round_end_effects
+
+    owned = _buy(_shop(50))
+    assert owned.generated_center_discovered("j_popcorn") and owned.public.money == 7
+    assert sell_joker_exact(owned, 0).public.money == 9
+    copied = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers + owned.public.jokers
+    result = apply_supported_ordinary_play(_active(copied), (0, 1))
+    assert result.public.score == 32 * 42
+    assert result.public.jokers[-1].mult == 20
+    result = apply_round_end_effects(result)
+    assert result.public.jokers[-1].mult == 16
+    result.public.jokers[-1].debuffed = True
+    assert apply_round_end_effects(result).public.jokers[-1].mult == 16
+
+    assert "j_popcorn" not in eligible_joker_keys_from_state(owned, 1)
+    for expected in (16, 12, 8, 4):
+        owned = HeadlessRunState.restore(apply_round_end_effects(owned).serialize())
+        assert owned.public.jokers[0].mult == expected
+    assert apply_supported_ordinary_play(_active(owned.public.jokers), (0, 1)).public.score == 32 * 6
+    expired = HeadlessRunState.restore(apply_round_end_effects(owned).serialize())
+    assert expired.public.money == 7 and not expired.public.jokers
+    assert "j_popcorn" in eligible_joker_keys_from_state(expired, 1)
+
+
+def test_ramen_each_discard_and_forced_hook_decay_before_play():
+    from games.balatro.blinds.blind import Blind, BlindType
+
+    owned = _buy(_shop(230), 1)
+    assert owned.generated_center_discovered("j_ramen") and owned.public.money == 6
+    assert sell_joker_exact(owned, 0).public.money == 9
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + owned.public.jokers)
+    assert apply_supported_ordinary_play(run, (0, 1)).public.score == 256
+    reduced = apply_supported_tactical_discard(run, (0, 1, 2))
+    assert HeadlessRunState.restore(reduced.serialize()).public.jokers[1].x_mult == 1.97
+    run = _active(owned.public.jokers, 4)
+    run.public.blind = Blind(BlindType.BOSS, requirement=999, reward=5)
+    run.public.boss_name = "The Hook"
+    hooked = apply_supported_ordinary_play(run, (4,))
+    assert hooked.public.jokers[0].x_mult == 1.98
+    assert hooked.public.score == 23 and hooked.public.discards_remaining == run.public.discards_remaining
+
+
+def test_ramen_last_discard_returns_to_pool_without_sale():
+    from games.balatro.env.discard_callbacks import apply_discard_callbacks
+    from games.balatro.jokers.ramen import RamenJoker
+
+    owned = _buy(_shop(230), 1)
+    assert "j_ramen" not in eligible_joker_keys_from_state(owned, 2)
+    owned.public.jokers[0].x_mult = min(RamenJoker.ACTIVE_VALUES)
+    expired = apply_discard_callbacks(owned, owned.public.deck[:2])
+    assert expired.public.money == 6 and not expired.public.jokers
+    assert "j_ramen" in eligible_joker_keys_from_state(expired, 2)
+
+
+@pytest.mark.parametrize("seed,slot,key,bad", [
+    (50, 0, "mult", 18), (50, 0, "mult", 0), (50, 0, "mult", 20.0),
+    (230, 1, "x_mult", 2), (230, 1, "x_mult", 1.0), (230, 1, "x_mult", 1.999),
+])
+def test_food_joker_unreachable_saved_values_are_rejected(seed, slot, key, bad):
+    payload = _buy(_shop(seed), slot).serialize()
+    payload["public"]["jokers"][0][key] = bad
+    with pytest.raises(HeadlessTransitionError, match="growth"):
+        HeadlessRunState.restore(payload)

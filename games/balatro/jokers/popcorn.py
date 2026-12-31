@@ -3,6 +3,8 @@ from games.balatro.joker import Joker, JokerContext
 
 class PopcornJoker(Joker):
 
+    ACTIVE_VALUES = range(4, 21, 4)
+
     def __init__(self):
         self.mult = 20
 

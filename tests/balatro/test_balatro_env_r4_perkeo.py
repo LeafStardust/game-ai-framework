@@ -150,3 +150,12 @@ def test_perkeo_cannot_copy_without_authoritative_capacity_or_pricing():
     run.public.shop_inflation_observed = False
     assert END not in ShopTransitionEngine().legal_actions(run)
     assert run.rng_snapshot() == before
+
+
+def test_perkeo_survives_round_end_without_copying_until_shop_exit():
+    from games.balatro.env.round_end import _unsupported_round_end_jokers, apply_round_end_effects
+
+    run = _shop("c_pluto")
+    assert not _unsupported_round_end_jokers(run.public.jokers)
+    ended = apply_round_end_effects(run)
+    assert len(ended.public.consumables) == 1 and ended.rng_snapshot() == run.rng_snapshot()

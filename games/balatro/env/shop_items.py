@@ -109,6 +109,8 @@ from games.balatro.jokers.hanging_chad import HangingChadJoker
 from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
+from games.balatro.jokers.popcorn import PopcornJoker
+from games.balatro.jokers.ramen import RamenJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -175,6 +177,7 @@ JOKER_GROWTH_FIELDS = {
     "j_fortune_teller": "mult",
     "j_hit_the_road": "x_mult",
     "j_hologram": "x_mult",
+    "j_popcorn": "mult", "j_ramen": "x_mult",
     "j_ice_cream": "chips",
     "j_loyalty_card": "hands",
     "j_invisible": "rounds",
@@ -230,7 +233,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
 def restore_joker_growth(joker: Joker, value: object) -> None:
     """Apply the saved counter to a freshly materialized Joker using Play's validation."""
     field = JOKER_GROWTH_FIELDS[joker.center]
-    if field == "x_mult" and type(joker) not in (CanioJoker, GlassJoker, ConstellationJoker):
+    if field == "x_mult" and type(joker) not in (CanioJoker, GlassJoker, ConstellationJoker, RamenJoker):
         # Once float spacing exceeds one increment the next trigger is lossy.
         step = {
             "j_campfire": 0.25, "j_madness": 0.5, "j_vampire": 0.1,
@@ -679,6 +682,16 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 7
         label = "Hologram"
+    elif item.center_key == "j_popcorn":
+        joker_type = PopcornJoker
+        expected_rarity = 1
+        expected_base_cost = 5
+        label = "Popcorn"
+    elif item.center_key == "j_ramen":
+        joker_type = RamenJoker
+        expected_rarity = 2
+        expected_base_cost = 6
+        label = "Ramen"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1

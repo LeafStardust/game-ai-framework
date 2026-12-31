@@ -10,6 +10,7 @@ from games.balatro.joker import JokerContext
 from games.balatro.jokers.burnt_joker import BurntJoker
 from games.balatro.jokers.castle import CastleJoker
 from games.balatro.jokers.faceless_joker import FacelessJoker
+from games.balatro.jokers.ramen import RamenJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.green_joker import GreenJoker
 from games.balatro.jokers.mail_in_rebate import MailInRebateJoker
@@ -46,7 +47,7 @@ def apply_discard_callbacks(
 
     jokers = [
         joker for joker in run.public.jokers
-        if type(joker) in (CastleJoker, FacelessJoker, GreenJoker, HitTheRoadJoker, MailInRebateJoker)
+        if type(joker) in (CastleJoker, FacelessJoker, GreenJoker, HitTheRoadJoker, MailInRebateJoker, RamenJoker)
         and not joker.debuffed
     ]
     if jokers and cards:
@@ -59,6 +60,15 @@ def apply_discard_callbacks(
         )
         for joker in jokers:
             joker.apply(context)
+        expired = [
+            i for i, joker in enumerate(state.jokers)
+            if type(joker) is RamenJoker and not joker.debuffed and joker.x_mult == 1.0
+        ]
+        if expired:
+            from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
+
+            for index in reversed(expired):
+                run = destroy_inventory_only_joker_exact(run, index)
     for _ in range(reserved):
         run = generate_held_tarot(run, key_append="8ba")
     return run

@@ -61,6 +61,8 @@ from games.balatro.jokers.hanging_chad import HangingChadJoker
 from games.balatro.jokers.hiker import HikerJoker
 from games.balatro.jokers.hit_the_road import HitTheRoadJoker
 from games.balatro.jokers.hologram import HologramJoker
+from games.balatro.jokers.popcorn import PopcornJoker
+from games.balatro.jokers.ramen import RamenJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -166,6 +168,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_hiker",
     "j_hit_the_road",
     "j_hologram",
+    "j_popcorn", "j_ramen",
     "j_ice_cream",
     "j_idol",
     "j_loyalty_card",
@@ -327,6 +330,14 @@ def generated_joker_tactical_callbacks_are_exact(
             if not joker.has_exact_growth():
                 return False
             expected_center = "j_hologram"
+        elif type(joker) is PopcornJoker:
+            if type(joker.mult) is not int or joker.mult not in PopcornJoker.ACTIVE_VALUES:
+                return False
+            expected_center = "j_popcorn"
+        elif type(joker) is RamenJoker:
+            if type(joker.x_mult) is not float or joker.x_mult not in RamenJoker.ACTIVE_VALUES:
+                return False
+            expected_center = "j_ramen"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (

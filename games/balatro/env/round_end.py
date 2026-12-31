@@ -70,12 +70,14 @@ from games.balatro.jokers.cavendish import CavendishJoker
 from games.balatro.jokers.dagger import DaggerJoker
 from games.balatro.jokers.certificate import CertificateJoker
 from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
+from games.balatro.jokers.perkeo import PerkeoJoker
 from games.balatro.jokers.chicot import ChicotJoker
 from games.balatro.jokers.credit_card import CreditCardJoker
 from games.balatro.jokers.the_duo import TheDuoJoker
 from games.balatro.jokers.fortune_teller import FortuneTellerJoker
 from games.balatro.jokers.canio import CanioJoker
 from games.balatro.jokers.glass_joker import GlassJoker
+from games.balatro.jokers.popcorn import PopcornJoker
 from games.balatro.jokers.gros_michel import GrosMichelJoker
 from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.jokers.vampire import VampireJoker
@@ -127,6 +129,7 @@ _ROUND_END_INERT_JOKER_TYPES = (
     DaggerJoker,
     CertificateJoker,
     ChaosTheClownJoker,
+    PerkeoJoker,
     ChicotJoker,
     CreditCardJoker,
     FortuneTellerJoker,
@@ -316,6 +319,13 @@ def apply_round_end_joker_extinction(run: HeadlessRunState) -> HeadlessRunState:
     gros_michel_extinct = False
     extinct_indices = []
     for index, joker in enumerate(run.public.jokers):
+        if type(joker) is PopcornJoker:
+            if type(joker.mult) is not int or joker.mult not in PopcornJoker.ACTIVE_VALUES:
+                raise HeadlessTransitionError("round end requires exact Popcorn Mult")
+            joker.apply(JokerContext(state=run.public, trigger="ROUND_ENDED"))
+            if joker.mult == 0:
+                extinct_indices.append(index)
+            continue
         if type(joker) is CavendishJoker:
             if (
                 run.gros_michel_extinct is not True or getattr(joker, "center", None) != "j_cavendish"
