@@ -204,6 +204,49 @@ def test_paid_buffoon_hallucination_rolls_only_with_an_active_joker_and_room(
     assert "halu1" not in run.rng.nodes
 
 
+@pytest.mark.parametrize("copier", ["blueprint", "brainstorm"])
+@pytest.mark.parametrize("debuffed,slots", [(False, 2), (True, 2), (False, 1)])
+def test_pack_open_copies_hallucination_without_overbooking(copier, debuffed, slots):
+    from games.balatro.jokers.blueprint import BlueprintJoker
+    from games.balatro.jokers.brainstorm import BrainstormJoker
+    from games.balatro.env.joker_tactical_capabilities import copy_roster_is_exact
+
+    env = make_ppo_training_environment(0)
+    env.reset(seed=4)
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    shop = env._backend.run
+    shop.public.consumable_slots = slots
+    source = HallucinationJoker()
+    source.center = "j_hallucination"
+    source.debuffed = False
+    copy = BlueprintJoker() if copier == "blueprint" else BrainstormJoker()
+    copy.center = f"j_{copier}"
+    copy.debuffed = debuffed
+    shop.public.jokers = [copy, source] if copier == "blueprint" else [source, copy]
+    assert copy_roster_is_exact(shop.public.jokers)
+    opened = open_paid_buffoon_pack_exact(shop, 0)
+    shop.public.jokers = [source]
+    single = open_paid_buffoon_pack_exact(shop, 0)
+    assert opened.pack_choices == single.pack_choices
+    assert len(opened.public.consumables) <= slots
+    assert (opened.rng.nodes["halu1"] == single.rng.nodes["halu1"]) == (debuffed or slots == 1)
+
+
+@pytest.mark.parametrize("debuffed,bonus", [(False, 3), (True, 0)])
+def test_red_card_skip_respects_debuff(debuffed, bonus):
+    from games.balatro.jokers.red_card import RedCardJoker
+
+    env = make_ppo_training_environment(0)
+    env.reset(seed=4)
+    env.step(EnvAction.from_alias("SELECT_BLIND"))
+    pack = open_paid_buffoon_pack_exact(env._backend.run, 0)
+    red = RedCardJoker()
+    red.debuffed = debuffed
+    pack.public.jokers = [red]
+    assert skip_pack_exact(pack).public.jokers[0].mult == bonus
+    assert red.mult == 0
+
+
 def test_ppo_routes_paid_buffoon_open_and_choose_as_public_actions():
     environment = make_ppo_training_environment(0)
     environment.reset(seed="B2189F31")

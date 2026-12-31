@@ -312,7 +312,16 @@ def _active_hallucinations(run: HeadlessRunState) -> int:
     ):
         raise HeadlessTransitionError("Pack opening requires exact Hallucination state and odds")
     normal_probability_multiplier(run.public, event="Hallucination")
-    return sum(not joker.debuffed for joker in effects)
+    from games.balatro.live.copy_projection import resolve_copy_target
+
+    count = 0
+    for joker in jokers:
+        target, resolved = resolve_copy_target(joker, run.public)
+        if not resolved:
+            raise HeadlessTransitionError("Pack opening cannot resolve a Joker copy cycle")
+        if type(target) is HallucinationJoker:
+            count += 1
+    return count
 
 
 def _resolve_pack_open(opened: HeadlessRunState) -> HeadlessRunState:
@@ -700,7 +709,7 @@ def skip_pack_exact(run: HeadlessRunState) -> HeadlessRunState:
     ):
         next_run = restore_removed_shop_jokers_to_generation_pool(next_run, next_run.pack_choices)
     for joker in next_run.public.jokers:
-        if type(joker) is RedCardJoker:
+        if type(joker) is RedCardJoker and not getattr(joker, "debuffed", False):
             joker.apply(JokerContext(
                 state=next_run.public, event=BalatroEvent(BalatroEventType.BOOSTER_SKIPPED),
             ))

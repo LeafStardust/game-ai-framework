@@ -235,6 +235,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_drivers_license", "j_duo", "j_dusk", "j_erosion", "j_family",
     "j_flower_pot", "j_fortune_teller",
     "j_hack",
+    "j_hallucination",
     "j_hanging_chad",
     "j_hiker",
     "j_hit_the_road",
