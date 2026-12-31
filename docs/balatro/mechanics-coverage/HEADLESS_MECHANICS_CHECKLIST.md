@@ -22,8 +22,8 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 5. Spectral | Verified within the admitted scope. All 16 regular rewards restore. The Soul and Black Hole are special offers. See held work for Joker and Boss dependencies. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
 | 6. Planets and poker hands | Verified within the admitted scope. All 12 hands, Planet acquisition and use, Observatory, and known Meteor variants are covered. See held work for dependencies. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
 | 7. Jokers | 150 of 150 rows complete for listed variants. All 145 ordinary purchases verified with required inputs. The Soul covers five Legendaries. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
-| 8. Booster packs | **Active.** Paid Celestial and Buffoon entry verified. Confirm the remaining pack tests in Actions. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
-| 9. Vouchers | Redemption and persistent consequences are tracked per Voucher. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
+| 8. Booster packs | All 32 paid centers verified for entry, restore, skip and return. Automatic Charm and Meteor variants belong to Section 10. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
+| 9. Vouchers | **Active.** Redemption and persistent consequences are tracked per Voucher. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
 | 10. Tags | Supported outcomes have evidence. Remaining generation, queue, and stacking cases are open. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
 | 11. Shop and economy | Supported prices, rerolls, and payouts have evidence. | [Economy](HEADLESS_SYSTEMS_CHECKLIST.md#economy) |
 | 12. Blinds and Bosses | Per-Boss checks cover entry, play, discard, disable, and cleanup. | [Headless Boss checklist](HEADLESS_BOSS_CHECKLIST.md) |
@@ -76,8 +76,8 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 [Pack transitions](../../../games/balatro/env/pack.py) own entry, legal picks, skip, and return. The run-system checklist tracks [remaining pack work](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs). The card checklist tracks [Tarot](HEADLESS_CARD_CHECKLIST.md#tarot), [Spectral](HEADLESS_CARD_CHECKLIST.md#spectrals), and [Planet](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) effects.
 
 - **Buffoon.** Paid Normal, Jumbo and Mega packs and the free Mega Buffoon Tag use the supported Joker acquisition and capacity rules.
-- **Standard.** The free Mega Standard Tag produces five seeded offers. Supported modifiers and their downstream coverage are tracked under [seals, enhancements, and editions](HEADLESS_CARD_CHECKLIST.md#seals).
-- **Spectral.** Ethereal opens a Normal Spectral Pack with a [temporary hand](../../../games/balatro/env/round_zones.py). Individual effects retain their card, Joker, and callback guards.
+- **Standard.** Paid Standard packs and the free Mega Standard Tag preserve deck insertion order and card modifiers. Supported modifiers and their downstream coverage are tracked under [seals, enhancements, and editions](HEADLESS_CARD_CHECKLIST.md#seals).
+- **Spectral.** Paid Normal, Jumbo and Mega packs and the free Ethereal pack use a [temporary hand](../../../games/balatro/env/round_zones.py). Individual effects retain their card, Joker, and callback guards.
 - **Celestial.** Paid Normal, Jumbo and Mega packs support Coupon and Astronomer pricing. [Celestial generation](../../../games/balatro/env/celestial_pack_generation.py) and immediate Planet and Black Hole picks are verified in the pack engine. Meteor opens both verified variants when the unkeyed result is available. Picks and skips survive restore.
 - **Arcana.** Normal, Jumbo, and Mega packs can be bought from ordinary shops with exact offers and temporary-hand return. [Generation](../../../games/balatro/env/arcana_pack_generation.py) covers held-card suppression, The Soul, and Omen Globe within its supported inputs. Picks that would leave an unsupported next-blind deck stay guarded in paid packs. Charm requires an authoritative variant result.
 

@@ -283,6 +283,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition for the supported variant.
   - [x] Effects. Check opening rolls with an active Joker, vacancy, full slots and debuff on paid and Tag Buffoon packs. Verify Tarot creation order and restore.
   - [x] At seed 4 open each supported Tag pack and paid Arcana with space. Keep choices identical to the same opening without Hallucination. Exclude visible Tarot choices from the held draw. Two active effects must reserve only available slots. Reject unverified state before publishing a pack or changing RNG.
+  - [x] Resolve Blueprint and Brainstorm copies on pack opening. Stop rolling when the final free slot is reserved. A debuffed copier contributes no roll.
 - `j_hanging_chad`
   - [x] Check fresh lock, seed 13 unlocked purchase for $4, discovery, save, sale and pool return.
   - [x] Effects. Retrigger the first scoring card twice. Check an earlier non-scoring kicker, a debuffed first card, Red Seal, Hack and copied effects.
@@ -412,6 +413,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
 - `j_red_card`
   - [x] Generated shop acquisition.
   - [x] Effects. Buy seed 26 slot 0 for $5. Skip a fresh pack or the last pick after a partial choice for +3 Mult once. Completing the pack gives nothing. Check debuff, Blueprint, sale and restored growth.
+  - [x] Suppress Red Card growth on a debuffed pack skip.
 - `j_reserved_parking`
   - [x] Generated shop acquisition.
   - [x] Effects. Buy seed 153 slot 0 for $6. Check the parking stream for each held face, Red Seal, Mime, Blueprint and Pareidolia. Oops guarantees $1 per trigger without skipping the roll. Debuffed cards and played faces do not roll. Check pending cash and sale.

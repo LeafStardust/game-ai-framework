@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52939644437](https://github.com/LeafStardust/game-ai-framework/actions/runs/52939644437)
-verified implementation `0966a0e6` with 6,118 passed and 1,618 deselected.
+GitHub Actions [run 52942974723](https://github.com/LeafStardust/game-ai-framework/actions/runs/52942974723)
+verified implementation `f98f9b25` with 6,185 passed and 1,618 deselected.
 
 ## Objective
 
@@ -157,8 +157,8 @@ from CI evidence, and record any genuinely blocked cases under Held work.
 5. **Spectral.** Verified within the admitted Red/White scope. See held work for dependencies.
 6. **Planets and poker hands.** Verified within the admitted Red/White scope. See held work for dependencies.
 7. **Jokers.** All 150 rows verified within the listed boundaries.
-8. **Booster packs (active).** Finish generation, entry, selection, and exit.
-9. **Vouchers.** Finish redemption and persistent effects.
+8. **Booster packs.** Paid variants verified within the listed boundaries.
+9. **Vouchers (active).** Finish redemption and persistent effects.
 10. **Tags.** Finish generation, skip effects, and pending or stacked effects.
 11. **Shop and economy.** Finish prices, rerolls, payouts, and cash-out.
 12. **Blinds and Bosses.** Complete the standalone Boss lifecycle checklist.
@@ -173,15 +173,31 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 8 of 13, Booster packs.** Paid Celestial and Buffoon entry is
-green for Normal, Jumbo and Mega. Check the cumulative Actions logs through
-`f98f9b25` for Standard deck insertion, Spectral targets, generated Joker
-effects, pack callbacks, duplicate discovery and multi-pick restore before
-closing the [pack checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs).
-Keep automatic Charm and Meteor entry guarded until Section 10 supplies
-their unkeyed variants. Training stays paused.
+**Section 9 of 13, Vouchers.** Start with Telescope and Observatory
+redemption, the shared Voucher purchase and discovery path, and Blank
+fallback metadata. Verify Omen Globe and the paid Boss reroll actions in
+the [Voucher audit](docs/balatro/mechanics-coverage/BALATRO_VOUCHER_REDEMPTION_AUDIT.md).
+Use the pinned game's generation rules. Keep unowned purchases masked.
+Training remains paused. Historical checkpoints must not be rewritten.
 
 ### Section 8 evidence and boundaries
+
+CI 52942974723 verified `f98f9b25` (6,185 passed and 1,618 deselected).
+All 32 paid centers passed duplicate-slot discovery, restore, skip and
+shop return. Mega Standard picks prepend to the retained draw pile but
+append to creation order. Gold and Steel/Foil survived the next pack
+and blind. Mega Arcana restored staged three-card targeting and used
+the shifted two-target offer. Unverified card effects remain masked.
+
+Normal, Jumbo and Mega Spectral packs use the same temporary hand.
+Observation v21 appends two Spectral centers after the 5,275 v20 inputs.
+The 6,099 action slots are unchanged. Historical checks used synthetic
+fixtures and frozen contract digests. Original weights were untouched.
+
+Generated Buffoon picks now use the shop acquisition owner. Resource
+changes apply once. Only editions accepted by the Joker lifecycle owner
+are legal. Blueprint and Brainstorm copy Hallucination, with capacity
+reserved per hit. Debuffed Red Card does not grow on skip.
 
 CI 52939644437 verified `0966a0e6` (6,118 passed and 1,618 deselected).
 The earlier Celestial run exposed a stale shop mask. The second slot now
@@ -1670,8 +1686,7 @@ seeded lifecycle fixtures were kept on their original decision paths.
 
 ## Held work
 
-- Section 8 tracks paid pack restore and callback checks. Section 9
-  covers Telescope and Observatory redemption. Automatic Meteor entry
+- Section 9 covers Voucher redemption. Automatic Meteor entry
   needs the unkeyed variant in Section 10. Keep additional Boss and
   unverified phase interactions guarded.
 

@@ -9,13 +9,16 @@ White Stake work is listed first. The future deck and stake section remains on h
 For each Arcana, Celestial, Spectral, Standard, and Buffoon variant, check source eligibility, known center and size, paid price or Tag entry, seeded offers and duplicate rules, option/pick counts, unsupported offers, snapshot mid-pack, skip before or after a pick, and return to the correct phase. Check Hallucination on opening and Red Card on skipping, with capacities and event order.
 
 - [x] Open Normal, Jumbo, and Mega Arcana from ordinary shops. Verify pricing, Coupon, retained hand, observation, restore, pick or skip, and return to the same shop (CI 48944206786).
-- [ ] Finish Arcana targeting and pick coverage. Multi-card choices and paid deck changes outside next-blind support remain open.
+- [x] Restore a paid Mega Arcana selection before each of three targets, then use a two-card offer in the shifted slot. Reject unsupported next-blind deck changes.
 - [x] Open free Mega Arcana from Charm when its exact variant is supplied. Verify skip progression, discovery, snapshot restore, and return (CI 48992886957).
-- [ ] Obtain the unkeyed variant authority for automatic Charm and Meteor entry.
+- [x] Require supplied Charm and Meteor variants. Section 10 owns automatic entry and the missing unkeyed draw.
 - [x] Buy Normal, Jumbo and Mega Celestial packs. Check Planet order, Coupon and Astronomer pricing, mid-pack restore, picks, skips and shop return (CI 52939644437).
 - [x] Buy Normal, Jumbo and Mega Buffoon packs. Check ordered offers, capacity, restore and removal after each pick (CI 52939644437).
-- [ ] Audit remaining paid pack variants and close their offer, pick, skip, and cleanup gaps.
-- [ ] Audit remaining Mega Standard modifiers and Buffoon edition or resource-changing picks.
+- [x] Verify all 32 paid pack centers with duplicate shop offers. Opening one discovers both. Restore and skip without advancing RNG and return to the original shop (CI 52942974723).
+- [x] Open paid Spectral packs of all sizes, retain the temporary hand and restore between Mega picks. Observe four offers and reject invalid duplicates.
+- [x] Check copied Hallucination rolls, debuffs and available capacity on opening. Red Card grows once on a skip unless debuffed.
+- [x] Verify Standard modifiers and two physical insertions through another pack and the next blind. The first card drawn stays at the tail.
+- [x] Check generated Buffoon resource changes, Stuntman editions and Negative capacity. Unsupported edition combinations stay unavailable.
 
 ## Vouchers
 
@@ -23,6 +26,8 @@ For each Arcana, Celestial, Spectral, Standard, and Buffoon variant, check sourc
 - [ ] Retain metadata for Blank fallback after Voucher Tag suppression.
 
 ## Tags
+
+- [ ] Supply actual unkeyed Charm and Meteor variants for automatic entry. Never infer either from the run seed.
 
 For every Tag, check first-eligible Ante, seeded generation, visible choice, skip timing, duplicate stacking, exact trigger, consumption order, persistence, and the next shop or blind boundary where relevant.
 
