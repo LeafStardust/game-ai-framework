@@ -2549,6 +2549,7 @@ def test_arcana_tower_converts_card_and_preserves_modifiers_through_play(
     picked = restore_headless_run_state(serialize_headless_run_state(picked))
     picked.draw_pile.clear()
     picked.public.phase = "DRAW_TO_HAND"
+    picked.public.blind.tag_key = None
     picked.public.hands_remaining = 4
     dealt = deal_supported_round_start(picked)
     index = next(i for i, card in enumerate(dealt.public.hand) if card.is_stone)
@@ -2649,6 +2650,7 @@ def test_arcana_justice_original_six_preserves_removal_authority(seed, suit, sha
     )
     picked.draw_pile.clear()
     picked.public.phase = "DRAW_TO_HAND"
+    picked.public.blind.tag_key = None
     picked.public.hands_remaining = 4
     picked.public.blind.requirement = 20
     dealt = deal_supported_round_start(picked)
@@ -2700,6 +2702,7 @@ def test_arcana_justice_shatters_original_rank_without_removing_its_copy():
     picked = PackTransitionEngine().step(run, action)
     picked.draw_pile.clear()
     picked.public.phase = "DRAW_TO_HAND"
+    picked.public.blind.tag_key = None
     picked.public.hands_remaining = 4
     dealt = deal_supported_round_start(picked)
     index = next(i for i, card in enumerate(dealt.public.hand) if card.is_glass)

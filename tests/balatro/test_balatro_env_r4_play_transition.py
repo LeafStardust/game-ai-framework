@@ -261,6 +261,7 @@ def test_env_r4_single_stone_scores_at_its_played_position_without_a_rank():
 def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone, flat_mult):
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     order = run.require_playing_card_order()
     retain_original_suit_nominals(order, run.removed_original_cards)
@@ -316,6 +317,7 @@ def test_env_r4_ordinary_stone_play_scores_and_keeps_identity(additional_stone, 
 def test_env_r4_stone_play_applies_visible_edition_or_scoring_seal(edition, seal, score, payout):
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     stone = next(card for card in run.require_playing_card_order() if _card_signature(card) == ("K", "Hearts"))
     stone.enhancement = "Stone"
@@ -337,6 +339,7 @@ def test_env_r4_stone_play_applies_visible_edition_or_scoring_seal(edition, seal
 def test_env_r4_multiple_stones_do_not_pair_with_an_ordinary_matching_rank():
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     stones = {("9", "Clubs"), ("K", "Hearts")}
     for card in run.require_playing_card_order():
@@ -361,6 +364,7 @@ def test_env_r4_multiple_stones_do_not_pair_with_an_ordinary_matching_rank():
 def test_env_r4_raised_fist_ignores_the_held_stone_with_lower_base_rank():
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     joker = RaisedFistJoker()
     joker.center = "j_raised_fist"
@@ -385,6 +389,7 @@ def test_env_r4_raised_fist_ignores_the_held_stone_with_lower_base_rank():
 def test_env_r4_splash_scores_the_kicker_and_keeps_stone_bonus_once(splash, score):
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     order = run.require_playing_card_order()
     retain_original_suit_nominals(order, run.removed_original_cards)
@@ -416,6 +421,7 @@ def test_env_r4_splash_scores_the_kicker_and_keeps_stone_bonus_once(splash, scor
 def test_env_r4_face_scoring_jokers_exclude_stone_base_rank(joker_type, center, face_score):
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     joker = joker_type()
     joker.center = center
@@ -453,6 +459,7 @@ def test_env_r4_rank_and_suit_scoring_jokers_exclude_stone_base_identity(
 ):
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     joker = joker_type()
     joker.center = center
@@ -479,6 +486,7 @@ def test_env_r4_rank_and_suit_scoring_jokers_exclude_stone_base_identity(
 def test_env_r4_stone_survives_a_blind_clear_and_cash_out(restore_before_cash_out):
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     run.public.blind.requirement = 55
     order = run.require_playing_card_order()
@@ -548,6 +556,7 @@ def _dealt_glass_run(seed, *, boss=False):
         run.public.boss_name = "The Head"
         return start_supported_static_suit_debuff_boss(run)
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     return deal_supported_round_start(run)
 
 
@@ -572,6 +581,7 @@ def test_env_r4_two_original_glass_shatters_keep_survivors_in_creation_order():
 
     run = pristine_red_white_reset(23)
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.blind.requirement = 200
     run.public.hands_remaining = 4
     dealt = deal_supported_round_start(run)
@@ -604,6 +614,7 @@ def test_env_r4_sixth_sense_and_glass_shatter_remove_the_original_once():
 
     run = pristine_red_white_reset(4)
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     run.public.shop_inflation_observed = True
     joker = SixthSenseJoker()
@@ -628,6 +639,7 @@ def test_env_r4_sixth_sense_and_glass_shatter_remove_the_original_once():
 def test_env_r4_original_glass_and_dna_copy_shatter_without_losing_identity():
     run = pristine_red_white_reset(23)
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     dna = DNAJoker()
     dna.center = "j_dna"
@@ -1867,6 +1879,7 @@ def test_env_r4_walkie_talkie_and_smiley_face_exclude_stone_base_rank(
 ):
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     joker = joker_type()
     joker.center = center
@@ -1893,6 +1906,7 @@ def test_env_r4_midas_mask_and_sixth_sense_skip_stone_base_identity():
     # Midas Mask ignores Stone with face base rank (no Gold conversion).
     run_midas = pristine_red_white_reset("TESTSEED")
     run_midas.public.phase = "DRAW_TO_HAND"
+    run_midas.public.blind.tag_key = None
     run_midas.public.hands_remaining = 4
     midas = MidasMaskJoker()
     midas.center = "j_midas_mask"
@@ -1912,6 +1926,7 @@ def test_env_r4_midas_mask_and_sixth_sense_skip_stone_base_identity():
         candidate_seed = f"R4-SIXTH-STONE-{attempt}"
         probe = pristine_red_white_reset(candidate_seed)
         probe.public.phase = "DRAW_TO_HAND"
+        probe.public.blind.tag_key = None
         probe_dealt = deal_supported_round_start(probe)
         six_card = next((c for c in probe_dealt.public.hand if c.rank == "6"), None)
         if six_card is not None:
@@ -1922,6 +1937,7 @@ def test_env_r4_midas_mask_and_sixth_sense_skip_stone_base_identity():
 
     run_sixth = pristine_red_white_reset(sixth_seed)
     run_sixth.public.phase = "DRAW_TO_HAND"
+    run_sixth.public.blind.tag_key = None
     run_sixth.public.hands_remaining = 4
     sixth = SixthSenseJoker()
     sixth.center = "j_sixth_sense"
@@ -1940,6 +1956,7 @@ def test_env_r4_midas_mask_and_sixth_sense_skip_stone_base_identity():
 def test_env_r4_vampire_consumes_stone_and_keeps_it_in_scoring_cards():
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     vampire = VampireJoker()
     vampire.center = "j_vampire"
@@ -1968,6 +1985,7 @@ def test_env_r4_vampire_consumes_stone_and_keeps_it_in_scoring_cards():
 def test_env_r4_stone_scores_with_blue_and_half_and_can_be_copied_by_dna():
     run = pristine_red_white_reset("TESTSEED")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.hands_remaining = 4
     blue = BlueJoker()
     blue.center = "j_blue_joker"
@@ -1985,6 +2003,7 @@ def test_env_r4_stone_scores_with_blue_and_half_and_can_be_copied_by_dna():
 
     dna_run = pristine_red_white_reset("TESTSEED")
     dna_run.public.phase = "DRAW_TO_HAND"
+    dna_run.public.blind.tag_key = None
     dna_run.public.hands_remaining = 4
     dna = DNAJoker()
     dna.center = "j_dna"

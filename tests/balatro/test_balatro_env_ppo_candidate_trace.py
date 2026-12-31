@@ -49,8 +49,12 @@ class _SelectBlindModel:
     parameter_sha256 = "5" * 64
 
     def infer(self, observation, action_mask):
+        from games.balatro.env.action_encoding import action_index
+        from games.balatro.env.actions import EnvAction
+
         probabilities = [0.0] * PPO_TRAINING_CONTRACT.action_size
-        index = next(index for index, allowed in enumerate(action_mask.values) if allowed)
+        index = action_index(EnvAction.from_alias("SELECT_BLIND"))
+        assert action_mask.values[index]
         probabilities[index] = 1.0
         return PPOPolicyOutput(
             schema_version=PPO_POLICY_OUTPUT_SCHEMA,
@@ -109,7 +113,10 @@ def _sources(*, action_counts=None):
             game_seed=spec.game_seed,
             policy_seed=seed,
             status=RunStatus.LOSS,
-            action_count=1,
+            # Both baselines skip twice on episode 0. Only symbolic does on 1.
+            action_count=3 if spec.episode_index == 0 or (
+                spec.episode_index == 1 and baseline == EVALUATED_BASELINE_VERSIONS[1]
+            ) else 1,
         )
     )
     return campaign, candidate, baselines
@@ -144,10 +151,10 @@ def test_env_ppo_candidate_trace_replays_published_candidate_and_both_baselines(
         == EVALUATED_BASELINE_VERSIONS
         for episode in report.episodes
     )
-    assert all(
-        tuple(item.expected_action_count for item in episode.baselines) == (1, 1)
+    assert [
+        tuple(item.expected_action_count for item in episode.baselines)
         for episode in report.episodes
-    )
+    ] == [(3, 3), (1, 3)]
     assert report.to_json() == report.to_json()
     assert json.loads(report.to_json())["selected_action_counts"] == {"SELECT_BLIND": 2}
 

@@ -1574,7 +1574,7 @@ def test_env_r2_supernova_materialization_rejects_unsupported_metadata(rarity, b
 
 
 @pytest.mark.parametrize(
-    ("rarity", "base_cost", "edition"), [(2, 4, None), (1, 5, None), (1, 4, "Foil")]
+    ("rarity", "base_cost", "edition"), [(2, 4, None), (1, 5, None), (1, 4, "Unknown")]
 )
 def test_env_r2_green_materialization_rejects_unsupported_metadata(rarity, base_cost, edition):
     item = GeneratedShopJokerItem("j_green_joker", rarity, base_cost, edition, 4, True)

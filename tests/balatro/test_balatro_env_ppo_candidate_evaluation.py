@@ -71,13 +71,13 @@ class _SelectBlindModel:
         self.parameter_sha256 = identity.policy_parameter_sha256
 
     def infer(self, observation, action_mask):
+        from games.balatro.env.action_encoding import action_index
+        from games.balatro.env.actions import EnvAction
+
         probabilities = [0.0] * PPO_TRAINING_CONTRACT.action_size
-        select_index = next(
-            index
-            for index, action in enumerate(action_mask.values)
-            if action
-        )
-        probabilities[select_index] = 1.0
+        index = action_index(EnvAction.from_alias("SELECT_BLIND"))
+        assert action_mask.values[index]
+        probabilities[index] = 1.0
         return PPOPolicyOutput(
             schema_version=PPO_POLICY_OUTPUT_SCHEMA,
             observation_version=PPO_TRAINING_CONTRACT.observation_version,

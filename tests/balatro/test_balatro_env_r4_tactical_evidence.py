@@ -68,6 +68,7 @@ def test_env_r4_tactical_held_tarot_consumes_once_and_records_public_target(cent
 
     run = pristine_red_white_reset("HELD-LOVERS")
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run = deal_supported_round_start(run)
     item = GeneratedShopConsumableItem("Tarot", center, 3, 3)
     run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
@@ -125,6 +126,7 @@ def test_env_r4_held_base_conversion_preserves_original_deck_authority(center, c
 
     run = pristine_red_white_reset(0)
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run = deal_supported_round_start(run)
     item = GeneratedShopConsumableItem("Tarot", center, 3, 3)
     run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
@@ -308,6 +310,7 @@ def test_env_r4_held_death_changes_left_copy_and_preserves_donor():
 
     run = pristine_red_white_reset(0)
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run = deal_supported_round_start(run)
     item = GeneratedShopConsumableItem("Tarot", "c_death", 3, 3)
     run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
@@ -360,6 +363,7 @@ def test_env_r4_held_hanged_man_removes_selected_copies_without_touching_origina
 
     run = pristine_red_white_reset(0)
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run = deal_supported_round_start(run)
     item = GeneratedShopConsumableItem("Tarot", "c_hanged_man", 3, 3)
     run = suppress_visible_shop_consumables_from_generation_pool(run, (item,))
@@ -3197,6 +3201,7 @@ def test_env_r4_held_hierophant_clears_only_the_target_history_for_pillar(active
         run = start_pillar(run)
     else:
         run.public.phase = "DRAW_TO_HAND"
+        run.public.blind.tag_key = None
         run = deal_supported_round_start(run)
     run = generate_forced_held_consumables(run, "c_heirophant")
     target = next(
@@ -3758,6 +3763,7 @@ def test_env_r4_production_planner_uses_suit_tarot_for_last_hand_flush(
             monkeypatch.setattr(f"games.balatro.live.{module}.perf_counter", clock)
     run = pristine_red_white_reset(seed)
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run = deal_supported_round_start(run)
     run.public.blind.requirement = 200
     run.public.hands_remaining = 1
@@ -3789,6 +3795,7 @@ def test_env_r4_production_tactical_policy_uses_held_lovers_to_enable_clear():
 
     run = pristine_red_white_reset(0)
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run = deal_supported_round_start(run)
     run.public.blind.requirement = 200
     run.public.hands_remaining = 1
@@ -3819,6 +3826,7 @@ def test_env_r4_held_enhancements_apply_to_the_following_round_settlement(center
 
     run = pristine_red_white_reset(0)
     run.public.phase = "DRAW_TO_HAND"
+    run.public.blind.tag_key = None
     run.public.blind.requirement = 1
     run = deal_supported_round_start(run)
     item = GeneratedShopConsumableItem("Tarot", center, 3, 3)
