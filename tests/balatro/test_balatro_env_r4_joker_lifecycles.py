@@ -2111,6 +2111,24 @@ def test_invisible_copy_strips_negative_and_reprices(edition, kept):
     assert sold.public.joker_slots == run.public.joker_slots
 
 
+@pytest.mark.parametrize("center", ["j_caino", "j_triboulet", "j_yorick", "j_perkeo", "j_chicot"])
+def test_invisible_sale_copies_legendary_with_no_active_boss_callback(center):
+    run = _invisible_shop((center, 4, 20))
+    run.public.jokers[0].rounds = 2
+    sold = HeadlessRunState.restore(sell_joker_exact(run, 0).serialize())
+    original, duplicate = sold.public.jokers
+    assert original.center == duplicate.center == center and original is not duplicate
+    assert center not in eligible_joker_keys_from_state(sold, 4)
+    if center == "j_chicot":
+        from games.balatro.env.joker_copy import copy_inventory_joker
+
+        run.public.phase = "SELECTING_HAND"
+        run.public.blind = Blind(BlindType.BOSS, 300)
+        with pytest.raises(HeadlessTransitionError, match="Chicot Boss"):
+            copy_inventory_joker(run, run.public.jokers[1], "Ankh")
+        assert not run.public.blind.disabled
+
+
 def test_invisible_rejects_unverified_candidate_before_roll_and_bad_saved_counter():
     from games.balatro.env.joker_sale import can_sell_joker_exact
 

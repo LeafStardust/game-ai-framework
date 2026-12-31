@@ -1476,6 +1476,31 @@ def test_ankh_copies_legendary_state_without_a_second_negative_slot(center):
         assert original.discarded_cards == duplicate.discarded_cards == 17
 
 
+@pytest.mark.parametrize("center", ["j_caino", "j_triboulet", "j_yorick", "j_perkeo", "j_chicot"])
+def test_ankh_copies_foil_legendary_and_releases_destroyed_negative_slot(center):
+    from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _targeted_spectral_pack("c_ankh")
+    run.public.shop_inflation_observed = True
+    for key, rarity, cost, edition in [("j_joker", 1, 2, "Negative"), (center, 4, 20, "Foil")]:
+        run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, key, rarity, cost, edition, 0))
+    if center == "j_caino":
+        run.public.jokers[1].on_faces_destroyed(2)
+    assert run.public.joker_slots == 6
+    before = run.serialize()
+    result = HeadlessRunState.restore(use_pack_ankh_exact(run, 1).serialize())
+    assert run.serialize() == before
+    assert result.public.joker_slots == 5
+    original, duplicate = result.public.jokers
+    assert original is not duplicate and original.center == duplicate.center == center
+    assert original.edition == duplicate.edition == "Foil"
+    assert (duplicate.cost, duplicate.sell_cost) == (22, 11)
+    assert "j_joker" in {row["key"] for row in result.public.joker_generation_pools["1"]}
+    if center == "j_caino":
+        assert original.x_mult == duplicate.x_mult == 3
+
+
 def test_pack_hex_selects_polychrome_and_restores_removed_joker_pool():
     run = _hex_pack()
     before = run.rng_snapshot()
