@@ -30,6 +30,10 @@ from games.balatro.env.shop_consumable_items import (
 from games.balatro.env.shop_reroll import reroll_base_main_shop
 from games.balatro.env.shop_repricing import reprice_exact_generated_shop
 from games.balatro.env.shop_generation_state import eligible_joker_keys_from_state, record_gros_michel_extinction
+from games.balatro.env.shop_joker_generation import (
+    generate_ordinary_shop_joker_descriptor,
+    generate_top_up_joker_descriptor,
+)
 from games.balatro.env.shop_main_generation import generate_base_main_shop
 from games.balatro.env.state import EnvStateFrame
 from games.balatro.env.shop_voucher_items import GeneratedShopVoucherItem
@@ -4775,3 +4779,40 @@ def test_oops_guaranteed_wheel_selects_creation_order_after_reorder():
     assert [joker.edition for joker in result.public.jokers] == [None, "Holographic"]
     assert normal_probability_multiplier(result.public, event="Wheel") == 4
     assert normal_probability_multiplier(sell_joker_exact(result, 1).public, event="Wheel") == 2
+
+
+def test_to_do_list_shop_offer_draws_once_and_rejects_purchase_without_target():
+    shop = _shop(5)
+    offer = shop.public.shop_jokers[1]
+    assert (offer.center_key, offer.price) == ("j_todo_list", 4)
+    expected = pristine_red_white_reset(5).rng
+    expected.pseudorandom_element_index(9, "to_do")
+    assert shop.rng.nodes["to_do"] == expected.nodes["to_do"]
+    saved = shop.serialize()
+    restored = HeadlessRunState.restore(saved)
+    engine = ShopTransitionEngine()
+    action = EnvAction.from_alias("BUY_JOKER", {"slot": 1})
+    assert action not in engine.legal_actions(restored)
+    with pytest.raises(HeadlessTransitionError, match="illegal shop transition"):
+        engine.step(restored, action)
+    assert restored.serialize() == saved
+    assert "to_do" not in _shop(24).rng.nodes
+
+
+@pytest.mark.parametrize("seed, source", [(79, "buf"), (56, "top")])
+def test_to_do_list_creation_advances_existing_stream_on_private_copy(seed, source):
+    run = pristine_red_white_reset(seed)
+    if source == "buf":
+        run.public.phase = "BUFFOON_PACK"
+    run.rng.pseudoseed("to_do")
+    before = run.rng_snapshot()
+    expected = BalatroRNG.from_snapshot(before)
+    expected.pseudorandom_element_index(9, "to_do")
+    descriptor = (
+        generate_top_up_joker_descriptor(run)
+        if source == "top"
+        else generate_ordinary_shop_joker_descriptor(run, key_append=source)
+    )
+    assert descriptor.center_key == "j_todo_list"
+    assert descriptor.run.rng.nodes["to_do"] == expected.nodes["to_do"]
+    assert run.rng_snapshot() == before

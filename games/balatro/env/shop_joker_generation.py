@@ -8,8 +8,9 @@ slot type ``Joker`` and reproduces the Joker-specific portion of
 1. rarity poll;
 2. authoritative dynamic pool materialization + center identity/resampling;
 3. immutable center base-cost lookup from that same authoritative pool;
-4. unconditional eternal/perishable poll consumed by vanilla shop Jokers;
-5. edition poll.
+4. Joker ability initialization before sticker and edition rolls;
+5. unconditional eternal/perishable poll consumed by vanilla shop Jokers;
+6. edition poll.
 
 The result is a deterministic descriptor only. Pricing, placement in public shop
 inventory, runtime strategy-object construction, and purchase legality remain
@@ -41,6 +42,15 @@ class OrdinaryShopJokerDescriptor:
     resamples: int
 
 
+def _initialize_generated_ability(run: HeadlessRunState, center_key: str) -> None:
+    """Apply creation draws to the center poll's private copy of the run."""
+    if center_key == "j_todo_list":
+        # card.lua 311-324. New cards have no previous target, so the first
+        # draw always succeeds. The keyed state advances even for unsold
+        # offers. No target can be assigned without the VM's visible hand order.
+        run.rng.pseudoseed("to_do")
+
+
 def generate_ordinary_shop_joker_descriptor(
     run: HeadlessRunState,
     *,
@@ -63,6 +73,7 @@ def generate_ordinary_shop_joker_descriptor(
         rarity,
         center_poll.center_key,
     )
+    _initialize_generated_ability(center_poll.run, center_poll.center_key)
     pre_edition_run = center_poll.run
     if key_append not in {"jud", "wra", "sou", "rif"}:
         pre_edition_run = pre_edition_run.copy()
@@ -83,6 +94,7 @@ def generate_top_up_joker_descriptor(run: HeadlessRunState) -> OrdinaryShopJoker
     """Generate one forced-Common Joker directly into the owned area."""
     center = poll_base_shop_joker_center_from_state(run, 1, key_append="top")
     base_cost = joker_center_cost_from_state(center.run, 1, center.center_key)
+    _initialize_generated_ability(center.run, center.center_key)
     edition = poll_base_shop_joker_edition(center.run, key_append="top")
     return OrdinaryShopJokerDescriptor(
         run=edition.run,
