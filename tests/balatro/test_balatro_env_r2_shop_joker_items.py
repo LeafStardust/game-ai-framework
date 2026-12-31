@@ -1538,7 +1538,7 @@ def test_env_r2_dna_purchase_masks_unsupported_inventory(unsupported):
 
 
 @pytest.mark.parametrize(
-    ("rarity", "base_cost", "edition"), [(2, 4, None), (1, 5, None), (1, 4, "Foil")]
+    ("rarity", "base_cost", "edition"), [(2, 4, None), (1, 5, None), (1, 4, "Unknown")]
 )
 def test_env_r2_faceless_materialization_rejects_unsupported_metadata(rarity, base_cost, edition):
     item = GeneratedShopJokerItem("j_faceless", rarity, base_cost, edition, 4, True)
@@ -1547,7 +1547,7 @@ def test_env_r2_faceless_materialization_rejects_unsupported_metadata(rarity, ba
 
 
 @pytest.mark.parametrize(
-    ("rarity", "base_cost", "edition"), [(2, 3, None), (1, 4, None), (1, 3, "Foil")]
+    ("rarity", "base_cost", "edition"), [(2, 3, None), (1, 4, None), (1, 3, "Unknown")]
 )
 def test_env_r2_splash_materialization_rejects_unsupported_metadata(rarity, base_cost, edition):
     item = GeneratedShopJokerItem("j_splash", rarity, base_cost, edition, 3, True)
@@ -1556,7 +1556,7 @@ def test_env_r2_splash_materialization_rejects_unsupported_metadata(rarity, base
 
 
 @pytest.mark.parametrize(
-    ("rarity", "base_cost", "edition"), [(2, 5, None), (1, 4, None), (1, 5, "Foil")]
+    ("rarity", "base_cost", "edition"), [(2, 5, None), (1, 4, None), (1, 5, "Unknown")]
 )
 def test_env_r2_runner_materialization_rejects_unsupported_metadata(rarity, base_cost, edition):
     item = GeneratedShopJokerItem("j_runner", rarity, base_cost, edition, 5, True)
@@ -1565,7 +1565,7 @@ def test_env_r2_runner_materialization_rejects_unsupported_metadata(rarity, base
 
 
 @pytest.mark.parametrize(
-    ("rarity", "base_cost", "edition"), [(2, 5, None), (1, 4, None), (1, 5, "Foil")]
+    ("rarity", "base_cost", "edition"), [(2, 5, None), (1, 4, None), (1, 5, "Unknown")]
 )
 def test_env_r2_supernova_materialization_rejects_unsupported_metadata(rarity, base_cost, edition):
     item = GeneratedShopJokerItem("j_supernova", rarity, base_cost, edition, 5, True)
@@ -1592,7 +1592,7 @@ def test_env_r2_sixth_sense_materialization_rejects_unsupported_metadata(rarity,
 
 
 @pytest.mark.parametrize(("rarity", "cost", "edition", "rank"), [
-    (2, 4, None, "K"), (1, 5, None, "K"), (1, 4, "Foil", "K"),
+    (2, 4, None, "K"), (1, 5, None, "K"), (1, 4, "Unknown", "K"),
     (1, 4, None, None), (1, 4, None, "Unknown"),
 ])
 def test_env_r2_mail_materialization_requires_exact_offer_and_target(rarity, cost, edition, rank):
@@ -1716,25 +1716,25 @@ def test_env_r2_exact_vampire_materialization_acquires_and_sells():
     (
         GeneratedShopJokerItem("j_greedy_joker", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_greedy_joker", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_greedy_joker", 1, 5, "Foil", 7, False),
+        GeneratedShopJokerItem("j_greedy_joker", 1, 5, "Unknown", 7, False),
         GeneratedShopJokerItem("j_lusty_joker", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_lusty_joker", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_lusty_joker", 1, 5, "Foil", 7, False),
+        GeneratedShopJokerItem("j_lusty_joker", 1, 5, "Unknown", 7, False),
         GeneratedShopJokerItem("j_wrathful_joker", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_wrathful_joker", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_wrathful_joker", 1, 5, "Foil", 7, False),
+        GeneratedShopJokerItem("j_wrathful_joker", 1, 5, "Unknown", 7, False),
         GeneratedShopJokerItem("j_fibonacci", 1, 8, None, 8, False),
         GeneratedShopJokerItem("j_fibonacci", 2, 7, None, 7, False),
         GeneratedShopJokerItem("j_fibonacci", 2, 8, "Foil", 10, False),
         GeneratedShopJokerItem("j_juggler", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_juggler", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_juggler", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_juggler", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_drunkard", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_drunkard", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_drunkard", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_drunkard", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_golden", 2, 6, None, 6, False),
         GeneratedShopJokerItem("j_golden", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_golden", 1, 6, "Foil", 8, False),
+        GeneratedShopJokerItem("j_golden", 1, 6, "Unknown", 8, False),
         GeneratedShopJokerItem("j_bull", 1, 6, None, 6, False),
         GeneratedShopJokerItem("j_bull", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_bull", 2, 6, "Foil", 8, False),
@@ -1746,7 +1746,7 @@ def test_env_r2_exact_vampire_materialization_acquires_and_sells():
         GeneratedShopJokerItem("j_vampire", 2, 7, "Foil", 9, False),
         GeneratedShopJokerItem("j_joker", 2, 2, None, 2, True),
         GeneratedShopJokerItem("j_joker", 1, 3, None, 3, True),
-        GeneratedShopJokerItem("j_banner", 1, 5, "Negative", 10, False),
+        GeneratedShopJokerItem("j_banner", 1, 5, "Unknown", 10, False),
         GeneratedShopJokerItem("j_joker", 1, 2, None, 2, None),
         GeneratedShopJokerItem("j_droll", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_droll", 1, 5, None, 5, False),
@@ -1754,70 +1754,70 @@ def test_env_r2_exact_vampire_materialization_acquires_and_sells():
         GeneratedShopJokerItem("j_odd_todd", 1, 5, None, 5, False),
         GeneratedShopJokerItem("j_even_steven", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_even_steven", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_even_steven", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_even_steven", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_devious", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_devious", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_devious", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_devious", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_gluttenous_joker", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_gluttenous_joker", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_gluttenous_joker", 1, 5, "Foil", 7, False),
+        GeneratedShopJokerItem("j_gluttenous_joker", 1, 5, "Unknown", 7, False),
         GeneratedShopJokerItem("j_scholar", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_scholar", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_scholar", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_scholar", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_blue_joker", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_blue_joker", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_blue_joker", 1, 5, "Foil", 7, False),
+        GeneratedShopJokerItem("j_blue_joker", 1, 5, "Unknown", 7, False),
         GeneratedShopJokerItem("j_jolly", 2, 3, None, 3, False),
         GeneratedShopJokerItem("j_jolly", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_jolly", 1, 3, "Foil", 5, False),
+        GeneratedShopJokerItem("j_jolly", 1, 3, "Unknown", 5, False),
         GeneratedShopJokerItem("j_sly", 2, 3, None, 3, False),
         GeneratedShopJokerItem("j_sly", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_sly", 1, 3, "Foil", 5, False),
+        GeneratedShopJokerItem("j_sly", 1, 3, "Unknown", 5, False),
         GeneratedShopJokerItem("j_wily", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_wily", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_wily", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_wily", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_abstract", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_abstract", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_abstract", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_abstract", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_photograph", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_photograph", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_photograph", 1, 5, "Holographic", 8, False),
+        GeneratedShopJokerItem("j_photograph", 1, 5, "Unknown", 8, False),
         GeneratedShopJokerItem("j_half", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_half", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_half", 1, 5, "Foil", 7, False),
+        GeneratedShopJokerItem("j_half", 1, 5, "Unknown", 7, False),
         GeneratedShopJokerItem("j_mystic_summit", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_mystic_summit", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_mystic_summit", 1, 5, "Foil", 7, False),
+        GeneratedShopJokerItem("j_mystic_summit", 1, 5, "Unknown", 7, False),
         GeneratedShopJokerItem("j_banner", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_banner", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_banner", 1, 5, "Foil", 7, False),
+        GeneratedShopJokerItem("j_banner", 1, 5, "Unknown", 7, False),
         GeneratedShopJokerItem("j_scary_face", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_scary_face", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_scary_face", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_scary_face", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_walkie_talkie", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_walkie_talkie", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_walkie_talkie", 1, 4, "Polychrome", 9, False),
+        GeneratedShopJokerItem("j_walkie_talkie", 1, 4, "Unknown", 9, False),
         GeneratedShopJokerItem("j_smiley", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_smiley", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_smiley", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_smiley", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_raised_fist", 2, 5, None, 5, False),
         GeneratedShopJokerItem("j_raised_fist", 1, 4, None, 4, False),
-        GeneratedShopJokerItem("j_raised_fist", 1, 5, "Foil", 7, False),
+        GeneratedShopJokerItem("j_raised_fist", 1, 5, "Unknown", 7, False),
         GeneratedShopJokerItem("j_clever", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_clever", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_clever", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_clever", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_mad", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_mad", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_mad", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_mad", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_zany", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_zany", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_zany", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_zany", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_crafty", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_crafty", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_crafty", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_crafty", 1, 4, "Unknown", 6, False),
         GeneratedShopJokerItem("j_crazy", 2, 4, None, 4, False),
         GeneratedShopJokerItem("j_crazy", 1, 5, None, 5, False),
-        GeneratedShopJokerItem("j_crazy", 1, 4, "Foil", 6, False),
+        GeneratedShopJokerItem("j_crazy", 1, 4, "Unknown", 6, False),
     ),
 )
 def test_env_r2_unsupported_generated_joker_materialization_fails_closed(item):

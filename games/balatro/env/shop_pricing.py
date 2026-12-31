@@ -145,7 +145,7 @@ def held_egg_sell_cost(joker, cost: int) -> int:
     if (
         getattr(joker, "center", None) != "j_egg"
         or getattr(joker, "base_cost", None) != 4
-        or getattr(joker, "edition", None) is not None
+        or getattr(joker, "edition", None) not in _EDITION_SURCHARGE
         or type(joker.sell_value) is not int
         or joker.sell_value < 0
         or joker.sell_value % 3
@@ -157,7 +157,7 @@ def held_egg_sell_cost(joker, cost: int) -> int:
 def reprice_held_egg(joker, *, inflation: int, discount_percent: int) -> None:
     """Apply Card:set_cost to an owned Egg with exact accumulated extra value."""
     cost = vanilla_card_cost(
-        4, edition=None, inflation=inflation, discount_percent=discount_percent
+        4, edition=getattr(joker, "edition", None), inflation=inflation, discount_percent=discount_percent
     )
     joker.sell_cost = held_egg_sell_cost(joker, cost)
     joker.cost = cost

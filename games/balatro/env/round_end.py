@@ -322,6 +322,7 @@ def apply_round_end_egg_growth(run: HeadlessRunState) -> None:
 
 def apply_round_end_joker_extinction(run: HeadlessRunState) -> HeadlessRunState:
     from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact, remove_validated_owned_joker
+    from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
     from games.balatro.env.shop_generation_state import record_gros_michel_extinction
 
     normal = normal_probability_multiplier(run.public, event="Extinction")
@@ -354,7 +355,9 @@ def apply_round_end_joker_extinction(run: HeadlessRunState) -> HeadlessRunState:
             if (
                 run.gros_michel_extinct is not True or getattr(joker, "center", None) != "j_cavendish"
                 or joker.active is not True or type(joker.debuffed) is not bool
-                or getattr(joker, "edition", None) is not None
+                or not joker_edition_lifecycle_is_exact(
+                    type(joker), getattr(joker, "edition", None), center_key="j_cavendish",
+                )
                 or getattr(joker, "eternal", False) is not False
             ):
                 raise HeadlessTransitionError("round end requires exact Cavendish state")
@@ -369,7 +372,9 @@ def apply_round_end_joker_extinction(run: HeadlessRunState) -> HeadlessRunState:
             or type(joker.mult) is not int
             or joker.mult != 15
             or type(joker.debuffed) is not bool
-            or getattr(joker, "edition", None) is not None
+            or not joker_edition_lifecycle_is_exact(
+                type(joker), getattr(joker, "edition", None), center_key="j_gros_michel",
+            )
             or getattr(joker, "eternal", False) is not False
         ):
             raise HeadlessTransitionError("round end requires exact Gros Michel state")

@@ -716,14 +716,24 @@ def test_cavendish_requires_extinction_before_purchase_and_after_restore():
 
 
 @pytest.mark.parametrize(("seed", "debuffed", "remaining"), [(400, False, 0), (48, False, 1), (400, True, 1)])
-def test_cavendish_extinction_is_independent_of_gros_michel(seed, debuffed, remaining):
-    owned = _buy(_cavendish_shop())
+@pytest.mark.parametrize(("edition", "extra"), [
+    (None, 0), ("Foil", 2), ("Holographic", 3), ("Polychrome", 5), ("Negative", 5),
+])
+def test_cavendish_extinction_is_independent_of_gros_michel(seed, debuffed, remaining, edition, extra):
+    from dataclasses import replace
+
+    shop = _cavendish_shop()
+    offer = shop.public.shop_jokers[0]
+    shop.public.shop_jokers[0] = replace(offer, edition=edition, price=offer.price + extra)
+    owned = _buy(shop)
     run = record_gros_michel_extinction(_active(owned.public.jokers, seed))
+    run.public.joker_slots = owned.public.joker_slots
     run.public.jokers[0].debuffed = debuffed
     expected = BalatroRNG.from_snapshot(run.rng_snapshot())
     if not debuffed:
         assert (expected.random("cavendish") < 0.001) == (remaining == 0)
     result = apply_round_end_joker_extinction(run)
+    assert result.public.joker_slots == 5 + (edition == "Negative" and remaining)
     assert len(result.public.jokers) == remaining and result.gros_michel_extinct
     assert "j_gros_michel" not in eligible_joker_keys_from_state(result, 1)
     assert result.rng_snapshot() == expected.snapshot()
@@ -1492,7 +1502,8 @@ def test_green_joker_updates_before_scoring_and_once_per_manual_discard():
 
 
 @pytest.mark.parametrize("seed, debuffed, extinct", [(0, False, True), (48, False, False), (0, True, False)])
-def test_gros_michel_extinction_roll_and_cavendish_pool(seed, debuffed, extinct):
+@pytest.mark.parametrize("edition", [None, "Foil", "Holographic", "Polychrome", "Negative"])
+def test_gros_michel_extinction_roll_and_cavendish_pool(seed, debuffed, extinct, edition):
     owned = _buy(_shop(37)).public.jokers
     assert apply_supported_ordinary_play(_active(owned), (0, 1)).public.score == 32 * 17
     from games.balatro.env.shop_joker_generation import OrdinaryShopJokerDescriptor, acquire_generated_owned_joker
@@ -1500,7 +1511,7 @@ def test_gros_michel_extinction_roll_and_cavendish_pool(seed, debuffed, extinct)
     start = pristine_red_white_reset(seed)
     start.public.shop_inflation_observed = True
     run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
-        run=start, center_key="j_gros_michel", rarity=1, base_cost=5, edition=None, resamples=0,
+        run=start, center_key="j_gros_michel", rarity=1, base_cost=5, edition=edition, resamples=0,
     ))
     run.public.jokers[0].debuffed = debuffed
     expected = BalatroRNG.from_snapshot(run.rng_snapshot())
@@ -1508,6 +1519,7 @@ def test_gros_michel_extinction_roll_and_cavendish_pool(seed, debuffed, extinct)
         assert (expected.random("gros_michel") < 1 / 6) == extinct
     result = apply_round_end_joker_extinction(run)
     assert result.rng_snapshot() == expected.snapshot()
+    assert result.public.joker_slots == 5 + (edition == "Negative" and not extinct)
     assert result.gros_michel_extinct is extinct
     assert len(result.public.jokers) == int(not extinct)
     assert ("j_cavendish" in eligible_joker_keys_from_state(result, 1)) == extinct

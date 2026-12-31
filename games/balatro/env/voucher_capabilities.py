@@ -336,6 +336,8 @@ def expected_red_deck_tactical_hand_size(state: BalatroState, *, ouija_uses: int
     if base is None:
         return None
     capacity = base + state.temporary_tag_hand_size
+    from games.balatro.env.joker_tactical_capabilities import joker_edition_lifecycle_is_exact
+
     for joker in state.jokers:
         if type(joker) is JugglerJoker:
             center, delta = "j_juggler", 1
@@ -353,7 +355,7 @@ def expected_red_deck_tactical_hand_size(state: BalatroState, *, ouija_uses: int
             continue
         if (
             getattr(joker, "center", None) != center
-            or getattr(joker, "edition", None) is not None
+            or not joker_edition_lifecycle_is_exact(type(joker), getattr(joker, "edition", None), center_key=center)
             or joker.debuffed is not False
         ):
             return None

@@ -494,6 +494,79 @@ def test_top_up_green_growth_resolves_before_edition(edition, score, slots, sale
     )
 
 
+# First card at seed 2 is the Ace of Clubs. Pin chips and Mult separately
+# so an edition applied at the wrong scoring stage cannot pass by accident.
+_TOP_UP_CHIPS_MULT = {
+    "j_joker": (16, 5), "j_gluttenous_joker": (16, 4), "j_half": (16, 21),
+    "j_banner": (136, 1), "j_misprint": (16, 14), "j_raised_fist": (16, 5),
+    "j_abstract": (16, 4), "j_gros_michel": (16, 16), "j_odd_todd": (47, 1),
+    "j_scholar": (36, 5), "j_supernova": (16, 2), "j_ride_the_bus": (16, 2),
+    "j_ice_cream": (116, 1), "j_blue_joker": (104, 1), "j_green_joker": (16, 2),
+    "j_popcorn": (16, 21), "j_shoot_the_moon": (16, 14),
+    "j_hanging_chad": (38, 1), "j_cavendish": (16, 3),
+}
+
+
+@pytest.mark.parametrize(("edition", "extra"), [
+    (None, 0), ("Foil", 2), ("Holographic", 3), ("Polychrome", 5), ("Negative", 5),
+])
+def test_top_up_common_pool_acquisition_play_and_sale(edition, extra):
+    from dataclasses import replace
+    from games.balatro.env.joker_sale import sell_joker_exact
+    from games.balatro.env.joker_centers import VANILLA_JOKER_CENTERS
+    from games.balatro.env.shop_generation_state import record_gros_michel_extinction
+    from games.balatro.env.round_end import apply_round_end_egg_growth
+    from games.balatro.env.shop_joker_generation import (
+        acquire_generated_owned_joker, generate_top_up_joker_descriptor,
+    )
+
+    run = _top_up_run(2)
+    run.joker_hand_order = (
+        "FLUSH_HOUSE", "FULL_HOUSE", "FLUSH", "PAIR", "HIGH_CARD", "STRAIGHT_FLUSH",
+        "STRAIGHT", "TWO_PAIR", "FLUSH_FIVE", "FIVE_OF_A_KIND", "THREE_OF_A_KIND", "FOUR_OF_A_KIND",
+    )
+    pool = run.public.joker_generation_pools["1"]
+    for key, cost in (("j_hanging_chad", 4), ("j_shoot_the_moon", 5),
+                      ("j_swashbuckler", 4), ("j_ticket", 5)):
+        pool.append({"key": key, "rarity": 1, "cost": cost, "unlocked": True,
+                     "no_pool_flag": None, "yes_pool_flag": None})
+    run.require_playing_card_order()[0].enhancement = "Gold"
+    after_extinction = record_gros_michel_extinction(run)
+    records = {record["key"]: record["cost"] for record in pool}
+    records["j_cavendish"] = 4
+    assert set(records) == {c.key for c in VANILLA_JOKER_CENTERS if c.rarity == 1}
+    for key, base in records.items():
+        source = after_extinction if key == "j_cavendish" else run
+        descriptor = generate_top_up_joker_descriptor(source)
+        owned = acquire_generated_owned_joker(replace(
+            descriptor, center_key=key, base_cost=base, edition=edition,
+            target_hand="PAIR" if key == "j_todo_list" else None,
+        ))
+        owned = restore_headless_run_state(owned.serialize())
+        joker, = owned.public.jokers
+        assert (joker.center, joker.edition, joker.cost) == (key, edition, base + extra)
+        assert owned.public.money == run.public.money
+        assert owned.public.joker_slots == 5 + (edition == "Negative")
+        deal = select_blind_exact(owned)
+        played = apply_supported_ordinary_play(deal, (0,))
+        chips, mult = _TOP_UP_CHIPS_MULT.get(key, (16, 1))
+        chips += 50 if edition == "Foil" else 0
+        if edition == "Holographic":
+            mult += 30 if key == "j_cavendish" else 10
+        score = chips * mult
+        assert played.public.score == (score * 3 // 2 if edition == "Polychrome" else score), key
+
+        owned.public.phase = "SHOP"
+        owned.public.shop_active = True
+        sale = max(1, (base + extra) // 2)
+        if key == "j_egg":
+            apply_round_end_egg_growth(owned)
+            sale += 3
+        sold = sell_joker_exact(owned, 0)
+        assert sold.public.money == run.public.money + sale, key
+        assert not sold.public.jokers and sold.public.joker_slots == 5, key
+
+
 def test_top_up_seed_eight_retains_foil_misprint_after_juggler():
     run = _top_up_run(8)
     before = run.serialize()

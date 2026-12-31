@@ -281,6 +281,15 @@ def test_env_r3_judgement_admits_ride_the_bus_with_fresh_counter():
     assert run.public.consumables[0].center_key == 'c_judgement'
 
 
+def test_judgement_seed_24_grants_holographic_crazy_joker():
+    run = _judgement_run(24)
+    action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    result = ShopTransitionEngine().step(run, action)
+    joker, = result.public.jokers
+    assert (joker.center, joker.edition, joker.sell_cost) == ("j_crazy", "Holographic", 3)
+    assert result.public.money == run.public.money and not result.public.consumables
+
+
 def test_judgement_seed_7_acquires_trading_card_without_purchase_cost():
     run = _judgement_run(7)
     action = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
@@ -292,10 +301,9 @@ def test_judgement_seed_7_acquires_trading_card_without_purchase_cost():
 
 @pytest.mark.parametrize(("seed", "slots"), [
     (34, 5),  # To Do List requires authoritative hand order
-    (24, 5),  # Holographic Crazy Joker
     (6, 0),  # No vacant slot for Drunkard
 ])
-def test_env_r3_judgement_masks_unsupported_center_edition_and_full_slots(seed, slots):
+def test_env_r3_judgement_masks_missing_hand_order_and_full_slots(seed, slots):
     run = _judgement_run(seed)
     run.public.joker_slots = slots
     before = run.rng_snapshot()
