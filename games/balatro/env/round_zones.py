@@ -199,6 +199,16 @@ def require_full_retained_preblind_deck(run: HeadlessRunState) -> None:
         )
 
 
+def emplace_standard_card(run: HeadlessRunState, card: BalatroCard) -> None:
+    """CardArea:emplace prepends a new card to a retained physical deck."""
+    if run.draw_pile:
+        run.draw_pile.insert(0, card)
+        run.public.deck = sorted(run.draw_pile, key=_public_card_sort_key)
+    else:
+        # Before the first shuffle only the permanent deck is available.
+        run.public.deck.append(card)
+
+
 def draw_one_retained_preblind_card(run: HeadlessRunState) -> HeadlessRunState:
     """Draw the retained physical deck tail before the normal round-start shuffle.
 

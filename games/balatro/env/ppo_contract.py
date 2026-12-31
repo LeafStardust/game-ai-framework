@@ -517,10 +517,10 @@ class PPORolloutBoundary:
         if not isinstance(frame, EnvStateFrame):
             raise TypeError("rollout boundary requires EnvStateFrame")
         state = frame.state
-        paid_consumable_pack = state.phase in {"TAROT_PACK", "PLANET_PACK"} and frame.info.get("pack_return_phase") == "SHOP"
+        paid_pack = state.phase in {"TAROT_PACK", "PLANET_PACK", "STANDARD_PACK"} and frame.info.get("pack_return_phase") == "SHOP"
         requirement = (
             None
-            if state.blind is None or state.phase in {"SHOP", "BUFFOON_PACK"} or paid_consumable_pack
+            if state.blind is None or state.phase in {"SHOP", "BUFFOON_PACK"} or paid_pack
             else _finite_number(
                 state.blind.requirement, "rollout blind requirement"
             )

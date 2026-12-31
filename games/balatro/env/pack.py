@@ -27,6 +27,8 @@ from games.balatro.env.card_order import (
 )
 from games.balatro.env.consumable_centers import VANILLA_PLANET_CENTER_ORDER, VANILLA_SPECTRAL_CENTER_ORDER, VANILLA_TAROT_CENTER_ORDER
 from games.balatro.env.round_zones import (
+    emplace_standard_card,
+    require_full_retained_preblind_deck,
     draw_retained_spectral_pack_hand,
     require_retained_spectral_pack_zones,
     return_retained_spectral_pack_hand,
@@ -53,7 +55,7 @@ from games.balatro.env.shop_items import (
 )
 from games.balatro.env.shop_joker_generation import generate_ordinary_shop_joker_descriptor
 from games.balatro.env.shop_pricing import consumable_or_pack_cost, vanilla_card_cost
-from games.balatro.env.standard_pack_generation import generate_mega_standard_pack
+from games.balatro.env.standard_pack_generation import generate_mega_standard_pack, generate_standard_pack
 from games.balatro.env.tag_selection import TagProfileState
 from games.balatro.env.voucher_capabilities import shop_pricing_vouchers_are_exact
 from games.balatro.jokers.hallucination import HallucinationJoker
@@ -143,15 +145,15 @@ def open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRu
     return _open_buffoon(next_run, item.center_key, item.pack_size, item.choices)
 
 
-def _is_paid_consumable_offer(run: HeadlessRunState, slot: int) -> bool:
+def _is_paid_non_joker_offer(run: HeadlessRunState, slot: int) -> bool:
     return (
         type(slot) is int and 0 <= slot < len(run.public.shop_boosters)
-        and getattr(run.public.shop_boosters[slot], "family", None) in ("Arcana", "Celestial")
+        and getattr(run.public.shop_boosters[slot], "family", None) in ("Arcana", "Celestial", "Standard")
     )
 
 
 def can_open_paid_pack_exact(run: HeadlessRunState, slot: int) -> bool:
-    if not _is_paid_consumable_offer(run, slot):
+    if not _is_paid_non_joker_offer(run, slot):
         return can_open_paid_buffoon_pack_exact(run, slot)
     try:
         open_paid_pack_exact(run, slot)
@@ -161,10 +163,14 @@ def can_open_paid_pack_exact(run: HeadlessRunState, slot: int) -> bool:
 
 
 def open_paid_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
-    if not _is_paid_consumable_offer(run, slot):
+    if not _is_paid_non_joker_offer(run, slot):
         return open_paid_buffoon_pack_exact(run, slot)
     item = _validate_paid_offer(run, slot, run.public.shop_boosters[slot].family)
-    if item.family == "Celestial":
+    if item.family == "Standard":
+        generated = generate_standard_pack(run, pack_size=item.pack_size)
+        next_run = generated.run
+        phase = "STANDARD_PACK"
+    elif item.family == "Celestial":
         generated = generate_celestial_pack(run, pack_size=item.pack_size)
         next_run = generated.run
         phase = "PLANET_PACK"
@@ -175,7 +181,7 @@ def open_paid_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
     next_run.public.money -= item.price
     next_run.public.shop_boosters.pop(slot)
     _enter_pack(next_run, phase, item.center_key, item.choices)
-    next_run.pack_choices.extend(generated.centers)
+    next_run.pack_choices.extend(generated.offers if phase == "STANDARD_PACK" else generated.centers)
     return _resolve_pack_open(next_run)
 
 
@@ -334,7 +340,7 @@ def _resolve_pack_open(opened: HeadlessRunState) -> HeadlessRunState:
 def generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
     if phase == "SPECTRAL_PACK":
         return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
-    if phase in {"TAROT_PACK", "PLANET_PACK"} and origin == "SHOP":
+    if phase in {"TAROT_PACK", "PLANET_PACK", "STANDARD_PACK"} and origin == "SHOP":
         return (picks, size) in {(1, 3), (1, 5), (2, 5), (1, 4)}
     if phase in {"STANDARD_PACK", "TAROT_PACK", "PLANET_PACK"}:
         return origin == "BLIND_SELECT" and (picks, size) in {(2, 5), (1, 4)}
@@ -534,11 +540,14 @@ def validate_choose_pack_option_exact(
 def _validate_standard_pick(run: HeadlessRunState, index: int) -> None:
     validate_skip_pack_exact(run)
     if (
-        run.pack_return_phase != "BLIND_SELECT"
-        or (run.pack_choices_remaining, len(run.pack_choices)) not in {(2, 5), (1, 4)}
+        not generated_pack_shape_is_exact(
+            "STANDARD_PACK", run.pack_return_phase, run.pack_choices_remaining, len(run.pack_choices),
+        )
         or type(index) is not int or not 0 <= index < len(run.pack_choices)
     ):
         raise HeadlessTransitionError("Standard Pack pick requires an exact offer")
+    if run.pack_return_phase == "SHOP" or run.draw_pile:
+        require_full_retained_preblind_deck(run)
     card = run.pack_choices[index]
     if (
         type(card) is not BalatroCard
@@ -599,7 +608,7 @@ def choose_pack_option_exact(
     if next_run.public.phase == "STANDARD_PACK":
         added = replace(offered, live_id=None, facing_observed=True, played_this_ante_observed=True)
         append_permanent_playing_card(next_run, added)
-        next_run.public.deck.append(added)
+        emplace_standard_card(next_run, added)
         return _finish_pick(next_run, option_index)
     joker = offered
     if type(offered) is GeneratedShopJokerItem:

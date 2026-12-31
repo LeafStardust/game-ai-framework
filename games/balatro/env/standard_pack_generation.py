@@ -1,4 +1,4 @@
-"""Exact seeded offers for the fixed Mega Standard Pack."""
+"""Exact seeded offers for Standard Packs."""
 
 from dataclasses import dataclass
 
@@ -16,7 +16,13 @@ class GeneratedMegaStandardPack:
 
 
 def generate_mega_standard_pack(run: HeadlessRunState) -> GeneratedMegaStandardPack:
-    """Produce five offers and advance only their keyed RNG streams."""
+    return generate_standard_pack(run, pack_size=5)
+
+
+def generate_standard_pack(run: HeadlessRunState, *, pack_size: int) -> GeneratedMegaStandardPack:
+    """Advance the keyed streams once per offered card."""
+    if type(pack_size) is not int or pack_size not in (3, 5):
+        raise HeadlessTransitionError("Standard Pack requires three or five offers")
     state = run.public
     ante = require_exact_normal_shop_ante(state)
     rate = state.joker_generation_edition_rate
@@ -30,7 +36,7 @@ def generate_mega_standard_pack(run: HeadlessRunState) -> GeneratedMegaStandardP
     generated = run.copy()
     rng = generated.rng
     offers = []
-    for _ in range(5):
+    for _ in range(pack_size):
         enhancement = None
         if rng.random(f"stdset{ante}") > 0.6:
             index = rng.pseudorandom_element_index(len(VANILLA_ENHANCED_POOL), f"Enhancedsta{ante}")

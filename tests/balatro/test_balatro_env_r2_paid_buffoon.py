@@ -157,10 +157,10 @@ def test_ppo_routes_paid_buffoon_open_and_choose_as_public_actions():
     environment.reset(seed="B2189F31")
     environment.step(EnvAction.from_alias("SELECT_BLIND"))
     opening = EnvAction.from_alias("OPEN_PACK", {"slot": 0})
-    blocked = EnvAction.from_alias("OPEN_PACK", {"slot": 1})
+    standard = EnvAction.from_alias("OPEN_PACK", {"slot": 1})
     legal = environment.legal_actions()
     assert opening in legal
-    assert blocked not in legal
+    assert standard in legal
     environment.step(opening)
 
     assert environment.frame.state.phase == "BUFFOON_PACK"
