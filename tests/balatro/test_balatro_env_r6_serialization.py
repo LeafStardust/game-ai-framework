@@ -195,6 +195,31 @@ def test_env_r6_edited_base_jokers_restore_edition_capacity_and_both_orders():
         HeadlessRunState.restore(snapshot)
 
 
+@pytest.mark.parametrize("observed,cost,valid", [
+    (True, 5, True), (True, 4, False), (True, 6, False),
+    (False, 3, True), (False, 2, False), (False, 6, True),
+])
+def test_owned_edition_price_checks_discount_and_observed_inflation(observed, cost, valid):
+    from games.balatro.env.episode_backend import pristine_red_white_reset
+    from games.balatro.env.shop_items import materialize_generated_shop_joker_for_acquisition
+
+    run = pristine_red_white_reset(41)
+    run.public.shop_discount_percent = 50
+    run.public.shop_inflation_observed = observed
+    run.public.shop_inflation = 3 if observed else 0
+    banner = materialize_generated_shop_joker_for_acquisition(
+        GeneratedShopJokerItem("j_banner", 1, 5, "Foil", cost, True)
+    )
+    run.require_joker_order_state().acquire(banner, run.public.jokers)
+    run.public.jokers.append(banner)
+    if valid:
+        payload = run.serialize()
+        assert HeadlessRunState.restore(payload).serialize() == payload
+    else:
+        with pytest.raises(HeadlessTransitionError, match="price disagrees"):
+            run.serialize()
+
+
 def test_env_r6_scorer_snapshot_rejects_unowned_runtime_state_and_forged_metadata():
     from games.balatro.env.episode_backend import pristine_red_white_reset
     from games.balatro.env.shop_items import materialize_generated_shop_joker_for_acquisition

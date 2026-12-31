@@ -344,6 +344,9 @@ def owned_joker_metadata(joker: Joker, run: HeadlessRunState) -> GeneratedShopJo
     )
     if type(joker) is not type(rebuilt) or type(getattr(joker, "debuffed", False)) is not bool:
         raise HeadlessTransitionError("headless snapshot requires an exact Joker and debuff")
+    from games.balatro.env.shop_pricing import require_owned_edition_price
+
+    require_owned_edition_price(run.public, joker)
     if center in JOKER_GROWTH_FIELDS:
         restore_joker_growth(rebuilt, vars(joker))
     if gift_bonus(joker):

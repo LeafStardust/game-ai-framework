@@ -204,7 +204,7 @@ def reprice_exact_generated_shop(
         for item in next_state.shop_vouchers
     ]
     for joker in next_state.jokers:
-        metadata = owned_joker_metadata(joker, next_run)
+        metadata = owned_joker_metadata(joker, run)
         if type(joker) is EggJoker:
             reprice_held_egg(
                 joker, inflation=next_state.shop_inflation, discount_percent=discount_percent

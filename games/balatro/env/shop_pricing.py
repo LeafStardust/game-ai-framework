@@ -129,6 +129,20 @@ def set_owned_joker_edition(state, joker, edition: str | None, name: str) -> Non
     joker.edition = edition
 
 
+def require_owned_edition_price(state, joker) -> None:
+    """A changed edition cannot retain a price below its discounted base."""
+    edition = getattr(joker, "edition", None)
+    if edition is None or not state.shop_discount_percent_observed:
+        return
+    observed = state.shop_inflation_observed
+    expected = vanilla_card_cost(
+        joker.base_cost, edition=edition, inflation=state.shop_inflation if observed else 0,
+        discount_percent=state.shop_discount_percent,
+    )
+    if type(joker.cost) is not int or joker.cost < expected or (observed and joker.cost != expected):
+        raise HeadlessTransitionError("owned Joker price disagrees with edition")
+
+
 def require_current_gift_price(joker) -> None:
     if not hasattr(joker, "gift_bonus"):
         return

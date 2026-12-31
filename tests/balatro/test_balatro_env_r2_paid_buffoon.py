@@ -106,8 +106,10 @@ def test_buffoon_edition_keeps_value_and_capacity(edition, extra):
     pack = open_paid_buffoon_pack_exact(env._backend.run, 0)
     original = pack.pack_choices[0]
     pack.pack_choices[0] = replace(original, edition=edition, price=original.base_cost + extra)
-    with pytest.raises(HeadlessTransitionError, match="acquisition is not exact"):
-        choose_pack_option_exact(pack, 0)
+    picked = choose_pack_option_exact(pack, 0)
+    red, = picked.public.jokers
+    assert (red.center, red.edition, red.sell_cost) == ("j_red_card", edition, (5 + extra) // 2)
+    assert picked.public.joker_slots == 5 + int(edition == "Negative")
     assert not pack.public.jokers and pack.pack_choices_remaining == 1
     original = replace(original, center_key="j_stuntman", rarity=3, base_cost=7,
                        discovered=pack.generated_center_discovered("j_stuntman"))

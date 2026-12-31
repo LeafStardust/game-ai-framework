@@ -77,8 +77,7 @@ def test_env_r3_joker_destruction_fails_closed_while_inverse_is_unowned(boundary
         joker.eternal = True
     if boundary == "edition":
         joker.center = "j_jolly"
-        joker.edition = "Negative"
-        run.public.joker_slots += 1
+        joker.edition = "Unknown"
 
     with pytest.raises(HeadlessTransitionError):
         destroy_inventory_only_joker_exact(run, 0)

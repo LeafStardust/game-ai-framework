@@ -852,6 +852,10 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     except (TypeError, ValueError) as exc:
         raise HeadlessTransitionError("invalid headless run-state snapshot") from exc
     restored.validate_unplayed_markers()
+    from games.balatro.env.shop_pricing import require_owned_edition_price
+
+    for joker in restored.public.jokers:
+        require_owned_edition_price(restored.public, joker)
     _validate_snapshot_inventory(restored)
     if state.phase in {"TAROT_PACK", "PLANET_PACK"}:
         validate_skip_pack_exact(restored)
