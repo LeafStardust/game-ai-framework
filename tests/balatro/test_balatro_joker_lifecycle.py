@@ -91,7 +91,8 @@ def test_turtle_bean_decay_is_explicit_negative_lifecycle_semantic():
 
     assert HAND_SIZE_RESOURCE in descriptor.produces
     assert STATEFUL_DECAY in descriptor.penalizes
-    assert "lifecycle:ROUND_STARTED:decay" in descriptor.evidence
+    assert "lifecycle:ROUND_ENDED:decay" in descriptor.evidence
+    assert "lifecycle:ROUND_STARTED:decay" not in descriptor.evidence
 
 
 def test_random_score_rolls_do_not_create_false_lifecycle_dependencies():

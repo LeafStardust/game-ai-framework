@@ -802,12 +802,13 @@ def test_certificate_debuff_and_unsupported_openings_do_not_roll():
     owned.public.jokers[0].debuffed = True
     run = _active(owned.public.jokers)
     assert len(run.public.hand) == 8 and "cert_fr" not in run.rng.nodes
+    run.public.phase = "DRAW_TO_HAND"
     before = run.rng_snapshot()
-    with pytest.raises(HeadlessTransitionError, match="bounded ordinary"):
+    with pytest.raises(HeadlessTransitionError, match="bounded opening"):
         _deal_certificates(run, 31)
     run.public.blind = Blind(BlindType.BOSS, 9999)
-    run.public.boss_name = "The Plant"
-    with pytest.raises(HeadlessTransitionError, match="bounded ordinary"):
+    run.public.boss_name = "The Wheel"
+    with pytest.raises(HeadlessTransitionError, match="bounded opening"):
         _deal_certificates(run, 1)
     assert run.rng_snapshot() == before and len(run.public.owned_deck) == 52
 
@@ -4542,3 +4543,75 @@ def test_yorick_rejects_corrupt_or_incomplete_growth(field, value):
         payload[field] = value
     with pytest.raises(HeadlessTransitionError, match="growth|snapshot fields"):
         HeadlessRunState.restore(snapshot)
+
+
+
+def test_castle_matching_debuffed_heart_and_nonmatching_discard_do_not_grow():
+    run = _owned_joker_boss(_buy(_shop(51)).public.jokers, "The Head", 51)
+    assert run.castle_suit == "Hearts" and run.public.hand[7].debuffed
+    assert run.public.hand[3].suit == "Diamonds" and not run.public.hand[3].debuffed
+    result = apply_supported_tactical_discard(run, (3, 7))
+    assert result.public.jokers[0].chips == 0
+
+
+@pytest.mark.parametrize(("name", "seed", "debuffed", "slots"), [
+    ("The Plant", 1, True, 8), ("The Plant", 0, False, 8),
+    ("The Window", 0, True, 8), ("The Goad", 1, True, 8),
+    ("The Club", 2, True, 8), ("The Head", 0, False, 8),
+    ("The Pillar", 1, False, 8), ("The Manacle", 0, False, 7),
+    ("The Needle", 0, False, 8), ("The Water", 0, False, 8),
+    ("The Wall", 1, False, 8), ("The Hook", 0, False, 8),
+    ("The Eye", 0, False, 8),
+])
+def test_certificate_boss_opening_refreshes_only_the_new_card(name, seed, debuffed, slots):
+    from games.balatro.env import blind_start
+    from games.balatro.env.boss_debuffs import require_pillar_history_debuff_state
+
+    start = {
+        "The Plant": blind_start.start_supported_plant,
+        "The Pillar": blind_start.start_supported_pillar,
+        "The Wall": blind_start.start_supported_requirement_only_boss,
+        "The Hook": blind_start.start_supported_start_inert_boss,
+        "The Eye": blind_start.start_supported_mutable_hand_rule_boss,
+        **dict.fromkeys(("The Water", "The Manacle", "The Needle"), blind_start.start_supported_resource_boss),
+    }.get(name, blind_start.start_supported_static_suit_debuff_boss)
+    owned = _buy(_unlocked_shop(45, "j_certificate", 6)).public.jokers
+    run = pristine_red_white_reset(seed)
+    run.public.shop_inflation_observed = True
+    run.public.blind = Blind(BlindType.BOSS, requirement=600, reward=5)
+    from games.balatro.env.boss_selection import BOSS_KEY_BY_NAME, BossSelectionState
+
+    run.blind_progression_state = replace(run.blind_progression_state, boss_name=name)
+    run.boss_selection_state = BossSelectionState()
+    run.boss_selection_state.usage_counts[BOSS_KEY_BY_NAME[name]] = 1
+    run.public.boss_name = name
+    control = start(run)
+    run.public.jokers = owned
+    run.joker_order_state = JokerOrderState(list(owned), list(owned))
+    opened = HeadlessRunState.restore(start(run).serialize())
+    created = opened.require_playing_card_order()[-1]
+    assert any(card is created for card in opened.public.hand)
+    assert created.debuffed is debuffed and created.seal is not None
+    assert len(opened.public.hand) == slots + 1 and opened.public.hand_size == slots
+    assert [(c.rank, c.suit, c.debuffed) for c in opened.draw_pile] == [
+        (c.rank, c.suit, c.debuffed) for c in control.draw_pile
+    ]
+    if name == "The Pillar":
+        require_pillar_history_debuff_state(opened)
+        assert opened.pillar_debuff_snapshot[1] == (False,)
+
+
+def test_certificate_blueprint_creates_distinct_cards_and_uses_two_seal_rolls():
+    owned = _buy(_unlocked_shop(45, "j_certificate", 6)).public.jokers
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    run = _active(blueprint + owned, 0)
+    expected = BalatroRNG.from_snapshot(_active([], 0).rng_snapshot())
+    for _ in range(2):
+        expected.pseudorandom_element_index(52, "cert_fr")
+        expected.random("certsl")
+    assert run.rng_snapshot() == expected.snapshot()
+    restored = HeadlessRunState.restore(run.serialize())
+    assert len(restored.public.hand) == 10 and len(restored.public.owned_deck) == 54
+    first, second = restored.require_playing_card_order()[-2:]
+    assert first is not second and first.seal and second.seal
+    assert all(any(c is target for c in restored.public.hand) for target in (first, second))

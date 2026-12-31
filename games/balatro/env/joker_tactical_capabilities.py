@@ -244,6 +244,7 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_wee",
     "j_vampire",
     "j_yorick",
+    "j_certificate",
     "j_onyx_agate",
     "j_order",
     "j_lucky_cat",

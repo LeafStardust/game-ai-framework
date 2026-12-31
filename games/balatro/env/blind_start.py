@@ -48,6 +48,14 @@ _MUTABLE_HAND_RULE_BOSS_NAMES = frozenset({"The Eye", "The Mouth"})
 _RESOURCE_MUTATING_BOSS_NAMES = frozenset({"The Water", "The Needle", "The Manacle"})
 
 
+# These starts need no additional facing, selection or Joker-order events
+# when Certificate creates a card after the opening deal.
+CERTIFICATE_PLAIN_BOSS_STARTS = (
+    REQUIREMENT_ONLY_BOSS_NAMES | _START_INERT_BOSS_NAMES
+    | _MUTABLE_HAND_RULE_BOSS_NAMES | _RESOURCE_MUTATING_BOSS_NAMES
+)
+
+
 def _require_common_blind_start_boundary(run: HeadlessRunState, *, label: str) -> None:
     state = run.public
     if state.phase != "BLIND_SELECT":

@@ -119,9 +119,17 @@ def test_env_r3_exact_sale_fails_closed_outside_active_main_shop(phase):
 
 
 def test_env_r3_exact_sale_fails_closed_for_unowned_inverse_and_metadata():
-    run = _shop_run(TroubadourJoker())
+    class UnclassifiedJoker(FlatMultJoker):
+        pass
+
+    run = _shop_run(UnclassifiedJoker())
     assert not can_sell_joker_exact(run, 0)
     with pytest.raises(HeadlessTransitionError, match="inverse lifecycle"):
+        sell_joker_exact(run, 0)
+
+    run = _shop_run(TroubadourJoker())
+    assert not can_sell_joker_exact(run, 0)
+    with pytest.raises(HeadlessTransitionError, match="Troubadour sale requires exact hand size and hand allowance"):
         sell_joker_exact(run, 0)
 
     for field, value, message in (

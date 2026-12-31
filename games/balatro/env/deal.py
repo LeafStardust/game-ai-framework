@@ -271,20 +271,62 @@ def add_marble_stones_before_shuffle(run: HeadlessRunState, count: int) -> None:
     state.deck = sorted(state.owned_deck, key=_public_card_sort_key)
 
 
+def _certificate_count(state) -> int:
+    from games.balatro.live.copy_projection import resolve_copy_target
+
+    if not any(type(joker) is CertificateJoker for joker in state.jokers):
+        return 0
+    count = 0
+    for joker in state.jokers:
+        if type(joker.debuffed) is not bool:
+            raise HeadlessTransitionError("Certificate debuff state is not exact")
+        if joker.debuffed:
+            continue
+        target, resolved = resolve_copy_target(joker, state)
+        if not resolved:
+            raise HeadlessTransitionError("Certificate copy target is ambiguous")
+        if type(target) is CertificateJoker and not target.debuffed:
+            count += 1
+    return count
+
+
 def _deal_certificates(run: HeadlessRunState, count: int) -> None:
     """Create permanent cards after the normal opening draw and before sorting."""
     from games.balatro.env.dna_copy import append_new_playing_card_to_hand
     from games.balatro.env.observation_encoding import MAX_HAND_CARDS
 
+    from games.balatro.env.boss_debuffs import (
+        STATIC_SUIT_DEBUFF_BOSS_NAMES, refresh_plant_face_debuffs,
+        refresh_static_suit_boss_card_debuffs, require_pillar_history_debuff_state,
+        require_plant_face_debuff_state, require_static_suit_boss_debuff_state,
+    )
+    from games.balatro.env.blind_start import CERTIFICATE_PLAIN_BOSS_STARTS
+
     state = run.public
     order = run.require_playing_card_order()
+    kind = getattr(state.blind, "type", None)
+    boss = state.boss_name
+    ordinary = kind in (BlindType.SMALL, BlindType.BIG) and boss is None
+    supported_boss = kind is BlindType.BOSS and (
+        boss in STATIC_SUIT_DEBUFF_BOSS_NAMES or boss in CERTIFICATE_PLAIN_BOSS_STARTS
+        or boss in ("The Plant", "The Pillar")
+    )
     if (
-        state.boss_name is not None or getattr(state.blind, "type", None) not in (BlindType.SMALL, BlindType.BIG)
+        state.phase != "DRAW_TO_HAND" or not (ordinary or supported_boss)
+        or getattr(state.blind, "disabled", False)
         or state.owned_deck is None or not run.has_bounded_base_copy_order(order)
         or len(order) + count > MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
         or len(state.hand) + count > MAX_HAND_CARDS
     ):
-        raise HeadlessTransitionError("Certificate requires an exact bounded ordinary opening draw")
+        raise HeadlessTransitionError("Certificate requires an exact bounded opening draw")
+    if boss in STATIC_SUIT_DEBUFF_BOSS_NAMES:
+        require_static_suit_boss_debuff_state(run)
+    elif boss == "The Plant":
+        require_plant_face_debuff_state(run)
+    elif boss == "The Pillar":
+        if run.pillar_debuff_snapshot is None:
+            raise HeadlessTransitionError("Certificate requires retained Pillar history")
+        require_pillar_history_debuff_state(run)
     retain_original_suit_nominals(order, run.removed_original_cards)
     for _ in range(count):
         index = run.rng.pseudorandom_element_index(len(VANILLA_BASE_CREATION_ORDER), "cert_fr")
@@ -295,6 +337,15 @@ def _deal_certificates(run: HeadlessRunState, count: int) -> None:
             facing_observed=True, played_this_ante_observed=True,
         )
         append_new_playing_card_to_hand(run, card)
+        # Certificate creates a fresh card after the opening draw, then the
+        # active blind evaluates it before the hand is sorted (card.lua 2476).
+        if boss in STATIC_SUIT_DEBUFF_BOSS_NAMES:
+            refresh_static_suit_boss_card_debuffs(state, [card])
+        elif boss == "The Plant":
+            refresh_plant_face_debuffs(state, [card])
+        elif boss == "The Pillar":
+            predeal, created = run.pillar_debuff_snapshot
+            run.pillar_debuff_snapshot = (predeal, (*created, False))
 
 
 def deal_supported_round_start(run: HeadlessRunState) -> HeadlessRunState:
@@ -353,10 +404,7 @@ def deal_supported_round_start(run: HeadlessRunState) -> HeadlessRunState:
     for card in dealt:
         _mark_drawn_card_face_up(next_run, card)
 
-    certificates = [joker for joker in next_state.jokers if type(joker) is CertificateJoker]
-    if any(type(joker.debuffed) is not bool for joker in certificates):
-        raise HeadlessTransitionError("Certificate debuff state is not exact")
-    active = sum(not joker.debuffed for joker in certificates)
+    active = _certificate_count(next_state)
     if active:
         next_state.hand = dealt
         _deal_certificates(next_run, active)

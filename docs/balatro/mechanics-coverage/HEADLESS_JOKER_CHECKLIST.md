@@ -139,7 +139,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. Generate one Tarot on Blind selection. Check suppression, full slots, restore, no duplicate event and guarded removal order.
 - `j_castle`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Verify seeded target rotation, matching, non-matching, Wild, Stone and debuffed discards, cumulative Chips and restored scoring.
+  - [ ] Effects. Verify seeded target rotation and +3 Chips per matching discard. Include Wild, Stone, non-matches, The Head, forced discards and restored scoring.
 - `j_cavendish`
   - [x] Check fresh exclusion and seed 40 offer after Gros Michel extinction. Verify $4 purchase, discovery, restore, sale and pool return.
   - [x] Effects. Check X3, one in 1000 round-end extinction at seed 400, survival, debuff and preservation of the Gros Michel flag.
@@ -148,7 +148,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Effects. At blind selection destroy only the immediate right neighbor for twice its sell price. Check Egg value, no sale events, empty or protected slots, queued removal, order, resource changes and stale metadata.
 - `j_certificate`
   - [x] Verify fresh lock, seed 45 unlocked purchase for $6, discovery, sale and restore.
-  - [ ] Effects. After the first ordinary draw add a sealed card to hand and the permanent deck. Check all four seals, original suit, hand sorting, physical identity, unchanged draw pile, capacity, debuff and no second creation on redraw. Keep Boss and unverified acquisition callbacks guarded.
+  - [ ] Effects. After the first ordinary draw add a sealed card to hand and the permanent deck. Check all four seals, original suit, hand sorting, physical identity, unchanged draw pile, capacity, debuff and no second creation on redraw. Check Blueprint, The Plant, suit debuffs, The Pillar, resource and requirement Boss openings. Keep facing, special Boss order and unverified acquisition callbacks guarded.
 - `j_chaos`
   - [x] Verify seed 105 purchase for $4, discovery, restore and sale.
   - [x] Effects. Track free rerolls separately from the paid price. Check zero cash, multiple copies, after a paid reroll, D6, removal, stale counters, Flash Card and the next shop.
