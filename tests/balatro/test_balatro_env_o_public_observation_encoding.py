@@ -379,7 +379,8 @@ def test_env_o_v2_separates_all_voucher_identities_from_mechanics_support():
     assert VOUCHER_KEYS == VANILLA_VOUCHER_CENTER_KEYS
     assert len(VOUCHER_KEYS) == 32
     assert "v_blank" in VOUCHER_KEYS
-    assert "v_blank" not in SHOP_BASE_GENERATION_VOUCHER_KEYS
+    assert "v_blank" in SHOP_BASE_GENERATION_VOUCHER_KEYS
+    assert "v_magic_trick" not in SHOP_BASE_GENERATION_VOUCHER_KEYS
 
     frame = _frame()
     frame.state.phase = "SHOP"
@@ -391,7 +392,7 @@ def test_env_o_v2_separates_all_voucher_identities_from_mechanics_support():
 
     run = HeadlessRunState(public=frame.state, seed="UNSUPPORTED-VOUCHER")
     assert ShopTransitionEngine().legal_actions(run) == (
-        # Identity is visible, but Blank redemption remains unsupported.
+        # A visible Blank cannot supply missing profile usage.
         EnvAction.from_alias("REROLL_SHOP"),
         EnvAction.from_alias("END_SHOP"),
     )

@@ -3134,7 +3134,7 @@ def test_env_ppo_rollout_crosses_exact_paint_brush_boss_tactics(
     episode = episode_46_with_paint_brush
 
     assert episode.game_seed == "9AC8FAC6"
-    assert episode.action_count == 10
+    assert episode.action_count == 11
     assert episode.rewards[-1] == -1.0
     assert episode.boundaries[-1].status is RunStatus.LOSS
     assert [decision.action.alias for decision in episode.decisions] == [
@@ -3144,12 +3144,16 @@ def test_env_ppo_rollout_crosses_exact_paint_brush_boss_tactics(
         "BUY_VOUCHER",
         "END_SHOP",
         "SELECT_BLIND",
+        "BUY_VOUCHER",
         "END_SHOP",
         "SELECT_BLIND",
         "END_SHOP",
         "SELECT_BLIND",
     ]
 
+    assert _observation_feature(episode.boundaries[6].observation, "vouchers.owned.v_blank") == 0.0
+    assert _observation_feature(episode.boundaries[7].observation, "vouchers.owned.v_blank") == 1.0
+    assert episode.boundaries[7].money == 1
     before = episode.boundaries[5]
     after = episode.boundaries[6]
     assert (before.ante, before.phase, before.money) == (1, "BLIND_SELECT", 4)

@@ -297,7 +297,7 @@ def test_env_ppo_backend_clear_cashout_exposes_exact_generated_first_shop():
     assert EnvAction.from_alias("REROLL_SHOP") in actions
     assert EnvAction.from_alias("BUY_JOKER", {"slot": 0}) in actions
     assert EnvAction.from_alias("OPEN_PACK", {"slot": 0}) in actions
-    assert all(action.alias != "BUY_VOUCHER" for action in actions)
+    assert EnvAction.from_alias("BUY_VOUCHER", {"slot": 0}) in actions
     assert legal_action_mask(actions).values[action_index(EnvAction.from_alias("END_SHOP"))]
 
     snapshot = environment.serialize()
