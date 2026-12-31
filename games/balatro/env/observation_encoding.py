@@ -461,11 +461,11 @@ def _mega_consumable_offer_values(
         return (0.0,) * _MEGA_CONSUMABLE_CHOICES
     count = len(frame.pack_choices)
     picks = frame.pack_choices_remaining
-    if phase == "TAROT_PACK":
+    if phase == "TAROT_PACK" or frame.info.get("pack_return_phase") == "SHOP":
         from games.balatro.env.pack import generated_pack_shape_is_exact
 
         if not generated_pack_shape_is_exact(phase, "SHOP", picks, count):
-            raise PublicObservationEncodingError("Arcana Pack has an invalid offer and pick count")
+            raise PublicObservationEncodingError(f"{family} Pack has an invalid offer and pick count")
     elif (count, picks) not in {(5, 2), (4, 1)}:
         raise PublicObservationEncodingError(
             f"Mega {family} Pack requires five offers and two picks or four offers and one pick"

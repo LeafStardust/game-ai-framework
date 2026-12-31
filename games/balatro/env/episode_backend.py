@@ -48,7 +48,7 @@ from games.balatro.env.transition import (
     HeadlessTransitionError,
     ShopTransitionEngine,
 )
-from games.balatro.env.pack import PackTransitionEngine
+from games.balatro.env.pack import PACK_PHASES, PackTransitionEngine
 from games.balatro.hand import PokerHand
 from games.balatro.planets import SECRET_PLANET_UNLOCK_HANDS
 from games.balatro.state import BalatroState
@@ -222,7 +222,7 @@ class PPOHeadlessBackend:
             "game_seed": str(run.seed),
             "tactical_actions": tactical_actions,
         }
-        if state.phase == "TAROT_PACK":
+        if state.phase in {"TAROT_PACK", "PLANET_PACK"}:
             info["pack_return_phase"] = run.pack_return_phase
         pending_investments = run.tags.count("tag_investment")
         if pending_investments:
@@ -267,7 +267,7 @@ class PPOHeadlessBackend:
                 pending_double_tags=run.tags.count("tag_double"),
                 pending_investment_tags=pending_investments,
             )
-        if state.phase not in {"BLIND_SELECT", "SHOP", "BUFFOON_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "TAROT_PACK"}:
+        if state.phase not in {"BLIND_SELECT", "SHOP", *PACK_PHASES}:
             raise HeadlessTransitionError(
                 "backend exposed a non-strategic nonterminal boundary"
             )
@@ -299,7 +299,7 @@ class PPOHeadlessBackend:
             return ()
         if run.public.phase == "SHOP":
             return ShopTransitionEngine().legal_actions(run)
-        if run.public.phase in {"BUFFOON_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "TAROT_PACK"}:
+        if run.public.phase in PACK_PHASES:
             return PackTransitionEngine().legal_actions(run)
         actions: list[EnvAction] = []
         if can_skip_blind_exact(run):
@@ -377,7 +377,7 @@ class PPOHeadlessBackend:
         tactical_actions = self._tactical_actions
         if run.public.phase == "SHOP":
             next_run = ShopTransitionEngine().step(run, action)
-        elif run.public.phase in {"BUFFOON_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "TAROT_PACK"}:
+        elif run.public.phase in PACK_PHASES:
             next_run = PackTransitionEngine().step(run, action)
         elif action.alias == "SKIP_BLIND":
             next_run = skip_blind_exact(run)

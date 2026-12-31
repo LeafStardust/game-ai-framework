@@ -1,4 +1,4 @@
-"""Exact seeded five-offer generation for Mega Celestial Packs."""
+"""Seeded Celestial Pack generation for shop and Meteor entry."""
 
 from dataclasses import dataclass
 
@@ -47,7 +47,13 @@ def _telescope_center(run: HeadlessRunState) -> str | None:
 
 
 def generate_mega_celestial_pack(run: HeadlessRunState) -> GeneratedMegaCelestialPack:
-    """Generate five ordered offers without choosing a pack variant or using a card."""
+    return generate_celestial_pack(run, pack_size=5)
+
+
+def generate_celestial_pack(run: HeadlessRunState, *, pack_size: int) -> GeneratedMegaCelestialPack:
+    """Draw only the offers present in the selected pack."""
+    if type(pack_size) is not int or pack_size not in (3, 5):
+        raise HeadlessTransitionError("Celestial Pack requires three or five offers")
     state = run.public
     ante = require_exact_normal_shop_ante(state)
     if (
@@ -77,7 +83,7 @@ def generate_mega_celestial_pack(run: HeadlessRunState) -> GeneratedMegaCelestia
         occupied.clear()
     generated = run.copy()
     offers = []
-    for index in range(5):
+    for index in range(pack_size):
         center = forced if index == 0 and forced is not None else poll_celestial_pack_center(
             generated.rng, ante, eligible, occupied,
         )
