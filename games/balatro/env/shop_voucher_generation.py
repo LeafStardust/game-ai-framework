@@ -64,9 +64,8 @@ def _validated_voucher_pool(pool: Sequence[str]) -> tuple[str, ...]:
         available += 1
         result.append(value)
 
-    # Pinned vanilla falls through the generic empty-pool fallback to ``j_joker``.
-    # The normal Voucher shop surface cannot exact-publish that non-Voucher center,
-    # so reject rather than looping forever or substituting a fabricated Voucher.
+    # A raw position list cannot establish Blank metadata. Only an observed
+    # catalogue can supply vanilla's exhausted Voucher fallback.
     if available == 0:
         raise HeadlessTransitionError(
             "Voucher pool must contain an available/fallback center; "
@@ -122,6 +121,11 @@ def voucher_pool_from_observed_state(run: HeadlessRunState) -> tuple[str, ...]:
             raise HeadlessTransitionError("Voucher generation catalogue eligibility is invalid")
         positions.append(key if eligible else _UNAVAILABLE)
 
+    if all(position == _UNAVAILABLE for position in positions):
+        # common_events.lua get_current_pool uses a single Blank even if used.
+        if "v_blank" not in seen:
+            raise HeadlessTransitionError("Voucher pool has no available/fallback metadata")
+        return ("v_blank",)
     return _validated_voucher_pool(positions)
 
 

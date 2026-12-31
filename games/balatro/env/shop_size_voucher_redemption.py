@@ -38,10 +38,9 @@ def _apply_purchase_without_generation(
 ) -> HeadlessRunState:
     next_run = run.copy()
     state = next_run.public
-    state.money -= price
-    state.shop_vouchers.pop(slot)
-    state.vouchers.append(key)
-    state.vouchers_observed = True
+    from games.balatro.env.shop_voucher_items import record_voucher_purchase
+
+    record_voucher_purchase(next_run, slot, key, price)
     return next_run
 
 

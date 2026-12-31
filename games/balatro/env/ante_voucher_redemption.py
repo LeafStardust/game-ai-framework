@@ -113,10 +113,9 @@ def redeem_exact_ante_voucher(
     next_progression = next_run.require_blind_progression_state()
     state = next_run.public
 
-    state.money -= item.price
-    state.shop_vouchers.pop(slot)
-    state.vouchers.append(key)
-    state.vouchers_observed = True
+    from games.balatro.env.shop_voucher_items import record_voucher_purchase
+
+    record_voucher_purchase(next_run, slot, key, item.price)
 
     state.ante -= 1
     next_progression.blind_ante -= 1

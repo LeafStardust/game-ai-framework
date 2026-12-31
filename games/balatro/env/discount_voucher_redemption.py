@@ -117,9 +117,9 @@ def redeem_exact_discount_voucher(
 
     next_run = run.copy()
     state = next_run.public
-    state.money -= old_price
-    state.shop_vouchers.pop(slot)
-    state.vouchers.append(key)
+    from games.balatro.env.shop_voucher_items import record_voucher_purchase
+
+    record_voucher_purchase(next_run, slot, key, old_price)
 
     # Reprice the supported inventory after the purchased Voucher leaves
     # its area. This consumes no RNG and also installs authoritative discount

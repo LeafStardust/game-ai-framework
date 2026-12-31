@@ -40,7 +40,7 @@ def test_paid_spectral(variant, cost, count, picks, coupon):
     assert opened.public.money == shop.public.money - price
     assert opened.pack_choices_remaining == picks
     assert opened.pack_choices == ["c_incantation", "c_cryptid", "c_ouija", "c_medium"][:count]
-    extra = env.frame.encoded_observation().values[5275:]
+    extra = env.frame.encoded_observation().values[5275:5277]
     if count == 4:
         from games.balatro.env.consumable_centers import VANILLA_SPECTRAL_CENTER_ORDER
         from games.balatro.env.observation_encoding import PublicObservationEncodingError

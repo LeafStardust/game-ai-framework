@@ -111,10 +111,9 @@ def redeem_exact_reroll_voucher(
 
     next_run = run.copy()
     state = next_run.public
-    state.money -= price
-    state.shop_vouchers.pop(slot)
-    state.vouchers.append(key)
-    state.vouchers_observed = True
+    from games.balatro.env.shop_voucher_items import record_voucher_purchase
+
+    record_voucher_purchase(next_run, slot, key, price)
 
     next_run.base_reroll_cost -= 2
     next_run.reroll_cost = max(0, next_run.reroll_cost - 2)

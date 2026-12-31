@@ -71,7 +71,7 @@ def test_env_r2_seed_money_refreshes_dependent_voucher_pool_eligibility():
     run.public.voucher_generation_pool_observed = True
     run.public.voucher_generation_pool = [
         {"key": "v_seed_money", "eligible": False, "requires": []},
-        {"key": "v_money_tree", "eligible": False, "requires": ["v_seed_money"]},
+        {"key": "v_money_tree", "eligible": False, "unlocked": True, "requires": ["v_seed_money"]},
     ]
     run.public.shop_vouchers = [_voucher("v_seed_money", price=10)]
 

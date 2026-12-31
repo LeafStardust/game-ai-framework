@@ -28,6 +28,23 @@ def _voucher_record(
     }
 
 
+@pytest.mark.parametrize("tag", [False, True])
+def test_exhausted_observed_voucher_pool_keeps_blank_metadata(tag):
+    from games.balatro.env.shop_voucher_items import generate_observed_tag_shop_voucher
+
+    run = _run(records=[_voucher_record("v_hone", eligible=False), _voucher_record(eligible=False)])
+    before = run.rng_snapshot()
+    generate = generate_observed_tag_shop_voucher if tag else generate_observed_normal_shop_voucher
+    result, item = generate(run)
+    assert item.center_key == "v_blank" and item.base_cost == 10
+    assert result.public.shop_vouchers == [item]
+    assert not run.public.shop_vouchers and run.rng_snapshot() == before
+    missing = _run(records=[_voucher_record("v_hone", eligible=False)])
+    with pytest.raises(HeadlessTransitionError, match="fallback"):
+        generate(missing)
+    assert missing.rng_snapshot() == before
+
+
 def _run(*, records=None) -> HeadlessRunState:
     state = BalatroState()
     state.deck_name = "RED"

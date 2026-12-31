@@ -44,7 +44,13 @@ EXACT_ANTE_VOUCHER_KEYS = frozenset({"v_hieroglyph", "v_petroglyph"})
 # pricing modifiers require their own exact Boss cash-out ownership before they
 # may cross that transition. Interest-cap Vouchers are admitted because this
 # boundary validates their persisted cap and applies it to the payout below.
-EXACT_BOSS_CASH_OUT_VOUCHER_KEYS = frozenset(
+EXACT_PROFILE_VOUCHER_KEYS = frozenset({"v_blank"})
+EXACT_PACK_VOUCHER_KEYS = frozenset({"v_telescope", "v_observatory", "v_omen_globe"})
+EXACT_BOSS_REROLL_VOUCHER_KEYS = frozenset({"v_directors_cut", "v_retcon"})
+EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS = (
+    EXACT_PACK_VOUCHER_KEYS | EXACT_BOSS_REROLL_VOUCHER_KEYS | EXACT_PROFILE_VOUCHER_KEYS
+)
+EXACT_BOSS_CASH_OUT_VOUCHER_KEYS = EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS | frozenset(
     {"v_crystal_ball", "v_hone"}
 ) | (
     EXACT_SHOP_SIZE_VOUCHER_KEYS
@@ -61,9 +67,6 @@ EXACT_BOSS_CASH_OUT_VOUCHER_KEYS = frozenset(
 # does not become "inexact" merely because another exact subsystem owns their
 # consequences. Omen Globe only modifies Arcana-pack Spectral generation;
 # Telescope changes Celestial offers and Observatory affects scoring.
-EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS = frozenset(
-    {"v_omen_globe", "v_telescope", "v_observatory"}
-)
 
 SHOP_BASE_GENERATION_VOUCHER_KEYS = (
     EXACT_RESOURCE_VOUCHER_KEYS
@@ -103,6 +106,8 @@ def _owned_supported_vouchers(
     if any(key not in supported_keys for key in vouchers):
         return None
     owned = set(vouchers)
+    if "v_retcon" in owned and "v_directors_cut" not in owned:
+        return None
     if "v_observatory" in owned and "v_telescope" not in owned:
         return None
     if "v_petroglyph" in owned and "v_hieroglyph" not in owned:

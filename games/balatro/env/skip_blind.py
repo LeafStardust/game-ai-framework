@@ -16,8 +16,7 @@ from games.balatro.env.blind_progression import project_retained_boss_choice
 from games.balatro.env.blind_requirement import red_white_base_blind_amount
 from games.balatro.env.boss_selection import (
     BOSS_KEY_BY_NAME,
-    BossSelectionError,
-    select_normal_boss,
+    reroll_retained_boss,
 )
 from games.balatro.env.observation_encoding import MAX_HAND_CARDS, MAX_SHOP_VOUCHERS
 from games.balatro.env.pack import PACK_TAG_KEYS, open_pending_tag_pack_exact
@@ -202,16 +201,8 @@ def skip_blind_exact(
             # Vanilla's reroll callback starts another blind-choice pass.
             # Each Double copy rerolls through the same stream and usage pool.
             for _ in range(payout_count):
-                try:
-                    next_run, selection, boss = select_normal_boss(
-                        next_run, selection, ante=state.ante
-                    )
-                except BossSelectionError as exc:
-                    raise HeadlessTransitionError(str(exc)) from exc
-                next_run.boss_selection_state = selection
+                next_run = reroll_retained_boss(next_run)
                 next_progression = next_run.require_blind_progression_state()
-                next_progression.boss_name = boss.boss_name
-                next_progression.boss_rerolled = True
             next_state = next_run.public
         elif tag_key == "tag_economy":
             # Each copy reads the balance left by the prior payout.

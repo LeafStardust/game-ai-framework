@@ -7,6 +7,7 @@ from typing import Any
 from games.balatro.blinds.blind import create_small_blind
 from games.balatro.blinds.blind import BlindType
 from games.balatro.env.actions import EnvAction
+from games.balatro.env.boss_selection import can_reroll_boss_exact, reroll_boss_exact
 from games.balatro.env.boss_round_resolution import resolve_supported_boss_round
 from games.balatro.env.card_history import initialize_pristine_played_this_ante_history
 from games.balatro.env.blind_progression import (
@@ -224,6 +225,9 @@ class PPOHeadlessBackend:
         }
         if state.phase in {"TAROT_PACK", "PLANET_PACK", "STANDARD_PACK", "SPECTRAL_PACK"}:
             info["pack_return_phase"] = run.pack_return_phase
+        if state.phase == "BLIND_SELECT" and run.blind_progression_state is not None:
+            info["offered_boss"] = run.blind_progression_state.boss_name
+            info["boss_rerolled"] = run.blind_progression_state.boss_rerolled
         pending_investments = run.tags.count("tag_investment")
         if pending_investments:
             info["pending_investment_tags"] = pending_investments
@@ -302,6 +306,8 @@ class PPOHeadlessBackend:
         if run.public.phase in PACK_PHASES:
             return PackTransitionEngine().legal_actions(run)
         actions: list[EnvAction] = []
+        if can_reroll_boss_exact(run):
+            actions.append(EnvAction.from_alias("REROLL_BOSS"))
         if can_skip_blind_exact(run):
             actions.append(EnvAction.from_alias("SKIP_BLIND"))
         if can_select_blind_exact(run):
@@ -379,6 +385,8 @@ class PPOHeadlessBackend:
             next_run = ShopTransitionEngine().step(run, action)
         elif run.public.phase in PACK_PHASES:
             next_run = PackTransitionEngine().step(run, action)
+        elif action.alias == "REROLL_BOSS":
+            next_run = reroll_boss_exact(run)
         elif action.alias == "SKIP_BLIND":
             next_run = skip_blind_exact(run)
         elif action.alias == "SELECT_BLIND":

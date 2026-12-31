@@ -355,6 +355,7 @@ class HeadlessRunState:
     pillar_debuff_snapshot: tuple[tuple[bool, ...], tuple[bool, ...]] | None = None
     removed_original_cards: tuple[tuple[str, str], ...] = ()
     original_card_changes: tuple[tuple[tuple[str, str], tuple[str, str]], ...] = ()
+    blank_redeems: int | None = None
     gros_michel_extinct: bool = False
     staged_shop_jokers: tuple[Any, ...] = ()
     # Private physical references. None means the round's history is unknown.
@@ -426,6 +427,8 @@ class HeadlessRunState:
         return 0 if self.chaos_rerolls else self.reroll_cost
 
     def __post_init__(self) -> None:
+        if self.blank_redeems is not None and (type(self.blank_redeems) is not int or self.blank_redeems < 0):
+            raise ValueError("Blank usage must be an exact nonnegative count")
         if type(self.gros_michel_extinct) is not bool:
             raise ValueError("Gros Michel extinction flag must be boolean")
         snapshot = self.pillar_debuff_snapshot
@@ -1088,9 +1091,9 @@ class ShopTransitionEngine:
             price = self._price(item)
             if not can_afford_shop_price(state, price, voucher=True):
                 raise HeadlessTransitionError("shop item is not affordable")
-            state.money -= price
-            state.shop_vouchers.pop(slot)
-            state.vouchers.append(key)
+            from games.balatro.env.shop_voucher_items import record_voucher_purchase
+
+            record_voucher_purchase(next_run, slot, key, price)
             self._apply_voucher_redemption_effects(state, key)
             return next_run
         raise HeadlessTransitionError(f"unimplemented shop transition: {action.alias}")
@@ -1309,6 +1312,10 @@ class ShopTransitionEngine:
         if key in EXACT_SHOP_SIZE_VOUCHER_KEYS:
             from games.balatro.env.shop_size_voucher_redemption import shop_size_voucher_redemption_is_exact
             return shop_size_voucher_redemption_is_exact(run, slot)
+        from games.balatro.env.voucher_capabilities import EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS
+        if key in EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS:
+            from games.balatro.env.shop_voucher_items import deferred_voucher_is_exact
+            return deferred_voucher_is_exact(run, item)
         if key not in (_EXACT_RESOURCE_VOUCHER_KEYS | EXACT_EDITION_RATE_VOUCHER_KEYS):
             return False
         if key in state.vouchers:
@@ -1323,6 +1330,10 @@ class ShopTransitionEngine:
 
     @staticmethod
     def _apply_voucher_redemption_effects(state: BalatroState, key: str) -> None:
+        from games.balatro.env.voucher_capabilities import EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS
+        if key in EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS:
+            # These Vouchers are consumed at pack generation, scoring or blind selection.
+            return
         if key == "v_crystal_ball":
             state.consumable_slots += 1
         elif key in _HAND_ALLOWANCE_VOUCHER_KEYS:

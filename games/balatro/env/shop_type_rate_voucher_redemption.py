@@ -109,10 +109,9 @@ def redeem_exact_shop_type_rate_voucher(
 
     next_run = run.copy()
     state = next_run.public
-    state.money -= price
-    state.shop_vouchers.pop(slot)
-    state.vouchers.append(key)
-    state.vouchers_observed = True
+    from games.balatro.env.shop_voucher_items import record_voucher_purchase
+
+    record_voucher_purchase(next_run, slot, key, price)
     setattr(state, field, target)
 
     if not shop_generation_vouchers_are_exact(state):

@@ -21,6 +21,7 @@ from games.balatro.actions import (
     BUY_JOKER,
     BUY_VOUCHER,
     END_SHOP,
+    REROLL_BOSS,
     REFRESH_SHOP,
     SELECT_BLIND,
     SELECT_PACK_CARD,
@@ -224,9 +225,11 @@ STRATEGIC_ACTION_CONTRACTS: tuple[StrategicActionContract, ...] = (
     ),
     StrategicActionContract(
         "REROLL_BOSS",
-        None,
-        CapabilityStatus.UNAVAILABLE,
-        note="No canonical production action/owner is available in the frozen Red/White surface.",
+        REROLL_BOSS,
+        CapabilityStatus.SUPPORTED,
+        "games.balatro.env.boss_selection.can_reroll_boss_exact",
+        "games.balatro.env.boss_selection.reroll_boss_exact",
+        "Pay $10 to replace the offered Boss during blind selection.",
     ),
 )
 

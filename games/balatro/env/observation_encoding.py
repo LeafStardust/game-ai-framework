@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v21"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v22"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
 _NORMAL_SPECTRAL_CHOICES = 2
@@ -217,6 +217,7 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(_slot_names("shop.jokers", MAX_SHOP_JOKERS, ("target_hand",)))
     names.extend(_slot_names("pack.jokers", MAX_OBSERVED_BUFFOON_CHOICES, ("target_hand",)))
     names.extend(_slot_names("pack.spectrals", 4, ("center",), start=_NORMAL_SPECTRAL_CHOICES))
+    names.extend(("blind.offered_boss", "blind.boss_rerolled"))
     return tuple(names)
 
 
@@ -682,6 +683,10 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
             values.append(_index(target, HAND_KEYS, "Joker offer target", optional=True))
         values.extend([0.0] * (limit - len(offers)))
     values.extend(spectral_centers[_NORMAL_SPECTRAL_CHOICES:])
+    offered = frame.info.get("offered_boss") if state.phase == "BLIND_SELECT" else None
+    rerolled = frame.info.get("boss_rerolled", False) if state.phase == "BLIND_SELECT" else False
+    values.append(_index(offered, BOSS_NAMES, "blind.offered_boss", optional=True))
+    values.append(_boolean(rerolled, "blind.boss_rerolled"))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

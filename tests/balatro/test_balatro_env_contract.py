@@ -4,6 +4,7 @@ from games.balatro.actions import (
     BUY_JOKER,
     BUY_VOUCHER,
     END_SHOP,
+    REROLL_BOSS,
     REFRESH_SHOP,
     SELECT_BLIND,
     SELECT_PACK_CARD,
@@ -46,6 +47,7 @@ def test_only_frozen_actions_are_training_exposed():
         "USE_CONSUMABLE": USE_CONSUMABLE,
         "SKIP_BLIND": SKIP_BLIND,
         "SELECT_BLIND": SELECT_BLIND,
+        "REROLL_BOSS": REROLL_BOSS,
         "SELL_CONSUMABLE": SELL_CONSUMABLE,
     }
     assert all(
@@ -179,7 +181,6 @@ def test_unavailable_capabilities_never_enter_training_mask():
 
     for alias in (
         "BUY_CARD",
-        "REROLL_BOSS",
     ):
         assert alias not in exposed_aliases
         contract = contract_for(alias)

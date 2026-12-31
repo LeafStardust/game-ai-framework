@@ -61,6 +61,84 @@ def describe_observed_normal_shop_voucher(
     return _describe_polled_voucher(poll_observed_normal_voucher_key(run))
 
 
+def deferred_voucher_is_exact(run: HeadlessRunState, item: GeneratedShopVoucherItem) -> bool:
+    """Admit only a priced, discovered-or-discoverable offer with its prerequisites."""
+    from games.balatro.env.voucher_capabilities import EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS, shop_pricing_vouchers_are_exact
+    from games.balatro.env.voucher_centers import VANILLA_VOUCHER_CENTERS
+
+    state = run.public
+    if (
+        type(item) is not GeneratedShopVoucherItem or item.center_key not in EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS
+        or state.vouchers_observed is not True or item.center_key in state.vouchers
+        or state.shop_inflation_observed is not True or state.shop_inflation != 0
+        or not shop_pricing_vouchers_are_exact(state) or run.tag_profile_state is None
+        or type(item.discovered) is not bool or type(item.price) is not int
+        or type(item.base_cost) is not int or not state.voucher_generation_pool_observed
+    ):
+        return False
+    # The tenth use can unlock Antimatter. A frozen profile cannot decide
+    # cross-run unlock eligibility from the game seed alone.
+    if item.center_key == "v_blank" and (
+        type(run.blank_redeems) is not int or not 0 <= run.blank_redeems < 9
+    ):
+        return False
+    if item.center_key in {"v_directors_cut", "v_retcon"} and (
+        run.boss_selection_state is None or run.blind_progression_state is None
+    ):
+        return False
+    center = next(c for c in VANILLA_VOUCHER_CENTERS if c.key == item.center_key)
+    records = [r for r in state.voucher_generation_pool if isinstance(r, dict) and r.get("key") == center.key]
+    if len(records) != 1:
+        return False
+    record = records[0]
+    return (
+        record.get("unlocked") is True and record.get("requires") == list(center.requires)
+        and all(key in state.vouchers for key in center.requires)
+        and record.get("cost") == item.base_cost == center.base_cost
+        and run.generation_discovery is not None and run.generation_discovery.get(center.key) is item.discovered
+        and item.discovered == (center.key in run.tag_profile_state.discovered_center_keys)
+        and item.price == vanilla_card_cost(
+            item.base_cost, edition=None, inflation=0, discount_percent=state.shop_discount_percent,
+        )
+    )
+
+
+def record_voucher_purchase(run: HeadlessRunState, slot: int, key: str, price: int) -> None:
+    """Commit payment, ownership, discovery and future catalogue eligibility."""
+    state = run.public
+    state.money -= price
+    state.shop_vouchers.pop(slot)
+    if key == "v_blank":
+        run.blank_redeems += 1
+    state.vouchers.append(key)
+    state.vouchers_observed = True
+    if run.tag_profile_state is not None and run.generated_center_discovered(key) is False:
+        from dataclasses import replace
+
+        run.generation_discovery[key] = True
+        run.tag_profile_state = replace(
+            run.tag_profile_state,
+            discovered_center_keys=run.tag_profile_state.discovered_center_keys | {key},
+        )
+        for index, other in enumerate(state.shop_vouchers):
+            if type(other) is GeneratedShopVoucherItem and other.center_key == key:
+                state.shop_vouchers[index] = replace(other, discovered=True)
+    if not state.voucher_generation_pool_observed:
+        return
+    owned = set(state.vouchers)
+    for record in state.voucher_generation_pool:
+        if record.get("key") == key:
+            record["eligible"] = False
+            continue
+        requirements = record.get("requires")
+        if isinstance(requirements, list) and key in requirements:
+            record["eligible"] = (
+                record.get("key") not in owned and record.get("unlocked") is True
+                and not record.get("no_pool_flag") and not record.get("yes_pool_flag")
+                and all(required in owned for required in requirements)
+            )
+
+
 def _describe_polled_voucher(poll: NormalVoucherPoll) -> OrdinaryShopVoucherDescriptor:
     records = poll.run.public.voucher_generation_pool
 

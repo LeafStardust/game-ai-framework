@@ -195,6 +195,78 @@ def _eligible_keys(state: BossSelectionState, ante: int) -> list[str]:
     )
 
 
+def reroll_retained_boss(run: "HeadlessRunState") -> "HeadlessRunState":
+    """Share the vanilla boss stream and once-per-Ante flag with Boss Tag."""
+    from games.balatro.env.transition import HeadlessTransitionError
+
+    selection = run.require_boss_selection_state()
+    try:
+        result, updated, boss = select_normal_boss(run, selection, ante=run.public.ante)
+    except BossSelectionError as exc:
+        raise HeadlessTransitionError(str(exc)) from exc
+    result.boss_selection_state = updated
+    progression = result.require_blind_progression_state()
+    progression.boss_name = boss.boss_name
+    progression.boss_rerolled = True
+    return result
+
+
+def can_reroll_boss_exact(run: "HeadlessRunState") -> bool:
+    """Validate the visible choice and funds without sampling the replacement."""
+    from games.balatro.blinds.blind import BlindType
+    from games.balatro.env.transition import can_afford_shop_price
+    from games.balatro.env.voucher_capabilities import blind_start_vouchers_are_exact
+
+    state = run.public
+    progression = run.blind_progression_state
+    selection = run.boss_selection_state
+    if (
+        state.phase != "BLIND_SELECT" or state.shop_active or state.hand
+        or state.deck_name != "RED" or state.stake_name != "WHITE"
+        or progression is None or selection is None or state.blind is None
+        or state.vouchers_observed is not True or not blind_start_vouchers_are_exact(state)
+        or "v_directors_cut" not in state.vouchers
+        or type(progression.boss_rerolled) is not bool
+        or (progression.boss_rerolled and "v_retcon" not in state.vouchers)
+        or type(state.money) is not int or not can_afford_shop_price(state, 10)
+        or type(state.ante) is not int or progression.blind_ante != state.ante
+        or not run.pending_tags_are_exact()
+    ):
+        return False
+    if not isinstance(selection, BossSelectionState):
+        return False
+    try:
+        BossSelectionState(selection.usage_counts, selection.banned_keys, selection.win_ante)
+    except BossSelectionError:
+        return False
+    blind = {BlindType.SMALL: "Small", BlindType.BIG: "Big", BlindType.BOSS: "Boss"}.get(state.blind.type)
+    key = BOSS_KEY_BY_NAME.get(progression.boss_name)
+    if (
+        not blind or progression.blind_on_deck != blind or progression.status_for(blind) != "Select"
+        or key is None or selection.usage_counts.get(key, 0) < 1
+        or state.boss_name != (progression.boss_name if blind == "Boss" else None)
+    ):
+        return False
+    try:
+        return bool(_eligible_keys(selection, state.ante))
+    except BossSelectionError:
+        return False
+
+
+def reroll_boss_exact(run: "HeadlessRunState") -> "HeadlessRunState":
+    from games.balatro.blinds.blind import BlindType
+    from games.balatro.env.blind_progression import project_retained_boss_choice
+    from games.balatro.env.transition import HeadlessTransitionError
+
+    if not can_reroll_boss_exact(run):
+        raise HeadlessTransitionError("Boss reroll requires exact choice, Voucher authority and $10")
+    result = reroll_retained_boss(run)
+    result.public.money -= 10
+    if result.public.blind.type is BlindType.BOSS:
+        project_retained_boss_choice(result)
+    return result
+
+
 def select_normal_boss(
     run: "HeadlessRunState",
     selection_state: BossSelectionState,
