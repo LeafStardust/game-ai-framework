@@ -2,7 +2,7 @@
 
 **Generated shop acquisition verified for 112 of 150 Jokers.** Of the remaining 38, 33 are ordinary purchases and five are Legendaries from The Soul.
 
-**91 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Perkeo is the current audit. Its Soul draw stays unavailable until the agent can see and use additional Negative consumables.
+**91 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. Perkeo is the current audit. The policy supports additional slots. Shop-exit gameplay awaits CI.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -39,6 +39,8 @@ CI 52801446512 verified the checked cases from Merry Andy through Pareidolia, in
 CI 52802539936 verified the Perkeo rejection case and saved PPO contracts v7 through v12.
 
 CI 52803588874 verified saved policy evaluation and rollout restoration with a wider active interface in tests.
+
+CI 52887585652 verified the expanded inventory interface and historical sessions.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -357,21 +359,21 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. At shop exit, an empty inventory consumes no roll. Otherwise each active trigger selects from the held cards using the perkeo stream. Verify original identity, Negative copy, capacity, sale value, ordering, Blueprint and repeated shop exits.
   - [x] Preserve the six existing PPO training contract digests and all action v9 column meanings before changing the inventory interface.
   - [ ] Record Negative on the held card. Check sale value, added capacity and its release when the copy is used or sold. Restore copies as distinct cards even if the original leaves.
-  - [ ] The current interface addresses three consumables. Verify a fourth item and repeated copies remain observable and individually usable for untargeted, single-target and multi-target actions. Never truncate inventory or overwrite earlier slots.
+  - [ ] Verify a fourth item and repeated copies remain observable and individually usable for untargeted, single-target and multi-target actions. Never truncate inventory or overwrite earlier slots.
   - [x] Simulate a wider active policy. Evaluate old models with their own output width and restore unfinished rollouts with the recorded action and observation sizes. Reject mixed masks.
-  - [ ] Version both policy inputs and actions. Check old session restore, masks, carryover and replay without mixing old rollouts into the new contract. Verify each added action round-trips with the selected card and the original target order.
+  - [x] Version both policy inputs and actions. Check old session restore, masks, carryover and replay without mixing old rollouts into the new contract. Verify each added action round-trips with the selected card and the original target order.
 - `j_photograph`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. First scored face only, including Pareidolia, Stone, debuff, Red Seal, copies and kickers. Check the effect ends on sale.
 - `j_popcorn`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Start at +20 Mult. Check each round deducts four after scoring, Blueprint does not duplicate decay, debuffs, restore and removal at zero without sale rewards.
+  - [ ] Effects. Seed 50 slot 0 costs $5. Start at +20 Mult. Check each round deducts four after scoring, Blueprint does not duplicate decay, debuffs, restore and removal at zero without sale rewards.
 - `j_raised_fist`
   - [x] Generated shop acquisition for the supported variant.
   - [ ] Effects. Check twice the lowest eligible held rank, ties, debuffed cards, Stone exclusion, Mime, Red Seal, Blueprint, ordering and an empty hand.
 - `j_ramen`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Verify X2 and decay by X0.01 per discarded card, including The Hook. Check the last trigger, multiple discards, sale, restore, copy and removal without proceeds.
+  - [ ] Effects. Seed 230 slot 1 costs $6. Verify X2 and decay by X0.01 per discarded card, including The Hook. Check the last trigger, multiple discards, sale, restore, copy and removal without proceeds.
 - `j_red_card`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Growth on pack skip, one callback per pack, including after a partial pick.

@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52803588874](https://github.com/LeafStardust/game-ai-framework/actions/runs/52803588874)
-verified implementation `26c99943` with 5,737 passed and 1,618 deselected.
+GitHub Actions [run 52887585652](https://github.com/LeafStardust/game-ai-framework/actions/runs/52887585652)
+verified implementation `ff2f2a68` with 5,743 passed and 1,618 deselected.
 
 ## Objective
 
@@ -91,7 +91,8 @@ also covers the first observation and saved allowances.
 CI 52549486962 verified 67da31c5 (4,941 passed and 1,618 deselected).
 
 Historical three-discard results stay separate. PPO training contracts
-v11 and v12 bind the four-discard allowance and observation v18.
+v13 and v14 bind four discards, observation v19 and action v10.
+Historical v11 and v12 retain observation v18 and action v9.
 The v7 through v10 contracts retain observation v17 and their own
 discard rules for historical reads and fixture replay.
 Historical training sessions cannot collect under the new rules.
@@ -171,13 +172,21 @@ to track supported boundaries and open item-level audits.
 
 **Section 7 of 13, Jokers.** Verified generated shop acquisition is 112 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. Resume Perkeo from The Soul. A Negative copy can create a fourth
-held consumable. The policy can see and use only three and cannot see
-the edition. Design a versioned inventory and targeting interface for
-repeated copies before admitting this draw. Keep v7 through v12 readable.
-Photograph, Popcorn, Raised Fist and Ramen follow. Training stays paused.
+in order. Verify Perkeo shop exits and copy use in `48410e85` before
+checking those effects. Continue Photograph, Popcorn, Raised Fist and
+Ramen, including Perkeo round-end eligibility. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52887585652 verified `ff2f2a68` (5,743 passed and 1,618 deselected).
+Observation v19 has 5,268 inputs. Action v10 has 5,916 outputs.
+The original 3,465 features and 1,416 actions retain their order.
+All 183 slots have identity, price, sale value and Negative visibility
+plus direct and targeted actions. The bound covers three ordinary
+slots and six triggers at each of up to 30 Red/White shops.
+PPO contracts v13/v14 are current. The six v7 through v12 contracts
+remain readable with their own model and rollout widths. Historical
+sessions cannot collect under the expanded interface. No training ran.
 
 CI 52803588874 verified `26c99943` (5,737 passed and 1,618 deselected).
 Saved policy evaluation checks masks against its own output columns.
