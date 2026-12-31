@@ -60,7 +60,7 @@ def test_env_o_schema_is_versioned_fixed_and_ordered():
     assert PUBLIC_OBSERVATION_SCHEMA.version == PUBLIC_OBSERVATION_VERSION
     assert encoded.schema_version == PUBLIC_OBSERVATION_VERSION
     assert encoded.shape == PUBLIC_OBSERVATION_SCHEMA.shape
-    assert encoded.shape == (5268,)
+    assert encoded.shape == (5275,)
     assert PUBLIC_OBSERVATION_SCHEMA.feature_names[:5] == (
         "frame.status", "frame.owner", "state.phase", "state.money", "state.ante"
     )
@@ -68,6 +68,33 @@ def test_env_o_schema_is_versioned_fixed_and_ordered():
     assert _at(encoded, "state.blind.requirement") == 300.0
     assert _at(encoded, "hand.0.rank") == 13.0
     assert _at(encoded, "jokers.0.present") == 1.0
+
+
+def test_to_do_offer_targets_append_to_v19_in_shop_and_buffoon_order():
+    from hashlib import sha256
+    from games.balatro.env.observation_encoding import HAND_KEYS, PublicObservationEncodingError
+
+    names = PUBLIC_OBSERVATION_SCHEMA.feature_names
+    assert sha256("\n".join(names[:5268]).encode()).hexdigest() == (
+        "6875ce10da4edfbfd6259b2f2dce4f247fba421738f75834d393820abe354c7e"
+    )
+    frame = _frame()
+    state = frame.state
+    state.visible_poker_hands = ("PAIR", "FLUSH")
+    state.phase = "BUFFOON_PACK"
+    empty = GeneratedShopJokerItem("j_joker", 1, 2, None, 2)
+    todo = GeneratedShopJokerItem("j_todo_list", 1, 4, None, 4, target_hand="PAIR")
+    state.shop_jokers = [empty, todo, empty]
+    choices = (empty, empty, empty, replace(todo, target_hand="FLUSH"))
+    frame = replace(frame, pack_choices=choices, pack_choices_remaining=2)
+    encoded = frame.encoded_observation()
+    assert encoded.values[5268:] == (0, HAND_KEYS.index("PAIR") + 1, 0, 0, 0, 0, HAND_KEYS.index("FLUSH") + 1)
+    state.shop_jokers[1] = replace(todo, target_hand=None)
+    assert frame.encoded_observation().values[5269] == 0
+    for bad in (replace(todo, target_hand="FLUSH_FIVE"), replace(empty, target_hand="PAIR")):
+        state.shop_jokers[1] = bad
+        with pytest.raises(PublicObservationEncodingError, match="offer target"):
+            frame.encoded_observation()
 
 
 def test_env_o_mega_buffoon_choices_append_to_v10_prefix():
@@ -246,8 +273,8 @@ def test_env_o_v6_encodes_held_spectral_identity_in_existing_slots():
 
     encoded = encode_public_observation(frame)
 
-    assert encoded.shape == (5268,)
-    assert encoded.schema_version == "balatro-red-white-public-observation-v19"
+    assert encoded.shape == (5275,)
+    assert encoded.schema_version == "balatro-red-white-public-observation-v20"
     assert _at(encoded, "consumables.0.category") == 3.0
     assert _at(encoded, "consumables.0.center") == 35 + VANILLA_SPECTRAL_CENTER_ORDER.index("c_cryptid")
 

@@ -208,12 +208,23 @@ def test_saved_ppo_contract_preserves_before_sale_policy_width(version, digest):
         replace(contract, action_size=6099)
 
 
+@pytest.mark.parametrize("version,digest", [
+    (15, "a582c2655ae92c790440db0902d175df4ce18eb3197477bb36f2e70f520c1cfe"),
+    (16, "1ab3de4b60ae301d0ce50c6195f7701d93a077e51076d63e951a70cfc901b89b"),
+])
+def test_saved_ppo_before_offer_targets_retains_v19(version, digest):
+    contract = ppo_training_contract_for_digest(digest)
+    assert contract.version.endswith(f"-v{version}") and contract.sha256 == digest
+    assert (contract.observation_size, contract.action_size) == (5268, 6099)
+    assert contract.observation_version.endswith("-v19")
+
+
 def test_env_ppo_training_design_is_frozen_and_binds_every_input_contract():
     contract = PPO_TRAINING_CONTRACT
 
     assert contract.version == PPO_TRAINING_CONTRACT_VERSION
     assert contract.algorithm == "clipped_ppo"
-    assert (contract.observation_size, contract.action_size) == (5268, 6099)
+    assert (contract.observation_size, contract.action_size) == (5275, 6099)
     assert contract.reward_contract == "balatro-red-white-sparse-terminal-reward-v1"
     assert contract.training_seed_policy == "derived_non_holdout_game_seeds"
     assert contract.rollout_episode_schema == PPO_ROLLOUT_EPISODE_SCHEMA

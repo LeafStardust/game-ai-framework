@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v19"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v20"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
 _NORMAL_SPECTRAL_CHOICES = 2
@@ -214,6 +214,8 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(_slot_names(
         "consumables", MAX_CONSUMABLES, _CONSUMABLE_FIELDS, start=BASE_CONSUMABLE_SLOTS,
     ))
+    names.extend(_slot_names("shop.jokers", MAX_SHOP_JOKERS, ("target_hand",)))
+    names.extend(_slot_names("pack.jokers", MAX_OBSERVED_BUFFOON_CHOICES, ("target_hand",)))
     return tuple(names)
 
 
@@ -658,6 +660,19 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         values.append(float(edition == "Negative"))
     values.extend([0.0] * (MAX_CONSUMABLES - len(state.consumables)))
     values.extend(consumables[original_width:])
+    for offers, limit in (
+        (state.shop_jokers, MAX_SHOP_JOKERS),
+        (frame.pack_choices if state.phase == "BUFFOON_PACK" else (), MAX_OBSERVED_BUFFOON_CHOICES),
+    ):
+        for offer in offers:
+            target = getattr(offer, "target_hand", None)
+            if target is not None and (
+                getattr(offer, "center_key", None) != "j_todo_list"
+                or target not in (state.visible_poker_hands or ())
+            ):
+                raise PublicObservationEncodingError("invalid public To Do List offer target")
+            values.append(_index(target, HAND_KEYS, "Joker offer target", optional=True))
+        values.extend([0.0] * (limit - len(offers)))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

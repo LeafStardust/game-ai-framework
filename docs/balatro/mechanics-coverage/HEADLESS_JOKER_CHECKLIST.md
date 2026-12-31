@@ -518,6 +518,7 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] The post-relaunch capture matched the same nine visible hands. Flush House occupied position 1, Flush Five position 9 and Five of a Kind position 10. All three were hidden.
   - [ ] Capture visible hand names before each draw. At a stable blind selection or shop, compare two complete reads in LuaJIT traversal order. Reject missing, repeated or changing keys and uncertain visibility. Never substitute sorted names or infer another run’s order from a seed.
   - [ ] Replay the twelve captured keys at seed 5. Filter hidden hands before drawing Pair, then exclude Pair on rotation. Preserve the order and offer through save. Unknown order stays masked.
+  - [ ] Expose the target for every shop and Buffoon Joker slot. Keep the v19 prefix and historical v15/v16 training contract digests. Check an absent target, a hidden hand and a mismatched center.
   - [ ] Verify the initial target drawn from the original order, visibility in the shop and inventory, purchase, sale and save restoration.
   - [ ] At round end draw from visible hands excluding the old target. Check newly revealed secret hands, copies, debuffs, $4 on a matching scoring hand and no payment on a different hand.
 - `j_trading`
