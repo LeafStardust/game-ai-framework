@@ -1172,6 +1172,7 @@ def test_env_ppo_candidate_subowner_stops_at_verified_target(
         "consumables",
         "shop_jokers",
         "shop_consumables",
+        "shop_playing_cards",
         "shop_boosters",
         "shop_vouchers",
         "vouchers",

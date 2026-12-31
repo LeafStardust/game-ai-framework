@@ -134,10 +134,10 @@ def test_directors_cut_purchase_exposes_paid_reroll_and_restores_the_new_offer()
     assert REROLL not in env.legal_actions()
     env.step(EnvAction.from_alias("END_SHOP"))
     assert REROLL in env.legal_actions()
-    assert env.frame.encoded_observation().values[-2:] == (BOSS_NAMES.index("The Club") + 1, 0)
+    assert env.frame.encoded_observation().values[5277:5279] == (BOSS_NAMES.index("The Club") + 1, 0)
     env.step(REROLL)
     env.restore(env.serialize())
     assert env.frame.state.money == 10
     assert env.frame.state.blind.type is BlindType.BIG
-    assert env.frame.encoded_observation().values[-2:] == (BOSS_NAMES.index("The Head") + 1, 1)
+    assert env.frame.encoded_observation().values[5277:5279] == (BOSS_NAMES.index("The Head") + 1, 1)
     assert REROLL not in env.legal_actions()

@@ -18,6 +18,9 @@ def test_env_r2_blind_start_accepts_each_supported_voucher_identity():
     for voucher in SHOP_BASE_GENERATION_VOUCHER_KEYS:
         if voucher == "v_petroglyph":
             state = _state(["v_hieroglyph", "v_petroglyph"])
+        elif voucher == "v_illusion":
+            assert not blind_start_vouchers_are_exact(_state(["v_illusion"]))
+            state = _state(["v_magic_trick", "v_illusion"])
         elif voucher == "v_retcon":
             assert not blind_start_vouchers_are_exact(_state(["v_retcon"]))
             state = _state(["v_directors_cut", "v_retcon"])
