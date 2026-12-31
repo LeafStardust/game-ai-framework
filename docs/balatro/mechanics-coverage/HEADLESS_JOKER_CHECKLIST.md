@@ -391,13 +391,13 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Effects. Buy unlocked seed 224 slot 1 for $5. Reopen owned and visible Jokers, Tarot and Planet centers without lifting softlocks. Check duplicate purchases and pack choices, then restore suppression on last sale while keeping other copies. Verify held generation, Spectrals, saved pools and first versus last Showman removal.
 - `j_rocket`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Round-end payout and Boss-clear growth, including whether growth affects that payout.
+  - [ ] Effects. Ordinary rounds pay the current amount. Each Boss raises it by $2 before paying. Reject impossible growth on cash-out and restore.
 - `j_rough_gem`
   - [ ] Generated shop acquisition.
-  - [ ] Effects. Money per scored Diamond, including Wild, repeats and current-score payout order.
+  - [ ] Effects. Seed 180 with Rough Gem unlocked costs $7. Reserve $1 for each scored Diamond, Wild, repeat or copy. Bull sees that money before settlement. Check non-scoring cards and sale.
 - `j_runner`
   - [x] Generated shop acquisition for the supported variant.
-  - [ ] Effects. Straight-qualified growth and which scoring pass first sees new Chips.
+  - [ ] Effects. Seed 58 slot 1 costs $5. A Straight or Straight Flush adds 15 Chips before scoring. Copies see the new amount without growing the original twice. Check non-Straights, save and sale.
 - `j_satellite`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Round-end payout per distinct Planet used, including prior use, repeats and Black Hole.

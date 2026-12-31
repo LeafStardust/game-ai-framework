@@ -131,6 +131,7 @@ from games.balatro.jokers.reserved_parking import ReservedParkingJoker
 from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.showman import ShowmanJoker
+from games.balatro.jokers.rough_gem import RoughGemJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -454,6 +455,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
                 RideTheBusJoker,
                 RiffRaffJoker,
                 ShowmanJoker,
+                RoughGemJoker,
                 IceCreamJoker,
                 TheIdolJoker,
                 InvisibleJoker,
@@ -806,6 +808,7 @@ def apply_supported_ordinary_play(
                 if type(joker) is RideTheBusJoker:
                     joker.advance(scoring, rules)
             joker_data["bus_advanced"] = True
+        joker_data["defer_scored_dollars"] = True
         joker_data["matador_triggered"] = matador_triggered
         scoring_state = next_state
         if any(type(joker) in (BlueprintJoker, BrainstormJoker) for joker in next_state.jokers):

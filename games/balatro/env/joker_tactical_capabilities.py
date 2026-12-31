@@ -68,6 +68,7 @@ from games.balatro.jokers.reserved_parking import ReservedParkingJoker
 from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.showman import ShowmanJoker
+from games.balatro.jokers.rough_gem import RoughGemJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -188,6 +189,8 @@ _COPY_ROSTER = _COPIERS | INCOMPATIBLE_COPY_CENTERS | frozenset({
     "j_matador",
     "j_misprint",
     "j_obelisk",
+    "j_rough_gem",
+    "j_runner",
     "j_onyx_agate",
     "j_order",
     "j_lucky_cat",
@@ -362,6 +365,8 @@ def generated_joker_tactical_callbacks_are_exact(
             expected_center = "j_riff_raff"
         elif type(joker) is ShowmanJoker:
             expected_center = "j_ring_master"
+        elif type(joker) is RoughGemJoker:
+            expected_center = "j_rough_gem"
         elif type(joker) is IceCreamJoker:
             chips = getattr(joker, "chips", None)
             if (
@@ -530,9 +535,7 @@ def generated_joker_tactical_callbacks_are_exact(
         elif type(joker) is RaisedFistJoker:
             expected_center = "j_raised_fist"
         elif type(joker) is RocketJoker:
-            if type(joker.dollars) is not int or joker.dollars < 0:
-                return False
-            if type(joker.increase) is not int or joker.increase < 0:
+            if not joker.has_valid_payout():
                 return False
             expected_center = "j_rocket"
         elif type(joker) is RunnerJoker:

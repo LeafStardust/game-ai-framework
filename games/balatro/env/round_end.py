@@ -384,12 +384,8 @@ def _round_end_joker_dollars(run: HeadlessRunState) -> int:
             data["discards_used"] = discards_used
             data["discards_remaining"] = discards_remaining
         elif type(joker) is RocketJoker:
-            dollars = _require_exact_int("Rocket dollars", joker.dollars)
-            increase = _require_exact_int("Rocket increase", joker.increase)
-            if dollars < 0 or increase < 0:
-                raise HeadlessTransitionError(
-                    "Rocket payout state must be exact and nonnegative"
-                )
+            if not joker.has_valid_payout():
+                raise HeadlessTransitionError("Rocket requires an odd positive payout and $2 growth")
             data["boss_blind"] = (
                 state.blind is not None
                 and getattr(state.blind, "type", None) is BlindType.BOSS

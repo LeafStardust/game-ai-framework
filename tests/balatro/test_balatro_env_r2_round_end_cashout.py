@@ -306,7 +306,10 @@ def test_env_r2_cashout_pays_rocket_current_value_without_mutating_input():
     assert result.public.jokers[0] is not run.public.jokers[0]
 
 
-@pytest.mark.parametrize(("field", "value"), [("dollars", True), ("dollars", -1), ("increase", -1)])
+@pytest.mark.parametrize(("field", "value"), [
+    ("dollars", True), ("dollars", -1), ("dollars", 0), ("dollars", 2),
+    ("increase", -1), ("increase", 0), ("increase", 3), ("increase", 2.0),
+])
 def test_env_r2_cashout_rejects_malformed_rocket_payout_state(field, value):
     from games.balatro.jokers.rocket import RocketJoker
 

@@ -116,6 +116,7 @@ from games.balatro.jokers.reserved_parking import ReservedParkingJoker
 from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.showman import ShowmanJoker
+from games.balatro.jokers.rough_gem import RoughGemJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -204,6 +205,7 @@ REBUILDABLE_JOKER_CENTERS = frozenset({
     "j_reserved_parking",
     "j_riff_raff",
     "j_ring_master",
+    "j_rough_gem",
     "j_perkeo",
     "j_chicot",
     "j_credit_card",
@@ -260,10 +262,6 @@ def restore_joker_growth(joker: Joker, value: object) -> None:
         raise HeadlessTransitionError("invalid owned Joker growth")
     if type(joker) is EggJoker:
         joker.sell_cost = held_egg_sell_cost(joker, joker.cost)
-    elif type(joker) is RocketJoker:
-        # Only payouts reachable from acquisition by whole Boss upgrades.
-        if joker.dollars < 1 or (joker.dollars - 1) % joker.increase:
-            raise HeadlessTransitionError("invalid Rocket growth")
 
 
 def restore_joker_gift(joker: Joker, value: int) -> None:
@@ -727,6 +725,11 @@ def materialize_generated_shop_joker_for_acquisition(
         expected_rarity = 2
         expected_base_cost = 5
         label = "Showman"
+    elif item.center_key == "j_rough_gem":
+        joker_type = RoughGemJoker
+        expected_rarity = 2
+        expected_base_cost = 7
+        label = "Rough Gem"
     elif item.center_key == "j_ice_cream":
         joker_type = IceCreamJoker
         expected_rarity = 1

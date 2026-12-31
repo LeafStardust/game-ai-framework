@@ -3567,3 +3567,37 @@ def test_showman_last_sale_keeps_matching_shop_offers_suppressed_after_use_and_s
     used = ShopTransitionEngine().step(sold, EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0}))
     assert not used.public.consumables
     assert "c_hermit" not in {r["key"] for r in eligible_consumable_records_from_state(used, "Tarot")}
+
+
+
+def test_rough_gem_reserves_each_scored_diamond_for_bull_and_settles_copies_once():
+    owned = _buy(_unlocked_shop(180, "j_rough_gem", 7))
+    assert owned.generated_center_discovered("j_rough_gem") and owned.public.money == 5
+    sold = sell_joker_exact(owned, 0)
+    assert sold.public.money == 8 and "j_rough_gem" in eligible_joker_keys_from_state(sold, 2)
+    run = _active(owned.public.jokers)
+    assert apply_supported_ordinary_play(run, (0, 1, 6)).public.money == 4
+    assert apply_supported_ordinary_play(run, (6,)).public.money == 5
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    copied = _active(blueprint + owned.public.jokers + _buy(_shop(1)).public.jokers)
+    copied.public.hand[0].enhancement = "Wild"
+    copied.public.hand[0].seal = "Red"
+    result = HeadlessRunState.restore(apply_supported_ordinary_play(copied, (0, 1)).serialize())
+    assert result.public.money == 8 and copied.public.money == 4
+    assert result.public.score == (43 + 2 * 8) * 2
+
+
+def test_runner_straight_growth_precedes_scoring_without_copying_growth():
+    owned = _buy(_shop(58), 1)
+    assert owned.generated_center_discovered("j_runner") and owned.public.money == 7
+    assert sell_joker_exact(owned, 0).public.money == 9
+    run = _active(owned.public.jokers)
+    assert apply_supported_ordinary_play(run, (0, 1)).public.jokers[0].chips == 0
+    straight = apply_supported_ordinary_play(_active(owned.public.jokers, 36), (3, 4, 5, 6, 7))
+    saved = HeadlessRunState.restore(straight.serialize())
+    assert saved.public.score == (30 + 20 + 15) * 4 and saved.public.jokers[0].chips == 15
+    blueprint = _buy(_unlocked_shop(230, "j_blueprint", 10, 3)).public.jokers
+    fingers = _buy(_shop(92), 1).public.jokers
+    flush = _active(blueprint + saved.public.jokers + fingers, 9)
+    scored = apply_supported_ordinary_play(flush, (0, 1, 3, 4, 7))
+    assert scored.public.jokers[1].chips == 30 and scored.public.score == (100 + 48 + 60) * 8

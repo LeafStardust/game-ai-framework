@@ -80,6 +80,7 @@ from games.balatro.jokers.reserved_parking import ReservedParkingJoker
 from games.balatro.jokers.ride_the_bus import RideTheBusJoker
 from games.balatro.jokers.riff_raff import RiffRaffJoker
 from games.balatro.jokers.showman import ShowmanJoker
+from games.balatro.jokers.rough_gem import RoughGemJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
 from games.balatro.jokers.the_idol import TheIdolJoker, idol_target_is_exact
 from games.balatro.jokers.invisible_joker import InvisibleJoker
@@ -220,6 +221,7 @@ _EXACT_R1_JOKER_ACQUISITION_TYPES = (
     RideTheBusJoker,
     RiffRaffJoker,
     ShowmanJoker,
+    RoughGemJoker,
     IceCreamJoker,
     TheIdolJoker,
     InvisibleJoker,

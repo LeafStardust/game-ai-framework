@@ -7,6 +7,12 @@ class RocketJoker(Joker):
         self.dollars = 1
         self.increase = 2
 
+    def has_valid_payout(self) -> bool:
+        return (
+            type(self.dollars) is int and self.dollars >= 1 and self.dollars % 2 == 1
+            and type(self.increase) is int and self.increase == 2
+        )
+
     def apply(self, context: JokerContext) -> JokerContext:
         if context.trigger != "ROUND_ENDED":
             return context
