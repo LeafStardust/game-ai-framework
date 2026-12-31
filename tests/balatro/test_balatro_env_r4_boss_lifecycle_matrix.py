@@ -13,6 +13,36 @@ from games.balatro.env.tactical_transition import apply_supported_tactical_disca
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 
 
+@pytest.mark.parametrize("name,score,pile,size,hidden", [
+    ("The Hook", 55, 3, 8, 0),
+    ("The Mark", 55, 1, 8, 0),
+    ("The Wheel", 55, 1, 8, 1),
+    ("The Pillar", 5, 1, 8, 0),
+    ("The Manacle", 55, 1, 7, 0),
+    ("Verdant Leaf", 5, 1, 8, 0),
+    ("The Plant", 55, 1, 8, 0),
+])
+def test_stone_boss_deal_play_redraw_and_disable(name, score, pile, size, hidden):
+    run = _choice(name)
+    for card in run.require_playing_card_order():
+        card.enhancement = "Stone"
+        card.played_this_ante = name == "The Pillar"
+    active = select_blind_exact(activate_selected_blind_progression(run))
+    before = active.serialize()
+    played = play(active, (0,))
+    assert played.public.score == score
+    assert len(played.public.discard_pile) == pile
+    assert played.public.discards_remaining == active.public.discards_remaining
+    assert play(HeadlessRunState.restore(before), (0,)).serialize() == played.serialize()
+    for result in (played, discard(active, (0,))):
+        assert len(result.public.hand) == size
+        assert sum(c.face_down for c in result.public.hand) == hidden
+    disabled = disable_supported_boss(active)
+    assert len(disabled.public.hand) == 8
+    assert not any(c.debuffed for c in disabled.public.hand)
+    assert active.serialize() == before
+
+
 # Use a fresh usage table at the test Ante, with the reset draw already consumed.
 BOSSES = {
     "The Hook": (0, 7),

@@ -29,6 +29,7 @@ from games.balatro.jokers.campfire import CampfireJoker
 from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
 from games.balatro.env.voucher_capabilities import (
     boss_cash_out_vouchers_are_exact,
+    expected_shop_discount_percent_for_vouchers,
     expected_interest_cap_for_vouchers,
 )
 
@@ -166,14 +167,11 @@ def cash_out_supported_boss(run: HeadlessRunState) -> HeadlessRunState:
     next_run.saved_by_mr_bones = False
     next_state.phase = "SHOP"
     next_state.shop_active = True
-    # As above, this exact Boss-cash-out subset rejects unowned Voucher/tag
-    # modifiers. Interest-cap payout is already consumed above; supported
-    # persisted no-ops cross unchanged. The shop therefore starts with
-    # authoritative vanilla pricing inputs of zero inflation and zero discount.
+    # Red/White has no inflation. Retain the validated Voucher discount.
     next_state.shop_inflation_observed = True
     next_state.shop_inflation = 0
     next_state.shop_discount_percent_observed = True
-    next_state.shop_discount_percent = 0
+    next_state.shop_discount_percent = expected_shop_discount_percent_for_vouchers(state)
     # Entering the new shop resets the paid reroll cost to its persistent base.
     # Reroll Surplus/Glut are redemption-time mutations only; cash-out validates
     # their persisted base and does not apply either Voucher a second time.

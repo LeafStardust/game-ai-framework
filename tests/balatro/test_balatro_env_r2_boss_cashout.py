@@ -62,6 +62,55 @@ def test_last_hand_cashout_counts_red_gold_before_interest_and_excludes_awards(c
         cash_out_supported_boss(paid)
 
 
+@pytest.mark.parametrize("discount", [25, 50])
+@pytest.mark.parametrize("negative", [False, True])
+def test_boss_cashout_preserves_discount_edition_rate_and_antimatter(discount, negative):
+    from games.balatro.env.shop_items import GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition
+
+    run = _finish(_boss_round("The Psychic"))
+    state = run.public
+    state.vouchers_observed = True
+    state.vouchers = ["v_clearance_sale", "v_hone", "v_glow_up", "v_blank", "v_antimatter"]
+    if discount == 50:
+        state.vouchers.append("v_liquidation")
+    state.shop_discount_percent_observed = True
+    state.shop_discount_percent = discount
+    state.joker_generation_edition_rate = 4.0
+    state.joker_slots = 6 + int(negative)
+    if negative:
+        state.jokers = [materialize_generated_shop_joker_for_acquisition(
+            GeneratedShopJokerItem("j_joker", 1, 2, "Negative", 5 if discount == 25 else 3, True)
+        )]
+    shop = cash_out_supported_boss(run).public
+    assert shop.vouchers == state.vouchers
+    assert (shop.shop_discount_percent, shop.joker_generation_edition_rate) == (discount, 4.0)
+    assert shop.joker_slots == 6 + int(negative)
+
+
+@pytest.mark.parametrize("vouchers,discount,rate,slots", [
+    ([], 25, 1.0, 5),
+    (["v_clearance_sale"], 0, 1.0, 5),
+    (["v_liquidation"], 50, 1.0, 5),
+    (["v_hone", "v_glow_up"], 0, 2.0, 5),
+    (["v_glow_up"], 0, 4.0, 5),
+    (["v_antimatter"], 0, 1.0, 6),
+    (["v_blank", "v_antimatter"], 0, 1.0, 5),
+])
+def test_boss_cashout_rejects_missing_predecessors_and_stale_values(vouchers, discount, rate, slots):
+    run = _finish(_boss_round("The Psychic"))
+    state = run.public
+    state.vouchers_observed = True
+    state.vouchers = vouchers
+    state.shop_discount_percent_observed = True
+    state.shop_discount_percent = discount
+    state.joker_generation_edition_rate = rate
+    state.joker_slots = slots
+    before = run.rng_snapshot()
+    with pytest.raises(HeadlessTransitionError):
+        cash_out_supported_boss(run)
+    assert run.rng_snapshot() == before and state.phase == "ROUND_EVAL"
+
+
 def test_env_r2_boss_cashout_consumes_investment_without_raising_interest():
     run = _finish(_boss_round("The Psychic", money=4), hands=1)
     run.tags = ["tag_investment", "tag_double", "tag_investment"]

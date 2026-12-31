@@ -52,14 +52,14 @@ EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS = (
     EXACT_PACK_VOUCHER_KEYS | EXACT_BOSS_REROLL_VOUCHER_KEYS | EXACT_PROFILE_VOUCHER_KEYS
 )
 EXACT_DEFERRED_VOUCHER_KEYS = EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS | EXACT_PLAYING_CARD_VOUCHER_KEYS
-EXACT_BOSS_CASH_OUT_VOUCHER_KEYS = EXACT_DEFERRED_VOUCHER_KEYS | frozenset(
-    {"v_crystal_ball", "v_hone"}
-) | (
-    EXACT_SHOP_SIZE_VOUCHER_KEYS
+EXACT_BOSS_CASH_OUT_VOUCHER_KEYS = (
+    EXACT_DEFERRED_VOUCHER_KEYS
+    | EXACT_EDITION_RATE_VOUCHER_KEYS
+    | EXACT_DISCOUNT_VOUCHER_KEYS
+    | EXACT_RESOURCE_VOUCHER_KEYS
+    | EXACT_SHOP_SIZE_VOUCHER_KEYS
     | EXACT_SHOP_TYPE_RATE_VOUCHER_KEYS
     | EXACT_REROLL_COST_VOUCHER_KEYS
-    | EXACT_HAND_SIZE_VOUCHER_KEYS
-    | EXACT_ROUND_RESOURCE_VOUCHER_KEYS
     | EXACT_ANTE_VOUCHER_KEYS
     | EXACT_INTEREST_CAP_VOUCHER_KEYS
 )
@@ -167,7 +167,20 @@ def boss_cash_out_vouchers_are_exact(
     from games.balatro.env.held_consumables import expected_consumable_slots
 
     expected_slots = expected_consumable_slots(state)
-    expected_edition_rate = 2.0 if "v_hone" in owned else 1.0
+    expected_edition_rate = expected_joker_edition_rate_for_vouchers(state)
+    discount = expected_shop_discount_percent_for_vouchers(state)
+    if discount is None or ((discount or state.shop_discount_percent_observed) and (
+        state.shop_discount_percent_observed is not True
+        or type(state.shop_discount_percent) is not int
+        or state.shop_discount_percent != discount
+    )):
+        return False
+    if "v_antimatter" in owned:
+        from games.balatro.env.joker_tactical_capabilities import joker_edition_slot_bonus
+
+        if ("v_blank" not in owned or type(state.joker_slots) is not int
+                or state.joker_slots != 6 + sum(joker_edition_slot_bonus(j) for j in state.jokers)):
+            return False
     expected_tarot_rate = expected_tarot_rate_for_vouchers(state)
     expected_planet_rate = expected_planet_rate_for_vouchers(state)
     expected_reroll_cost = expected_base_reroll_cost_for_vouchers(state)
