@@ -1,8 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 136 of 150 Jokers.** Of the remaining 14, 9 are ordinary purchases and five are Legendaries from The Soul.
+**Generated shop acquisition verified for 137 of 150 Jokers.** Of the remaining 13, 8 are ordinary purchases and five are Legendaries from The Soul.
 
-**128 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. To Do List awaits Lua hand order. Trading Card is the next independent audit. Held card sales remain open for Perkeo and Campfire.
+**129 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. To Do List awaits Lua hand order. The Tribe is the next independent audit. Held card sales remain open for Perkeo and Campfire.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -53,6 +53,8 @@ CI 52894877635 verified Satellite payouts, purchase and inherited Planet history
 CI 52895241531 verified Scary Face, Scholar, Seance and Seeing Double.
 
 CI 52901237990 verified the checked effects from Seltzer through To the Moon.
+
+CI 52906207076 verified Trading Card, including single-card Hook triggers and destruction callbacks.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -497,10 +499,10 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [ ] Follow the to_do stream at creation, including unpurchased offers. Verify the initial target, visibility in the shop and inventory, purchase, sale and save restoration.
   - [ ] At round end draw from visible hands excluding the old target. Check newly revealed secret hands, copies, debuffs, $4 on a matching scoring hand and no payment on a different hand.
 - `j_trading`
-  - [ ] Generated shop acquisition.
-  - [ ] Seed 45 shop slot 0 costs $6. Verify discovery, sale and save. Judgement seed 7 now creates Trading Card for free. Seed 34 still rejects To Do List.
-  - [ ] First discard of one card earns $3. Remove the exact selected card from the hand and permanent deck. Do not also append it to the discard pile. Check original and copy identities and the replacement draw.
-  - [ ] Check Glass destruction, Canio, Purple Seal at full and open capacity, Burnt Joker, and The Hook. Compare later or multiple-card discards, debuff, and Blueprint incompatibility.
+  - [x] Generated shop acquisition.
+  - [x] Seed 45 shop slot 0 costs $6. Verify discovery, sale and save. Judgement seed 7 now creates Trading Card for free. Seed 34 still rejects To Do List.
+  - [x] First discard of one card earns $3. Remove the exact selected card from the hand and permanent deck. Do not also append it to the discard pile. Check original and copy identities and the replacement draw.
+  - [x] Check Glass destruction, Canio, Purple Seal at full and open capacity, Burnt Joker, and The Hook. Compare later or multiple-card discards, debuff, and Blueprint incompatibility.
 - `j_tribe`
   - [ ] Unlocked shop purchase, discovery, restore, sale and pool return.
   - [ ] Effects. Double Flushes, including Wild and Straight Flush. Check Blueprint and a non-Flush.

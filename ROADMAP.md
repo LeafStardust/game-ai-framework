@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52901237990](https://github.com/LeafStardust/game-ai-framework/actions/runs/52901237990)
-verified implementation `6e3053a7` with 5,862 passed and 1,618 deselected.
+GitHub Actions [run 52906207076](https://github.com/LeafStardust/game-ai-framework/actions/runs/52906207076)
+verified implementation `5d0940a2` with 5,870 passed and 1,618 deselected.
 
 ## Objective
 
@@ -170,13 +170,19 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified generated shop acquisition is 136 of 150.
+**Section 7 of 13, Jokers.** Verified generated shop acquisition is 137 of 150.
 Continue the [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-in order. To Do List is blocked on authoritative Lua hand ordering, also needed
-for Orbital. Keep its purchase masked. Next independent work is Trading
-Card, The Tribe and Triboulet. Revisit all open rows before closing Section 7. Training stays paused.
+in order. To Do List awaits the original Lua hand order. Verify pending CI in
+order for The Tribe through The Trio (`b8a752d7`), Troubadour through Turtle
+Bean (`f4560e8f`) and Vagabond through Zany except Yorick (`18e50598`).
+Yorick is next. Revisit all open rows before closing Section 7. Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+CI 52906207076 verified `5d0940a2` (5,870 passed and 1,618 deselected).
+Trading Card pays $3 per active copy for a single card on the first discard.
+The Hook shares the discard callback without spending a discard. Destruction
+runs once, with Glass Joker, Canio, Purple Seal and Burnt Joker covered.
 
 CI 52901237990 verified `6e3053a7` (5,862 passed and 1,618 deselected).
 
