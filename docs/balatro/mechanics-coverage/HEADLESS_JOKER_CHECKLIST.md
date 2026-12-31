@@ -1,8 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 144 of 150 Jokers.** To Do List is the only ordinary purchase left. All five Legendaries come from The Soul.
+**145 of 145 ordinary Jokers have verified shop acquisition.** All five Legendaries come from The Soul.
 
-**149 of 150 rows have all listed checks complete.** These checks cover the specified variants. To Do List needs authoritative visible hand order before acquisition and rotation.
+**150 of 150 rows have all listed checks complete.** Coverage applies to the specified variants. To Do List requires the original hand order for acquisition and rotation.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -58,7 +58,9 @@ CI 52906207076 verified Trading Card, including single-card Hook triggers and de
 
 CI 52906803015 verified The Tribe, Triboulet and The Trio through acquisition, play and sale.
 
-CI 52912639937 verified the listed checks from Troubadour through Zany, Castle, Certificate, Showman, Oops, Campfire and Perkeo. The last ordinary purchase awaiting evidence is To Do List.
+CI 52912639937 verified the listed checks from Troubadour through Zany, Castle, Certificate, Showman, Oops, Campfire and Perkeo.
+
+CI 52930863669 verified To Do List with explicit hand order, public targets, purchase, scoring, rotation, restore and sale. Seed-only purchase stays masked.
 
 CI 52913245473 verified the To Do List creation draw and masked purchase. No target was inferred.
 
@@ -511,16 +513,16 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] Generated shop acquisition for the supported variant.
   - [x] Effects. Each copy adds one dollar per interest unit. Verify debt, $4/$5 threshold, cap, multiple copies and held Gold before interest.
 - `j_todo_list`
-  - [ ] Generated shop acquisition.
+  - [x] Generated shop acquisition with captured hand order.
   - [x] Seed 5 offers To Do List at slot 1 for $4. Keep purchase masked while target selection is unresolved. Reject a forced purchase without changing the save or RNG.
   - [x] Advance the to_do stream once for a fresh offer, Buffoon or Top-up descriptor, including an unpurchased shop offer. Leave the source run unchanged.
   - [x] Compare both initial blind selections and first shops across two fresh Red/White runs. All four samples matched in this order: Full House, Flush, Pair, High Card, Straight Flush, Straight, Two Pair, Three of a Kind, Four of a Kind.
   - [x] The post-relaunch capture matched the same nine visible hands. Flush House occupied position 1, Flush Five position 9 and Five of a Kind position 10. All three were hidden.
-  - [ ] Capture visible hand names before each draw. At a stable blind selection or shop, compare two complete reads in LuaJIT traversal order. Reject missing, repeated or changing keys and uncertain visibility. Never substitute sorted names or infer another run’s order from a seed.
-  - [ ] Replay the twelve captured keys at seed 5. Filter hidden hands before drawing Pair, then exclude Pair on rotation. Preserve the order and offer through save. Unknown order stays masked.
-  - [ ] Expose the target for every shop and Buffoon Joker slot. Keep the v19 prefix and historical v15/v16 training contract digests. Check an absent target, a hidden hand and a mismatched center.
-  - [ ] Verify the initial target drawn from the original order, visibility in the shop and inventory, purchase, sale and save restoration.
-  - [ ] At round end draw from visible hands excluding the old target. Check newly revealed secret hands, copies, debuffs, $4 on a matching scoring hand and no payment on a different hand.
+  - [x] Capture the full table at a stable blind selection or shop. Reject incomplete, repeated or changing keys. Filter the retained order by current visibility at each draw. Never infer order from the seed.
+  - [x] Replay the twelve captured keys at seed 5. Filter hidden hands before drawing Pair, then exclude Pair on rotation. Preserve the order and offer through save. Unknown order stays masked.
+  - [x] Expose the target for every shop and Buffoon Joker slot. Keep the v19 prefix and historical v15/v16 training contract digests. Check an absent target, a hidden hand and a mismatched center.
+  - [x] Verify the initial target drawn from the original order, visibility in the shop and inventory, purchase, sale and save restoration.
+  - [x] At round end draw from visible hands excluding the old target. Check newly revealed secret hands, copies, debuffs, $4 on a matching scoring hand and no payment on a different hand.
 - `j_trading`
   - [x] Generated shop acquisition.
   - [x] Seed 45 shop slot 0 costs $6. Verify discovery, sale and save. Judgement seed 7 now creates Trading Card for free. Seed 34 still rejects To Do List.

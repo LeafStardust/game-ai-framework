@@ -21,8 +21,8 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 4. Tarot | Verified for admitted sources, targets and Boss contexts. Automatic Charm and active-hand Judgement remain guarded. | [All 22 Tarots](HEADLESS_CARD_CHECKLIST.md#tarot) |
 | 5. Spectral | Verified within the admitted scope. All 16 regular rewards restore. The Soul and Black Hole are special offers. See held work for Joker and Boss dependencies. | [All 18 Spectrals](HEADLESS_CARD_CHECKLIST.md#spectrals) |
 | 6. Planets and poker hands | Verified within the admitted scope. All 12 hands, Planet acquisition and use, Observatory, and known Meteor variants are covered. See held work for dependencies. | [All 12 Planets and hands](HEADLESS_CARD_CHECKLIST.md#planets-and-poker-hands) |
-| 7. Jokers | **Active.** 144 of 145 ordinary purchases verified. All five Legendaries have separate Soul checks. 149 of 150 rows complete for the listed variants. To Do List needs the original visible hand order. Observation v19 and action v11 cover 183 held slots, including main-shop sales. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
-| 8. Booster packs | Supported entry, choices, and skip paths are tracked by pack family. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
+| 7. Jokers | 150 of 150 rows complete for listed variants. All 145 ordinary purchases verified with required inputs. The Soul covers five Legendaries. | [All 150 Jokers](HEADLESS_JOKER_CHECKLIST.md) |
+| 8. Booster packs | **Active.** Verify paid Celestial entry, offers, picks, skip and return to shop first. | [Booster packs](HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs) |
 | 9. Vouchers | Redemption and persistent consequences are tracked per Voucher. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
 | 10. Tags | Supported outcomes have evidence. Remaining generation, queue, and stacking cases are open. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
 | 11. Shop and economy | Supported prices, rerolls, and payouts have evidence. | [Economy](HEADLESS_SYSTEMS_CHECKLIST.md#economy) |
@@ -67,9 +67,9 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 ### Jokers
 
-**Implemented.** The [Joker checklist](HEADLESS_JOKER_CHECKLIST.md) verifies 144 of 150 generated shop acquisitions for their supported variants.
+**Implemented.** The [Joker checklist](HEADLESS_JOKER_CHECKLIST.md) covers 145 ordinary shop acquisitions and five Legendaries through The Soul. Observation v20 exposes To Do List targets in shops and Buffoon packs. Action v11 retains main-shop sales across 183 held slots.
 
-**Boundaries and evidence.** To Do List is the sole unverified ordinary purchase. The Soul covers all five Legendaries with and without editions. Generation, effects, callbacks, and downstream combinations must be tracked independently.
+**Boundaries and evidence.** To Do List requires explicit hand order. Seed-only purchase stays masked. The Soul covers all five Legendaries with and without editions. Generation, effects, callbacks, and downstream combinations must be tracked independently.
 
 ### Packs
 

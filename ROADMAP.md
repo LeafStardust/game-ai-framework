@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52918581052](https://github.com/LeafStardust/game-ai-framework/actions/runs/52918581052)
-verified implementation `1a798aee` with 6,086 passed and 1,618 deselected.
+GitHub Actions [run 52930863669](https://github.com/LeafStardust/game-ai-framework/actions/runs/52930863669)
+verified implementation `6e1bfbc8` with 6,106 passed and 1,618 deselected.
 
 ## Objective
 
@@ -91,7 +91,8 @@ also covers the first observation and saved allowances.
 CI 52549486962 verified 67da31c5 (4,941 passed and 1,618 deselected).
 
 Historical three-discard results stay separate. PPO training contracts
-v15 and v16 bind four discards, observation v19 and action v11.
+v17 and v18 bind four discards, observation v20 and action v11.
+Historical v15 and v16 retain observation v19 and action v11.
 Historical v13 and v14 retain observation v19 and action v10.
 Historical v11 and v12 retain observation v18 and action v9.
 The v7 through v10 contracts retain observation v17 and their own
@@ -154,8 +155,8 @@ from CI evidence, and record any genuinely blocked cases under Held work.
 4. **Tarot.** Verified within the admitted Red/White scope. See held work for dependencies.
 5. **Spectral.** Verified within the admitted Red/White scope. See held work for dependencies.
 6. **Planets and poker hands.** Verified within the admitted Red/White scope. See held work for dependencies.
-7. **Jokers (active).** Complete acquisition, effects, and lifecycle callbacks.
-8. **Booster packs.** Finish generation, entry, selection, and exit.
+7. **Jokers.** All 150 rows verified within the listed boundaries.
+8. **Booster packs (active).** Finish generation, entry, selection, and exit.
 9. **Vouchers.** Finish redemption and persistent effects.
 10. **Tags.** Finish generation, skip effects, and pending or stacked effects.
 11. **Shop and economy.** Finish prices, rerolls, payouts, and cash-out.
@@ -171,22 +172,37 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 7 of 13, Jokers.** Verified shop acquisition covers 144 of 145
-ordinary Jokers. All five Legendaries have separate Soul coverage.
-The [Joker checklist](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
-has 149 of 150 rows complete for their listed checks. To Do List is the
-remaining ordinary purchase. Five live samples matched across three runs
-including a relaunch. The last capture included all twelve hand positions.
-Verify the explicit replay order, offer and rotation tests in Actions.
-Next expose the public offer target in shops and Buffoon packs while
-preserving old observations and training contracts. Then verify purchase,
-scoring and round-end rotation. No further hand-order capture is pending.
-Do not infer target order from the seed or a sorted display. Keep the
-purchase masked until the source order at the draw is authoritative.
-Verify target visibility, acquisition, scoring, rotation, restore and sale
-before starting Section 8. Training stays paused.
+**Section 8 of 13, Booster packs.** Start with paid Celestial packs.
+Compare existing shop entry and pack generation against Normal, Jumbo and
+Mega variants. Verify price, offer order, picks, skip, mid-pack restore and
+return to the same shop. Keep unsupported entry paths closed. Track the
+remaining families in the [pack checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md#booster-packs).
+Training stays paused.
 
 ### Section 7 evidence and boundaries
+
+All 150 [Joker rows](docs/balatro/mechanics-coverage/HEADLESS_JOKER_CHECKLIST.md)
+pass their listed checks. The shop covers 145 ordinary Jokers and The Soul
+covers five Legendaries. This does not certify every combination.
+
+CI 52925582697 verified `c7ec5a93` (6,086 passed and 1,618 deselected).
+CI 52926414055 verified `29296eb3` (6,093 passed and 1,618 deselected).
+CI 52926820339 verified `c90df4bc` (6,097 passed and 1,618 deselected).
+CI 52930863669 verified `6e1bfbc8` (6,106 passed and 1,618 deselected).
+The last run includes `9964e440` and the Hanged Man fixture correction.
+The earlier run 52927292275 failed one case because the fixture omitted
+the required To Do List target.
+
+Five live captures across three runs agreed on visible hand order, including
+a relaunch that recorded all twelve keys. No further capture is pending.
+To Do List requires the original table order supplied to
+`pristine_red_white_reset` as `joker_hand_order`. Filter it by visibility at
+each draw and exclude the current target on rotation. Seed alone cannot
+establish that order. Without it, purchase stays masked. Seed 5 draws Pair,
+pays $4 on a match ($8 with Blueprint) and rotates to Flush in the fixture.
+Observation v20 appends three shop and four Buffoon targets to the 5,268
+v19 inputs for 5,275 total. Action v11 is unchanged. Historical contract
+checks use fixtures and do not establish recovery of original weights.
 
 CI 52918581052 verified `1a798aee` (6,086 passed and 1,618 deselected).
 Ankh and Invisible Joker copy each Legendary in the tested inventories.
@@ -228,13 +244,13 @@ price, observation, restored scoring, slot grants, sale and destruction.
 
 CI 52913245473 verified `72d3b2d9` (5,957 passed and 1,618 deselected).
 To Do List advances its keyed stream once on creation, even if unsold.
-Seed 5 slot 1 remains masked. A forced purchase leaves the save unchanged.
+Without captured order, seed 5 slot 1 remains masked. A forced purchase leaves the save unchanged.
 Buffoon and Top-up creation preserve the input state.
 
 CI 52912639937 verified `59b43f70` (5,954 passed and 1,618 deselected).
 The prior run 52912107399 timed out without a final count. This green
 run includes the copied Certificate test repair and the diagnostic. The
-diagnostic verifies two matching samples on fixtures. Live order is pending.
+diagnostic verifies two matching samples on fixtures. Live order was still pending at that checkpoint.
 
 Troubadour and Turtle Bean adjust resources. Spare Trousers, Vampire,
 Wee Joker and Yorick retain growth. Vagabond checks cash before payouts.
