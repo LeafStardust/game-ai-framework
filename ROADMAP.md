@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52942974723](https://github.com/LeafStardust/game-ai-framework/actions/runs/52942974723)
-verified implementation `f98f9b25` with 6,185 passed and 1,618 deselected.
+GitHub Actions [run 52950779075](https://github.com/LeafStardust/game-ai-framework/actions/runs/52950779075)
+verified implementation `188d007b` with 6,218 passed and 1,618 deselected.
 
 ## Objective
 
@@ -91,7 +91,8 @@ also covers the first observation and saved allowances.
 CI 52549486962 verified 67da31c5 (4,941 passed and 1,618 deselected).
 
 Historical three-discard results stay separate. PPO training contracts
-v19 and v20 bind four discards, observation v21 and action v11.
+v21 and v22 bind four discards, observation v22 and action v12.
+Historical v19 and v20 retain observation v21 and action v11.
 Historical v17 and v18 retain observation v20 and action v11.
 Historical v15 and v16 retain observation v19 and action v11.
 Historical v13 and v14 retain observation v19 and action v10.
@@ -173,12 +174,25 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 9 of 13, Vouchers.** Start with Telescope and Observatory
-redemption, the shared Voucher purchase and discovery path, and Blank
-fallback metadata. Verify Omen Globe and the paid Boss reroll actions in
-the [Voucher audit](docs/balatro/mechanics-coverage/BALATRO_VOUCHER_REDEMPTION_AUDIT.md).
-Use the pinned game's generation rules. Keep unowned purchases masked.
-Training remains paused. Historical checkpoints must not be rewritten.
+**Section 9 of 13, Vouchers.** Next implement Magic Trick and Illusion.
+Follow the [Voucher audit](docs/balatro/mechanics-coverage/BALATRO_VOUCHER_REDEMPTION_AUDIT.md).
+Start in `shop_generation.py` at `poll_base_shop_card_type`. Extend
+main-shop playing-card generation, visible offers and BUY_CARD.
+Verify rerolls, pricing, discounts, Coupon, purchase, physical deck order,
+save/restore and the next blind before enabling redemption. Keep training paused.
+
+### Section 9 evidence and boundaries
+
+CI 52950779075 verified `188d007b` (6,218 passed and 1,618 deselected).
+Telescope, Observatory and Omen Globe use retained unlocks and ownership.
+Purchases update discovery and eligibility without granting locked upgrades.
+Blank requires known prior usage below nine. The tenth purchase and profile
+unlock remain guarded. Missing historical counts stay unknown.
+
+Director's Cut and Retcon expose paid Boss rerolls at blind selection.
+Observation v22 appends the offered Boss and reroll flag (5,279 inputs).
+Action v12 appends REROLL_BOSS (6,100 slots). Historical prefixes remain
+fixed. Compatibility tests use synthetic states, not original weights.
 
 ### Section 8 evidence and boundaries
 

@@ -22,8 +22,14 @@ For each Arcana, Celestial, Spectral, Standard, and Buffoon variant, check sourc
 
 ## Vouchers
 
-- [ ] Audit outstanding redemption effects and their downstream consumers in the [32-Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md).
-- [ ] Retain metadata for Blank fallback after Voucher Tag suppression.
+See the [32-Voucher audit](BALATRO_VOUCHER_REDEMPTION_AUDIT.md) for individual effects and prerequisites.
+
+- [x] Preserve locked upgrades on purchase. Retain Blank metadata after Voucher Tag suppression.
+- [x] Check Telescope, Observatory and Omen Globe against their pack and scoring consumers.
+- [x] Check Director's Cut and Retcon against Boss selection, cost, repeated use and restore.
+- [x] Track known Blank usage before the unlock threshold without changing older saves.
+- [ ] Cover Magic Trick and Illusion in shop generation, purchase and permanent deck changes.
+- [ ] Resolve profile unlock eligibility at the tenth Blank purchase before allowing that boundary.
 
 ## Tags
 
