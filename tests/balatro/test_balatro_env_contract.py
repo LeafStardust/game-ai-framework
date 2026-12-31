@@ -1,4 +1,5 @@
 from games.balatro.actions import (
+    BUY_CARD,
     BUY_BOOSTER,
     BUY_CONSUMABLE,
     BUY_JOKER,
@@ -36,6 +37,7 @@ def test_only_frozen_actions_are_training_exposed():
     }
     assert exposed == {
         "END_SHOP": END_SHOP,
+        "BUY_CARD": BUY_CARD,
         "BUY_JOKER": BUY_JOKER,
         "BUY_VOUCHER": BUY_VOUCHER,
         "BUY_CONSUMABLE": BUY_CONSUMABLE,
@@ -176,23 +178,10 @@ def test_rl_aliases_preserve_canonical_production_action_ids():
         assert contract_for(alias).action_id == action_id
 
 
-def test_unavailable_capabilities_never_enter_training_mask():
-    exposed_aliases = {contract.alias for contract in training_action_contracts()}
-
-    for alias in (
-        "BUY_CARD",
-    ):
-        assert alias not in exposed_aliases
-        contract = contract_for(alias)
-        assert contract.status is CapabilityStatus.UNAVAILABLE
-        assert contract.action_id is None
-
-
-def test_buy_card_is_explicitly_unavailable_without_canonical_production_owner():
+def test_buy_card_has_headless_purchase_owners():
     contract = contract_for("BUY_CARD")
-
-    assert contract.status is CapabilityStatus.UNAVAILABLE
-    assert contract.action_id is None
-    assert contract.legality_owner is None
-    assert contract.execution_owner is None
-    assert "No dedicated canonical BUY_CARD" in contract.note
+    assert contract in training_action_contracts()
+    assert contract.status is CapabilityStatus.SUPPORTED
+    assert contract.action_id == BUY_CARD
+    assert contract.legality_owner.endswith(".can_buy_playing_card")
+    assert contract.execution_owner.endswith(".buy_playing_card")

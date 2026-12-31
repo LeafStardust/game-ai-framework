@@ -20,7 +20,7 @@ from games.balatro.state import BalatroState
 
 def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert PUBLIC_ACTION_SCHEMA.version == PUBLIC_ACTION_VERSION
-    assert PUBLIC_ACTION_SCHEMA.shape == (6100,)
+    assert PUBLIC_ACTION_SCHEMA.shape == (6104,)
     assert [(slot.index, slot.alias, slot.params) for slot in PUBLIC_ACTION_SCHEMA.slots[:4]] == [
         (0, "END_SHOP", ()),
         (1, "BUY_JOKER", (("slot", 0),)),
@@ -47,7 +47,7 @@ def test_env_o_action_schema_is_versioned_fixed_and_contract_ordered():
     assert action_from_index(1387).payload() == {"consumable_index": 2, "target_index": 21}
     assert action_from_index(1388).payload() == {"consumable_index": 0, "begin_held_targets": 2}
     assert action_from_index(1415).payload() == {"select_held_target": 21}
-    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * 6070
+    assert legal_action_mask((fifth,)).values == (False,) * 29 + (True,) + (False,) * (len(PUBLIC_ACTION_SCHEMA.slots) - 30)
 
 
 def test_env_o_v9_policy_columns_retain_their_meaning():
@@ -87,6 +87,18 @@ def test_boss_reroll_appends_to_v11():
         "9526631b9332464260b659417244361b92b10ac1415ed3866ad543af1bb050e7"
     )
     assert action_from_index(6099) == EnvAction.from_alias("REROLL_BOSS")
+
+
+def test_buy_card_appends_to_v12():
+    import json
+    from hashlib import sha256
+
+    columns = [(s.index, s.alias, s.action_id, s.params) for s in PUBLIC_ACTION_SCHEMA.slots[:6100]]
+    assert sha256(json.dumps(columns, separators=(",", ":")).encode()).hexdigest() == (
+        "4e18b1b7214577edbc9c89014f7b808f8cc6e56775dd1885ab2347333d5f117a"
+    )
+    for slot in range(4):
+        assert action_from_index(6100 + slot) == EnvAction.from_alias("BUY_CARD", {"slot": slot})
 
 
 def test_env_o_action_indices_round_trip_parameterized_slots():

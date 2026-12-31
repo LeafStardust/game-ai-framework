@@ -63,12 +63,12 @@ def describe_observed_normal_shop_voucher(
 
 def deferred_voucher_is_exact(run: HeadlessRunState, item: GeneratedShopVoucherItem) -> bool:
     """Admit only a priced, discovered-or-discoverable offer with its prerequisites."""
-    from games.balatro.env.voucher_capabilities import EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS, shop_pricing_vouchers_are_exact
+    from games.balatro.env.voucher_capabilities import EXACT_DEFERRED_VOUCHER_KEYS, shop_pricing_vouchers_are_exact
     from games.balatro.env.voucher_centers import VANILLA_VOUCHER_CENTERS
 
     state = run.public
     if (
-        type(item) is not GeneratedShopVoucherItem or item.center_key not in EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS
+        type(item) is not GeneratedShopVoucherItem or item.center_key not in EXACT_DEFERRED_VOUCHER_KEYS
         or state.vouchers_observed is not True or item.center_key in state.vouchers
         or state.shop_inflation_observed is not True or state.shop_inflation != 0
         or not shop_pricing_vouchers_are_exact(state) or run.tag_profile_state is None
@@ -78,6 +78,10 @@ def deferred_voucher_is_exact(run: HeadlessRunState, item: GeneratedShopVoucherI
         return False
     # The tenth use can unlock Antimatter. A frozen profile cannot decide
     # cross-run unlock eligibility from the game seed alone.
+    if item.center_key in {"v_magic_trick", "v_illusion"} and (
+        type(run.playing_cards_bought) is not int or run.playing_cards_bought < 0
+    ):
+        return False
     if item.center_key == "v_blank" and (
         type(run.blank_redeems) is not int or not 0 <= run.blank_redeems < 9
     ):

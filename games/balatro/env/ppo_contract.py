@@ -66,10 +66,12 @@ _HISTORICAL_INTERFACES = (
     (1, "balatro-red-white-ppo-progress-reward-training-v18", _V20_OBSERVATION, 5275, "balatro-red-white-public-action-v11", 6099),
     (0, "balatro-red-white-ppo-training-v19", _V21_OBSERVATION, 5277, "balatro-red-white-public-action-v11", 6099),
     (1, "balatro-red-white-ppo-progress-reward-training-v20", _V21_OBSERVATION, 5277, "balatro-red-white-public-action-v11", 6099),
+    (0, "balatro-red-white-ppo-training-v21", "balatro-red-white-public-observation-v22", 5279, "balatro-red-white-public-action-v12", 6100),
+    (1, "balatro-red-white-ppo-progress-reward-training-v22", "balatro-red-white-public-observation-v22", 5279, "balatro-red-white-public-action-v12", 6100),
 )
-PPO_TRAINING_CONTRACT_VERSION = "balatro-red-white-ppo-training-v21"
+PPO_TRAINING_CONTRACT_VERSION = "balatro-red-white-ppo-training-v23"
 PPO_PROGRESS_TRAINING_CONTRACT_VERSION = (
-    "balatro-red-white-ppo-progress-reward-training-v22"
+    "balatro-red-white-ppo-progress-reward-training-v24"
 )
 PPO_TRAINING_RUN_SCHEMA = "balatro-red-white-ppo-run-v3"
 PPO_POLICY_OUTPUT_SCHEMA = "balatro-red-white-ppo-policy-output-v3"
@@ -148,10 +150,10 @@ class PPOTrainingContract:
         # Keep registered contracts immutable. Further changes require a new version.
         shared = {
             "algorithm": PPO_ALGORITHM,
-            "observation_version": "balatro-red-white-public-observation-v22",
-            "observation_size": 5279,
-            "action_version": "balatro-red-white-public-action-v12",
-            "action_size": 6100,
+            "observation_version": "balatro-red-white-public-observation-v23",
+            "observation_size": 5343,
+            "action_version": "balatro-red-white-public-action-v13",
+            "action_size": 6104,
             "action_sample_domain": PPO_ACTION_SAMPLE_DOMAIN,
             "promotion_contract_version": B0_PROMOTION_CONTRACT_VERSION,
             "training_seed_policy": PPO_TRAINING_SEED_POLICY,

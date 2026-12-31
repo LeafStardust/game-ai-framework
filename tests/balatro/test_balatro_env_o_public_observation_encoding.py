@@ -51,6 +51,23 @@ def _frame() -> EnvStateFrame:
     return EnvStateFrame(state, RunStatus.RUNNING, TurnOwner.TACTICAL_POLICY)
 
 
+def test_shop_playing_card_observation_keeps_price_coupon_and_modifiers():
+    from games.balatro.env.shop_playing_card_items import GeneratedShopPlayingCardItem
+
+    frame = _frame()
+    frame.state.phase = "SHOP"
+    frame.state.shop_playing_cards = [
+        GeneratedShopPlayingCardItem("A", "Diamonds", "Bonus", "Foil", 3),
+        GeneratedShopPlayingCardItem("9", "Diamonds", "Stone", None, 0, 1),
+    ]
+    encoded = encode_public_observation(frame)
+    assert _at(encoded, "shop.playing_cards.0.price") == 3
+    assert _at(encoded, "shop.playing_cards.0.edition") > 0
+    assert _at(encoded, "shop.playing_cards.1.coupon") == 1
+    assert _at(encoded, "shop.playing_cards.1.enhancement") > 0
+    assert _at(encoded, "shop.playing_cards.2.present") == 0
+
+
 def _at(encoded, name):
     return encoded.values[PUBLIC_OBSERVATION_SCHEMA.feature_names.index(name)]
 
@@ -60,7 +77,7 @@ def test_env_o_schema_is_versioned_fixed_and_ordered():
     assert PUBLIC_OBSERVATION_SCHEMA.version == PUBLIC_OBSERVATION_VERSION
     assert encoded.schema_version == PUBLIC_OBSERVATION_VERSION
     assert encoded.shape == PUBLIC_OBSERVATION_SCHEMA.shape
-    assert encoded.shape == (5279,)
+    assert encoded.shape == (5343,)
     assert PUBLIC_OBSERVATION_SCHEMA.feature_names[:5] == (
         "frame.status", "frame.owner", "state.phase", "state.money", "state.ante"
     )
@@ -77,7 +94,10 @@ def test_boss_offer_preserves_all_v21_feature_positions():
     assert sha256("\n".join(names[:5277]).encode()).hexdigest() == (
         "133f2dc178c0c26c6b591392569f385874ac7776cb14f67eacf9625b1bdc9fda"
     )
-    assert names[5277:] == ("blind.offered_boss", "blind.boss_rerolled")
+    assert sha256("\n".join(names[:5279]).encode()).hexdigest() == (
+        "f6c44564544da13c13b322535b966771241b61abbda514059f1188100e6b0dd8"
+    )
+    assert names[5277:5279] == ("blind.offered_boss", "blind.boss_rerolled")
 
 
 def test_large_spectral_preserves_all_v20_feature_positions():
@@ -294,8 +314,8 @@ def test_env_o_v6_encodes_held_spectral_identity_in_existing_slots():
 
     encoded = encode_public_observation(frame)
 
-    assert encoded.shape == (5279,)
-    assert encoded.schema_version == "balatro-red-white-public-observation-v22"
+    assert encoded.shape == (5343,)
+    assert encoded.schema_version == "balatro-red-white-public-observation-v23"
     assert _at(encoded, "consumables.0.category") == 3.0
     assert _at(encoded, "consumables.0.center") == 35 + VANILLA_SPECTRAL_CENTER_ORDER.index("c_cryptid")
 
@@ -380,7 +400,7 @@ def test_env_o_v2_separates_all_voucher_identities_from_mechanics_support():
     assert len(VOUCHER_KEYS) == 32
     assert "v_blank" in VOUCHER_KEYS
     assert "v_blank" in SHOP_BASE_GENERATION_VOUCHER_KEYS
-    assert "v_magic_trick" not in SHOP_BASE_GENERATION_VOUCHER_KEYS
+    assert "v_magic_trick" in SHOP_BASE_GENERATION_VOUCHER_KEYS
 
     frame = _frame()
     frame.state.phase = "SHOP"

@@ -9,7 +9,7 @@ from games.balatro.env.ppo_campaign import make_ppo_training_environment
 from games.balatro.env.shop_generation import poll_base_shop_card_type
 from games.balatro.env.shop_playing_card_items import GeneratedShopPlayingCardItem, generate_shop_playing_card
 from games.balatro.env.shop_reroll import reroll_base_main_shop
-from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError
+from games.balatro.env.transition import HeadlessRunState, HeadlessTransitionError, ShopTransitionEngine
 from games.balatro.state import BalatroState
 
 
@@ -75,3 +75,65 @@ def test_reroll_publishes_then_removes_stone_and_preserves_snapshot():
 def test_reject_invalid_shop_card(change):
     with pytest.raises(HeadlessTransitionError):
         replace(GeneratedShopPlayingCardItem("2", "Hearts", None, None, 1), **change)
+
+
+BUY = EnvAction.from_alias("BUY_CARD", {"slot": 0})
+
+
+def _stone_shop():
+    run = _shop()
+    for _ in range(8):
+        run = reroll_base_main_shop(run).run
+    return run
+
+
+def test_paid_stone_enters_physical_deck_and_next_blind():
+    from games.balatro.env.blind_progression import activate_selected_blind_progression
+    from games.balatro.env.select_blind import select_blind_exact
+
+    run = _stone_shop()
+    engine = ShopTransitionEngine()
+    bought = engine.step(run, BUY)
+    assert bought.public.money == run.public.money - 1
+    assert bought.playing_cards_bought == 1 and run.playing_cards_bought == 0
+    assert run.public.shop_playing_cards and not bought.public.shop_playing_cards
+    assert run.rng_snapshot() == bought.rng_snapshot()
+    restored = HeadlessRunState.restore(bought.serialize())
+    card = restored.draw_pile[0]
+    assert card is restored.require_playing_card_order()[-1]
+    assert card is restored.public.owned_deck[-1] and card.is_stone
+    assert restored.playing_cards_bought == 1
+    end = engine.step(restored, EnvAction.from_alias("END_SHOP"))
+    active = select_blind_exact(activate_selected_blind_progression(end))
+    assert len(active.public.hand) == 8 and len(active.draw_pile) == 45
+    assert sum(c.is_stone for c in active.public.hand + active.draw_pile) == 1
+
+
+@pytest.mark.parametrize("reason", ["cash", "unknown", "threshold", "missing_order", "missing_illusion"])
+def test_playing_card_purchase_fails_closed(reason):
+    run = _stone_shop()
+    if reason == "cash":
+        run.public.money = 0
+    elif reason == "unknown":
+        run.playing_cards_bought = None
+        run = HeadlessRunState.restore(run.serialize())
+    elif reason == "threshold":
+        run.playing_cards_bought = 19
+    elif reason == "missing_order":
+        run.draw_pile.clear()
+    else:
+        run.public.vouchers.remove("v_illusion")
+    assert BUY not in ShopTransitionEngine().legal_actions(run)
+    with pytest.raises(HeadlessTransitionError):
+        ShopTransitionEngine().step(run, BUY)
+
+
+def test_coupon_card_is_free_and_edition_survives_purchase():
+    run = _stone_shop()
+    run.public.money = 0
+    run.public.shop_playing_cards = [
+        GeneratedShopPlayingCardItem("A", "Diamonds", "Bonus", "Foil", 0, 3)
+    ]
+    bought = ShopTransitionEngine().step(run, BUY)
+    assert bought.public.money == 0
+    assert (bought.draw_pile[0].enhancement, bought.draw_pile[0].edition) == ("Bonus", "Foil")

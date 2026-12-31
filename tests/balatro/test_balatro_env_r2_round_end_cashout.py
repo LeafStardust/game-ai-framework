@@ -382,9 +382,8 @@ def test_env_r2_cashout_rejects_unowned_economy_and_lifecycle_modifiers():
         cash_out_baseline_ordinary_blind(run)
 
     run = _cleared_run()
-    # Magic Trick adds playing-card inventory to the main shop; that generation
-    # and purchase lifecycle is still outside the currently exact shop boundary.
-    run.public.vouchers.append("v_magic_trick")
+    # The upgrade cannot be retained without its base Voucher.
+    run.public.vouchers.append("v_illusion")
     with pytest.raises(HeadlessTransitionError, match="Voucher"):
         cash_out_baseline_ordinary_blind(run)
 

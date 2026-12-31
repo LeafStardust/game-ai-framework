@@ -355,6 +355,7 @@ class HeadlessRunState:
     pillar_debuff_snapshot: tuple[tuple[bool, ...], tuple[bool, ...]] | None = None
     removed_original_cards: tuple[tuple[str, str], ...] = ()
     original_card_changes: tuple[tuple[tuple[str, str], tuple[str, str]], ...] = ()
+    playing_cards_bought: int | None = None
     blank_redeems: int | None = None
     gros_michel_extinct: bool = False
     staged_shop_jokers: tuple[Any, ...] = ()
@@ -427,6 +428,10 @@ class HeadlessRunState:
         return 0 if self.chaos_rerolls else self.reroll_cost
 
     def __post_init__(self) -> None:
+        if self.playing_cards_bought is not None and (
+            type(self.playing_cards_bought) is not int or self.playing_cards_bought < 0
+        ):
+            raise ValueError("invalid playing-card purchase history")
         if self.blank_redeems is not None and (type(self.blank_redeems) is not int or self.blank_redeems < 0):
             raise ValueError("Blank usage must be an exact nonnegative count")
         if type(self.gros_michel_extinct) is not bool:
@@ -917,6 +922,14 @@ class ShopTransitionEngine:
             and self._joker_acquisition_is_exact(run, item)
             and self._is_affordable(state, item)
         )
+        if state.shop_playing_cards:
+            from games.balatro.env.shop_playing_card_items import can_buy_playing_card
+
+            actions.extend(
+                EnvAction.from_alias("BUY_CARD", {"slot": slot})
+                for slot in range(len(state.shop_playing_cards))
+                if can_buy_playing_card(run, slot)
+            )
         if len(state.consumables) < state.consumable_slots:
             actions.extend(
                 EnvAction.from_alias("BUY_CONSUMABLE", {"slot": slot})
@@ -1028,6 +1041,10 @@ class ShopTransitionEngine:
             from games.balatro.env.pack import open_paid_pack_exact
 
             return open_paid_pack_exact(run, slot)
+        if action.alias == "BUY_CARD":
+            from games.balatro.env.shop_playing_card_items import buy_playing_card
+
+            return buy_playing_card(run, slot)
         if action.alias == "BUY_JOKER":
             source_item = state.shop_jokers[slot]
             from games.balatro.env.shop_items import GeneratedShopJokerItem
@@ -1313,8 +1330,8 @@ class ShopTransitionEngine:
         if key in EXACT_SHOP_SIZE_VOUCHER_KEYS:
             from games.balatro.env.shop_size_voucher_redemption import shop_size_voucher_redemption_is_exact
             return shop_size_voucher_redemption_is_exact(run, slot)
-        from games.balatro.env.voucher_capabilities import EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS
-        if key in EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS:
+        from games.balatro.env.voucher_capabilities import EXACT_DEFERRED_VOUCHER_KEYS
+        if key in EXACT_DEFERRED_VOUCHER_KEYS:
             from games.balatro.env.shop_voucher_items import deferred_voucher_is_exact
             return deferred_voucher_is_exact(run, item)
         if key not in (_EXACT_RESOURCE_VOUCHER_KEYS | EXACT_EDITION_RATE_VOUCHER_KEYS):
@@ -1331,8 +1348,8 @@ class ShopTransitionEngine:
 
     @staticmethod
     def _apply_voucher_redemption_effects(state: BalatroState, key: str) -> None:
-        from games.balatro.env.voucher_capabilities import EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS
-        if key in EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS:
+        from games.balatro.env.voucher_capabilities import EXACT_DEFERRED_VOUCHER_KEYS
+        if key in EXACT_DEFERRED_VOUCHER_KEYS:
             # These Vouchers are consumed at pack generation, scoring or blind selection.
             return
         if key == "v_crystal_ball":

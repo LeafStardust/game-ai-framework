@@ -47,10 +47,12 @@ EXACT_ANTE_VOUCHER_KEYS = frozenset({"v_hieroglyph", "v_petroglyph"})
 EXACT_PROFILE_VOUCHER_KEYS = frozenset({"v_blank"})
 EXACT_PACK_VOUCHER_KEYS = frozenset({"v_telescope", "v_observatory", "v_omen_globe"})
 EXACT_BOSS_REROLL_VOUCHER_KEYS = frozenset({"v_directors_cut", "v_retcon"})
+EXACT_PLAYING_CARD_VOUCHER_KEYS = frozenset({"v_magic_trick", "v_illusion"})
 EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS = (
     EXACT_PACK_VOUCHER_KEYS | EXACT_BOSS_REROLL_VOUCHER_KEYS | EXACT_PROFILE_VOUCHER_KEYS
 )
-EXACT_BOSS_CASH_OUT_VOUCHER_KEYS = EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS | frozenset(
+EXACT_DEFERRED_VOUCHER_KEYS = EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS | EXACT_PLAYING_CARD_VOUCHER_KEYS
+EXACT_BOSS_CASH_OUT_VOUCHER_KEYS = EXACT_DEFERRED_VOUCHER_KEYS | frozenset(
     {"v_crystal_ball", "v_hone"}
 ) | (
     EXACT_SHOP_SIZE_VOUCHER_KEYS
@@ -77,7 +79,7 @@ SHOP_BASE_GENERATION_VOUCHER_KEYS = (
     | EXACT_INTEREST_CAP_VOUCHER_KEYS
     | EXACT_SHOP_SIZE_VOUCHER_KEYS
     | EXACT_ANTE_VOUCHER_KEYS
-    | EXACT_SHOP_BASE_NO_EFFECT_VOUCHER_KEYS
+    | EXACT_DEFERRED_VOUCHER_KEYS
 )
 
 # Reroll cost is a narrower capability than base-shop generation. Every Voucher
@@ -85,19 +87,12 @@ SHOP_BASE_GENERATION_VOUCHER_KEYS = (
 # zero effect on ordinary paid rerolls. Keep this boundary independent so adding
 # or withholding support for another shop-generation consequence cannot silently
 # change whether reroll cost itself is exact.
-REROLL_COST_EXACT_VOUCHER_KEYS = SHOP_BASE_GENERATION_VOUCHER_KEYS | frozenset(
-    {"v_magic_trick", "v_illusion"}
-)
-
-
-SHOP_TYPE_POLL_VOUCHER_KEYS = SHOP_BASE_GENERATION_VOUCHER_KEYS | frozenset(
-    {"v_magic_trick", "v_illusion"}
-)
+REROLL_COST_EXACT_VOUCHER_KEYS = SHOP_BASE_GENERATION_VOUCHER_KEYS
 
 
 def _owned_supported_vouchers(
     state: BalatroState,
-    supported_keys: frozenset[str] = SHOP_TYPE_POLL_VOUCHER_KEYS,
+    supported_keys: frozenset[str] = SHOP_BASE_GENERATION_VOUCHER_KEYS,
 ) -> set[str] | None:
     vouchers = state.vouchers
     if not isinstance(vouchers, list):

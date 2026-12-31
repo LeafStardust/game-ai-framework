@@ -60,7 +60,15 @@ def test_balatro_env_r0_actions_alias_frozen_contract_ids():
         assert contract_for(action.alias) is contract
 
 
-def test_balatro_env_r0_rejects_non_training_action():
+def test_balatro_env_r0_rejects_non_training_action(monkeypatch):
+    from dataclasses import replace
+    from games.balatro import env_contract as contracts
+
+    unavailable = replace(
+        contracts.contract_for("BUY_CARD"), status=contracts.CapabilityStatus.UNAVAILABLE,
+        action_id=None, legality_owner=None, execution_owner=None,
+    )
+    monkeypatch.setattr(contracts, "STRATEGIC_ACTION_CONTRACTS", (unavailable,) + contracts.STRATEGIC_ACTION_CONTRACTS)
     try:
         EnvAction.from_alias("BUY_CARD")
     except ValueError as exc:
@@ -83,7 +91,15 @@ def test_balatro_env_r0_wraps_canonical_state_without_aliasing_observation():
     assert backend.frame.state.money == 0
 
 
-def test_balatro_env_r0_legal_actions_fail_closed_to_contract():
+def test_balatro_env_r0_legal_actions_fail_closed_to_contract(monkeypatch):
+    from dataclasses import replace
+    from games.balatro import env_contract as contracts
+
+    unavailable = replace(
+        contracts.contract_for("BUY_CARD"), status=contracts.CapabilityStatus.UNAVAILABLE,
+        action_id=None, legality_owner=None, execution_owner=None,
+    )
+    monkeypatch.setattr(contracts, "STRATEGIC_ACTION_CONTRACTS", (unavailable,) + contracts.STRATEGIC_ACTION_CONTRACTS)
     backend = _FakeBackend()
     env = BalatroHeadlessEnvironment(backend)
     env.reset(seed=1)

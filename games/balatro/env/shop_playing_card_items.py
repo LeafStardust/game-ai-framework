@@ -106,3 +106,57 @@ def generate_shop_playing_card(
     return generated, GeneratedShopPlayingCardItem(
         rank, suit, enhancement, poll.playing_card_edition, price,
     )
+
+
+def can_buy_playing_card(run: HeadlessRunState, slot: int) -> bool:
+    from games.balatro.env.card_order import MAX_DNA_DECK_CARDS
+    from games.balatro.env.dna_copy import require_card_addition_callbacks
+    from games.balatro.env.round_zones import require_full_retained_preblind_deck
+    from games.balatro.env.transition import can_afford_shop_price
+
+    state = run.public
+    if (
+        state.phase != "SHOP" or not state.shop_active
+        or type(slot) is not int or not 0 <= slot < len(state.shop_playing_cards)
+        or type(run.playing_cards_bought) is not int or run.playing_cards_bought < 0
+    ):
+        return False
+    # Reaching the career threshold needs an authoritative profile unlock event.
+    if run.playing_cards_bought >= 19 and not any(
+        isinstance(record, dict) and record.get("key") == "v_illusion"
+        and record.get("unlocked") is True and state.voucher_generation_pool_observed
+        for record in state.voucher_generation_pool
+    ):
+        return False
+    try:
+        validate_playing_card_inventory(state)
+        require_full_retained_preblind_deck(run)
+        require_card_addition_callbacks(run)
+        order = run.require_playing_card_order()
+        offer = state.shop_playing_cards[slot]
+        return (
+            can_afford_shop_price(state, offer.price)
+            and len(order) < MAX_DNA_DECK_CARDS - len(run.removed_original_cards)
+            and run.has_bounded_base_copy_order([*order, offer.materialize()])
+        )
+    except HeadlessTransitionError:
+        return False
+
+
+def buy_playing_card(run: HeadlessRunState, slot: int) -> HeadlessRunState:
+    from games.balatro.env.dna_copy import append_permanent_playing_card
+    from games.balatro.env.round_zones import emplace_standard_card
+
+    if not can_buy_playing_card(run, slot):
+        raise HeadlessTransitionError("illegal shop playing-card purchase")
+    result = run.copy()
+    state = result.public
+    offer = state.shop_playing_cards.pop(slot)
+    card = offer.materialize()
+    card.facing_observed = True
+    card.played_this_ante_observed = True
+    state.money -= offer.price
+    result.playing_cards_bought += 1
+    append_permanent_playing_card(result, card)
+    emplace_standard_card(result, card)
+    return result

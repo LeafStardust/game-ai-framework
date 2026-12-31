@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v22"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v23"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
 _NORMAL_SPECTRAL_CHOICES = 2
@@ -80,6 +80,7 @@ MAX_CONSUMABLES = BASE_CONSUMABLE_SLOTS + (8 + 2) * 3 * MAX_JOKERS
 MAX_SHOP_JOKERS = 3
 MAX_SHOP_CONSUMABLES = 3
 MAX_SHOP_BOOSTERS = 2
+MAX_SHOP_PLAYING_CARDS = 4
 MAX_SHOP_VOUCHERS = 3
 
 _JOKER_STATE_FIELDS = (
@@ -218,6 +219,9 @@ def _build_feature_names() -> tuple[str, ...]:
     names.extend(_slot_names("pack.jokers", MAX_OBSERVED_BUFFOON_CHOICES, ("target_hand",)))
     names.extend(_slot_names("pack.spectrals", 4, ("center",), start=_NORMAL_SPECTRAL_CHOICES))
     names.extend(("blind.offered_boss", "blind.boss_rerolled"))
+    names.extend(_slot_names(
+        "shop.playing_cards", MAX_SHOP_PLAYING_CARDS, (*_CARD_FIELDS, "price", "coupon"),
+    ))
     return tuple(names)
 
 
@@ -687,6 +691,18 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     rerolled = frame.info.get("boss_rerolled", False) if state.phase == "BLIND_SELECT" else False
     values.append(_index(offered, BOSS_NAMES, "blind.offered_boss", optional=True))
     values.append(_boolean(rerolled, "blind.boss_rerolled"))
+    if len(state.shop_playing_cards) > MAX_SHOP_PLAYING_CARDS:
+        raise PublicObservationEncodingError("too many shop playing cards")
+    for index in range(MAX_SHOP_PLAYING_CARDS):
+        if index >= len(state.shop_playing_cards):
+            values.extend([0.0] * (len(_CARD_FIELDS) + 2))
+            continue
+        from games.balatro.env.shop_playing_card_items import GeneratedShopPlayingCardItem
+        item = state.shop_playing_cards[index]
+        if type(item) is not GeneratedShopPlayingCardItem:
+            raise PublicObservationEncodingError("missing shop playing-card metadata")
+        values.extend(_card_values(item.materialize(), f"shop.playing_cards.{index}"))
+        values.extend((float(item.price), float(item.coupon_original_price is not None)))
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

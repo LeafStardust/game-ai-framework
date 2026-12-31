@@ -219,7 +219,7 @@ _PLAY_TIME_NO_EFFECT_VOUCHERS = (
     | EXACT_INTEREST_CAP_VOUCHER_KEYS
     | EXACT_SHOP_SIZE_VOUCHER_KEYS
     | EXACT_ANTE_VOUCHER_KEYS
-    | {"v_telescope", "v_omen_globe", "v_directors_cut", "v_retcon", "v_blank"}
+    | {"v_telescope", "v_omen_globe", "v_directors_cut", "v_retcon", "v_blank", "v_magic_trick", "v_illusion"}
 )
 _PLAY_TIME_NO_EFFECT_CONSUMABLE_CENTERS = {
     "Tarot": frozenset(VANILLA_TAROT_CENTER_ORDER),

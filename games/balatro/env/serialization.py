@@ -620,6 +620,10 @@ def serialize_headless_run_state(run: HeadlessRunState) -> dict[str, Any]:
             )
         else:
             private["removed_original_cards"] = _plain_value(run.removed_original_cards)
+    if run.playing_cards_bought is not None:
+        if type(run.playing_cards_bought) is not int or run.playing_cards_bought < 0:
+            raise HeadlessTransitionError("invalid playing-card purchase history")
+        private["playing_cards_bought"] = run.playing_cards_bought
     if run.blank_redeems is not None:
         if type(run.blank_redeems) is not int or run.blank_redeems < 0:
             raise HeadlessTransitionError("invalid Blank usage in snapshot")
@@ -693,7 +697,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
         "initial_discard_allowance",
         "saved_by_mr_bones",
         "idol_target", "castle_suit", "joker_hand_order", "mail_rebate_rank", "opening_draw_capacity",
-        "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct", "blank_redeems",
+        "pillar_debuff_snapshot", "removed_base_six_suits", "removed_original_cards", "gros_michel_extinct", "blank_redeems", "playing_cards_bought",
         "pack_choices", "joker_order", "arcana_target_selection", "held_arcana_target_selection", "original_card_changes",
         "hands_played", "unused_discards", "d6_reroll_count", "chaos_rerolls",
     }

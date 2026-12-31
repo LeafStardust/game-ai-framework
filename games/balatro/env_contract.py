@@ -18,6 +18,7 @@ from enum import Enum
 from games.balatro.actions import (
     BUY_BOOSTER,
     BUY_CONSUMABLE,
+    BUY_CARD,
     BUY_JOKER,
     BUY_VOUCHER,
     END_SHOP,
@@ -167,13 +168,11 @@ STRATEGIC_ACTION_CONTRACTS: tuple[StrategicActionContract, ...] = (
     ),
     StrategicActionContract(
         "BUY_CARD",
-        None,
-        CapabilityStatus.UNAVAILABLE,
-        note=(
-            "No dedicated canonical BUY_CARD production identifier or live shop "
-            "legality/execution owner exists in the frozen Red/White surface; "
-            "Magic Trick/Illusion playing-card shop mechanics remain unsupported."
-        ),
+        BUY_CARD,
+        CapabilityStatus.SUPPORTED,
+        "games.balatro.env.shop_playing_card_items.can_buy_playing_card",
+        "games.balatro.env.shop_playing_card_items.buy_playing_card",
+        "Buy a generated playing card from the active headless shop.",
     ),
     StrategicActionContract(
         "CHOOSE_PACK_OPTION",

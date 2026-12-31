@@ -102,6 +102,23 @@ def test_invalid_pack_voucher_is_not_redeemable(change):
     assert run.public.money == 30 and not run.public.vouchers
 
 
+@pytest.mark.parametrize("key", ["v_magic_trick", "v_illusion"])
+def test_playing_card_vouchers_apply_only_to_future_generation(key):
+    run = _shop(key)
+    if key == "v_illusion":
+        assert BUY not in ShopTransitionEngine().legal_actions(run)
+        run.public.vouchers = ["v_magic_trick"]
+        assert BUY not in ShopTransitionEngine().legal_actions(run)
+        _record(run, key).update(unlocked=True, eligible=True)
+    bought = ShopTransitionEngine().step(run, BUY)
+    assert bought.public.money == 20
+    assert bought.public.vouchers[-1] == key
+    assert bought.rng_snapshot() == run.rng_snapshot()
+    assert not bought.public.shop_playing_cards
+    assert bought.public.shop_jokers == run.public.shop_jokers
+    assert not _record(bought, "v_illusion")["eligible"]
+
+
 def test_first_blank_tracks_profile_history_and_preserves_locked_antimatter():
     run = _shop("v_blank")
     assert run.blank_redeems == 0
