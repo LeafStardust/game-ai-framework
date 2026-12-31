@@ -1,8 +1,8 @@
 # Headless Joker checklist
 
-**Generated shop acquisition verified for 137 of 150 Jokers.** Of the remaining 13, 8 are ordinary purchases and five are Legendaries from The Soul.
+**Generated shop acquisition verified for 139 of 150 Jokers.** Of the remaining 11, 6 are ordinary purchases and five are Legendaries from The Soul.
 
-**129 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. To Do List awaits Lua hand order. The Tribe is the next independent audit. Held card sales remain open for Perkeo and Campfire.
+**132 of 150 rows have all listed checks complete.** A verified purchase alone does not verify the effect. To Do List awaits Lua hand order. Troubadour is the next independent audit. Held card sales remain open for Perkeo and Campfire.
 
 CI 52747596269 verified 8 Ball, Abstract, Acrobat, Ancient Joker, Arrowhead and Astronomer. Paid pack opening remains separate.
 
@@ -55,6 +55,8 @@ CI 52895241531 verified Scary Face, Scholar, Seance and Seeing Double.
 CI 52901237990 verified the checked effects from Seltzer through To the Moon.
 
 CI 52906207076 verified Trading Card, including single-card Hook triggers and destruction callbacks.
+
+CI 52906803015 verified The Tribe, Triboulet and The Trio through acquisition, play and sale.
 
 Glass Joker requires an unlocked offer. Canio, Chicot and Triboulet have separate Legendary acquisition through The Soul. None counts as an ordinary shop purchase. CI 52686719604 verified unedited Glass Joker and Canio. CI 52692946792 verified immediate Spectral removal before the delayed shatter in both packs. Canio counts active faces. Glass Joker grows from The Hanged Man even inside a Spectral pack, but gains nothing from the four destruction Spectrals.
 
@@ -504,15 +506,15 @@ For each Joker, check eligible sources, pool and duplicate rules, exact pricing 
   - [x] First discard of one card earns $3. Remove the exact selected card from the hand and permanent deck. Do not also append it to the discard pile. Check original and copy identities and the replacement draw.
   - [x] Check Glass destruction, Canio, Purple Seal at full and open capacity, Burnt Joker, and The Hook. Compare later or multiple-card discards, debuff, and Blueprint incompatibility.
 - `j_tribe`
-  - [ ] Unlocked shop purchase, discovery, restore, sale and pool return.
-  - [ ] Effects. Double Flushes, including Wild and Straight Flush. Check Blueprint and a non-Flush.
+  - [x] Unlocked shop purchase, discovery, restore, sale and pool return.
+  - [x] Effects. Double Flushes, including Wild and Straight Flush. Check Blueprint and a non-Flush.
 - `j_triboulet`
-  - [ ] The Soul only. Verify vacancy, discovery, save and sale. Exclude this Legendary from ordinary shop purchases.
+  - [x] The Soul only. Verify vacancy, discovery, save and sale. Exclude this Legendary from ordinary shop purchases.
   - [x] The Soul effect verified for unedited Triboulet in [CI](https://github.com/LeafStardust/game-ai-framework/actions/runs/47530396024). Available from guarded Ethereal pack entry when The Soul resolves to this variant.
-  - [ ] Effects. Scored Kings and Queens, including repeats, debuffs, and Stone exclusion.
+  - [x] Effects. Scored Kings and Queens, including repeats, debuffs, and Stone exclusion.
 - `j_trio`
-  - [ ] Unlocked shop purchase, discovery, restore, sale and pool return.
-  - [ ] Effects. Triple Three of a Kind, Full House and Four of a Kind. Check Blueprint and a Pair.
+  - [x] Unlocked shop purchase, discovery, restore, sale and pool return.
+  - [x] Effects. Triple Three of a Kind, Full House and Four of a Kind. Check Blueprint and a Pair.
 - `j_troubadour`
   - [ ] Generated shop acquisition.
   - [ ] Effects. Unlocked seed 3. Add two draw slots and subtract one hand per round. Check missing or exhausted counters, opening draw, restore and sale.
