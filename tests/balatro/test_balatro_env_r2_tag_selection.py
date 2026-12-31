@@ -29,6 +29,29 @@ def test_env_r2_tag_selection_pins_vanilla_tag_roster_and_profile_requirements()
     }
 
 
+@pytest.mark.parametrize("ante", [0, 1, 2])
+@pytest.mark.parametrize("discovered", [None, "j_blueprint", "e_negative", "e_foil", "e_holo", "e_polychrome"])
+def test_every_tag_keeps_its_slot_across_ante_and_discovery_gates(ante, discovered):
+    from games.balatro.env.tag_selection import _tag_pool
+
+    # P_TAGS order is part of the seeded draw even when a slot is unavailable.
+    order = (
+        "uncommon", "rare", "negative", "foil", "holo", "polychrome",
+        "investment", "voucher", "boss", "standard", "charm", "meteor",
+        "buffoon", "handy", "garbage", "ethereal", "coupon", "double",
+        "juggle", "d_six", "top_up", "skip", "orbital", "economy",
+    )
+    profile = TagProfileState(frozenset([discovered]) if discovered else frozenset())
+    expected = ["tag_" + key for key in order]
+    for slot, requirement in enumerate(("j_blueprint", "e_negative", "e_foil", "e_holo", "e_polychrome"), 2):
+        if requirement != discovered:
+            expected[slot - 1] = "UNAVAILABLE"
+    if ante < 2:
+        for slot in (3, 10, 12, 13, 14, 15, 16, 21, 23):
+            expected[slot - 1] = "UNAVAILABLE"
+    assert _tag_pool(ante, profile) == expected
+
+
 def test_env_r2_tag_selection_pins_testseed_ante_two_vector_without_unlock_assumptions():
     result_run, tag = select_normal_tag(
         _run(),
