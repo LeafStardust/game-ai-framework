@@ -1223,6 +1223,7 @@ def _ectoplasm_pack():
         joker.base_cost = 2
         joker.cost = 2
         joker.sell_cost = 1
+        run.require_joker_order_state().acquire(joker, run.public.jokers)
         run.public.jokers.append(joker)
     return run
 
@@ -1322,6 +1323,90 @@ def _hex_pack():
         run.public.jokers.append(joker)
     run.joker_order_state = JokerOrderState(list(run.public.jokers), list(run.public.jokers))
     return suppress_visible_shop_jokers_from_generation_pool(run, run.public.jokers)
+
+
+@pytest.mark.parametrize("key,use", [
+    ("c_ectoplasm", use_pack_ectoplasm_exact),
+    ("c_hex", use_pack_hex_exact),
+    ("c_ankh", use_pack_ankh_exact),
+])
+def test_spectral_joker_target_uses_creation_order_after_reorder(key, use):
+    run = _ectoplasm_pack() if key == "c_ectoplasm" else _hex_pack()
+    run.pack_choices[1] = key
+    jokers = run.public.jokers
+    jokers.insert(0, jokers.pop())
+    run.require_joker_order_state().set_physical_order(jokers, jokers)
+    before = run.rng_snapshot()
+    result = use(run, 1)
+    if key == "c_ectoplasm":
+        assert [joker.edition for joker in result.public.jokers] == ["Negative", None, "Foil"]
+    elif key == "c_hex":
+        assert [(joker.center, joker.edition) for joker in result.public.jokers] == [
+            ("j_zany", None), ("j_jolly", "Polychrome"),
+        ]
+    else:
+        original, copy = result.public.jokers
+        assert original is not copy and original.center == copy.center == "j_zany"
+    assert run.rng_snapshot() == before
+    run.joker_order_state = None
+    with pytest.raises(HeadlessTransitionError, match="creation order"):
+        use(run, 1)
+    assert run.rng_snapshot() == before
+
+
+def _legendary_spectral_pack(key, center):
+    from games.balatro.env.shop_joker_generation import (
+        OrdinaryShopJokerDescriptor, acquire_generated_owned_joker,
+    )
+
+    run = _targeted_spectral_pack(key)
+    run.public.shop_inflation_observed = True
+    if key == "c_hex":
+        run = acquire_generated_owned_joker(
+            OrdinaryShopJokerDescriptor(run, "j_joker", 1, 2, "Negative", 0)
+        )
+    edition = "Negative" if key == "c_ankh" else None
+    return acquire_generated_owned_joker(
+        OrdinaryShopJokerDescriptor(run, center, 4, 20, edition, 0)
+    )
+
+
+@pytest.mark.parametrize("center", ["j_caino", "j_triboulet", "j_yorick", "j_perkeo", "j_chicot"])
+def test_legendary_ectoplasm_and_hex_slot_and_removal(center):
+    from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _legendary_spectral_pack("c_ectoplasm", center)
+    result = HeadlessRunState.restore(use_pack_ectoplasm_exact(run, 1).serialize())
+    joker, = result.public.jokers
+    assert (joker.center, joker.edition, joker.cost, joker.sell_cost) == (center, "Negative", 25, 12)
+    assert (result.public.joker_slots, result.public.hand_size) == (6, 7)
+    removed = destroy_inventory_only_joker_exact(result, 0)
+    assert (removed.public.joker_slots, removed.public.hand_size) == (5, 7)
+
+    run = _legendary_spectral_pack("c_hex", center)
+    assert run.public.joker_slots == 6
+    result = HeadlessRunState.restore(use_pack_hex_exact(run, 1).serialize())
+    joker, = result.public.jokers
+    assert (joker.center, joker.edition, joker.cost, joker.sell_cost) == (center, "Polychrome", 25, 12)
+    assert result.public.joker_slots == 5 and result.public.money == run.public.money
+    assert "j_joker" in {row["key"] for row in result.public.joker_generation_pools["1"]}
+
+
+@pytest.mark.parametrize("center", ["j_triboulet", "j_yorick"])
+def test_ankh_copies_legendary_state_without_a_second_negative_slot(center):
+    from games.balatro.env.transition import HeadlessRunState
+
+    run = _legendary_spectral_pack("c_ankh", center)
+    if center == "j_yorick":
+        run.public.jokers[0].discarded_cards = 17
+    result = HeadlessRunState.restore(use_pack_ankh_exact(run, 1).serialize())
+    original, duplicate = result.public.jokers
+    assert original.center == duplicate.center == center and original is not duplicate
+    assert (original.edition, original.cost, duplicate.edition, duplicate.cost) == ("Negative", 25, None, 20)
+    assert result.public.joker_slots == 6
+    if center == "j_yorick":
+        assert original.discarded_cards == duplicate.discarded_cards == 17
 
 
 def test_pack_hex_selects_polychrome_and_restores_removed_joker_pool():

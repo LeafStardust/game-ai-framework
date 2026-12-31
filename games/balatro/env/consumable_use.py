@@ -569,15 +569,20 @@ def _editionless_pack_joker_indices(state, name: str) -> list[int]:
     return eligible
 
 
+def _joker_indices_in_creation_order(run: HeadlessRunState, indices: list[int]) -> list[int]:
+    # pseudorandom_element sorts cards by sort_id, even after a reorder.
+    positions = {id(run.public.jokers[index]): index for index in indices}
+    order = run.require_joker_order_state().creation_order
+    return [positions[id(joker)] for joker in order if id(joker) in positions]
+
+
 def _wheel_joker_pool(run: HeadlessRunState) -> list:
     state = run.public
     if state.deck_name != "RED" or state.stake_name != "WHITE":
         raise HeadlessTransitionError("Wheel requires exact normal probabilities")
     normal_probability_multiplier(state, event="Wheel")
     indices = _editionless_pack_joker_indices(state, "Wheel")
-    identities = {id(state.jokers[index]) for index in indices}
-    # pseudorandom_element sorts cards by their original sort_id.
-    pool = [joker for joker in run.require_joker_order_state().creation_order if id(joker) in identities]
+    pool = [state.jokers[index] for index in _joker_indices_in_creation_order(run, indices)]
     if any(
         not (
             (type(joker) is FlatMultJoker and getattr(joker, "center", None) == "j_joker"
@@ -707,7 +712,7 @@ _JOKER_SPECTRAL_EFFECTS = {
 
 def _apply_joker_spectral(run: HeadlessRunState, key: str) -> HeadlessRunState:
     stream, candidates, resolve = _JOKER_SPECTRAL_EFFECTS[key]
-    eligible = candidates(run)
+    eligible = _joker_indices_in_creation_order(run, candidates(run))
     result = run.copy()
     selected = eligible[result.rng.pseudorandom_element_index(len(eligible), stream)]
     return resolve(result, selected)

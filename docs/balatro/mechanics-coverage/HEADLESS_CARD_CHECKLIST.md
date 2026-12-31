@@ -397,6 +397,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Ectoplasm**. Editionless Joker pool, Negative capacity, cumulative hand penalty, sale and held use.
   - [x] Guarded immediate use: Apply Negative and increase the hand-size penalty.
   - [x] Use held Ectoplasm on a base Joker in the shop, an ordinary blind (seed 38) and both open pack hands (Ante 2 seed 6). Check Negative pricing, one extra Joker slot and the cumulative hand penalty, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.
+  - [ ] Ectoplasm at seed 15. Reorder physical slots, then exclude edited Jokers before selecting the Negative target. Use creation order for selection. Reject ambiguous order before the draw. Verify all five Legendaries gain a sixth slot, lose one hand slot and release capacity on removal.
   - [ ] Section 7 covers Negative on Joker types beyond the base Joker and the resulting sale or removal.
 - **Immolate**. Seeded order and count, Glass and destruction callbacks, money and held use.
   - [x] Guarded immediate use: Destroy up to five seeded hand cards and pay $20.
@@ -405,6 +406,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Ankh**. Seeded copy target, copied state, edition rules, capacity and destruction order.
   - [x] Guarded immediate use: Copy a supported unedited Joker and destroy other non-Eternal Jokers.
   - [x] Use held Ankh on a base Joker in the shop, an ordinary blind (seed 1) and both open pack hands (Ante 2 seed 22). Check independent copies, other removals and slot limits, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.
+  - [ ] Ankh at seed 15. Reorder physical slots, then copy the selected Joker and preserve its edition except Negative. Use creation order for selection. Reject ambiguous order before the draw. Copy Negative Yorick and Triboulet. Check the original retains the slot and the copy has the base price. Preserve Yorick progress.
   - [ ] Section 7 covers edited removal callbacks beyond the admitted inventory. Ankh at capacity is blocked by card.lua 1582-1586.
 - **Deja Vu**. Red Seal replacement, order with other repeats and held use.
   - [x] Guarded immediate use: Apply or replace Red Seal.
@@ -413,6 +415,7 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Hex**. Seeded Polychrome target, selection eligibility, destruction order, and held use.
   - [x] Guarded immediate use: Apply Polychrome and destroy other non-Eternal Jokers.
   - [x] Use held Hex on a base Joker in the shop, an ordinary blind (seed 26) and both open pack hands (Ante 2 seed 13). Check Polychrome pricing and destruction order, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.
+  - [ ] Hex at seed 15. Reorder physical slots, then select an unedited target and remove the other non-Eternals. Use creation order for selection. Reject ambiguous order before the draw. Verify all five Legendaries gain Polychrome and a Negative neighbor releases its slot on destruction.
   - [ ] Section 7 covers additional Polychrome targets and edited removal callbacks.
 - **Trance**. Blue Seal replacement, final hand Planet, capacity and held use.
   - [x] Guarded immediate use: Apply or replace Blue Seal.
