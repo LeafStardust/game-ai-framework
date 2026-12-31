@@ -33,7 +33,7 @@ from games.balatro.env.round_zones import (
     require_retained_spectral_pack_zones,
     return_retained_spectral_pack_hand,
 )
-from games.balatro.env.spectral_inventory import generate_normal_spectral_pack
+from games.balatro.env.spectral_inventory import generate_normal_spectral_pack, generate_spectral_pack
 from games.balatro.env.joker_tactical_capabilities import joker_edition_slot_bonus
 from games.balatro.env.joker_order import JokerOrderError
 from games.balatro.env.celestial_pack_generation import generate_celestial_pack, generate_mega_celestial_pack
@@ -148,7 +148,7 @@ def open_paid_buffoon_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRu
 def _is_paid_non_joker_offer(run: HeadlessRunState, slot: int) -> bool:
     return (
         type(slot) is int and 0 <= slot < len(run.public.shop_boosters)
-        and getattr(run.public.shop_boosters[slot], "family", None) in ("Arcana", "Celestial", "Standard")
+        and getattr(run.public.shop_boosters[slot], "family", None) in ("Arcana", "Celestial", "Standard", "Spectral")
     )
 
 
@@ -170,6 +170,10 @@ def open_paid_pack_exact(run: HeadlessRunState, slot: int) -> HeadlessRunState:
         generated = generate_standard_pack(run, pack_size=item.pack_size)
         next_run = generated.run
         phase = "STANDARD_PACK"
+    elif item.family == "Spectral":
+        generated = generate_spectral_pack(run, pack_size=item.pack_size)
+        next_run = draw_retained_spectral_pack_hand(generated.run)
+        phase = "SPECTRAL_PACK"
     elif item.family == "Celestial":
         generated = generate_celestial_pack(run, pack_size=item.pack_size)
         next_run = generated.run
@@ -339,7 +343,10 @@ def _resolve_pack_open(opened: HeadlessRunState) -> HeadlessRunState:
 
 def generated_pack_shape_is_exact(phase, origin, picks, size) -> bool:
     if phase == "SPECTRAL_PACK":
-        return origin == "BLIND_SELECT" and (picks, size) == (1, 2)
+        return (
+            (origin == "BLIND_SELECT" and (picks, size) == (1, 2))
+            or (origin == "SHOP" and (picks, size) in {(1, 2), (1, 4), (2, 4), (1, 3)})
+        )
     if phase in {"TAROT_PACK", "PLANET_PACK", "STANDARD_PACK"} and origin == "SHOP":
         return (picks, size) in {(1, 3), (1, 5), (2, 5), (1, 4)}
     if phase in {"STANDARD_PACK", "TAROT_PACK", "PLANET_PACK"}:
@@ -377,9 +384,11 @@ def validate_skip_pack_exact(run: HeadlessRunState) -> None:
     if state.phase == "SPECTRAL_PACK":
         require_retained_spectral_pack_zones(run)
         if (
-            run.pack_choices_remaining != 1 or len(run.pack_choices) != 2
+            not generated_pack_shape_is_exact(
+                state.phase, run.pack_return_phase, run.pack_choices_remaining, len(run.pack_choices),
+            )
             or any(key not in VANILLA_SPECTRAL_CENTER_ORDER for key in run.pack_choices)
-            or (run.pack_choices[0] == run.pack_choices[1] and not showman_active(run))
+            or (len(set(run.pack_choices)) != len(run.pack_choices) and not showman_active(run))
         ):
             raise HeadlessTransitionError("Spectral Pack requires exactly two distinct offers and one pick")
     elif state.phase == "TAROT_PACK":
@@ -651,12 +660,13 @@ def choose_pack_option_exact(
     return _finish_pick(next_run, option_index)
 
 
-def _require_paid_arcana_deck_composition(next_run: HeadlessRunState) -> None:
+def _require_paid_pack_deck_composition(next_run: HeadlessRunState) -> None:
     if (
-        next_run.public.phase == "TAROT_PACK" and next_run.pack_return_phase == "SHOP"
+        next_run.public.phase in {"TAROT_PACK", "SPECTRAL_PACK"} and next_run.pack_return_phase == "SHOP"
         and not next_run.has_bounded_base_copy_order(next_run.require_playing_card_order())
     ):
-        raise HeadlessTransitionError("paid Arcana pick exceeds supported next-blind deck composition")
+        family = "Arcana" if next_run.public.phase == "TAROT_PACK" else "Spectral"
+        raise HeadlessTransitionError(f"paid {family} pick exceeds supported next-blind deck composition")
 
 
 def _use_held_pack_consumable(
@@ -668,12 +678,12 @@ def _use_held_pack_consumable(
     next_run = use_held_pack_targeted_consumable_exact(
         run, index, first, second_target_index=second, third_target_index=third,
     )
-    _require_paid_arcana_deck_composition(next_run)
+    _require_paid_pack_deck_composition(next_run)
     return next_run
 
 
 def _finish_pick(next_run: HeadlessRunState, option_index: int) -> HeadlessRunState:
-    _require_paid_arcana_deck_composition(next_run)
+    _require_paid_pack_deck_composition(next_run)
     next_run.arcana_target_selection = None
     next_run.held_arcana_target_selection = None
     next_run.pack_choices.pop(option_index)
@@ -858,7 +868,7 @@ class PackTransitionEngine:
                     try:
                         if key == "c_aura":
                             validate_held_pack_aura_target(run, index, target)
-                            _require_paid_arcana_deck_composition(run)
+                            _require_paid_pack_deck_composition(run)
                         else:
                             _use_held_pack_consumable(run, index, (target,))
                     except HeadlessTransitionError:

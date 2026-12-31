@@ -72,20 +72,30 @@ def _held_spectral_centers(run: HeadlessRunState) -> set[str]:
 @dataclass(frozen=True)
 class GeneratedNormalSpectralPack:
     run: HeadlessRunState
-    centers: tuple[str, str]
+    centers: tuple[str, ...]
 
 
 def generate_normal_spectral_pack(run: HeadlessRunState) -> GeneratedNormalSpectralPack:
-    """Generate two ordered offers without publishing or using either card."""
+    return generate_spectral_pack(run, pack_size=2)
+
+
+def generate_spectral_pack(run: HeadlessRunState, *, pack_size: int) -> GeneratedNormalSpectralPack:
+    if type(pack_size) is not int or pack_size not in (2, 4):
+        raise HeadlessTransitionError("Spectral Pack requires two or four offers")
     state = run.public
     if state.deck_name != "RED" or state.stake_name != "WHITE" or type(state.ante) is not int:
         raise HeadlessTransitionError("Spectral Pack requires exact Red/White Ante")
     require_held_spectral_authority(run)
     occupied = _held_spectral_centers(run)
     next_run = run.copy()
-    first = poll_spectral_pack_center(next_run.rng, state.ante, occupied)
-    second = poll_spectral_pack_center(next_run.rng, state.ante, occupied if showman_active(run) else occupied | {first})
-    return GeneratedNormalSpectralPack(next_run, (first, second))
+    centers = []
+    duplicates = showman_active(run)
+    for _ in range(pack_size):
+        center = poll_spectral_pack_center(next_run.rng, state.ante, occupied)
+        centers.append(center)
+        if not duplicates:
+            occupied.add(center)
+    return GeneratedNormalSpectralPack(next_run, tuple(centers))
 
 
 def held_spectral_price(state, *, edition: str | None = None) -> int:

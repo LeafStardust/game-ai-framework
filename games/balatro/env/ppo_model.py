@@ -180,7 +180,7 @@ class PPOActorCritic:
         the zero-initialized new rows remain trainable. Registered v17 and v18 checkpoints retain
         their original input width when restored for historical comparison.
         """
-        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v20":
+        if PUBLIC_OBSERVATION_VERSION != "balatro-red-white-public-observation-v21":
             raise PPOContractError("PPO model observation initializer is not versioned")
         feature_names = PUBLIC_OBSERVATION_SCHEMA.feature_names
         added_suffixes = (
@@ -197,7 +197,7 @@ class PPOActorCritic:
         if len(added_indices) != 24:
             raise PPOContractError("PPO v4 Joker observation expansion drifted")
         if (
-            len(feature_names) != 5275
+            len(feature_names) != 5277
             or feature_names[2480] != "owned_deck.52.present"
             or feature_names[3320] != "pack.jokers.0.present"
             or feature_names[3337] != "tags.pending_double_count"
@@ -215,13 +215,14 @@ class PPOActorCritic:
             or feature_names[3645:3828] != tuple(f"consumables.{i}.negative" for i in range(183))
             or feature_names[3828] != "consumables.3.present"
             or feature_names[5267] != "consumables.182.discovered"
-            or feature_names[-1] != "pack.jokers.3.target_hand"
+            or feature_names[5274] != "pack.jokers.3.target_hand"
+            or feature_names[5275:] != ("pack.spectrals.2.center", "pack.spectrals.3.center")
             or feature_names[3458:3462] != (
                 "pack.held_arcana_selection.slot", "pack.held_arcana_selection.count",
                 "pack.held_arcana_selection.first", "pack.held_arcana_selection.second",
             )
         ):
-            raise PPOContractError("PPO v20 observation expansion drifted")
+            raise PPOContractError("PPO v21 observation expansion drifted")
         legacy_indices = tuple(
             index for index in range(2480) if index not in added_indices
         )

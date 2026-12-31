@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from games.balatro.env.state import EnvStateFrame
 
 
-PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v20"
+PUBLIC_OBSERVATION_VERSION = "balatro-red-white-public-observation-v21"
 MAX_OBSERVED_BUFFOON_CHOICES = 4
 MAX_OBSERVED_STANDARD_CHOICES = 5
 _NORMAL_SPECTRAL_CHOICES = 2
@@ -216,6 +216,7 @@ def _build_feature_names() -> tuple[str, ...]:
     ))
     names.extend(_slot_names("shop.jokers", MAX_SHOP_JOKERS, ("target_hand",)))
     names.extend(_slot_names("pack.jokers", MAX_OBSERVED_BUFFOON_CHOICES, ("target_hand",)))
+    names.extend(_slot_names("pack.spectrals", 4, ("center",), start=_NORMAL_SPECTRAL_CHOICES))
     return tuple(names)
 
 
@@ -595,17 +596,24 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     values.extend(vouchers[len(_SHOP_ITEM_FIELDS):])
     values.extend(pack[legacy_pack_width:])
     values.extend(_fixed_cards(standard_choices, MAX_OBSERVED_STANDARD_CHOICES, "pack.cards"))
-    spectral_centers = (0.0,) * _NORMAL_SPECTRAL_CHOICES
+    spectral_centers = (0.0,) * 4
     if state.phase == "SPECTRAL_PACK":
-        if len(frame.pack_choices) != _NORMAL_SPECTRAL_CHOICES or frame.pack_choices_remaining != 1:
+        from games.balatro.env.pack import generated_pack_shape_is_exact
+        from games.balatro.jokers.showman import public_showman_active
+
+        if not generated_pack_shape_is_exact(
+            state.phase, frame.info.get("pack_return_phase", "BLIND_SELECT"),
+            frame.pack_choices_remaining, len(frame.pack_choices),
+        ):
             raise PublicObservationEncodingError("Normal Spectral Pack requires two offers and one pick")
         spectral_centers = tuple(
             _index(center, VANILLA_SPECTRAL_CENTER_ORDER, f"pack.spectrals.{slot}.center")
             for slot, center in enumerate(frame.pack_choices)
         )
-        if len(set(spectral_centers)) != _NORMAL_SPECTRAL_CHOICES:
+        if len(set(spectral_centers)) != len(spectral_centers) and not public_showman_active(state):
             raise PublicObservationEncodingError("Normal Spectral Pack offers must be distinct")
-    values.extend(spectral_centers)
+    spectral_centers += (0.0,) * (4 - len(spectral_centers))
+    values.extend(spectral_centers[:_NORMAL_SPECTRAL_CHOICES])
     values.extend(_mega_consumable_offer_values(frame, "PLANET_PACK", "Celestial", "pack.planets", _CELESTIAL_CENTERS))
     values.extend(_mega_consumable_offer_values(frame, "TAROT_PACK", "Arcana", "pack.arcana", _ARCANA_CENTERS))
     selection = frame.arcana_target_selection
@@ -673,6 +681,7 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
                 raise PublicObservationEncodingError("invalid public To Do List offer target")
             values.append(_index(target, HAND_KEYS, "Joker offer target", optional=True))
         values.extend([0.0] * (limit - len(offers)))
+    values.extend(spectral_centers[_NORMAL_SPECTRAL_CHOICES:])
     encoded = EncodedPublicObservation(PUBLIC_OBSERVATION_VERSION, tuple(values))
     if encoded.shape != PUBLIC_OBSERVATION_SCHEMA.shape:
         raise RuntimeError("public observation implementation drifted from its versioned schema")

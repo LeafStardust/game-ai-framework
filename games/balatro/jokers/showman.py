@@ -9,7 +9,11 @@ class ShowmanJoker(Joker):
         return context
 
 def showman_active(run) -> bool:
+    return public_showman_active(run.public)
+
+
+def public_showman_active(state) -> bool:
     return any(
         type(joker) is ShowmanJoker and not getattr(joker, "debuffed", False)
-        for joker in run.public.jokers
+        for joker in state.jokers
     )

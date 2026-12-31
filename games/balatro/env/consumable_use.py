@@ -233,7 +233,7 @@ def _require_pack_spectral_offer(
         or not generated_pack_shape_is_exact(
             state.phase, run.pack_return_phase, run.pack_choices_remaining, len(run.pack_choices),
         )
-        or (state.phase == "SPECTRAL_PACK" and run.pack_choices[0] == run.pack_choices[1] and not showman_active(run))
+        or (state.phase == "SPECTRAL_PACK" and len(set(run.pack_choices)) != len(run.pack_choices) and not showman_active(run))
         or state.shop_active
         or state.deck_name != "RED" or state.stake_name != "WHITE" or run.played_pile
         or any(center not in centers for center in run.pack_choices)

@@ -396,8 +396,8 @@ def _validate_snapshot_inventory(run: HeadlessRunState) -> None:
 
     state = run.public
     if (
-        state.phase == "SPECTRAL_PACK" and len(run.pack_choices) == 2
-        and run.pack_choices[0] == run.pack_choices[1] and not showman_active(run)
+        state.phase == "SPECTRAL_PACK"
+        and len(set(run.pack_choices)) != len(run.pack_choices) and not showman_active(run)
     ):
         raise HeadlessTransitionError("invalid Spectral Pack offers in snapshot")
     if astronomer_active(state) or any(
@@ -770,8 +770,7 @@ def restore_headless_run_state(payload: Mapping[str, Any]) -> HeadlessRunState:
     ):
         raise HeadlessTransitionError("invalid generated pack snapshot")
     if state.phase == "SPECTRAL_PACK" and (
-        len(pack_payload) != 2
-        or any(item not in VANILLA_SPECTRAL_CENTER_ORDER for item in pack_payload)
+        any(item not in VANILLA_SPECTRAL_CENTER_ORDER for item in pack_payload)
     ):
         raise HeadlessTransitionError("invalid Spectral Pack offers in snapshot")
     progression_payload = payload["blind_progression"]

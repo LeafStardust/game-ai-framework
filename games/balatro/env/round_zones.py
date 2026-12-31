@@ -276,11 +276,8 @@ def draw_retained_spectral_pack_hand(run: HeadlessRunState) -> HeadlessRunState:
 def require_retained_spectral_pack_zones(run: HeadlessRunState) -> None:
     """Verify that the temporary hand and draw pile own every permanent card."""
     state = run.public
-    if not (
-        (state.phase in {"SPECTRAL_PACK", "TAROT_PACK"} and run.pack_return_phase == "BLIND_SELECT")
-        or (state.phase == "TAROT_PACK" and run.pack_return_phase == "SHOP")
-    ):
-        raise HeadlessTransitionError("Temporary hand zones require a pre-blind Spectral or Tarot Pack")
+    if state.phase not in {"SPECTRAL_PACK", "TAROT_PACK"} or run.pack_return_phase not in {"BLIND_SELECT", "SHOP"}:
+        raise HeadlessTransitionError("Temporary hand zones require a Spectral or Tarot Pack")
     if state.discard_pile or run.discard_pile or run.played_pile:
         raise HeadlessTransitionError("Ethereal hand zones require empty discard/play zones")
     order = run.require_playing_card_order()
