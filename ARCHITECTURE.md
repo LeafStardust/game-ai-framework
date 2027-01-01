@@ -113,23 +113,12 @@ The historical v1.0.0 Gold/Silver/Bronze strategy-tree architecture is retained 
 
 Balatro components and persistent public state contribute weighted value to one or more Bonds.
 
-```text
-Balatro components/state
-      ↓ weighted contribution
-Bonds
-      ↓ independent development
-R1-R5 rank + realization
-      ↓
-compatible Bond mixture
-      ↓
-composition motifs / combined build
-      ↓
-power engine + prescriptions
-      ↓
-actual D1-D14 decisions
-```
-
-A Joker is not normally itself a Bond. A Bond represents a developable strategic axis such as Held Cards, Burnt, Steel, or another persistent mechanic. Exact famous packages such as Baron-Mime-Steel belong above the Bond layer as motifs/compositions.
+The [strategy catalogue](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md)
+explains the distinction between a plan and its signals. The five initial
+plans live in `games/balatro/env/strategy_books.py`. The headless evaluator
+observes them alongside symbolic v7. The completion experiment is opt-in.
+Its choice must be an existing approved purchase. The environment remains
+responsible for price, acquisition, RNG and scoring.
 
 ### Bond rank
 
@@ -166,29 +155,19 @@ A boss may temporarily suppress realization without erasing underlying Bond deve
 
 ## 2. Composition
 
-The composer selects compatible R1+ Bonds, resolves explicit sparse conflicts, records synergies, evaluates motifs, calculates coherence, and produces prescriptions.
-
-The system does not choose one fixed build template. It composes whatever coherent mixture current RNG and permanent state support.
-
-Composition exposes:
-
-- relevant Bonds;
-- power engine;
-- motifs;
-- synergies;
-- conflicts;
-- coherence;
-- pivot resistance;
-- motif distance;
-- prescriptions.
+The [composer](docs/balatro/live-agent-design/BALATRO_COMPOSER.md) reports
+compatible Bond combinations, conflicts and motifs. Structural diagnostics
+cannot supply a score multiplier. Live acquisition uses BuildValue and
+StrategyDelta. The headless evaluator reports first and current compositions
+separately from predefined build progress.
 
 ## 3. Pivot behavior
 
-Existing structure creates resistance to abandonment, but never an absolute lock.
-
-A functioning ACTIVE/MATURE engine requires a materially better projected replacement before it may be dismantled. A fresh partial Bond cannot destroy a realized power engine merely because it creates more nominal axes.
-
-Pivot decisions consider current realized strength, projected new structure, motif changes, slot/economy cost, buildup time, runway, and survival risk.
+Recompute all book roles from the current public inventory. Removing a
+component can reopen a missing role. Losing a target or temporarily disabling
+a Joker can block an assembled plan. Another plan can remain available.
+The tracker does not persist a guessed commitment or authorize a sale.
+Compare the consequences before promoting any switch rule to production.
 
 ## 4. Build Health
 

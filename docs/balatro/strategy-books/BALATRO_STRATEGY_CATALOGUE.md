@@ -9,6 +9,50 @@ Several builds may share a component. Count one owned Joker once in the roster,
 even when it advances multiple plans. A complete shopping list cannot guarantee
 the next hand, retrigger order or survival.
 
+## Starter books
+
+These five authored examples exercise different mechanics. They are not
+a ranking or a complete library. A slash within a role means either choice
+fills it. Copy support means Blueprint or Brainstorm. It never substitutes
+for an absent payoff. Placement and legal targets still matter.
+
+| Build | Required | Optional | What to do |
+| --- | --- | --- | --- |
+| Photograph + Hanging Chad | Photograph and Hanging Chad | Sock and Buskin, copy support | Score a face first. A Glass face offers more upside at risk of breaking. |
+| Triboulet + royal retriggers | Triboulet and Sock and Buskin / Hanging Chad | Copy support | Score Kings or Queens. Chad repeats only the first scored card. |
+| Baron + Mime | Baron and Mime | Steel Joker, copy support | Hold Kings, preferably Steel. Playing a King for Triboulet spends that held target. |
+| Hack + Fibonacci | Hack and Fibonacci | Hanging Chad, copy support | Score 2, 3 or 5. These ranks trigger both. |
+| Midas Mask + Vampire | Midas Mask before Vampire | Pareidolia | Score faces. The order allows Vampire to consume the newly applied Gold. |
+
+### Read the tracker
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --books --markdown --seeds 1691
+```
+
+The report starts with all plans and prints changes at later decisions.
+It separates missing core roles, optional upgrades, usable deck targets,
+debuffs, ordering problems and shop choices. The JSON form (omit
+`--markdown`) retains every decision, all visible offer slots, active Bonds,
+Glass face counts and Steel King counts. Unknown order during Amber Acorn
+cannot prove the Midas sequence. Assembled means the pieces, order and a
+potential deck target exist. It does not mean the next hand can execute it.
+
+### Compare with the control
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --compare-books --seeds (1688..1695)
+```
+
+Ordinary play uses the unchanged symbolic policy. In the experimental
+arm, if the policy already buys a Joker, prefer a purchase that completes
+a book when it is approved by the shop, costs no more and requires no sale.
+Keep a completing ordinary purchase. Break ties by existing shop value.
+Shared items advance several books without receiving multiple bonuses.
+A declined completion is visible in the trace. Compare changes and actual
+depth, including unchanged episodes. A matched run without a changed
+choice cannot demonstrate a benefit.
+
 ## Audit of all 46 Bonds
 
 Each ID below has a registered evaluator and realization function. The start

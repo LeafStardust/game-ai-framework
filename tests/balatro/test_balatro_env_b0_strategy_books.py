@@ -145,3 +145,26 @@ def test_readable_trace_distinguishes_missing_optional_and_purchased():
     })
     assert "Missing Hanging Chad" in report and "Optional Sock and Buskin" in report
     assert "Blueprint or Brainstorm" in report and "Purchased" in report
+
+
+@pytest.mark.parametrize("owned,offered,book", [
+    (items.HangingChadJoker, items.PhotographJoker, "photo_chad"),
+    (items.MimeJoker, items.BaronJoker, "baron_mime"),
+])
+def test_book_comparison_changes_an_approved_purchase_without_mocking_scores(owned, offered, book):
+    from games.balatro.env.ppo_promotion_evaluation import _canonical_symbolic_decider
+
+    state = state_with(owned())
+    state.phase, state.shop_active, state.money = "SHOP", True, 15
+    state.shop_jokers = [items.FibonacciJoker(), offered()]
+    for joker in state.shop_jokers:
+        joker.price = 4
+    actions = [BalatroAction("BUY_JOKER", target=item) for item in state.shop_jokers]
+    actions.append(BalatroAction("END_SHOP"))
+    ordinary = _canonical_symbolic_decider(state, actions)
+    assert ordinary is actions[0]
+    choice, record = inspect_choice(state, actions, ordinary, prefer_completion=True)
+    assert choice is actions[1]
+    assert record["offers"][1]["completes"] == [book]
+    assert record["ordinary_slot"] == 0 and record["selected_slot"] == 1
+    assert state.money == 15 and len(state.jokers) == 1
