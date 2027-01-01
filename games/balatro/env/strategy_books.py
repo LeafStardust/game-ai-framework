@@ -118,6 +118,15 @@ def track_builds(state, active_bonds=()):
     return tuple(results), targets
 
 
+def _conflicts(progress):
+    """Explain competing uses of a target without choosing a hand."""
+    ready = {plan.key for plan in progress if plan.assembled}
+    if {"royal_replay", "baron_mime"} <= ready:
+        return ["A King scored for Triboulet cannot also be held for Baron. "
+                "Queens can score for Triboulet without spending a King."]
+    return []
+
+
 def _snapshot(progress):
     from dataclasses import asdict
 
@@ -139,7 +148,7 @@ def inspect_choice(state, actions, ordinary, *, prefer_completion=False):
     _, composition = evaluate_bond_structure(state)
     progress, targets = track_builds(state, composition.bond_ids)
     record = dict(ante=state.ante, phase=state.phase, deck=targets,
-                  progress=_snapshot(progress), ordinary=ordinary.name, offers=[])
+                  progress=_snapshot(progress), conflicts=_conflicts(progress), ordinary=ordinary.name, offers=[])
     selected = ordinary
     if state.phase != "SHOP":
         return selected, record

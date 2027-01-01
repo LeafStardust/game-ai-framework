@@ -67,6 +67,12 @@ showed both roles of a book in legal offers. Mime was passed in Ante 1
 and Baron bought in Ante 3. Buying Mime earlier could change the rest
 of the run, including whether Baron appears.
 
+In two separate diagnostic replays of 1693, buying Mime for $5 before
+Zany Joker or immediately after it led to Baron + Mime in Ante 3. The
+ordinary run and both variations cleared two Antes. These interventions
+were chosen after seeing the seed. They do not justify a general rule to
+buy Mime early. The normal comparison still respects a shop HOLD.
+
 ## Audit of all 46 Bonds
 
 Each ID below has a registered evaluator and realization function. The start

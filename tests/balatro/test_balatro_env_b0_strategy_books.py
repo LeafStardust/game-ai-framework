@@ -199,3 +199,18 @@ def test_first_offers_distinguish_alternatives_and_keep_the_original_pass():
         dict(center="alternative", ante=1, decision=1, bought=False),
         dict(center="payoff", ante=3, decision=3, bought=True),
     ]
+
+
+def test_held_and_scored_kings_conflict_ends_when_one_plan_loses_its_payoff():
+    state = state_with(items.TribouletJoker(), items.HangingChadJoker(),
+                       items.BaronJoker(), items.MimeJoker())
+    ordinary = BalatroAction("SELECT_BLIND")
+    _, record = inspect_choice(state, [ordinary], ordinary)
+    assert len(record["conflicts"]) == 1
+    assert "cannot also be held" in record["conflicts"][0]
+    state.jokers[2].debuffed = True
+    _, blocked = inspect_choice(state, [ordinary], ordinary)
+    assert not blocked["conflicts"] and blocked["progress"]["royal_replay"]["assembled"]
+    state.jokers.pop(2)
+    _, sold = inspect_choice(state, [ordinary], ordinary)
+    assert not sold["conflicts"] and sold["progress"]["baron_mime"]["missing"] == (("j_baron",),)

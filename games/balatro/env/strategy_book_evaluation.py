@@ -350,6 +350,7 @@ def render_books(result):
         for episode, trace in zip(rows["episodes"], result["decisions"], strict=True):
             lines.append(f"\n### Seed {episode['seed']} / deepest clear {episode['furthest_ante_cleared']}")
             previous = {}
+            conflicts = []
             for i, decision in enumerate(trace[arm], 1):
                 updates = []
                 for key, p in decision["progress"].items():
@@ -363,10 +364,15 @@ def render_books(result):
                     updates.append(f"- **{book['name']}** ({status}) - owned {owned}. "
                                    f"Missing {roles(p['missing'])}. Optional {roles(p['optional_missing'])}. "
                                    f"Usable {book['target'].replace('_', ' ')} {targets}.")
+                    if previous.get(key, {}).get("assembled") and not p["assembled"]:
+                        updates.append("  - No longer assembled.")
                     if p["blockers"]:
                         updates.append("  - Blocked by " + ", ".join(p["blockers"]))
                     if p["assembled"]:
                         updates.append("  - " + book["instruction"])
+                if conflicts != decision.get("conflicts", []):
+                    conflicts = decision["conflicts"]
+                    updates.extend("- Trade-off. " + warning for warning in conflicts)
                 previous = decision["progress"]
                 for offer in decision["offers"]:
                     affected = offer["advances"] + offer["upgrades"]
