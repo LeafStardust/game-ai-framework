@@ -135,3 +135,63 @@ def test_env_b0_terminal_empty_actions_returns_none():
 def test_env_b0_invalid_decider_fails_closed():
     with pytest.raises(TypeError, match="decider"):
         DeterministicSymbolicHeadlessBaseline(None)
+
+
+def test_generated_joker_shop_recommendation_preserves_legal_slot_and_metadata():
+    from games.balatro.env.ppo_promotion_evaluation import _canonical_symbolic_decider
+    from games.balatro.env.shop_items import GeneratedShopJokerItem
+
+    frame = _frame()
+    offer = GeneratedShopJokerItem("j_joker", 1, 2, None, 0, False, 2)
+    frame.state.shop_jokers = [offer, offer]
+    frame.state.money = 10
+    buy = EnvAction.from_alias("BUY_JOKER", {"slot": 1})
+
+    def choose(state, actions):
+        model = state.shop_jokers[1]
+        assert type(model) is FlatMultJoker and actions[1].target is model
+        assert (model.center, model.price, model.cost, model.discovered) == ("j_joker", 0, 2, False)
+        selected = _canonical_symbolic_decider(state, actions)
+        assert selected is actions[1]
+        return selected
+
+    policy = DeterministicSymbolicHeadlessBaseline(choose)
+    assert policy.select(frame, (EnvAction.from_alias("END_SHOP"), buy)).action == buy
+    assert frame.state.shop_jokers == [offer, offer]
+
+
+@pytest.mark.parametrize("key,rarity,cost", [
+    ("j_mail", 1, 4), ("j_castle", 2, 6), ("j_idol", 2, 6),
+    ("j_ancient", 3, 8), ("j_todo_list", 1, 4),
+])
+def test_symbolic_unobserved_round_target_is_not_guessed(key, rarity, cost):
+    from games.balatro.env.shop_items import GeneratedShopJokerItem
+
+    frame = _frame()
+    frame.state.shop_jokers = [GeneratedShopJokerItem(key, rarity, cost, None, cost, True)]
+    buy = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
+    end = EnvAction.from_alias("END_SHOP")
+    policy = DeterministicSymbolicHeadlessBaseline(lambda state, actions: actions[0])
+    assert policy.select(frame, (buy, end)).action == end
+    with pytest.raises(SymbolicHeadlessBaselineError, match="fully observed"):
+        policy.select(frame, (buy,))
+
+
+def test_symbolic_public_to_do_list_target_and_edition_survive_projection():
+    from games.balatro.env.shop_items import GeneratedShopJokerItem
+    from games.balatro.hand import PokerHand
+
+    frame = _frame()
+    frame.state.visible_poker_hands = ("HIGH_CARD", "PAIR")
+    frame.state.shop_jokers = [
+        GeneratedShopJokerItem("j_todo_list", 1, 4, "Foil", 6, True, target_hand="PAIR")
+    ]
+
+    def choose(state, actions):
+        target = actions[0].target
+        assert target.target_hand is PokerHand.PAIR
+        assert (target.price, target.edition) == (6, "Foil")
+        return actions[0]
+
+    buy = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
+    assert DeterministicSymbolicHeadlessBaseline(choose).select(frame, (buy,)).action == buy

@@ -13,7 +13,7 @@ from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_VERSION
 from games.balatro.env.state import EnvStateFrame, RunStatus, TurnOwner
 
 
-SYMBOLIC_HEADLESS_BASELINE_VERSION = "balatro-symbolic-headless-baseline-v1"
+SYMBOLIC_HEADLESS_BASELINE_VERSION = "balatro-symbolic-headless-baseline-v2"
 
 
 class SymbolicHeadlessBaselineError(ValueError):
@@ -59,6 +59,29 @@ def _symbolic_policy_state(frame: EnvStateFrame):
         for index, item in enumerate(collection):
             collection[index] = _mask_private_identity(item)
     return state
+
+
+def _model_public_offer(state, slot: int) -> bool:
+    """Convert an executable public offer to the Joker the build planner values."""
+    from games.balatro.env.shop_items import (
+        GeneratedShopJokerItem, materialize_generated_shop_joker_for_acquisition,
+    )
+
+    offer = state.shop_jokers[slot]
+    if type(offer) is not GeneratedShopJokerItem:
+        return True
+    # These targets are private to the simulator in observation v24.
+    if offer.center_key in {"j_ancient", "j_castle", "j_idol", "j_mail"}:
+        return False
+    if offer.center_key == "j_todo_list" and offer.target_hand is None:
+        return False
+    joker = materialize_generated_shop_joker_for_acquisition(offer)
+    # Acquisition sets discovery and underlying resale cost. Before purchase
+    # the policy must see the offered price (including Coupon) and discovery.
+    joker.price = offer.price
+    joker.discovered = offer.discovered
+    state.shop_jokers[slot] = joker
+    return True
 
 
 def _target_for(action: EnvAction, state):
@@ -134,9 +157,17 @@ class DeterministicSymbolicHeadlessBaseline:
         policy_state = _symbolic_policy_state(frame)
         candidates: list[tuple[BalatroAction, EnvAction]] = []
         for action in actions:
+            if action.alias == "BUY_JOKER":
+                slot = action.payload()["slot"]
+                if not 0 <= slot < len(policy_state.shop_jokers):
+                    raise SymbolicHeadlessBaselineError("legal BUY_JOKER slot is absent from the public observation")
+                if not _model_public_offer(policy_state, slot):
+                    continue
             target = _target_for(action, policy_state)
             candidates.append((BalatroAction(action.action_id, target=target), action))
 
+        if not candidates:
+            raise SymbolicHeadlessBaselineError("no fully observed symbolic candidates")
         selected = self._decider(policy_state, tuple(candidate for candidate, _ in candidates))
         if not isinstance(selected, BalatroAction) or selected.cards:
             raise SymbolicHeadlessBaselineError(

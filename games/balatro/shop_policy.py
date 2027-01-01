@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Protocol
 
 from games.balatro.actions import (
@@ -320,7 +320,8 @@ class BalatroShopPolicy:
                     continue
                 if recommendation.shop_score is None:
                     raise RuntimeError("BUY Joker recommendation is missing its shop score")
-                scores.append(recommendation.shop_score)
+                # Keep the exact legal action and slot supplied by the caller.
+                scores.append(replace(recommendation.shop_score, action=action))
                 continue
             scores.append(self.score_action(state, action))
 
