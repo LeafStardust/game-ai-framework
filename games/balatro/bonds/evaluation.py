@@ -3,11 +3,6 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from games.balatro.bonds.burnt import evaluate_hand_leveling_bond
-from games.balatro.bonds.catalogue_batch_one import BATCH_ONE_EVALUATORS
-from games.balatro.bonds.catalogue_batch_two import BATCH_TWO_EVALUATORS
-from games.balatro.bonds.catalogue_batch_three import BATCH_THREE_EVALUATORS
-from games.balatro.bonds.catalogue_batch_four import BATCH_FOUR_EVALUATORS
-from games.balatro.bonds.catalogue_batch_five import BATCH_FIVE_EVALUATORS
 from games.balatro.bonds.composer import Composition, compose_build
 from games.balatro.bonds.gold_cards import evaluate_gold_cards_bond
 from games.balatro.bonds.held_cards import evaluate_held_cards_bond
@@ -27,34 +22,7 @@ from games.balatro.bonds.vampire import evaluate_enhancement_consumption_bond
 
 BondEvaluator = Callable[[Any], BondDevelopment]
 
-EVALUATORS: dict[str, BondEvaluator] = {}
-for family in (
-    BATCH_ONE_EVALUATORS,
-    BATCH_TWO_EVALUATORS,
-    BATCH_THREE_EVALUATORS,
-    BATCH_FOUR_EVALUATORS,
-    BATCH_FIVE_EVALUATORS,
-):
-    overlap = set(EVALUATORS).intersection(family)
-    if overlap:
-        raise RuntimeError(f"Duplicate Bond evaluator registration: {sorted(overlap)}")
-    EVALUATORS.update(family)
-
-# Legacy catalogue implementations remain temporarily for migration compatibility,
-# but production evaluation must use the canonical mechanical evaluators below.
-for legacy_id in (
-    "gold_economy",
-    "held_retrigger",
-    "steel",
-    "deck_thinning",
-    *MECHANICAL_ENGINE_EVALUATORS,
-    *MECHANICAL_PATTERN_EVALUATORS,
-    *MECHANICAL_RANK_CONSUMABLE_EVALUATORS,
-    *MECHANICAL_RESIDUE_EVALUATORS,
-):
-    EVALUATORS.pop(legacy_id, None)
-
-canonical_evaluators: dict[str, BondEvaluator] = {
+_INDIVIDUAL_EVALUATORS: dict[str, BondEvaluator] = {
     "hand_leveling": evaluate_hand_leveling_bond,
     "gold_cards": evaluate_gold_cards_bond,
     "held_cards": evaluate_held_cards_bond,
@@ -63,15 +31,19 @@ canonical_evaluators: dict[str, BondEvaluator] = {
     "deck_thinning": evaluate_deck_thinning_bond,
     "no_face_cards": evaluate_no_face_cards_bond,
     "enhancement_consumption": evaluate_enhancement_consumption_bond,
-    **MECHANICAL_ENGINE_EVALUATORS,
-    **MECHANICAL_PATTERN_EVALUATORS,
-    **MECHANICAL_RANK_CONSUMABLE_EVALUATORS,
-    **MECHANICAL_RESIDUE_EVALUATORS,
 }
-for bond_id, evaluator in canonical_evaluators.items():
-    if bond_id in EVALUATORS:
-        raise RuntimeError(f"Duplicate Bond evaluator registration: {bond_id}")
-    EVALUATORS[bond_id] = evaluator
+EVALUATORS: dict[str, BondEvaluator] = {}
+for family in (
+    _INDIVIDUAL_EVALUATORS,
+    MECHANICAL_ENGINE_EVALUATORS,
+    MECHANICAL_PATTERN_EVALUATORS,
+    MECHANICAL_RANK_CONSUMABLE_EVALUATORS,
+    MECHANICAL_RESIDUE_EVALUATORS,
+):
+    overlap = set(EVALUATORS).intersection(family)
+    if overlap:
+        raise RuntimeError(f"Duplicate Bond evaluator registration: {sorted(overlap)}")
+    EVALUATORS.update(family)
 
 
 def missing_evaluators() -> tuple[str, ...]:

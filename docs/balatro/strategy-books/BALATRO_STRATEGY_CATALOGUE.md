@@ -2,83 +2,97 @@
 
 See the [strategy architecture](../../../ARCHITECTURE.md#balatro-strategy-architecture) for runtime ownership and [Strategy Contributions](BALATRO_STRATEGY_CONTRIBUTIONS.md) for weights.
 
-## Status
+## Human-authored builds and their Bonds
 
-The catalogue is now frozen at **46 Bonds** pending runtime evidence. Post-freeze additions are allowed only for genuine mechanical omissions discovered by Joker-coverage review. No Face Cards and Vampire were admitted under that rule.
+A build names a way to play. A Bond measures one property the build may use.
+Several builds may share a component. Count one owned Joker once in the roster,
+even when it advances multiple plans. A complete shopping list cannot guarantee
+the next hand, retrigger order or survival.
 
-Rank vocabulary remains `LOCKED`, `R0`, `R1` Emerging, `R2` Established, `R3` Committed, `R4` Power-engine-capable, `R5` Capstone. Rank is structural development, not score or survival.
+## Audit of all 46 Bonds
 
-## Accepted Bonds
+Each ID below has a registered evaluator and realization function. The start
+column was checked on a fresh Red Deck / White Stake reset at seed 0. Eleven
+require an unlock. The remaining 35 start at R0. None forms a starting build.
+The last column records the distinction to preserve when authoring builds.
+It is not proof of complete interaction coverage or calibrated weights.
 
-1. Burnt — Burnt-Joker-defined hand-level specialization.
-2. Held Cards — payoff from intentionally retained cards.
-3. Held Retrigger — repeated held-card effects; Mime-centered.
-4. Steel — Steel density and payoff.
-5. Pair — Pair specialization.
-6. High Card — High Card specialization; Stuntman is a major contributor.
-7. Aces — Ace density/payoff.
-8. No-Discard — value from avoiding discards.
-9. Cash — bankroll economy/scoring infrastructure.
-10. Lucky — Lucky-card density/payoff/scaling.
-11. Glass — Glass density/payoff/scaling.
-12. Face Cards — face-card density/payoff.
-13. Two Pair — Two Pair specialization; Square Joker is a low/moderate four-card bridge.
-14. Three of a Kind — Three-of-a-Kind specialization.
-15. Four of a Kind — Four-of-a-Kind specialization; Flower Pot explicitly gives no quota.
-16. Straight — Straight specialization.
-17. Flush — Flush specialization plus suit-density infrastructure.
-18. Played Retrigger — retriggering played/scoring cards.
-19. Stone — Stone density/creation/payoff.
-20. Gold Economy — Gold-card-specific economy.
-21. Deck Thinning — persistent deck reduction/concentration; Erosion is a major payoff contributor.
-22. Deck Growth — persistent card addition as an engine.
-23. Full House — Full House specialization.
-24. Straight Flush — Straight Flush specialization.
-25. Five of a Kind — extreme single-rank concentration.
-26. Flush House — suited pair/trips concentration.
-27. Flush Five — same-rank/same-suit concentration.
-28. Hearts — Hearts specialization.
-29. Spades — Spades specialization.
-30. Clubs — Clubs specialization.
-31. Diamonds — Diamonds specialization.
-32. Low Ranks (2-5) — 2-5 rank-family specialization.
-33. Kings — King density/payoff.
-34. Queens — Queen density/payoff.
-35. Jacks — Hit-the-Road-centered Jack specialization.
-36. Tarot — persistent Tarot-generation/access deck-shaping engine.
-37. Planet — persistent Planet-generation/access hand-level engine.
-38. Discard — discard-payoff axis.
-39. Blind Skip — Throwback-defined skip-scaling axis.
-40. Sell Value — Swashbuckler-defined sell-value scoring axis.
-41. Joker Sacrifice — Dagger/Madness-defined sacrifice scaling.
-42. Card Destruction — current destruction payoff/engine.
-43. Hand Repetition — Card Sharp/Supernova repeated-hand payoff.
-44. Enhanced Cards — Driver's-License-defined enhanced-density XMult axis.
-45. No Face Cards — Ride-the-Bus-defined avoidance/scaling axis; face depletion develops it.
-46. Vampire — Vampire-defined enhancement-consumption scaling axis; enhancement feedstock and renewable creation develop it.
+Keep all 46 IDs for compatibility. No pair is interchangeable. Hand names,
+resource counters and retriggers are useful signals, but none individually
+describes a complete plan. Missing from this layer are explicit combinations,
+alternative pieces, placement and competing uses of the same cards. Express
+those in builds rather than adding a Bond for each combination.
 
-## Joker coverage corrections
+R1 through R5 describe structural development. Ranks do not measure win
+probability. The old labels Burnt, Gold Economy and Vampire refer to
+`hand_leveling`, `gold_cards` and `enhancement_consumption`. Use canonical IDs
+in new plans. After a sale, recheck unlocks and real effects. Do not turn
+historical growth or unavailable triggers into current value.
 
-- **Square Joker -> Two Pair +3**. Exactly-four-card play strongly aligns with natural Two Pair execution, but Square alone cannot establish Two Pair.
-- **Erosion -> Deck Thinning +7**. Erosion directly converts permanent deck reduction into Mult, so it is a major thinning payoff.
-- **Vampire -> new Vampire Bond**. Vampire is the hard unlock. Midas Mask is the strongest renewable-feed bridge; current enhanced-card density and accumulated Vampire consumption deepen the Bond.
-- Campfire, Obelisk and Flash Card remain intentionally unassigned at Bond level for now; their mechanics are handled tactically/support-side unless later evidence justifies otherwise.
+| Bond ID | Role | Start | What to check |
+| --- | --- | --- | --- |
+| `aces` | Rank | R0 | Count playable Aces. An Ace payoff can share a deck with low ranks but uses different targets. |
+| `blind_skip` | Economy | Locked | Check skip rewards against lost shops and hands before skipping. |
+| `card_destruction` | Engine | Locked | Count destruction triggers separately from the size of the remaining deck. |
+| `cash` | Economy | R0 | Preserve bankroll when it powers chips or Mult. Money alone proves no payoff. |
+| `clubs` | Suit | R0 | Match Club payoffs to scoring cards and check suit debuffs. |
+| `deck_growth` | Engine | R0 | Separate cards added this run from the present size of the deck. |
+| `deck_thinning` | Deck | R0 | Check concentration after removals. A small deck need not have a destruction engine. |
+| `diamonds` | Suit | R0 | Track Diamond scoring and Wild access separately from a Flush plan. |
+| `discard` | Action | Locked | Check available discards and trigger timing. Competes with No Discard. |
+| `enhanced_cards` | Deck | Locked | Check the current enhanced population, particularly after Vampire consumes cards. |
+| `enhancement_consumption` | Engine | Locked | Vampire needs feedstock. Midas Mask can renew it when ordered before Vampire. |
+| `face_cards` | Rank | R0 | Count eligible faces and check Pareidolia and debuffs. Conflicts with avoiding faces. |
+| `five_kind` | Hand | R0 | Needs duplicated ranks. Five matching suits alone cannot qualify. |
+| `flush` | Hand | R0 | Distinguish a same-suit hand from bonuses on individual suit cards. |
+| `flush_five` | Hand | R0 | Requires both matching ranks and suits. Check copies before pursuing it. |
+| `flush_house` | Hand | R0 | Verify a full house in one suit. Do not infer availability from Flush rank. |
+| `four_kind` | Hand | R0 | Track four matching ranks and distinguish contained pairs from a Pair hand. |
+| `full_house` | Hand | R0 | Check triple and pair access together. It may also activate Two Pair effects. |
+| `glass` | Card | R0 | Track usable Glass separately from its destruction and replacement risk. |
+| `gold_cards` | Card | Locked | Check held Gold income. Midas production and bankroll are separate evidence. |
+| `hand_leveling` | Engine | Locked | Burnt Joker is one route. Separate level gains from Planet use. |
+| `hand_repetition` | Action | Locked | Check consecutive or repeated hand conditions for the actual payoff. |
+| `hearts` | Suit | R0 | Check Heart count and per-card payoff. Bloodstone triggers are probabilistic. |
+| `held_cards` | Zone | R0 | Reserve cards left in hand. Played-card retriggers do not satisfy this role. |
+| `held_retrigger` | Trigger | R0 | Check Mime and held effects. Repetition needs a payoff to multiply. |
+| `high_card` | Hand | R0 | A short play can exploit Half Joker. Check scoring cards and unused slots separately. |
+| `jacks` | Rank | R0 | Count Jacks for exact rank payoffs. They cannot stand in for Kings. |
+| `joker_sacrifice` | Engine | Locked | Account for which Joker leaves, when, and what the remaining build loses. |
+| `kings` | Rank | R0 | Separate Kings held for Baron from Kings played for Triboulet. |
+| `low_ranks` | Rank | R0 | Check the actual rank intersection. Hack and Fibonacci overlap on 2, 3 and 5. |
+| `lucky` | Card | R0 | Separate Lucky activations from Lucky cards owned. Do not assume a hit. |
+| `no_discard` | Action | R0 | Check the actual avoidance payoff and whether spending a discard breaks it. |
+| `no_face_cards` | Action | Locked | Ride the Bus depends on scoring faces. A face held in hand is different. |
+| `pair` | Hand | R0 | Separate Pair hand level from effects that accept any hand containing a pair. |
+| `planet` | Resource | R0 | Separate owning, using and holding a Planet. Check Observatory and copy value. |
+| `played_retrigger` | Trigger | R0 | Check the first scored card for Chad and each scoring face for Sock and Buskin. |
+| `queens` | Rank | R0 | Distinguish held Queen Mult from played King or Queen scoring effects. |
+| `sell_value` | Economy | Locked | Use observed resale values, not purchase price or current cash. |
+| `spades` | Suit | R0 | Check scoring Spades and suit-specific Boss restrictions. |
+| `steel` | Card | R0 | Count usable Steel held in hand. A played Steel card loses its held effect. |
+| `stone` | Card | R0 | Stone has no ordinary rank or suit. Exclude it from natural target counts. |
+| `straight` | Hand | R0 | Check rank sequences and active rule modifiers. Suit density is not sufficient. |
+| `straight_flush` | Hand | R0 | Verify both constraints through the hand evaluator, including rule modifiers. |
+| `tarot` | Resource | R0 | Separate purchase, legal use and realized deck changes. |
+| `three_kind` | Hand | R0 | Distinguish a triple contained in another hand from the named hand level. |
+| `two_pair` | Hand | R0 | Check two distinct pairs and persistent scaling. Do not double-count scenario labels. |
 
 ## Sparse relationships
 
 ```text
-Burnt x No-Discard                 = CONFLICT
+Hand Leveling (Burnt) x No-Discard                 = CONFLICT
 Discard x No-Discard               = CONFLICT
 Face Cards x No Face Cards         = CONFLICT
-Vampire x Enhanced Cards           = CONFLICT
-Burnt <-> Discard                  = SYNERGY
+Enhancement Consumption x Enhanced Cards           = CONFLICT
+Hand Leveling (Burnt) <-> Discard                  = SYNERGY
 Held Cards <-> Held Retrigger      = SYNERGY
 Held Cards <-> Steel               = SYNERGY
 Held Retrigger <-> Steel           = SYNERGY
 Card Destruction <-> Deck Thinning = SYNERGY
 ```
 
-`Vampire x Enhanced Cards` is a conflict because Driver's License wants enhanced-card density retained while Vampire consumes scoring-card enhancements for permanent scaling.
+`Enhancement Consumption x Enhanced Cards` is a conflict because Driver's License wants enhanced-card density retained while Vampire consumes scoring-card enhancements for permanent scaling.
 
 All unlisted pairs default to neutral. Complex super-additive packages belong to motifs.
 
@@ -94,13 +108,10 @@ Hand Size   -> Held Cards/draw/tactical support
 Flower Pot  -> tactical/motif valuation
 ```
 
-## Current stage
+## Historical strategy experiments
 
-The live agent has migrated to canonical Bond contributions, realization,
-relationships/motifs, `BuildValue`, and projected `StrategyDelta`. Keep the
-46-Bond catalogue stable while collecting runtime evidence and auditing
-realization/contribution calibration. Do not reintroduce categorical strategy
-tiers, commitment controllers, pivot FSMs, or prescription overlays.
+Earlier results below describe observed Bond compositions. They predate
+the explicit build tracker and are controls for later comparisons.
 
 ## Paired Red Deck / White Stake comparison
 
