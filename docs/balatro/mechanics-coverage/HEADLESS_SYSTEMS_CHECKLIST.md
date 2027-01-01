@@ -68,7 +68,7 @@ See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
 - [x] Fresh Red Deck / White Stake starts with four available discards and four per round, matching both R5 captures. Historical snapshots keep their own counters. CI 52550731067 passed.
   - Start seed 0 from the episode reset and first Small Blind fixture. Check four hands and four discards before drawing, after dealing, after restore and on the next normal blind. A discard spends one. The Water still suppresses discards and removal of its effect restores the owned allowance.
   - With Banner, use The Hanged Man on the Glass Ace of Hearts and play the King. Expect 135 with four discards and 105 with three. Keep a saved three-discard state unchanged on restore. Recheck seeded episode expectations and isolate historical training evidence before comparing results.
-- [ ] Audit remaining Boss modifier combinations, disable paths, and resource changes through play and cash-out.
+- [x] Verify the named Boss modifiers, disable paths and resource changes through Play and cash-out within the [tested boundaries](HEADLESS_BOSS_CHECKLIST.md).
 - [ ] Verify progression and return phases for unsupported Tag and pack paths.
   - Check Small, Big and Boss select or skip legality, loss versus clear, cash-out to shop, end-shop to blind selection, Ante changes and resource reset, Ante 8 win, and restore at each exposed boundary.
 
@@ -76,7 +76,7 @@ See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
     Standard, Ethereal and observed Charm/Meteor variants where eligible.
     Restore and skip each pack to the next blind. Reject unknown variants
     and ineligible Ante 1 Ethereal offers without spending RNG.
-  - [ ] Replay two ordinary clears and a Boss clear from saved choices.
+  - [x] Replay two ordinary clears and a Boss clear from saved choices.
     Check exact cash-out and shop exits, round counters and next Ante.
     Repeat with both skips. Reject a Boss skip without consuming RNG.
   - [ ] At Ante 8 compare exact clear and one point short. Check final

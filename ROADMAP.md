@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 53116680796](https://github.com/LeafStardust/game-ai-framework/actions/runs/53116680796)
-verified implementation `c14219d7` with 6,512 passed and 1,618 deselected.
+GitHub Actions [run 53118328036](https://github.com/LeafStardust/game-ai-framework/actions/runs/53118328036)
+verified implementation `3234457b` with 6,564 passed and 1,618 deselected.
 
 ## Objective
 
@@ -164,8 +164,8 @@ from CI evidence, and record any genuinely blocked cases under Held work.
 9. **Vouchers.** All 32 have verified cases, including ordinary offer retention.
 10. **Tags.** All 24 checked within the admitted scope. See input limits below.
 11. **Shop and economy.** Pricing and settlement verified within scope. Money Tree live parity stays held.
-12. **Blinds and Bosses (active).** Complete the standalone Boss lifecycle checklist.
-13. **Run progression.** Close the remaining round, Ante, and run-end paths.
+12. **Blinds and Bosses.** 28 named lifecycle checks verified within scope.
+13. **Run progression (active).** Verify the remaining round, Ante and run-end paths.
 
 Check public observations and legal actions as part of each section.
 Red Deck / White Stake remains the scope. Other decks, higher stakes,
@@ -176,14 +176,22 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 12 of 13, Blinds and Bosses.** Continue the
-[Boss checklist](docs/balatro/mechanics-coverage/HEADLESS_BOSS_CHECKLIST.md).
-The Arm is verified. Review the remaining Boss and progression CI runs
-through f55d57a7, including the correction in 337323e0 that keeps Eye
-and Mouth history inert on disable. Resolve failures before closing the
-corresponding rows. Keep training paused and preserve historical checkpoints.
+**Section 13 of 13, Run progression.** Check the outstanding CI logs
+for terminal observations, Immolate and exhausted decks, fresh shuffle,
+and pack return actions through a9a98431. Repair failures and reconcile
+the [systems checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md).
+Keep training paused, Money Tree live parity held and historical checkpoints intact.
 
 ### Section 12 evidence and boundaries
+
+CI 53118328036 verified `3234457b` (6,564 passed and 1,618 deselected). See the
+[Boss checklist](docs/balatro/mechanics-coverage/HEADLESS_BOSS_CHECKLIST.md)
+for 28 named lifecycles and scope limits. The Eye and The Mouth retain
+inert history after disable and clear it on exit (337323e0). The Plant
+uses shared tactical validation (243d5217). Crimson Heart gates Green
+Joker growth and decay (d7486b71). Seed 2 replays ordinary clears or
+two skips through The Pillar and reaches Ante 2 with $30 or $37.
+
 
 CI 53116387174 verified `c08277cb` (6,502 passed and 1,618 deselected).
 The Arm preserves previous level loss on disable and through the next blind.

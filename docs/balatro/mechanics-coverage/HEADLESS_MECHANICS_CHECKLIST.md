@@ -26,8 +26,8 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 9. Vouchers | All 32 redemption paths have supported cases. Ordinary offers survive until redemption or Boss defeat. | [Vouchers](HEADLESS_SYSTEMS_CHECKLIST.md#vouchers) |
 | 10. Tags | All 24 Tag positions checked. Common acquisitions, forced offer cases and payout timing verified with required inputs. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
 | 11. Shop and economy | Pricing, rerolls and payouts verified within scope. Money Tree live parity held. | [Economy](HEADLESS_SYSTEMS_CHECKLIST.md#economy) |
-| 12. Blinds and Bosses | **Active.** 28/28 baseline lifecycles verified. The Arm verified. Remaining effects are tracked below. | [Headless Boss checklist](HEADLESS_BOSS_CHECKLIST.md) |
-| 13. Run progression | Supported transitions reach Ante 8. Remaining round and run-end cases are open. | [Progression](HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression) |
+| 12. Blinds and Bosses | 28/28 named Boss lifecycles verified within the listed boundaries. | [Headless Boss checklist](HEADLESS_BOSS_CHECKLIST.md) |
+| 13. Run progression | **Active.** Verify terminal states, exhausted decks and Tag pack returns. | [Progression](HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression) |
 
 [Agent observations and actions](HEADLESS_SYSTEMS_CHECKLIST.md#agent-observations-and-actions) apply across sections. [Future decks and stakes](HEADLESS_SYSTEMS_CHECKLIST.md#future-deck-and-stake-coverage-on-hold) are on hold.
 
@@ -103,7 +103,7 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 **Implemented.** [Blind selection](../../../games/balatro/env/select_blind.py) dispatches every vanilla Boss name through guarded owners.
 
-**Boundaries and evidence.** The [seeded matrix](../../../tests/balatro/test_balatro_env_r4_boss_lifecycle_matrix.py) checks all 28 active and disabled through loss and victory. See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for remaining interactions.
+**Boundaries and evidence.** The [seeded matrix](../../../tests/balatro/test_balatro_env_r4_boss_lifecycle_matrix.py) checks all 28 active and disabled through loss and victory. See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for verified interactions and exclusions.
 
 ### Round progression
 
