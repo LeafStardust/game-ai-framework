@@ -179,11 +179,15 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Check Judgement as a route to an opening Joker. Seed
-954 passed on it with free slots. Compare ordinary play with a legal
-purchase and use on fresh seeds starting at 1096. Never inspect the hidden
-Joker roll to make a choice. Keep unsupported actions unavailable, Bond
-weights and hold threshold fixed, and training and Money Tree paused.
+**Current task.** Audit first-shop scoring Joker holds where early hand
+history omits the scoring condition. Start with Zany Joker on seed 953.
+Compare the actual bounded examples against the available legal scoring
+hands. Check fresh seeds from 1352 onward before changing the policy.
+Keep the general purchase threshold and Bond weights fixed. Training and
+Money Tree stay paused.
+
+Judgement improved the original seed 954 but none of three fresh qualifying
+seeds. No policy change. See Strategy Contributions for the full screen.
 
 The Hermit and Temperance use the actual payout calculations in shop
 estimates and held timing. Symbolic v7 uses the existing timing policy

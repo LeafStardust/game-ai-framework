@@ -315,3 +315,20 @@ composition on 935 changed from Aces to Straight. No first purchase of
 either economy Tarot occurred in the 960-1087 screen. On separate seeds
 1088-1095 both versions cleared 3, 5, 1, 5, 2, 2, 1 and 2 (mean 2.625).
 Do not count additional cash alone as a competence improvement.
+
+### Judgement in the first shop
+
+At v7, compare ordinary play with buying the sole legal Judgement offer
+and using it before returning to ordinary play. Eligibility used only public
+offers and legal actions. No preview of the generated Joker influenced play.
+
+| Seed | Ordinary Antes | Judgement Antes | First composition, ordinary to Judgement |
+| --- | ---: | ---: | --- |
+| 954, original case | 0 | 4 | None to Aces |
+| 1190 | 1 | 1 | None to Deck Thinning |
+| 1236 | 1 | 1 | None in both |
+| 1287 | 3 | 3 | Face Cards to Low Ranks |
+
+Only three of 256 fresh seeds (1096-1351) qualified. Both arms averaged
+5/3 Antes there. Keep 954 separate and leave the general purchase rule
+unchanged. The strategy label can change without improving progression.
