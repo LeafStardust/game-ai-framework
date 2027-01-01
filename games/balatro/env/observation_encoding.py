@@ -41,6 +41,8 @@ PHASES = (
     "ROUND_START", "BLIND_SELECT", "DRAW_TO_HAND", "SELECTING_HAND", "SHOP",
     "BUFFOON_PACK", "PLANET_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "TAROT_PACK",
 )
+# Append terminal-only IDs without changing any policy input or feature offset.
+_TERMINAL_PHASES = PHASES + ("ROUND_EVAL", "GAME_OVER")
 STATUSES = ("RUNNING", "ANTE_8_WIN", "LOSS")
 OWNERS = ("AGENT", "TACTICAL_POLICY", "ENVIRONMENT", "TERMINAL")
 BLIND_TYPES = ("SMALL", "BIG", "BOSS")
@@ -496,6 +498,12 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
     if not isinstance(frame, EnvStateFrame):
         raise TypeError("frame must be EnvStateFrame")
     state = public_observation_state(frame.state)
+    phases = PHASES
+    if state.phase in ("ROUND_EVAL", "GAME_OVER"):
+        expected = "ANTE_8_WIN" if state.phase == "ROUND_EVAL" else "LOSS"
+        if frame.status.value != expected:
+            raise PublicObservationEncodingError("terminal phase does not match run status")
+        phases = _TERMINAL_PHASES
     if state.deck_name != "RED" or state.stake_name != "WHITE":
         raise PublicObservationEncodingError("schema supports Red Deck / White Stake only")
     if state.owned_deck is None:
@@ -507,7 +515,7 @@ def encode_public_observation(frame: "EnvStateFrame") -> EncodedPublicObservatio
         raise PublicObservationEncodingError("blind modifiers are not represented by this schema")
     values = [
         _index(frame.status, STATUSES, "frame.status"), _index(frame.owner, OWNERS, "frame.owner"),
-        _index(state.phase, PHASES, "state.phase"), _number(state.money, "state.money"),
+        _index(state.phase, phases, "state.phase"), _number(state.money, "state.money"),
         _number(state.ante, "state.ante"), _number(state.round, "state.round"), _number(state.score, "state.score"),
         _number(state.blind_score, "state.blind_score"), float(blind is not None),
         _index(getattr(blind, "type", None), BLIND_TYPES, "state.blind.type", optional=True),

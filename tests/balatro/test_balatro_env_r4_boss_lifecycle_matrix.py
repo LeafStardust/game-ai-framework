@@ -663,3 +663,38 @@ def test_crimson_green_growth_decay_and_disable_follow_current_target():
     assert second.public.jokers[0].debuffed
     third = play(disable_supported_boss(second), (0,))
     assert third.public.score == 880 and third.public.jokers[0].mult == 3
+
+
+@pytest.mark.parametrize("short,phase,status,phase_id", [
+    (0, "ROUND_EVAL", "ANTE_8_WIN", 11), (1, "GAME_OVER", "LOSS", 12),
+])
+def test_terminal_observation_on_exact_clear_and_one_short(short, phase, status, phase_id):
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from games.balatro.env.action_encoding import legal_action_mask
+    from games.balatro.env.episode_backend import PPOHeadlessBackend
+    from games.balatro.env.observation_encoding import PublicObservationEncodingError
+    from games.balatro.env.state import RunStatus, TurnOwner
+
+    run = _start("Violet Vessel")
+    run.public.hand[0].enhancement = "Stone"
+    run.public.score = run.public.blind.requirement - 55 - short
+    run.public.hands_remaining = 1
+    terminal = play(run, (0,))
+    backend = PPOHeadlessBackend(SimpleNamespace(decide=lambda state: pytest.fail("terminal policy call")))
+    initial = backend.reset(seed=0).encoded_observation()
+    assert initial.values[2] == 2
+    payload = backend.serialize()
+    payload.update(run=terminal.serialize(), tactical_actions=4)
+    frame = backend.restore(payload)
+    assert frame.owner is TurnOwner.TERMINAL and frame.status.value == status
+    assert frame.state.phase == phase
+    encoded = frame.encoded_observation()
+    assert encoded.values[2] == phase_id
+    assert encoded.shape == initial.shape and encoded.schema_version == initial.schema_version
+    assert backend.legal_actions() == ()
+    assert not any(legal_action_mask(backend.legal_actions()).values)
+    assert backend.restore(backend.serialize()).encoded_observation() == encoded
+    wrong = RunStatus.LOSS if not short else RunStatus.ANTE_8_WIN
+    with pytest.raises(PublicObservationEncodingError, match="terminal phase"):
+        replace(frame, status=wrong).encoded_observation()
