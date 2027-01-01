@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - feat/v1.0-red-white-competence
-      - feat/balatro-mechanics-coverage
     paths:
       - "games/balatro/**"
       - "tests/balatro/**"

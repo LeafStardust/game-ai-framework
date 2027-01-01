@@ -2,20 +2,17 @@
 
 Authoritative development state for Balatro Red Deck / White Stake competence
 in `LeafStardust/game-ai-framework`, branch
-`feat/balatro-mechanics-coverage`. This temporary branch starts from
-`58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
-coverage is complete and its verified changes are integrated back.
+`feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
+`8f2748bf`. Its history and the original checkpoint references are retained.
 
 GitHub Actions [run 53121911512](https://github.com/LeafStardust/game-ai-framework/actions/runs/53121911512)
 verified implementation `a3ed14dd` with 6,603 passed and 1,618 deselected.
 
 ## Objective
 
-Build exact, verified coverage of Balatro's mechanics, starting with everything
-reachable in Red Deck / White Stake and then expanding to other decks and stakes.
-For each mechanic, verify when it is legal, how it changes the game, and what
-the agent can observe and act on. Include interactions that change legality or
-outcomes. Prioritize verified coverage during this phase.
+Develop the Red Deck / White Stake strategy books using deterministic
+headless evidence. Keep unsupported mechanics unavailable. Other decks
+and stakes remain on hold.
 
 See the [Balatro documentation index](docs/balatro/README.md) for coverage checklists and references.
 
@@ -29,7 +26,7 @@ cleared and report results by strategy. Training remains paused.
 
 For every continuation:
 
-1. Fetch `origin/feat/balatro-mechanics-coverage` and read this file from that
+1. Fetch `origin/feat/v1.0-red-white-competence` and read this file from that
    remote branch before acting.
 2. Treat the latest remote HEAD as authoritative; synchronize the local branch
    without discarding unrelated local changes.
@@ -182,15 +179,12 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-Keep historical checkpoints and counters unchanged. Training, Money Tree
-live parity and other decks and stakes remain on hold. No strategy study
-or promotion is part of this checkpoint. The held work below remains
-outside the verified scope. Do not infer support for unobserved variants,
-unverified Joker combinations or every live run from these results.
-
-**Next handoff.** Review integration into `feat/v1.0-red-white-competence`
-before retiring the temporary branch. No integration or branch deletion
-has occurred at this checkpoint. Keep the held items explicit during review.
+**Current task.** Verify the integrated competence branch in GitHub Actions.
+Retire the temporary mechanics branch only after its tip is confirmed
+reachable from the verified remote competence branch. Then connect the
+strategy books to reproducible comparisons of average actual Antes cleared.
+Keep the held work below explicit. Preserve historical checkpoints and
+counters. Training and Money Tree live parity remain paused.
 
 ### Section 13 evidence and boundaries
 
