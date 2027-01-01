@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 52995755408](https://github.com/LeafStardust/game-ai-framework/actions/runs/52995755408)
-verified implementation `cb6047bd` with 6,494 passed and 1,618 deselected.
+GitHub Actions [run 53116680796](https://github.com/LeafStardust/game-ai-framework/actions/runs/53116680796)
+verified implementation `c14219d7` with 6,512 passed and 1,618 deselected.
 
 ## Objective
 
@@ -178,13 +178,18 @@ to track supported boundaries and open item-level audits.
 
 **Section 12 of 13, Blinds and Bosses.** Continue the
 [Boss checklist](docs/balatro/mechanics-coverage/HEADLESS_BOSS_CHECKLIST.md).
-Next close The Arm's rejected-hand and cleanup checks, reusing the
-existing level-floor, scoring-order and Matador tests, then follow the regular and showdown rows in order. Reuse the
-seeded matrix for common lifecycle evidence. Check each remaining effect
-and its public actions before closing a row. Keep training paused, Money
-Tree live parity on hold and historical checkpoints unchanged.
+The Arm is verified. Review the remaining Boss and progression CI runs
+through f55d57a7, including the correction in 337323e0 that keeps Eye
+and Mouth history inert on disable. Resolve failures before closing the
+corresponding rows. Keep training paused and preserve historical checkpoints.
 
 ### Section 12 evidence and boundaries
+
+CI 53116387174 verified `c08277cb` (6,502 passed and 1,618 deselected).
+The Arm preserves previous level loss on disable and through the next blind.
+Invalid plays and discards cannot lower levels. CI 53116680796 verified
+`c14219d7` (6,512 passed and 1,618 deselected), including targeted Tarot
+conversions after disabling the four suit Bosses.
 
 CI 52994479080 verified `c52d12f8` (6,469 passed and 1,618 deselected).
 CI 52995278048 verified `16aab68c` (6,487 passed and 1,618 deselected).

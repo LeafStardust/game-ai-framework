@@ -19,8 +19,10 @@ require the named effects and their exceptions.
 
 ## Regular Bosses
 
-- [ ] **The Arm**. Level loss timing, level-one floor, rejected hands, and resulting Chips and Mult.
+- [x] **The Arm**. Level loss timing, level-one floor, rejected hands, and resulting Chips and Mult.
   - [x] Reduces High Card level before adding the Stone bonus.
+  - [x] Reject invalid selections without spending RNG. Discard, disable and
+    enter the next Small Blind without losing another level (CI 53116387174).
 - [ ] **The Club**. Club debuff eligibility, Wild and Stone, cards added or changed while active, and restoration.
   - [x] Suit debuffs skip Stone, which retains its scoring bonus.
 - [ ] **The Eye**. Each accepted hand type recorded once, repeats rejected, and history inert on disable and cleared on exit.
