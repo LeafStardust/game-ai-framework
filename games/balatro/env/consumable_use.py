@@ -86,12 +86,12 @@ from games.balatro.tarots import (
 
 _USE_PHASES = frozenset({"SHOP", "SELECTING_HAND"})
 _TAROT_USE_PACK_PHASES = frozenset({"TAROT_PACK", "SPECTRAL_PACK", "STANDARD_PACK", "BUFFOON_PACK"})
-_ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
+ECONOMY_TAROTS = {"c_hermit": Hermit, "c_temperance": Temperance}
 _GENERATION_TAROTS = {"c_emperor": "Tarot", "c_high_priestess": "Planet"}
 _RANDOM_TACTICAL_TAROTS = {
     "c_emperor": Emperor, "c_high_priestess": HighPriestess, "c_wheel_of_fortune": WheelOfFortune,
 }
-_TACTICAL_NO_TARGET_TAROTS = {**_ECONOMY_TAROTS, "c_fool": Fool, **_RANDOM_TACTICAL_TAROTS}
+_TACTICAL_NO_TARGET_TAROTS = {**ECONOMY_TAROTS, "c_fool": Fool, **_RANDOM_TACTICAL_TAROTS}
 _SUPPORTED_TAROTS = {**_TACTICAL_NO_TARGET_TAROTS, "c_judgement": Judgement}
 
 
@@ -1068,7 +1068,7 @@ def use_arcana_tarot_exact(run: HeadlessRunState, key: str) -> HeadlessRunState:
         raise HeadlessTransitionError("Arcana Tarot effect is outside the exact immediate-use boundary")
     if run.consumable_usage_observed is not True or type(run.generated_center_discovered(key)) is not bool:
         raise HeadlessTransitionError("Arcana Tarot requires exact usage and discovery")
-    if key in _ECONOMY_TAROTS:
+    if key in ECONOMY_TAROTS:
         _validate_economy_tarot(run, key)
     elif key == "c_judgement":
         _require_judgement_slot(run)
@@ -1682,7 +1682,7 @@ def _apply_tarot_effect(
             else:
                 next_run = generate_high_priestess_planet(next_run, occupied=occupied)
     else:
-        _ECONOMY_TAROTS[key]().use(ConsumableContext(state=next_run.public))
+        ECONOMY_TAROTS[key]().use(ConsumableContext(state=next_run.public))
     return next_run
 
 

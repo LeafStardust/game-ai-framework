@@ -117,6 +117,20 @@ def _canonical_symbolic_decider(
             raise SymbolicHeadlessBaselineError(
                 "symbolic shop authority returned a noncandidate action"
             )
+        if selected.name == END_SHOP and USE_CONSUMABLE in by_name:
+            from games.balatro.jokers.perkeo import PerkeoJoker
+            from games.balatro.live.consumable_timing import LiveConsumableTimingPolicy
+            from games.balatro.tarots import Hermit, Temperance
+
+            # Shop-exit copying changes the value of retaining a consumable.
+            if not any(isinstance(j, PerkeoJoker) for j in state.jokers):
+                for action in actions:
+                    if action.name != USE_CONSUMABLE or type(action.target) not in (Hermit, Temperance):
+                        continue
+                    timing = LiveConsumableTimingPolicy().recommend(state, action.target)
+                    if timing.should_use:
+                        return action
+
         # Use an unopposed Planet before leaving the first shop. An empty
         # build excludes Joker copy effects and Observatory holding value.
         if (

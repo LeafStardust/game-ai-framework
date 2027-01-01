@@ -299,5 +299,59 @@ def test_symbolic_tarot_offer_rejects_modified_or_missing_slot():
     with pytest.raises(SymbolicHeadlessBaselineError, match="legal BUY_CONSUMABLE slot"):
         baseline.select(frame, (action,))
     frame.state.shop_consumables = [GeneratedShopConsumableItem("Tarot", "c_tower", 3, 3, gift_bonus=1)]
-    with pytest.raises(SymbolicHeadlessBaselineError, match="modified enhancement"):
+    with pytest.raises(SymbolicHeadlessBaselineError, match="modified Tarot"):
         baseline.select(frame, (action,))
+
+
+@pytest.mark.parametrize("key,money,full,expected", [
+    ("c_hermit", 6, False, "END_SHOP"),
+    ("c_hermit", 6, True, "USE_CONSUMABLE"),
+    ("c_hermit", 25, False, "USE_CONSUMABLE"),
+    ("c_temperance", 10, False, "END_SHOP"),
+    ("c_temperance", 10, True, "USE_CONSUMABLE"),
+])
+def test_symbolic_shop_exit_delegates_legal_economy_use(key, money, full, expected):
+    from games.balatro.env.ppo_promotion_evaluation import _canonical_symbolic_decider
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    frame = _frame()
+    state = frame.state
+    state.money = money
+    state.jokers = [state.shop_jokers.pop()]
+    del state.jokers[0].price
+    state.jokers[0].sell_cost = 4
+    held = GeneratedShopConsumableItem("Tarot", key, 3, 3)
+    state.consumables = [held]
+    state.consumable_slots = 1 if full else 2
+    end = EnvAction.from_alias("END_SHOP")
+    use = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    baseline = DeterministicSymbolicHeadlessBaseline(_canonical_symbolic_decider)
+    assert baseline.select(frame, (end,)).action == end
+    assert baseline.select(frame, (end, use)).action.alias == expected
+    assert state.consumables[0] is held and state.money == money
+
+
+def test_symbolic_hermit_purchase_prices_before_use_and_respects_perkeo():
+    from games.balatro.env.ppo_promotion_evaluation import _canonical_symbolic_decider
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+    from games.balatro.jokers.perkeo import PerkeoJoker
+
+    frame = _frame()
+    frame.state.money = 13
+    item = GeneratedShopConsumableItem("Tarot", "c_hermit", 3, 3)
+    frame.state.shop_consumables = [item]
+
+    def inspect(state, actions):
+        score = BalatroShopPolicy().score_action(state, actions[0])
+        assert "Hermit deterministic money gain=10" in score.notes
+        return actions[0]
+
+    buy = EnvAction.from_alias("BUY_CONSUMABLE", {"slot": 0})
+    assert DeterministicSymbolicHeadlessBaseline(inspect).select(frame, (buy,)).action == buy
+    frame.state.consumables = [frame.state.shop_consumables.pop()]
+    frame.state.jokers = [PerkeoJoker()]
+    frame.state.jokers[0].center = "j_perkeo"
+    end = EnvAction.from_alias("END_SHOP")
+    use = EnvAction.from_alias("USE_CONSUMABLE", {"consumable_index": 0})
+    baseline = DeterministicSymbolicHeadlessBaseline(_canonical_symbolic_decider)
+    assert baseline.select(frame, (end, use)).action == end

@@ -13,7 +13,7 @@ from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_VERSION
 from games.balatro.env.state import EnvStateFrame, RunStatus, TurnOwner
 
 
-SYMBOLIC_HEADLESS_BASELINE_VERSION = "balatro-symbolic-headless-baseline-v6"
+SYMBOLIC_HEADLESS_BASELINE_VERSION = "balatro-symbolic-headless-baseline-v7"
 
 
 class SymbolicHeadlessBaselineError(ValueError):
@@ -84,26 +84,35 @@ def _model_public_offer(state, slot: int) -> bool:
     return True
 
 
-def _model_enhancement_offer(state, slot: int) -> None:
-    from games.balatro.env.consumable_use import ENHANCEMENT_TAROTS
+def _model_public_consumable(state, action: EnvAction) -> None:
+    from games.balatro.env.consumable_use import ECONOMY_TAROTS, ENHANCEMENT_TAROTS
     from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
 
-    if not 0 <= slot < len(state.shop_consumables):
-        raise SymbolicHeadlessBaselineError("legal BUY_CONSUMABLE slot is absent from the public observation")
-    offer = state.shop_consumables[slot]
+    buying = action.alias == "BUY_CONSUMABLE"
+    collection = state.shop_consumables if buying else state.consumables
+    slot = action.payload()["slot" if buying else "consumable_index"]
+    if not 0 <= slot < len(collection):
+        raise SymbolicHeadlessBaselineError(
+            f"legal {action.alias} slot is absent from the public observation"
+        )
+    offer = collection[slot]
     if type(offer) is not GeneratedShopConsumableItem or offer.card_type != "Tarot":
         return
-    factory = ENHANCEMENT_TAROTS.get(offer.center_key)
+    factory = ECONOMY_TAROTS.get(offer.center_key)
+    if buying and factory is None:
+        factory = ENHANCEMENT_TAROTS.get(offer.center_key)
     if factory is None:
         return
     if offer.edition is not None or offer.gift_bonus != 0:
-        raise SymbolicHeadlessBaselineError("unsupported modified enhancement Tarot offer")
+        if not buying:
+            return  # Keep modified held items outside automatic timing.
+        raise SymbolicHeadlessBaselineError("unsupported modified Tarot offer")
     effect = factory()
     effect.center_key = offer.center_key
     effect.price = offer.price
     effect.discovered = offer.discovered
     effect.coupon_original_price = offer.coupon_original_price
-    state.shop_consumables[slot] = effect
+    collection[slot] = effect
 
 
 def _target_for(action: EnvAction, state):
@@ -187,8 +196,8 @@ class DeterministicSymbolicHeadlessBaseline:
                     raise SymbolicHeadlessBaselineError("legal BUY_JOKER slot is absent from the public observation")
                 if not _model_public_offer(policy_state, slot):
                     continue
-            elif action.alias == "BUY_CONSUMABLE":
-                _model_enhancement_offer(policy_state, action.payload()["slot"])
+            elif action.alias in ("BUY_CONSUMABLE", "USE_CONSUMABLE"):
+                _model_public_consumable(policy_state, action)
             target = _target_for(action, policy_state)
             candidates.append((BalatroAction(action.action_id, target=target), action))
 
