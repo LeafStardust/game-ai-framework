@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53162427065](https://github.com/LeafStardust/game-ai-framework/actions/runs/53162427065)
-verified implementation `f8417e2a` with 6,659 passed and 1,618 deselected.
+GitHub Actions [run 53171607781](https://github.com/LeafStardust/game-ai-framework/actions/runs/53171607781)
+verified implementation `993480a9` with 6,660 passed and 1,618 deselected.
 
 ## Objective
 
@@ -179,11 +179,17 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Compare first composition with the active strategy at
-each selected blind and Boss. Trace mid-run changes and losses, including
-no Bond, without counting one run twice in the overall mean. Start with the
-divergent Joker results in Strategy Contributions. Keep purchase weights
-fixed. Fresh seeds start at 1608. Training and Money Tree remain paused.
+**Current task.** Separate Boss defeats from furthest Ante cleared when
+an Ante repeats. Keep the existing Boss count for historical comparisons.
+Inspect 1444 and 1470, where the trace shows Ante 2 twice. Add a separate
+progress metric from the actual defeated blind records and verify rollback
+and final victory boundaries before relying on it. Fresh seeds start at
+1616. Do not resume training or change strategy weights.
+
+At `993480a9` the strategy evaluator records the active Bond composition
+before each selected blind, including losses and empty builds. On 1608-1615
+it counted 27 Boss clears in eight losses. Four first Bosses were cleared
+before the first recognized composition. See Strategy Catalogue for details.
 
 The bounded-hand audit found a missed trigger on 953. Forced purchases
 did not generalize on 1352-1607. Preserve the current probe budget and

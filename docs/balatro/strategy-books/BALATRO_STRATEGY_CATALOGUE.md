@@ -134,3 +134,41 @@ for the separate replay experiment. Reproduce the v2 groups from the repository 
 python -m games.balatro.env.strategy_book_evaluation --seeds 0 1 2 3 4 5 6 7
 python -m games.balatro.env.strategy_book_evaluation --seeds 8 9 10 11 12 13 14 15
 ```
+
+## Which strategy was active at each blind?
+
+Run the symbolic evaluator from the repository root.
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --seeds (1608..1615)
+```
+
+Read `episodes[].blinds` in play order. Each entry records the Ante, blind,
+Boss name if applicable, sorted active Bonds before the choice, and whether
+the blind fell. Empty Bonds mean the catalogue recognized no composition.
+Skips are absent. A loss counts as an attempt and awards no clear.
+
+Use `by_first_composition` for one assignment per episode and
+`by_active_composition` for attempts and clears while each combination was
+present. These describe what the agent held. A Bond appearing later cannot
+explain earlier clears. Neither view establishes a causal ranking.
+
+| Seed | First recognized | At last defeated Boss | Bosses cleared | Lost at |
+| --- | --- | --- | ---: | --- |
+| 1608 | Pair | Low Ranks + Pair + Two Pair | 4 | Big |
+| 1609 | Spades | Face Cards + Spades | 4 | The Needle |
+| 1610 | Clubs | Aces + Clubs + Face Cards + Low Ranks | 4 | The Window |
+| 1611 | Spades | Spades | 3 | Small |
+| 1612 | Aces | Aces + Low Ranks | 3 | Big |
+| 1613 | Low Ranks | Low Ranks + Pair | 3 | The Arm |
+| 1614 | Flush | Flush | 3 | The Needle |
+| 1615 | Pair | Pair | 3 | Small |
+
+At `993480a9`, eight runs averaged 3.375 Boss defeats. Seeds 1608, 1611,
+1614 and 1615 beat the first Boss without a recognized composition.
+These seeds were not compared against another policy.
+
+The historical `antes_cleared` field counts Boss defeats, including a repeated
+Ante. In the ordinary 1470 trace the defeated Antes were 1, 2, 2, 3 with
+a loss at 4. That is four Boss defeats and a furthest cleared Ante of 3.
+Do not infer depth from the defeat count when an Ante repeats.
