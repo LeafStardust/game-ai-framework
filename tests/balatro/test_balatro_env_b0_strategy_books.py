@@ -214,3 +214,21 @@ def test_held_and_scored_kings_conflict_ends_when_one_plan_loses_its_payoff():
     state.jokers.pop(2)
     _, sold = inspect_choice(state, [ordinary], ordinary)
     assert not sold["conflicts"] and sold["progress"]["baron_mime"]["missing"] == (("j_baron",),)
+
+
+def test_catalogue_covers_every_runtime_bond_and_reset_boundary():
+    from pathlib import Path
+
+    from games.balatro.bonds.evaluation import EVALUATORS, evaluate_bond_structure
+    from games.balatro.bonds.realization import REALIZERS
+
+    catalogue = Path(__file__).resolve().parents[2] / "docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md"
+    rows = [line.split("|") for line in catalogue.read_text(encoding="utf-8").splitlines()
+            if line.startswith("| `") and ("| R0 |" in line or "| Locked |" in line)]
+    documented = {row[1].strip().strip("`"): row[3].strip() for row in rows}
+    developments, composition = evaluate_bond_structure(pristine_red_white_reset(0).public)
+    assert len(rows) == len(documented) == 46
+    assert set(documented) == set(REALIZERS) == set(EVALUATORS)
+    assert documented == {bond.bond_id: "Locked" if not bond.unlocked else bond.rank.name
+                          for bond in developments}
+    assert composition.bond_ids == ()
