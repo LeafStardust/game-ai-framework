@@ -73,7 +73,7 @@ def test_strategy_counts_final_boss_and_groups_each_episode_once(monkeypatch):
             actions.append("END_SHOP")
     frames.append(_frame("ROUND_EVAL", BlindType.BOSS, 8, RunStatus.ANTE_8_WIN))
     row = describe_episode(_episode(frames, actions))
-    assert seen == [1] and row.first_composition_ante == 1
+    assert seen == list(range(1, 9)) and row.first_composition_ante == 1
     assert row.antes_cleared == 8
     assert row.first_composition == ("held_retrigger", "steel")
     report = summarize((row, replace(row, seed="1", status="LOSS", antes_cleared=1)))
@@ -153,3 +153,34 @@ def test_first_shop_only_changes_one_action(monkeypatch, mode):
         assert calls == ["26"]
         assert result["excluded"] == ("no_shop" if mode == "no_shop" else "build")
         assert book.summarize_pairs([result])["average_antes_cleared"]["purchase"] is None
+
+
+def test_active_strategy_tracks_pivots_loss_and_empty_build_without_recounting(monkeypatch):
+    from types import SimpleNamespace
+    from games.balatro.env import strategy_book_evaluation as book
+
+    builds = iter([("pair",), ("steel", "held_retrigger"), (), ("pair",)])
+    monkeypatch.setattr(book, "evaluate_bond_structure",
+                        lambda state: ((), SimpleNamespace(bond_ids=next(builds))))
+    frames = []
+    actions = []
+    for ante, blind in [(1, BlindType.SMALL), (1, BlindType.BIG), (1, BlindType.BOSS)]:
+        frames.append(_frame("BLIND_SELECT", blind, ante))
+        frames.append(_frame("SHOP", blind, 2 if blind is BlindType.BOSS else 1))
+        actions.extend(["SELECT_BLIND", "END_SHOP"])
+    frames.append(_frame("BLIND_SELECT", BlindType.BOSS, 2))
+    frames.append(_frame("GAME_OVER", BlindType.BOSS, 2, RunStatus.LOSS))
+    actions.append("SELECT_BLIND")
+    row = describe_episode(_episode(frames, actions))
+    assert row.first_composition == ("pair",)
+    assert [b.bonds for b in row.blinds] == [
+        ("pair",), ("held_retrigger", "steel"), (), ("pair",),
+    ]
+    assert [b.cleared for b in row.blinds] == [True, True, True, False]
+    report = summarize((row,))
+    assert report["overall"]["runs"] == report["overall"]["average_antes_cleared"] == 1
+    groups = {g["bonds"]: g for g in report["by_active_composition"]}
+    assert groups[()]["antes_cleared"] == 1
+    assert groups[("pair",)] == dict(bonds=("pair",), blinds_attempted=2,
+                                      blinds_cleared=1, bosses_attempted=1, antes_cleared=0)
+    assert sum(g["antes_cleared"] for g in groups.values()) == row.antes_cleared

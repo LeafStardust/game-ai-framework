@@ -18,6 +18,15 @@ from games.balatro.env.symbolic_baseline import SYMBOLIC_HEADLESS_BASELINE_VERSI
 
 
 @dataclass(frozen=True)
+class BlindStrategy:
+    ante: int
+    blind: str
+    bonds: tuple[str, ...]
+    cleared: bool
+    boss_name: str | None = None
+
+
+@dataclass(frozen=True)
 class StrategyEpisode:
     seed: str
     status: str
@@ -26,6 +35,7 @@ class StrategyEpisode:
     first_composition: tuple[str, ...]
     first_composition_ante: int | None
     joker_purchases: tuple[str, ...]
+    blinds: tuple[BlindStrategy, ...] = ()
 
 
 def describe_episode(episode: BaselineEpisodeEvidence) -> StrategyEpisode:
@@ -40,6 +50,7 @@ def describe_episode(episode: BaselineEpisodeEvidence) -> StrategyEpisode:
     composition = ()
     first_ante = None
     purchases = []
+    trace = []
     blinds = antes = 0
     for before, action, after in zip(episode.frames[:-1], episode.actions, episode.frames[1:], strict=True):
         if action.alias == "BUY_JOKER":
@@ -49,14 +60,18 @@ def describe_episode(episode: BaselineEpisodeEvidence) -> StrategyEpisode:
             continue
         if before.state.phase != "BLIND_SELECT" or before.state.blind is None:
             raise ValueError("selection needs an observed blind")
-        if not composition:
-            _, build = evaluate_bond_structure(_symbolic_policy_state(before))
-            composition = tuple(sorted(build.bond_ids))
-            if composition:
-                first_ante = before.state.ante
+        _, build = evaluate_bond_structure(_symbolic_policy_state(before))
+        active = tuple(sorted(build.bond_ids))
+        if active and not composition:
+            composition = active
+            first_ante = before.state.ante
+        boss = before.state.blind.type is BlindType.BOSS
+        trace.append(BlindStrategy(
+            before.state.ante, before.state.blind.type.name, active,
+            after.status is not RunStatus.LOSS, before.state.boss_name if boss else None,
+        ))
         if after.status is RunStatus.LOSS:
             continue
-        boss = before.state.blind.type is BlindType.BOSS
         if after.status is RunStatus.ANTE_8_WIN:
             if not boss or before.state.ante != 8:
                 raise ValueError("victory requires the final Boss")
@@ -65,7 +80,7 @@ def describe_episode(episode: BaselineEpisodeEvidence) -> StrategyEpisode:
         blinds += 1
         antes += int(boss)
     return StrategyEpisode(
-        episode.game_seed, episode.status.value, antes, blinds, composition, first_ante, tuple(purchases),
+        episode.game_seed, episode.status.value, antes, blinds, composition, first_ante, tuple(purchases), tuple(trace),
     )
 
 
@@ -75,6 +90,13 @@ def summarize(episodes: tuple[StrategyEpisode, ...]) -> dict:
     groups = defaultdict(list)
     for episode in episodes:
         groups[episode.first_composition].append(episode)
+
+    # Denominators here are blind attempts, not episodes. A build can
+    # disappear or return, and an early loss never reaches that Ante's Boss.
+    attempts = defaultdict(list)
+    for episode in episodes:
+        for blind in episode.blinds:
+            attempts[blind.bonds].append(blind)
 
     def metrics(rows):
         return {
@@ -89,6 +111,16 @@ def summarize(episodes: tuple[StrategyEpisode, ...]) -> dict:
         "overall": metrics(episodes),
         "by_first_composition": [
             {"bonds": bonds, **metrics(rows)} for bonds, rows in sorted(groups.items())
+        ],
+        "by_active_composition": [
+            {
+                "bonds": bonds,
+                "blinds_attempted": len(rows),
+                "blinds_cleared": sum(row.cleared for row in rows),
+                "bosses_attempted": sum(row.blind == BlindType.BOSS.name for row in rows),
+                "antes_cleared": sum(row.cleared and row.blind == BlindType.BOSS.name for row in rows),
+            }
+            for bonds, rows in sorted(attempts.items())
         ],
         "episodes": [asdict(row) for row in episodes],
     }
