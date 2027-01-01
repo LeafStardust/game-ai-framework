@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53144390044](https://github.com/LeafStardust/game-ai-framework/actions/runs/53144390044)
-verified implementation `82fb8b20` with 6,632 passed and 1,618 deselected.
+GitHub Actions [run 53149750400](https://github.com/LeafStardust/game-ai-framework/actions/runs/53149750400)
+verified implementation `22fbd288` with 6,642 passed and 1,618 deselected.
 
 ## Objective
 
@@ -179,12 +179,18 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Audit consumable competition at the first shop. Seed 103
-still chooses The Empress (1.45) over Spare Trousers (1.00). Check whether
-the symbolic authority can use a generated consumable before valuing its
-effect. Compare alternatives on matched seeds, including cases where holding
-a consumable matters. Keep the cash threshold and Bond weights fixed.
+**Current task.** Compare the value of targeted Tarot purchases against
+legal scoring Jokers at the first shop. Start with the public offer model.
+Generated Tarot metadata carries card_type and center_key, but the estimator
+reads category and name. Verify effect identity and actual tactical use
+before changing prices or preferences. Recheck seeds 103 and 400 against
+fresh cases from 568 onward. Keep Bond weights and the hold threshold fixed.
 Training, Money Tree live parity and other decks and stakes remain paused.
+
+Symbolic v5 uses a sole legal Planet when about to leave the first shop
+without Jokers or vouchers. Six selected runs improved from 6 to 11 total
+Antes. On fresh seeds 560-567 both v4 and v5 cleared 16. See Strategy
+Contributions for the first-shop competition and Planet comparisons.
 
 Symbolic v3 `7a58171a` tested a single Ace for High Card. Symbolic v4
 `82fb8b20` measures repeated Two Pair and counts a hand requirement once.

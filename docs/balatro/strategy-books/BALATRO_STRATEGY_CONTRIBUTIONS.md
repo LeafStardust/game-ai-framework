@@ -233,3 +233,43 @@ On untouched seeds 360-367, both v2 (`9e3ec204`) and v4 (`82fb8b20`)
 cleared 1, 3, 2, 1, 2, 2, 4 and 2 Antes (mean 2.125). First compositions
 also matched. No Bond on 360 and 363, Face Cards on 361 and 365-367,
 Low Ranks on 362 and Aces on 364. These results support a targeted fix only.
+
+### Consumables competing with Jokers
+
+In v4 a Joker can beat holding cash but still lose to a consumable. Compare
+the ordinary choice with buying the only eligible Joker at the first shop
+and following the same policy afterward. Seeds 103 and 218 are previous
+cases. Seed 400 was the only qualifying case among seeds 368-495.
+
+| Seed | Ordinary purchase | Alternative | Antes, ordinary to alternative |
+| --- | --- | --- | --- |
+| 103 | The Empress | Spare Trousers | 0 to 5 |
+| 218 | Jupiter | Drunkard | 2 to 2 |
+| 400 | The Tower | Superposition | 0 to 2 |
+
+The tactical policy used The Empress on two cards in round 2. Jupiter
+remained held through round 7 despite an available use action in the first
+shop. These cases do not justify a general preference for Jokers.
+
+### Opening Planet use
+
+At `22fbd288`, v5 keeps purchase rankings unchanged. Before ending the
+first shop with no Jokers or vouchers, it uses a sole canonical Planet
+if exactly one legal use action targets it. This excludes Observatory,
+Perkeo and competing held items. Other shops retain v4 behavior.
+
+Seed 218 and five opening Planet purchases from 496-559 gave the following
+ordinary results. Each v5 result also matched a one-action replay.
+
+| Seed | Planet | v4 Antes | v5 Antes | First v5 composition |
+| --- | --- | ---: | ---: | --- |
+| 218 | Jupiter | 2 | 2 | Two Pair |
+| 526 | Jupiter | 2 | 2 | Hearts |
+| 535 | Uranus | 0 | 3 | Straight |
+| 537 | Jupiter | 0 | 0 | None |
+| 543 | Mars | 2 | 2 | Two Pair |
+| 551 | Pluto | 0 | 2 | Aces + Two Pair |
+
+The mean rose from 1.00 to 1.83 in this selected group. In a separate
+check on seeds 560-567, both versions cleared 4, 3, 2, 2, 1, 0, 1 and 3
+Antes (mean 2.00). This provides no evidence of a general increase.
