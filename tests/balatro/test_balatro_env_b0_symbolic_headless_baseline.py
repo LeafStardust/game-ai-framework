@@ -257,3 +257,47 @@ def test_first_shop_planet_use_only_before_unopposed_exit(case, monkeypatch):
         assert _canonical_symbolic_decider(state, tuple(actions)) is buy
         return
     assert _canonical_symbolic_decider(state, tuple(actions)) is (use if case == "eligible" else end)
+
+
+@pytest.mark.parametrize("key,expected", [
+    ("c_empress", "Empress"), ("c_tower", "Tower"), ("c_chariot", "Chariot"),
+    ("c_justice", "Justice"), ("c_lovers", "Lovers"), ("c_heirophant", "Hierophant"),
+    ("c_magician", "Magician"), ("c_devil", "Devil"),
+])
+def test_symbolic_enhancement_offer_retains_public_slot_and_effect(key, expected):
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    frame = _frame()
+    offer = GeneratedShopConsumableItem("Tarot", key, 3, 0, False, 3)
+    frame.state.shop_consumables = [offer, offer]
+    legal = tuple(EnvAction.from_alias("BUY_CONSUMABLE", {"slot": i}) for i in (0, 1))
+
+    def inspect(state, actions):
+        target = actions[1].target
+        assert target is state.shop_consumables[1] and target is not actions[0].target
+        assert type(target).__name__ == expected
+        assert (target.price, target.coupon_original_price, target.discovered) == (0, 3, False)
+        assert target.center_key == key
+        policy = BalatroShopPolicy()
+        value = policy.item_value_estimator.consumable_build.evaluate(target, state)
+        assert any(feature.startswith("enhancement:") for feature in value.descriptor.transforms)
+        score = policy.score_action(state, actions[1])
+        assert score.item_utility == pytest.approx(value.intrinsic_gain + value.build_path_gain)
+        assert score.price_penalty == 0
+        return actions[1]
+
+    assert DeterministicSymbolicHeadlessBaseline(inspect).select(frame, legal).action == legal[1]
+    assert frame.state.shop_consumables[1] is offer
+
+
+def test_symbolic_tarot_offer_rejects_modified_or_missing_slot():
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    frame = _frame()
+    baseline = DeterministicSymbolicHeadlessBaseline(lambda state, actions: actions[0])
+    action = EnvAction.from_alias("BUY_CONSUMABLE", {"slot": 0})
+    with pytest.raises(SymbolicHeadlessBaselineError, match="legal BUY_CONSUMABLE slot"):
+        baseline.select(frame, (action,))
+    frame.state.shop_consumables = [GeneratedShopConsumableItem("Tarot", "c_tower", 3, 3, gift_bonus=1)]
+    with pytest.raises(SymbolicHeadlessBaselineError, match="modified enhancement"):
+        baseline.select(frame, (action,))

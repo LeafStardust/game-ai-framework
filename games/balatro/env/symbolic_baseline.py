@@ -13,7 +13,7 @@ from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_VERSION
 from games.balatro.env.state import EnvStateFrame, RunStatus, TurnOwner
 
 
-SYMBOLIC_HEADLESS_BASELINE_VERSION = "balatro-symbolic-headless-baseline-v5"
+SYMBOLIC_HEADLESS_BASELINE_VERSION = "balatro-symbolic-headless-baseline-v6"
 
 
 class SymbolicHeadlessBaselineError(ValueError):
@@ -82,6 +82,28 @@ def _model_public_offer(state, slot: int) -> bool:
     joker.discovered = offer.discovered
     state.shop_jokers[slot] = joker
     return True
+
+
+def _model_enhancement_offer(state, slot: int) -> None:
+    from games.balatro.env.consumable_use import ENHANCEMENT_TAROTS
+    from games.balatro.env.shop_consumable_items import GeneratedShopConsumableItem
+
+    if not 0 <= slot < len(state.shop_consumables):
+        raise SymbolicHeadlessBaselineError("legal BUY_CONSUMABLE slot is absent from the public observation")
+    offer = state.shop_consumables[slot]
+    if type(offer) is not GeneratedShopConsumableItem or offer.card_type != "Tarot":
+        return
+    factory = ENHANCEMENT_TAROTS.get(offer.center_key)
+    if factory is None:
+        return
+    if offer.edition is not None or offer.gift_bonus != 0:
+        raise SymbolicHeadlessBaselineError("unsupported modified enhancement Tarot offer")
+    effect = factory()
+    effect.center_key = offer.center_key
+    effect.price = offer.price
+    effect.discovered = offer.discovered
+    effect.coupon_original_price = offer.coupon_original_price
+    state.shop_consumables[slot] = effect
 
 
 def _target_for(action: EnvAction, state):
@@ -165,6 +187,8 @@ class DeterministicSymbolicHeadlessBaseline:
                     raise SymbolicHeadlessBaselineError("legal BUY_JOKER slot is absent from the public observation")
                 if not _model_public_offer(policy_state, slot):
                     continue
+            elif action.alias == "BUY_CONSUMABLE":
+                _model_enhancement_offer(policy_state, action.payload()["slot"])
             target = _target_for(action, policy_state)
             candidates.append((BalatroAction(action.action_id, target=target), action))
 

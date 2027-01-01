@@ -141,6 +141,14 @@ class DefaultShopItemValueEstimator:
                 )
 
             if category == "TAROT":
+                # An enhancement needs a future target. Value the observed
+                # transformation and its build paths, not a flat Tarot bonus.
+                if any(f.startswith("enhancement:") for f in contextual.descriptor.transforms):
+                    return self._with_consumable_build_path(
+                        contextual.intrinsic_gain,
+                        (f"enhancement transformation={contextual.intrinsic_gain:.3f}",),
+                        contextual,
+                    )
                 base_value, notes = self._tarot_value(state, target)
                 return self._with_consumable_build_path(
                     base_value,

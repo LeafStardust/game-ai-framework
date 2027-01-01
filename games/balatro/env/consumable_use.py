@@ -933,7 +933,7 @@ ARCANA_TWO_TARGET_TAROTS = frozenset({
 })
 
 
-_ENHANCEMENT_TAROTS = {
+ENHANCEMENT_TAROTS = {
     "c_chariot": Chariot,
     "c_devil": Devil,
     "c_empress": Empress,
@@ -947,7 +947,7 @@ _ENHANCEMENT_TAROTS = {
 
 ARCANA_TARGETED_TAROTS = {
     **_ARCANA_BASE_CONVERSION_TAROTS,
-    **_ENHANCEMENT_TAROTS,
+    **ENHANCEMENT_TAROTS,
     "c_hanged_man": HangedMan,
 }
 
@@ -1188,7 +1188,7 @@ def _supports_concealed_tarot(run: HeadlessRunState, key: str) -> bool:
     ):
         return False
 
-    if key not in _ENHANCEMENT_TAROTS:
+    if key not in ENHANCEMENT_TAROTS:
         # A back can be any original or copy. Missing creation history
         # rules out this commitment without suppressing exact visible uses.
         order = run.require_playing_card_order()
@@ -1216,7 +1216,7 @@ def _supports_concealed_tarot(run: HeadlessRunState, key: str) -> bool:
         except HeadlessTransitionError:
             return False
         return True
-    return key in _ENHANCEMENT_TAROTS or key in _HELD_FACE_EDITS
+    return key in ENHANCEMENT_TAROTS or key in _HELD_FACE_EDITS
 
 
 def _require_held_tarot_targets(
@@ -1250,7 +1250,7 @@ def _require_held_tarot_targets(
     effect = ARCANA_TARGETED_TAROTS[item.center_key]()
     # Enhancement changes commit without previewing the Stone's hidden base.
     # The Plant then checks the new ability on the authoritative card.
-    if boss == "The Plant" and item.center_key not in _ENHANCEMENT_TAROTS and any(card.is_stone for card in cards):
+    if boss == "The Plant" and item.center_key not in ENHANCEMENT_TAROTS and any(card.is_stone for card in cards):
         raise HeadlessTransitionError("Plant held Tarot does not own changes to a concealed Stone base")
     allow_debuffed = boss in STATIC_SUIT_DEBUFF_BOSS_NAMES or boss in {"The Pillar", "The Plant", "Verdant Leaf"}
     if not all(
@@ -1581,7 +1581,7 @@ def expose_held_tarot_to_tactical_policy(run: HeadlessRunState, observation) -> 
         except HeadlessTransitionError:
             continue
         supports_backs = _supports_concealed_tarot(run, item.center_key)
-        validate_without_trial = item.center_key in _ENHANCEMENT_TAROTS or supports_backs
+        validate_without_trial = item.center_key in ENHANCEMENT_TAROTS or supports_backs
         # Hanged Man can remove a visible Stone without exposing its base
         # identity. Keep the full removal trial and offer no score preview.
         selectable = (
