@@ -209,6 +209,10 @@ class Justice(TarotCard):
 
 class Hermit(TarotCard):
 
+    @staticmethod
+    def payout(money: int) -> int:
+        return max(0, min(money, 20))
+
     def __init__(self):
         super().__init__("The Hermit")
 
@@ -217,7 +221,7 @@ class Hermit(TarotCard):
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
         money_before = context.state.money
-        gain = max(0, min(money_before, 20))
+        gain = self.payout(money_before)
         context.state.money += gain
         context.data["money_before"] = money_before
         context.data["money_after"] = context.state.money
@@ -345,6 +349,21 @@ class Death(TarotCard):
 
 class Temperance(TarotCard):
 
+    @staticmethod
+    def sell_total(jokers) -> int:
+        total = 0
+        for joker in jokers:
+            value = getattr(joker, "sell_cost", None)
+            if value is None:
+                value = getattr(joker, "sell_value", 0)
+            if type(value) in (int, float):
+                total += max(0, int(value))
+        return total
+
+    @staticmethod
+    def payout(jokers) -> int:
+        return min(Temperance.sell_total(jokers), 50)
+
     def __init__(self):
         super().__init__("Temperance")
 
@@ -352,11 +371,7 @@ class Temperance(TarotCard):
         return True
 
     def use(self, context: ConsumableContext) -> ConsumableContext:
-        total = sum(
-            max(0, int(getattr(joker, "sell_cost", getattr(joker, "sell_value", 0))))
-            for joker in context.state.jokers
-        )
-        gain = min(total, 50)
+        gain = self.payout(context.state.jokers)
         context.state.money += gain
         context.data["money"] = gain
 

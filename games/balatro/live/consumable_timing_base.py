@@ -391,7 +391,8 @@ class LiveConsumableTimingPolicy:
 
         if name == "The Hermit":
             money = max(0, int(getattr(state, "money", 0)))
-            gain = max(0, min(money * 2, 20) - money)
+            from games.balatro.tarots import Hermit
+            gain = Hermit.payout(money)
             if gain <= 0:
                 return self._hold(
                     state,
@@ -400,8 +401,8 @@ class LiveConsumableTimingPolicy:
                     immediate_gain=0.0,
                 )
 
-            if 10 <= money < 20:
-                reason = "Hermit is at or past its maximum-value $10 threshold"
+            if money >= 10:
+                reason = "Hermit is at or past its $10 use threshold"
                 decision = USE
             elif slots_full:
                 reason = "full consumable slots plus positive deterministic Hermit gain"
@@ -657,15 +658,8 @@ class LiveConsumableTimingPolicy:
 
     @staticmethod
     def _temperance_payout(state) -> int:
-        total = 0.0
-        for joker in getattr(state, "jokers", ()):
-            value = getattr(joker, "sell_cost", None)
-            if value is None:
-                value = getattr(joker, "sell_value", 0)
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
-                continue
-            total += max(0.0, float(value))
-        return int(min(total, 50.0))
+        from games.balatro.tarots import Temperance
+        return Temperance.payout(getattr(state, "jokers", ()))
 
     @staticmethod
     def _consumable_slots_full(state) -> bool:

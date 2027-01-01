@@ -120,7 +120,7 @@ def test_hermit_uses_at_peak_money_value_without_card_target():
     assert recommendation.immediate_gain == 10.0
     assert recommendation.before_projection is None
     assert recommendation.after_projection is None
-    assert any("maximum-value $10 threshold" in note for note in recommendation.rationale)
+    assert any("$10 use threshold" in note for note in recommendation.rationale)
 
     action = recommendation.to_action()
     assert action is not None
@@ -250,3 +250,36 @@ def test_economy_timing_does_not_mutate_live_money_or_inventory():
     assert recommendation.decision == USE
     assert state.money == 10
     assert state.consumables == [hermit]
+
+
+def test_hermit_timing_matches_actual_gain_even_above_twenty():
+    from games.balatro.consumable import ConsumableContext
+
+    for money, expected in ((10, 10), (14, 14), (20, 20), (31, 20)):
+        state = _state([BalatroCard("2", "Hearts")])
+        state.money = money
+        hermit = Hermit()
+        state.consumables = [hermit]
+        rec = LiveConsumableTimingPolicy().recommend(state, hermit)
+        assert rec.decision == USE
+        assert rec.immediate_gain == expected
+        assert state.money == money
+        hermit.use(ConsumableContext(state=state))
+        assert state.money == money + expected
+
+
+def test_shop_economy_estimates_use_displayed_price_and_authoritative_sell_cost():
+    from games.balatro.shop_policy import DefaultShopItemValueEstimator
+
+    state = BalatroState()
+    state.money = 14
+    estimator = DefaultShopItemValueEstimator()
+    hermit = Hermit()
+    for price, expected in ((3, 11), (0, 14)):
+        hermit.price = price
+        _, notes = estimator._tarot_value(state, hermit)
+        assert f"Hermit deterministic money gain={expected}" in notes
+    state.jokers = [SimpleNamespace(sell_cost=3, sell_value=55), SimpleNamespace(sell_value=4)]
+    _, notes = estimator._tarot_value(state, Temperance())
+    assert "Temperance deterministic money gain=7" in notes
+    assert state.money == 14

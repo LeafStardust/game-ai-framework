@@ -191,16 +191,15 @@ class DefaultShopItemValueEstimator:
         name = str(getattr(target, "name", getattr(target, "label", "")))
 
         if name == "The Hermit":
-            gain = min(max(0, int(state.money)), 20)
+            from games.balatro.tarots import Hermit
+            gain = Hermit.payout(int(state.money) - BalatroShopPolicy._price(target))
             value = 2.2 + min(5.0, gain * 0.35)
             return value, (f"Hermit deterministic money gain={gain}",)
 
         if name == "Temperance":
-            joker_sell_value = sum(
-                max(0, int(getattr(joker, "sell_value", 0)))
-                for joker in state.jokers
-            )
-            gain = min(joker_sell_value, 50)
+            from games.balatro.tarots import Temperance
+            joker_sell_value = Temperance.sell_total(state.jokers)
+            gain = Temperance.payout(state.jokers)
             value = 2.2 + min(5.0, gain * 0.35)
             return value, (
                 f"Temperance deterministic money gain={gain}",

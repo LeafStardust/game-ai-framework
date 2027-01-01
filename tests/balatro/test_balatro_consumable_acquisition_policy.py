@@ -95,7 +95,7 @@ def test_d4_hermit_buy_and_use_uses_post_purchase_d5_timing():
         "delegated to post-purchase held-consumable timing" in note
         for note in decision.selected.rationale
     )
-    assert any("maximum-value $10 threshold" in note for note in decision.selected.rationale)
+    assert any("$10 use threshold" in note for note in decision.selected.rationale)
 
 
 def test_d4_hermit_below_peak_prefers_buy_and_hold_when_slot_is_free():
