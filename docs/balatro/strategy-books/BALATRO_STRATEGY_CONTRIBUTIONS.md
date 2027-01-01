@@ -273,3 +273,28 @@ ordinary results. Each v5 result also matched a one-action replay.
 The mean rose from 1.00 to 1.83 in this selected group. In a separate
 check on seeds 560-567, both versions cleared 4, 3, 2, 2, 1, 0, 1 and 3
 Antes (mean 2.00). This provides no evidence of a general increase.
+
+### Enhancement Tarots and opening purchases
+
+At `05ef1b73` the shop scores the modeled transformation and its paths
+to Joker effects. Public prices, discounts, discovery and slots stay intact.
+All eight enhancement Tarots use the same factories as the environment.
+A Tarot in the shop has no guaranteed future target.
+
+| Seeds | v5 first purchase | v6 first purchase | Antes cleared, v5 to v6 |
+| --- | --- | --- | --- |
+| 103 | The Empress | Spare Trousers | 0 to 5 |
+| 400 | The Tower | Superposition | 0 to 2 |
+| 725 | The Tower | Sly Joker | 0 to 3 |
+| 837, 864 | Justice | Justice | 0 to 0, 1 to 1 |
+| 884 | The Tower | Uranus | 0 to 4 |
+| 892 | The Chariot | Temperance | 4 to 4 |
+| 896 | The Devil | The Devil | 4 to 4 |
+| 935 | The Lovers | Temperance | 4 to 4 |
+
+Seed 725 was the only new case among 568-823 where a consumable beat
+a sole Joker approved for purchase. The Tower went unused on 400 and 725.
+The last six seeds came from screening 824-951 for first purchases of
+enhancement Tarots. Means across all nine diagnostics were 1.44 and 3.00.
+On separate seeds 952-959, both versions cleared 0, 0, 0, 3, 0, 1, 0, 0
+Antes (mean 0.50). The targeted gains did not transfer to this sample.

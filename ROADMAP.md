@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53149750400](https://github.com/LeafStardust/game-ai-framework/actions/runs/53149750400)
-verified implementation `22fbd288` with 6,642 passed and 1,618 deselected.
+GitHub Actions [run 53158936636](https://github.com/LeafStardust/game-ai-framework/actions/runs/53158936636)
+verified implementation `05ef1b73` with 6,651 passed and 1,618 deselected.
 
 ## Objective
 
@@ -179,13 +179,17 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Compare the value of targeted Tarot purchases against
-legal scoring Jokers at the first shop. Start with the public offer model.
-Generated Tarot metadata carries card_type and center_key, but the estimator
-reads category and name. Verify effect identity and actual tactical use
-before changing prices or preferences. Recheck seeds 103 and 400 against
-fresh cases from 568 onward. Keep Bond weights and the hold threshold fixed.
-Training, Money Tree live parity and other decks and stakes remain paused.
+**Current task.** Audit Temperance and The Hermit. The shop estimates
+Temperance using sell_value while the exact effect prefers sell_cost. Both
+892 and 935 held Temperance through a loss without using it. Compare legal
+cash-out decisions before changing priorities. Account for the purchase
+price before estimating The Hermit. Keep Bond weights and the hold threshold
+fixed. Training, Money Tree live parity and other decks and stakes stay paused.
+
+Symbolic v6 models eight generated enhancement Tarots and values their
+transformation and build paths. Across nine diagnostics, v5 cleared 13 Antes
+and v6 cleared 27. Seeds 952-959 tied at four total each. See Strategy
+Contributions for selection and individual results.
 
 Symbolic v5 uses a sole legal Planet when about to leave the first shop
 without Jokers or vouchers. Six selected runs improved from 6 to 11 total
