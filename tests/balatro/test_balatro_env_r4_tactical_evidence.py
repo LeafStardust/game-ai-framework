@@ -3950,3 +3950,32 @@ def test_env_r4_tactical_evidence_records_supported_play_transition():
     assert evidence.after.score == result.public.score > 0
     assert evidence.after.hands_remaining == 3
     assert evidence.after.phase == "SELECTING_HAND"
+
+
+@pytest.mark.parametrize("boss,center,suit", [
+    ("The Club", "c_moon", "Clubs"), ("The Goad", "c_world", "Spades"),
+    ("The Head", "c_sun", "Hearts"), ("The Window", "c_star", "Diamonds"),
+])
+@pytest.mark.parametrize("wild", [False, True])
+def test_disabled_suit_boss_tarot_does_not_reapply_debuff(boss, center, suit, wild):
+    from games.balatro.consumable import ConsumableContext
+    from games.balatro.env.boss_disable import disable_supported_boss
+    from games.balatro.env.consumable_use import expose_held_tarot_to_tactical_policy, use_held_targeted_tarot_exact
+    from games.balatro.env.public_observation import public_observation_state
+
+    active = _held_tarot_debuff_boss_run(boss, "c_lovers" if wild else center)
+    run = disable_supported_boss(active)
+    target = next(i for i, card in enumerate(run.public.hand) if card.suit != suit)
+    before = run.serialize()
+    projected = public_observation_state(run.public)
+    expose_held_tarot_to_tactical_policy(run, projected)
+    context = ConsumableContext(state=projected, cards=[projected.hand[target]])
+    assert projected.consumables[0].can_use(context)
+    projected.consumables[0].use(context)
+    after = use_held_targeted_tarot_exact(run, 0, (target,))
+    for state in (after.public, projected):
+        card = state.hand[target]
+        assert (card.enhancement == "Wild" if wild else card.suit == suit)
+        assert not card.debuffed
+    assert not any(c.debuffed for c in after.require_playing_card_order())
+    assert run.serialize() == before

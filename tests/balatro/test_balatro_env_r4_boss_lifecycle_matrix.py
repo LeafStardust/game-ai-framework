@@ -321,3 +321,39 @@ def test_arm_level_loss_survives_cashout_without_retriggering_in_small_blind():
     small = select_blind_exact(activate_selected_blind_progression(choice))
     assert small.public.ante == 8 and small.public.boss_name is None
     assert play(small, (0,)).public.hand_levels == expected
+
+
+@pytest.mark.parametrize("name,pair", [("The Eye", (2, 3)), ("The Mouth", (1, 2))])
+def test_hand_limits_clear_on_disable_and_defeat(name, pair):
+    first = play(_start(name), (0,))
+    before = first.serialize()
+    assert first.public.hand[pair[0]].rank == first.public.hand[pair[1]].rank
+    second = play(first, pair)
+    if name == "The Eye":
+        assert second.public.score > first.public.score
+        assert second.public.boss_blind_hands == {"HIGH_CARD", "PAIR"}
+        assert play(second, (0,)).public.score == second.public.score
+        blocked = (0,)
+    else:
+        assert second.public.score == first.public.score
+        assert second.public.boss_blind_only_hand == "HIGH_CARD"
+        blocked = pair
+    assert first.serialize() == before
+
+    disabled = disable_supported_boss(first)
+    assert not disabled.public.boss_blind_hands
+    assert disabled.public.boss_blind_only_hand is None
+    resumed = play(HeadlessRunState.restore(disabled.serialize()), blocked)
+    assert resumed.public.score > first.public.score
+    assert not resumed.public.boss_blind_hands
+    assert resumed.public.boss_blind_only_hand is None
+    assert first.serialize() == before
+
+    first.public.hand_levels = dict.fromkeys(first.public.hand_levels, 1000)
+    cleared = play(first, pair if name == "The Eye" else (0,))
+    shop = resolve_supported_boss_round(
+        cleared, cleared.require_blind_progression_state(),
+        cleared.require_boss_selection_state(), cleared.require_tag_profile_state(),
+    ).run
+    assert not shop.public.boss_blind_hands
+    assert shop.public.boss_blind_only_hand is None

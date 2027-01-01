@@ -1146,6 +1146,8 @@ def _apply_held_tarot_card_effect(
         run.record_original_card_changes()
     if getattr(context.state.blind, "type", None) is not BlindType.BOSS or isinstance(effect, HangedMan):
         return result
+    if context.state.blind.disabled:
+        return result
     if context.state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES:
         refresh_static_suit_boss_card_debuffs(context.state, context.cards)
     elif context.state.boss_name == "The Pillar":
@@ -1165,7 +1167,8 @@ def _require_held_tarot_context(run: HeadlessRunState, index: int) -> GeneratedS
     if (
         state.phase != "SELECTING_HAND" or state.deck_name != "RED" or state.stake_name != "WHITE"
         or (blind_type not in {BlindType.SMALL, BlindType.BIG} and not supported_boss)
-        or getattr(state.blind, "disabled", False) or getattr(state.blind, "tag_key", None) is not None
+        or (getattr(state.blind, "disabled", False) and not suit_boss)
+        or getattr(state.blind, "tag_key", None) is not None
         or getattr(state.blind, "modifiers", ()) or type(item) is not GeneratedShopConsumableItem
         or item.card_type != "Tarot" or item.center_key not in _HELD_TARGETED_TAROTS
         or (pillar and run.pillar_debuff_snapshot is None)
