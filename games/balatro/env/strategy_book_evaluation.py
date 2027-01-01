@@ -35,7 +35,8 @@ class StrategyEpisode:
     first_composition: tuple[str, ...]
     first_composition_ante: int | None
     joker_purchases: tuple[str, ...]
-    blinds: tuple[BlindStrategy, ...] = ()
+    furthest_ante_cleared: int
+    blinds: tuple[BlindStrategy, ...]
 
 
 def describe_episode(episode: BaselineEpisodeEvidence) -> StrategyEpisode:
@@ -79,8 +80,10 @@ def describe_episode(episode: BaselineEpisodeEvidence) -> StrategyEpisode:
             raise ValueError("selected blind did not settle")
         blinds += 1
         antes += int(boss)
+    # Ante vouchers can repeat a Boss number. A loss never sets depth.
+    depth = max((b.ante for b in trace if b.cleared and b.blind == BlindType.BOSS.name), default=0)
     return StrategyEpisode(
-        episode.game_seed, episode.status.value, antes, blinds, composition, first_ante, tuple(purchases), tuple(trace),
+        episode.game_seed, episode.status.value, antes, blinds, composition, first_ante, tuple(purchases), depth, tuple(trace),
     )
 
 
@@ -102,6 +105,7 @@ def summarize(episodes: tuple[StrategyEpisode, ...]) -> dict:
         return {
             "runs": len(rows),
             "average_antes_cleared": mean(row.antes_cleared for row in rows),
+            "average_furthest_ante_cleared": mean(row.furthest_ante_cleared for row in rows),
             "average_blinds_cleared": mean(row.blinds_cleared for row in rows),
             "joker_purchases": sum(len(row.joker_purchases) for row in rows),
         }
@@ -190,7 +194,9 @@ def compare_first_shop(seed: str) -> dict:
     except _IneligibleShop as exc:
         raise ValueError("first shop lost eligibility during replay") from exc
     return {"seed": seed, "offer": offer, "ordinary": asdict(ordinary),
-            "purchase": asdict(purchase), "delta": purchase.antes_cleared - ordinary.antes_cleared}
+            "purchase": asdict(purchase),
+            "depth_delta": purchase.furthest_ante_cleared - ordinary.furthest_ante_cleared,
+            "delta": purchase.antes_cleared - ordinary.antes_cleared}
 
 
 def summarize_pairs(rows):
@@ -201,6 +207,10 @@ def summarize_pairs(rows):
         "paired": len(pairs),
         "average_antes_cleared": {
             arm: mean(r[arm]["antes_cleared"] for r in pairs) if pairs else None
+            for arm in ("ordinary", "purchase")
+        },
+        "average_furthest_ante_cleared": {
+            arm: mean(r[arm]["furthest_ante_cleared"] for r in pairs) if pairs else None
             for arm in ("ordinary", "purchase")
         },
         "results": rows,
@@ -232,7 +242,7 @@ def main(argv=None) -> int:
         row = describe_episode(evidence)
         rows.append(row)
         print(
-            f"{len(rows)}/{len(args.seeds)} seed {seed} cleared {row.antes_cleared} Antes",
+            f"{len(rows)}/{len(args.seeds)} seed {seed} beat {row.antes_cleared} Bosses, deepest clear {row.furthest_ante_cleared}",
             file=sys.stderr, flush=True,
         )
     print(json.dumps(summarize(tuple(rows)), indent=2))

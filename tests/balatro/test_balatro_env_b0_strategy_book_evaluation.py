@@ -74,9 +74,9 @@ def test_strategy_counts_final_boss_and_groups_each_episode_once(monkeypatch):
     frames.append(_frame("ROUND_EVAL", BlindType.BOSS, 8, RunStatus.ANTE_8_WIN))
     row = describe_episode(_episode(frames, actions))
     assert seen == list(range(1, 9)) and row.first_composition_ante == 1
-    assert row.antes_cleared == 8
+    assert row.furthest_ante_cleared == row.antes_cleared == 8
     assert row.first_composition == ("held_retrigger", "steel")
-    report = summarize((row, replace(row, seed="1", status="LOSS", antes_cleared=1)))
+    report = summarize((row, replace(row, seed="1", status="LOSS", antes_cleared=1, furthest_ante_cleared=1)))
     assert report["overall"]["average_antes_cleared"] == 4.5
     assert len(report["by_first_composition"]) == 1
     assert report["by_first_composition"][0]["runs"] == 2
@@ -132,7 +132,7 @@ def test_first_shop_only_changes_one_action(monkeypatch, mode):
         choice = symbolic_decider(shop, (buy, end))
         assert choice is (end if len(calls) == 1 else buy)
         assert symbolic_decider(shop, (buy, end)) is end
-        return book.StrategyEpisode(game_seed, "LOSS", len(calls), 5, (), None, ())
+        return book.StrategyEpisode(game_seed, "LOSS", len(calls), 5, (), None, (), 1, ())
 
     monkeypatch.setattr(book, "_first_offer", offer)
     monkeypatch.setattr(book, "execute_baseline_episode", execute)
@@ -145,8 +145,9 @@ def test_first_shop_only_changes_one_action(monkeypatch, mode):
     result = book.compare_first_shop("26")
     if mode == "paired":
         assert calls == ["26", "26"]
-        assert result["delta"] == 1
+        assert result["delta"] == 1 and result["depth_delta"] == 0
         report = book.summarize_pairs([result, {"seed": "27", "excluded": "build"}])
+        assert report["average_furthest_ante_cleared"] == {"ordinary": 1, "purchase": 1}
         assert report["paired"] == 1 and report["screened"] == 2
         assert report["average_antes_cleared"] == {"ordinary": 1, "purchase": 2}
     else:
@@ -184,3 +185,22 @@ def test_active_strategy_tracks_pivots_loss_and_empty_build_without_recounting(m
     assert groups[("pair",)] == dict(bonds=("pair",), blinds_attempted=2,
                                       blinds_cleared=1, bosses_attempted=1, antes_cleared=0)
     assert sum(g["antes_cleared"] for g in groups.values()) == row.antes_cleared
+
+
+@pytest.mark.parametrize("clears,loss,depth", [
+    ((), 1, 0), ((1, 2, 2, 3), 4, 3), ((1, 2, 3, 2), 3, 3),
+])
+def test_depth_uses_highest_defeated_boss_only(clears, loss, depth):
+    frames, actions = [], []
+    for ante in clears:
+        frames.extend([_frame("BLIND_SELECT", BlindType.BOSS, ante),
+                       _frame("SHOP", BlindType.BOSS, ante + 1)])
+        actions.extend(["SELECT_BLIND", "END_SHOP"])
+    frames.extend([_frame("BLIND_SELECT", BlindType.BOSS, loss),
+                   _frame("GAME_OVER", BlindType.BOSS, loss, RunStatus.LOSS)])
+    row = describe_episode(_episode(frames, actions + ["SELECT_BLIND"]))
+    assert row.antes_cleared == len(clears)
+    assert row.furthest_ante_cleared == depth
+    report = summarize((row,))
+    assert report["overall"]["average_furthest_ante_cleared"] == depth
+    assert report["by_first_composition"][0]["average_furthest_ante_cleared"] == depth
