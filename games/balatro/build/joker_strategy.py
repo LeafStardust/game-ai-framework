@@ -86,7 +86,8 @@ class JokerBuildValueEvaluator:
     """
 
     PROBES = (
-        (PokerHand.HIGH_CARD, (BalatroCard("A", "Spades"), BalatroCard("K", "Hearts"), BalatroCard("9", "Clubs"), BalatroCard("5", "Diamonds"), BalatroCard("2", "Spades"))),
+        # Play the scoring Ace alone so the bounded set also measures short hands.
+        (PokerHand.HIGH_CARD, (BalatroCard("A", "Spades"),)),
         (PokerHand.PAIR, (BalatroCard("8", "Hearts"), BalatroCard("8", "Spades"), BalatroCard("K", "Clubs"), BalatroCard("7", "Diamonds"), BalatroCard("2", "Hearts"))),
         (PokerHand.TWO_PAIR, (BalatroCard("A", "Hearts"), BalatroCard("A", "Spades"), BalatroCard("K", "Clubs"), BalatroCard("K", "Diamonds"), BalatroCard("2", "Hearts"))),
         (PokerHand.THREE_OF_A_KIND, (BalatroCard("Q", "Hearts"), BalatroCard("Q", "Spades"), BalatroCard("Q", "Clubs"), BalatroCard("7", "Diamonds"), BalatroCard("2", "Hearts"))),

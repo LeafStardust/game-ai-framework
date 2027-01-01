@@ -43,3 +43,23 @@ def test_bounded_probe_prefers_publicly_observed_hand_history():
 
     assert len(probes) == 1
     assert probes[0][0] is PokerHand.FLUSH
+
+
+def test_high_card_alone_values_half_joker_without_padding_or_extra_probes():
+    from games.balatro.jokers.half_joker import HalfJoker
+    from games.balatro.state import BalatroState
+
+    state = BalatroState()
+    state.phase = "SHOP"
+    state.hand_play_counts = {"TWO_PAIR": 1, "FLUSH": 1}
+    evaluator = JokerBuildValueEvaluator()
+    probes = evaluator._scoring_probes(state)
+    assert [(hand, len(cards)) for hand, cards in probes] == [
+        (PokerHand.TWO_PAIR, 5), (PokerHand.FLUSH, 5), (PokerHand.HIGH_CARD, 1),
+    ]
+    joker = HalfJoker()
+    gain = evaluator.evaluate(state, joker).direct_scoring_gain
+    assert gain > 0
+    joker.debuffed = True
+    assert evaluator.evaluate(state, joker).direct_scoring_gain == 0
+    assert not state.jokers
