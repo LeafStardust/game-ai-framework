@@ -357,3 +357,105 @@ def test_hand_limits_clear_on_disable_and_defeat(name, pair):
     ).run
     assert not shop.public.boss_blind_hands
     assert shop.public.boss_blind_only_hand is None
+
+
+@pytest.mark.parametrize("name,initial,after_play,after_discard", [
+    ("The House", 8, 5, 5), ("The Fish", 0, 3, 0),
+    ("The Mark", 2, 1, 1), ("The Wheel", 1, 0, 0),
+])
+def test_facing_boss_visibility_through_actions_and_disable(name, initial, after_play, after_discard):
+    from games.balatro.env.public_observation import public_tactical_observation
+
+    start = _start(name)
+    before = start.serialize()
+    played = play(start, (0, 1, 2))
+    discarded = discard(start, (0, 1, 2))
+    assert all(not card.face_down for card in played.public.discard_pile)
+    for run, count in ((start, initial), (played, after_play), (discarded, after_discard)):
+        restored = HeadlessRunState.restore(run.serialize())
+        observation = public_tactical_observation(restored)
+        assert sum(card.face_down for card in observation.hand) == count
+        for real, visible in zip(restored.public.hand, observation.hand, strict=True):
+            expected = ("?", "?") if real.face_down else (real.rank, real.suit)
+            assert (visible.rank, visible.suit) == expected
+            if name == "The Mark":
+                assert real.face_down == (real.rank in {"J", "Q", "K"})
+        disabled = disable_supported_boss(restored)
+        assert not disabled.wheel_flipped
+        assert not any(card.face_down for card in disabled.public.hand)
+        assert not any(card.face_down for card in play(disabled, (0,)).public.hand)
+    assert start.serialize() == before
+
+
+@pytest.mark.parametrize("name", ["The Mark", "The Plant"])
+def test_pareidolia_stone_face_check_across_draws_and_disable(name):
+    from games.balatro.env.shop_joker_generation import (
+        OrdinaryShopJokerDescriptor, acquire_generated_owned_joker,
+    )
+    from games.balatro.env.public_observation import public_tactical_observation
+
+    run = _choice(name)
+    run.public.shop_inflation_observed = True
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, "j_pareidolia", 2, 5, None, 0))
+    for card in run.require_playing_card_order():
+        card.enhancement = "Stone"
+    start = select_blind_exact(activate_selected_blind_progression(run))
+    played = play(start, (0,))
+    assert played.public.score == (55 if name == "The Mark" else 5)
+    for result in (start, played, discard(start, (0,))):
+        assert all(c.face_down == (name == "The Mark") for c in result.public.hand)
+        assert all(c.debuffed == (name == "The Plant") for c in result.public.hand)
+        if name == "The Mark":
+            assert all(c.enhancement is None for c in public_tactical_observation(result).hand)
+        disabled = disable_supported_boss(result)
+        assert not any(c.face_down or c.debuffed for c in disabled.public.hand)
+        assert play(disabled, (0,)).public.score == result.public.score + 55
+
+
+@pytest.mark.parametrize("invalid", ["unobserved", "hand", "other_boss"])
+def test_disabled_facing_discard_permission_is_narrow(invalid):
+    name = "The Arm" if invalid == "other_boss" else "The House"
+    run = disable_supported_boss(discard(_start(name), (0,)))
+    card = run.public.discard_pile[0]
+    if invalid == "unobserved":
+        card.facing_observed = False
+    elif invalid == "hand":
+        run.public.hand[0].face_down = True
+    else:
+        card.face_down = True
+    before = run.serialize()
+    with pytest.raises(HeadlessTransitionError):
+        play(run, (0,))
+    assert run.serialize() == before
+
+
+@pytest.mark.parametrize("disabled,expected", [(False, 378), (True, 525)])
+def test_flint_rounding_precedes_stone_and_flat_joker(disabled, expected):
+    run = _showdown("The Flint", 1)
+    run.public.hand_levels["HIGH_CARD"] = 3
+    if disabled:
+        run = disable_supported_boss(run)
+    # Level 3 High Card is 25 x 3. Flint rounds both halves up,
+    # then Stone adds 50 Chips and Joker adds 4 Mult.
+    assert play(run, (0,)).public.score == expected
+
+
+@pytest.mark.parametrize("disabled", [False, True])
+def test_hook_seeded_purple_seals_resolve_only_for_forced_discards(disabled):
+    run = _start("The Hook")
+    run.public.shop_inflation_observed = run.public.shop_discount_percent_observed = True
+    for card in run.public.hand[1:]:
+        card.seal = "Purple"
+    if disabled:
+        run = disable_supported_boss(run)
+    before = run.serialize()
+    after = play(run, (0,))
+    state = after.public
+    forced = [] if disabled else [("8", "Diamonds"), ("6", "Hearts")]
+    assert [(c.rank, c.suit) for c in state.discard_pile] == forced + [("K", "Hearts")]
+    assert [c.center_key for c in state.consumables] == ([] if disabled else ["c_devil", "c_justice"])
+    assert state.discards_used == run.public.discards_used
+    assert state.discards_remaining == run.public.discards_remaining
+    assert len(state.hand) == 8
+    assert play(HeadlessRunState.restore(before), (0,)).serialize() == after.serialize()
+    assert run.serialize() == before

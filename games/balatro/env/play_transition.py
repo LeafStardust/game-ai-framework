@@ -310,13 +310,13 @@ def _require_plain_base_cards(
     if not allow_facing_boss:
         public_deck_ids = {id(card) for card in run.public.deck}
         private_draw_ids = {id(card) for card in run.draw_pile}
+        hidden_ids = public_deck_ids & private_draw_ids
+        # Disabling a facing Boss reveals the hand, not earlier discards.
+        if (run.public.blind.type is BlindType.BOSS and run.public.blind.disabled is True
+                and run.public.boss_name in FACING_BOSS_NAMES):
+            hidden_ids.update(id(card) for card in run.public.discard_pile)
         if any(
-            card.face_down
-            and (
-                not card.facing_observed
-                or id(card) not in public_deck_ids
-                or id(card) not in private_draw_ids
-            )
+            card.face_down and (not card.facing_observed or id(card) not in hidden_ids)
             for card in order
         ):
             raise HeadlessTransitionError(
