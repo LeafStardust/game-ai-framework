@@ -33,7 +33,7 @@ SymbolicDecider = Callable[[object, tuple[BalatroAction, ...]], BalatroAction]
 
 
 def _mask_private_identity(item):
-    names = ("live_id", "area_index")
+    names = ("live_id", "area_index", "created_after")
     if is_dataclass(item) and not isinstance(item, type):
         field_names = {field.name for field in fields(item)}
         updates = {name: None for name in names if name in field_names}
@@ -51,7 +51,7 @@ def _symbolic_policy_state(frame: EnvStateFrame):
     state.deck = [None] * len(state.deck)
     for collection_name in (
         "hand", "owned_deck", "discard_pile", "jokers", "consumables",
-        "shop_jokers", "shop_consumables", "shop_boosters", "shop_vouchers",
+        "shop_jokers", "shop_consumables", "shop_playing_cards", "shop_boosters", "shop_vouchers",
     ):
         collection = getattr(state, collection_name)
         if collection is None:
@@ -88,6 +88,8 @@ def _target_for(action: EnvAction, state):
     payload = action.payload()
     if action.alias == "BUY_JOKER":
         collection, key = state.shop_jokers, "slot"
+    elif action.alias == "BUY_CARD":
+        collection, key = state.shop_playing_cards, "slot"
     elif action.alias == "BUY_VOUCHER":
         collection, key = state.shop_vouchers, "slot"
     elif action.alias == "BUY_CONSUMABLE":

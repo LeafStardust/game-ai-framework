@@ -195,3 +195,27 @@ def test_symbolic_public_to_do_list_target_and_edition_survive_projection():
 
     buy = EnvAction.from_alias("BUY_JOKER", {"slot": 0})
     assert DeterministicSymbolicHeadlessBaseline(choose).select(frame, (buy,)).action == buy
+
+
+def test_symbolic_playing_card_slot_masks_private_creation_order():
+    from dataclasses import replace
+    from games.balatro.env.shop_playing_card_items import GeneratedShopPlayingCardItem
+    from games.balatro.env.ppo_promotion_evaluation import _canonical_symbolic_decider
+
+    frame = _frame()
+    card = GeneratedShopPlayingCardItem("A", "Hearts", None, "Foil", 3, created_after=52)
+    frame.state.shop_playing_cards = [card, replace(card, created_after=53)]
+    end = EnvAction.from_alias("END_SHOP")
+    buy = EnvAction.from_alias("BUY_CARD", {"slot": 1})
+
+    def inspect(state, actions):
+        assert actions[1].target is state.shop_playing_cards[1]
+        assert state.shop_playing_cards == [replace(card, created_after=None)] * 2
+        return actions[1]
+
+    assert DeterministicSymbolicHeadlessBaseline(inspect).select(frame, (end, buy)).action == buy
+    default = DeterministicSymbolicHeadlessBaseline(_canonical_symbolic_decider)
+    assert default.select(frame, (end, buy)).action == end
+    assert frame.state.shop_playing_cards[1].created_after == 53
+    with pytest.raises(SymbolicHeadlessBaselineError, match="legal BUY_CARD slot"):
+        default.select(_frame(), (end, buy))
