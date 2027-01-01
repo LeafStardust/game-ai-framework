@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53174277471](https://github.com/LeafStardust/game-ai-framework/actions/runs/53174277471)
-verified implementation `fb13085c` with 6,663 passed and 1,618 deselected.
+GitHub Actions [run 53187597818](https://github.com/LeafStardust/game-ai-framework/actions/runs/53187597818)
+verified implementation `f2191eda` with 6,684 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,23 +23,32 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Audit the 46 registered Bonds and consolidate obsolete
-references. Implement the first predefined builds, starting with Photograph
-and Hanging Chad, and report their progress together at each blind and shop.
-Then compare legal purchases against the current policy on matched seeds.
-Keep scoring, costs, legality and the existing policy as the control. Do not
-promote changes based on isolated successes. Fresh seeds start at 1688.
+**Current task.** Test how to play an assembled build. Start with Baron
+and Mime on discovery seed 1693. Reproduce the $5 Mime purchase after Zany
+Joker at decision 5, use the ordinary policy thereafter, then inspect the
+Ante 3 loss. At each hand compare legal plays that hold Kings against the
+ordinary play using the existing scoring owner and public information.
+Identify the first actionable difference or document why none exists.
+Do not change the default policy on one example.
 
-1. Classify each Bond and record omissions and overlaps in the
-   [catalogue](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md).
-2. Track exact required pieces, alternatives, optional support and deck
-   conditions independently of Bond rank. Show reasons for incomplete plans.
-3. Compare the effect of each legal purchase on all plans. Preserve target
-   identity, price, capacity, shared ownership and current tactical safety.
-4. Test pivots, completed builds and conflicts. Retain historical checkpoints,
-   compare to the frozen control and record [evidence](docs/balatro/strategy-books/BALATRO_STRATEGY_CONTRIBUTIONS.md).
-5. Expand the book library from documented player strategies. Rank only
-   when there is enough independent evidence to justify it.
+**Verified checkpoint.** The [catalogue](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md)
+records all 46 Bonds. Registration, realization coverage and seed 0 reset
+agree (35 R0, 11 locked). This checks structure, not every weight. The
+tracker follows five authored builds together at blind selection and in
+shops. It records alternatives, support, missing pieces, usable targets,
+order, conflicts, sales and first offers. The opt-in completion comparison
+prefers only approved additions costing no more than the ordinary buy.
+
+- Seeds 1688-1695 cleared 4, 3, 3, 3, 3, 2, 2, 0 Antes in both arms
+  (mean 2.50). No changed buy or assembled plan. Controlled fixtures
+  verify changed purchases for Photograph and Baron.
+- Only 1693 offered every role of one build. Buying Mime before or after
+  Zany Joker in separate replays produced Baron + Mime. Both still cleared
+  two Antes. Keep this discovery case separate from fresh comparisons.
+- Next compare play and pivot decisions on matched seeds starting at 1696.
+  Preserve the symbolic v7 control and report mean deepest clear, assembly
+  and changed decisions separately. Expand from documented player builds.
+  Defer ranking and retraining until independent evidence supports them.
 
 The 13-section mechanics pass is complete within the admitted scope.
 The Hook investigation is parked. Of eight first Hook Bosses in 1624-1687,
@@ -56,7 +65,7 @@ For every continuation:
    remote branch before acting.
 2. Treat the latest remote HEAD as authoritative; synchronize the local branch
    without discarding unrelated local changes.
-3. Work only the exact active task below and inspect its canonical owners and
+3. Work only the exact active task above and inspect its canonical owners and
    tests first.
 4. Fix the earliest incorrect owner. Do not add rescue layers, duplicated
    mechanics, or learner-only approximations.
