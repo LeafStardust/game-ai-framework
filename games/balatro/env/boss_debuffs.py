@@ -96,6 +96,20 @@ def _pareidolia_active(state: BalatroState) -> bool:
     return any(type(joker) is PareidoliaJoker for joker in state.jokers)
 
 
+def refresh_changed_card_debuffs(state: BalatroState, cards: list[BalatroCard], *, run=None) -> None:
+    """Recheck changed cards immediately, before the next scoring callback."""
+    from games.balatro.blinds.blind import BlindType
+
+    if getattr(state.blind, "type", None) is not BlindType.BOSS or state.blind.disabled:
+        return
+    if state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES:
+        refresh_static_suit_boss_card_debuffs(state, cards)
+    elif state.boss_name == "The Pillar":
+        refresh_pillar_card_debuffs(cards, run=run)
+    elif state.boss_name == "The Plant":
+        refresh_plant_face_debuffs(state, cards)
+
+
 def refresh_static_suit_boss_card_debuffs(
     state: BalatroState, cards: list[BalatroCard],
 ) -> None:

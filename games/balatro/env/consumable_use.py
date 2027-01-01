@@ -13,9 +13,7 @@ from games.balatro.consumable import Consumable, ConsumableContext, PlanetCard, 
 from games.balatro.env.actions import EnvAction
 from games.balatro.env.boss_debuffs import (
     STATIC_SUIT_DEBUFF_BOSS_NAMES,
-    refresh_pillar_card_debuffs,
-    refresh_plant_face_debuffs,
-    refresh_static_suit_boss_card_debuffs,
+    refresh_changed_card_debuffs,
 )
 from games.balatro.env.boss_selection import FACING_BOSS_NAMES, REQUIREMENT_ONLY_BOSS_NAMES
 from games.balatro.env.card_removal import remove_retained_hand_cards
@@ -1144,16 +1142,8 @@ def _apply_held_tarot_card_effect(
         and not run.has_bounded_base_copy_order(run.playing_card_order)
     ):
         run.record_original_card_changes()
-    if getattr(context.state.blind, "type", None) is not BlindType.BOSS or isinstance(effect, HangedMan):
-        return result
-    if context.state.blind.disabled:
-        return result
-    if context.state.boss_name in STATIC_SUIT_DEBUFF_BOSS_NAMES:
-        refresh_static_suit_boss_card_debuffs(context.state, context.cards)
-    elif context.state.boss_name == "The Pillar":
-        refresh_pillar_card_debuffs(context.cards, run=run)
-    elif context.state.boss_name == "The Plant":
-        refresh_plant_face_debuffs(context.state, context.cards)
+    if not isinstance(effect, HangedMan):
+        refresh_changed_card_debuffs(context.state, context.cards, run=run)
     return result
 
 

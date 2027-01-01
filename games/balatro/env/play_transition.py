@@ -24,6 +24,7 @@ from games.balatro.boss_trigger import (
     record_accepted_boss_hand,
 )
 from games.balatro.env.boss_debuffs import (
+    refresh_changed_card_debuffs,
     require_pillar_history_debuff_state,
     require_plant_face_debuff_state,
     require_static_suit_boss_debuff_state,
@@ -78,117 +79,24 @@ from games.balatro.env.shop_consumable_generation_state import (
 )
 from games.balatro.env.spectral_inventory import GeneratedHeldSpectral, generate_held_spectral
 from games.balatro.jokers.seance import SeanceJoker
-from games.balatro.jokers.smiley_face import SmileyFaceJoker
-from games.balatro.jokers.splash import SplashJoker
 from games.balatro.jokers.midas_mask import MidasMaskJoker
 from games.balatro.jokers.dna import DNAJoker
-from games.balatro.jokers.even_steven import EvenStevenJoker
-from games.balatro.jokers.fibonacci import FibonacciJoker
-from games.balatro.jokers.odd_todd import OddToddJoker
-from games.balatro.jokers.scholar import ScholarJoker
-from games.balatro.jokers.acrobat import AcrobatJoker
-from games.balatro.jokers.abstract_joker import AbstractJoker
-from games.balatro.jokers.constellation import ConstellationJoker
-from games.balatro.jokers.ancient_joker import AncientJoker
-from games.balatro.jokers.arrowhead import ArrowheadJoker
-from games.balatro.jokers.astronomer import AstronomerJoker
-from games.balatro.jokers.baron import BaronJoker
-from games.balatro.jokers.baseball_card import BaseballCardJoker
-from games.balatro.jokers.blackboard import BlackboardJoker
-from games.balatro.jokers.bloodstone import BloodstoneJoker
 from games.balatro.jokers.blueprint import BlueprintJoker
-from games.balatro.jokers.bootstraps import BootstrapsJoker
 from games.balatro.jokers.brainstorm import BrainstormJoker
-from games.balatro.jokers.burglar import BurglarJoker
-from games.balatro.jokers.burnt_joker import BurntJoker
-from games.balatro.jokers.business_card import BusinessCardJoker
-from games.balatro.jokers.card_sharp import CardSharpJoker
-from games.balatro.jokers.cartomancer import CartomancerJoker
-from games.balatro.jokers.cavendish import CavendishJoker
-from games.balatro.jokers.dagger import DaggerJoker
-from games.balatro.jokers.certificate import CertificateJoker
-from games.balatro.jokers.chaos_the_clown import ChaosTheClownJoker
-from games.balatro.jokers.perkeo import PerkeoJoker
-from games.balatro.jokers.chicot import ChicotJoker
-from games.balatro.jokers.credit_card import CreditCardJoker
-from games.balatro.jokers.delayed_gratification import DelayedGratificationJoker
-from games.balatro.jokers.drivers_license import DriversLicenseJoker
-from games.balatro.jokers.the_duo import TheDuoJoker
-from games.balatro.jokers.dusk import DuskJoker
 from games.balatro.jokers.erosion import ErosionJoker
-from games.balatro.jokers.the_family import TheFamilyJoker
-from games.balatro.jokers.flower_pot import FlowerPotJoker
-from games.balatro.jokers.fortune_teller import FortuneTellerJoker
-from games.balatro.jokers.four_fingers import FourFingersJoker
-from games.balatro.jokers.hack import HackJoker
-from games.balatro.jokers.hanging_chad import HangingChadJoker
-from games.balatro.jokers.hiker import HikerJoker
-from games.balatro.jokers.hit_the_road import HitTheRoadJoker
-from games.balatro.jokers.hologram import HologramJoker
-from games.balatro.jokers.popcorn import PopcornJoker
-from games.balatro.jokers.ramen import RamenJoker
-from games.balatro.jokers.red_card import RedCardJoker
-from games.balatro.jokers.reserved_parking import ReservedParkingJoker
 from games.balatro.jokers.ride_the_bus import RideTheBusJoker
-from games.balatro.jokers.riff_raff import RiffRaffJoker
-from games.balatro.jokers.showman import ShowmanJoker
-from games.balatro.jokers.rough_gem import RoughGemJoker
-from games.balatro.jokers.satellite import SatelliteJoker
-from games.balatro.jokers.seeing_double import SeeingDoubleJoker
 from games.balatro.jokers.seltzer import SeltzerJoker
-from games.balatro.jokers.shoot_the_moon import ShootTheMoonJoker
-from games.balatro.jokers.smeared_joker import SmearedJoker
-from games.balatro.jokers.space_joker import SpaceJoker
-from games.balatro.jokers.sock_and_buskin import SockAndBuskinJoker
 from games.balatro.jokers.square_joker import SquareJoker
 from games.balatro.jokers.steel_joker import SteelJoker
 from games.balatro.jokers.joker_stencil import JokerStencil
 from games.balatro.jokers.stone_joker import StoneJoker
 from games.balatro.jokers.superposition import SuperpositionJoker
-from games.balatro.jokers.stuntman import StuntmanJoker
-from games.balatro.jokers.swashbuckler import SwashbucklerJoker
-from games.balatro.jokers.throwback import ThrowbackJoker
-from games.balatro.jokers.golden_ticket import GoldenTicketJoker
-from games.balatro.jokers.trading_card import TradingCardJoker
-from games.balatro.jokers.the_tribe import TheTribeJoker
-from games.balatro.jokers.the_trio import TheTrioJoker
-from games.balatro.jokers.triboulet import TribouletJoker
-from games.balatro.jokers.troubadour import TroubadourJoker
-from games.balatro.jokers.turtle_bean import TurtleBeanJoker
 from games.balatro.jokers.spare_trousers import SpareTrousersJoker
-from games.balatro.jokers.to_do_list import ToDoListJoker
 from games.balatro.jokers.vagabond import VagabondJoker
-from games.balatro.jokers.wee_joker import WeeJoker
-from games.balatro.jokers.yorick import YorickJoker
 from games.balatro.jokers.ice_cream import IceCreamJoker
-from games.balatro.jokers.the_idol import TheIdolJoker
-from games.balatro.jokers.invisible_joker import InvisibleJoker
 from games.balatro.jokers.loyalty_card import LoyaltyCardJoker
-from games.balatro.jokers.marble_joker import MarbleJoker
 from games.balatro.jokers.matador import MatadorJoker
-from games.balatro.jokers.merry_andy import MerryAndyJoker
-from games.balatro.jokers.misprint import MisprintJoker
-from games.balatro.jokers.mr_bones import MrBonesJoker
 from games.balatro.jokers.obelisk import ObeliskJoker
-from games.balatro.jokers.onyx_agate import OnyxAgateJoker
-from games.balatro.jokers.oops_all_6s import OopsAll6sJoker
-from games.balatro.jokers.the_order import TheOrderJoker
-from games.balatro.jokers.pareidolia import PareidoliaJoker
-from games.balatro.jokers.luchador import LuchadorJoker
-from games.balatro.jokers.lucky_cat import LuckyCatJoker
-from games.balatro.jokers.canio import CanioJoker
-from games.balatro.jokers.glass_joker import GlassJoker
-from games.balatro.jokers.banner import BannerJoker
-from games.balatro.jokers.blue_joker import BlueJoker
-from games.balatro.jokers.half_joker import HalfJoker
-from games.balatro.jokers.flat_mult import FlatMultJoker
-from games.balatro.jokers.gluttonous_joker import GluttonousJoker
-from games.balatro.jokers.greedy_joker import GreedyJoker
-from games.balatro.jokers.lusty_joker import LustyJoker
-from games.balatro.jokers.wrathful_joker import WrathfulJoker
-from games.balatro.jokers.photograph import PhotographJoker
-from games.balatro.jokers.raised_fist import RaisedFistJoker
-from games.balatro.jokers.scary_face import ScaryFaceJoker
 from games.balatro.jokers.sixth_sense import SixthSenseJoker, sixth_sense_destroys
 from games.balatro.jokers.runner import RunnerJoker
 from games.balatro.env.dna_copy import append_dna_copy
@@ -444,6 +352,7 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         "The Tooth",
         "The Hook",
         "The Pillar",
+        "The Plant",
         "The Ox",
         "Amber Acorn",
         "Crimson Heart",
@@ -464,93 +373,12 @@ def require_supported_play_context(run: HeadlessRunState) -> None:
         "The Head",
         "The Club",
     }
-    plant_with_supported_scoring_jokers = (
-        blind_type == BlindType.BOSS
-        and boss_name == "The Plant"
-        and all(
-            type(joker) in (
-                BaronJoker, BaseballCardJoker, BlackboardJoker, BloodstoneJoker,
-                BlueprintJoker, BootstrapsJoker, BrainstormJoker,
-                BurglarJoker, BurntJoker, BusinessCardJoker,
-                CardSharpJoker, CartomancerJoker, CavendishJoker,
-                DaggerJoker,
-                CertificateJoker,
-                ChaosTheClownJoker,
-                PerkeoJoker,
-                ChicotJoker,
-                CreditCardJoker,
-                DelayedGratificationJoker, DriversLicenseJoker, TheDuoJoker, DuskJoker, ErosionJoker, TheFamilyJoker,
-                FlowerPotJoker, FortuneTellerJoker, FourFingersJoker,
-                HackJoker,
-                HangingChadJoker,
-                HikerJoker,
-                HitTheRoadJoker,
-                HologramJoker,
-                PopcornJoker,
-                RamenJoker,
-                RedCardJoker,
-                ReservedParkingJoker,
-                RideTheBusJoker,
-                RiffRaffJoker,
-                ShowmanJoker,
-                RoughGemJoker,
-                SatelliteJoker,
-                SeeingDoubleJoker,
-                SeltzerJoker,
-                ShootTheMoonJoker,
-                SmearedJoker,
-                SpaceJoker,
-                SockAndBuskinJoker,
-                SquareJoker,
-                SteelJoker,
-                JokerStencil,
-                StoneJoker,
-                SuperpositionJoker,
-                StuntmanJoker,
-                SwashbucklerJoker,
-                ThrowbackJoker,
-                GoldenTicketJoker,
-                TradingCardJoker,
-                TheTribeJoker,
-                TheTrioJoker,
-                TribouletJoker,
-                TroubadourJoker,
-                TurtleBeanJoker,
-                SpareTrousersJoker,
-                ToDoListJoker,
-                VagabondJoker,
-                WeeJoker,
-                YorickJoker,
-                IceCreamJoker,
-                TheIdolJoker,
-                InvisibleJoker,
-                LoyaltyCardJoker,
-                MarbleJoker,
-                MatadorJoker,
-                MerryAndyJoker,
-                MisprintJoker,
-                MrBonesJoker,
-                ObeliskJoker,
-                OnyxAgateJoker,
-                OopsAll6sJoker,
-                TheOrderJoker,
-                PareidoliaJoker,
-                LuchadorJoker,
-                LuckyCatJoker,
-                AstronomerJoker, AncientJoker, ArrowheadJoker,
-                AcrobatJoker, AbstractJoker, BannerJoker, BlueJoker, ConstellationJoker, CanioJoker, EvenStevenJoker, GlassJoker,
-                FibonacciJoker, FlatMultJoker, GluttonousJoker, GreedyJoker, HalfJoker, PhotographJoker, LustyJoker, OddToddJoker, RaisedFistJoker,
-                ScaryFaceJoker, ScholarJoker, SmileyFaceJoker, SplashJoker, WrathfulJoker,
-            )
-            for joker in state.jokers
-        )
-    )
     if getattr(state.blind, "disabled", False):
         from games.balatro.env.boss_disable import require_disabled_boss_tactics
 
         require_disabled_boss_tactics(run)
         supported_boss = True
-    if not (ordinary or supported_boss or plant_with_supported_scoring_jokers):
+    if not (ordinary or supported_boss):
         raise HeadlessTransitionError(
             "R4 baseline Play does not yet support active Boss "
             f"{boss_name!r}"
@@ -836,6 +664,7 @@ def apply_supported_ordinary_play(
                 hand_rules=hand_rules_for_state(next_state),
                 first_hand=first_hand,
                 append_dna_copy=lambda source: append_dna_copy(next_run, source),
+                on_enhancement_removed=lambda cards: refresh_changed_card_debuffs(next_state, cards, run=next_run),
             )
             if before_score else {}
         )

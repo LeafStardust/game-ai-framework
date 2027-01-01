@@ -27,7 +27,7 @@ def apply_after_hand_jokers(state):
 
 def apply_before_score_jokers(
     scorer, hand, state, cards, active_jokers, *, hand_rules,
-    first_hand=None, append_dna_copy=None,
+    first_hand=None, append_dna_copy=None, on_enhancement_removed=None,
 ):
     """Apply ordered HAND_PLAYED callbacks on the caller's branch-owned cards."""
     if not active_jokers:
@@ -60,6 +60,10 @@ def apply_before_score_jokers(
         )
     for joker in active_jokers:
         context = joker.apply(context)
+        if on_enhancement_removed is not None and type(joker) is VampireJoker:
+            changed = [card for card in all_scoring_cards if id(card) in context.data["vampired_cards"]]
+            if changed:
+                on_enhancement_removed(changed)
         if append_dna_copy is not None:
             for source in context.data.pop("dna_copy_sources", ()):
                 append_dna_copy(source)

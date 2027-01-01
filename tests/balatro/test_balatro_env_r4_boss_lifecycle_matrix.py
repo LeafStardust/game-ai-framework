@@ -576,3 +576,64 @@ def test_crimson_rotates_across_three_restored_hands_without_duplicate_debuff():
         assert [i for i, joker in enumerate(run.public.jokers) if joker.debuffed] == [target]
         assert run.public.score == score
     assert not any(j.debuffed for j in disable_supported_boss(run).public.jokers)
+
+
+def test_plant_stone_uses_shared_joker_callbacks_without_exposing_base_faces():
+    from games.balatro.env.shop_joker_generation import (
+        OrdinaryShopJokerDescriptor, acquire_generated_owned_joker,
+    )
+
+    source = _choice("The Plant")
+    source.public.shop_inflation_observed = source.public.shop_discount_percent_observed = True
+    source.joker_hand_order = tuple(source.public.hand_levels)
+    records = {row["key"]: row for pool in source.public.joker_generation_pools.values() for row in pool}
+    assert len(records) == 106
+    for key, row in records.items():
+        run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(
+            source.copy(), key, row["rarity"], row["cost"], None, 0,
+            "PAIR" if key == "j_todo_list" else None,
+        ))
+        for card in run.require_playing_card_order():
+            card.enhancement = "Stone"
+        active = select_blind_exact(activate_selected_blind_progression(run))
+        before = active.serialize()
+        if key == "j_chicot":
+            assert active.public.blind.disabled
+            assert play(active, (0,)).public.score == 55
+        else:
+            played = play(active, (0,))
+            control = play(disable_supported_boss(active), (0,))
+            if key == "j_vampire":
+                assert played.public.jokers[0].x_mult == 1.1
+            elif key == "j_pareidolia":
+                assert (played.public.score, control.public.score) == (5, 55)
+            else:
+                assert played.public.score == control.public.score, key
+                assert played.public.money == control.public.money, key
+                assert played.public.hand_levels == control.public.hand_levels, key
+                assert vars(played.public.jokers[0]) == vars(control.public.jokers[0]), key
+                assert played.rng_snapshot() == control.rng_snapshot(), key
+        assert active.serialize() == before, key
+
+
+@pytest.mark.parametrize("name,index,ordinary", [
+    ("The Plant", 2, 16), ("The Club", 2, 16), ("The Window", 0, 16), ("The Goad", 7, 8),
+])
+def test_vampire_exposes_stone_to_active_boss_before_chip_scoring(name, index, ordinary):
+    from games.balatro.env.shop_joker_generation import (
+        OrdinaryShopJokerDescriptor, acquire_generated_owned_joker,
+    )
+
+    run = _choice(name)
+    run.public.shop_inflation_observed = True
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, "j_vampire", 2, 7, None, 0))
+    for card in run.require_playing_card_order():
+        card.enhancement = "Stone"
+    active = select_blind_exact(activate_selected_blind_progression(run))
+    for state, score, debuffed in [(active, 5, True), (disable_supported_boss(active), ordinary, False)]:
+        result = play(state, (index,))
+        card = result.public.discard_pile[-1]
+        assert card.enhancement is None and card.debuffed is debuffed
+        assert result.public.jokers[0].x_mult == 1.1
+        assert result.public.score == score
+        assert play(HeadlessRunState.restore(result.serialize()), (0,)).public.hands_remaining == 2

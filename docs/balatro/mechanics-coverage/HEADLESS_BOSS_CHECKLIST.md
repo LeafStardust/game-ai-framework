@@ -59,7 +59,10 @@ require the named effects and their exceptions.
   - [x] The eight audited rank- and suit-scoring Jokers ignore Stone's underlying rank or suit.
   - [x] Raised Fist ignores a held Stone and uses the lowest eligible card.
   - [x] Abstract, Banner, Blue, and Half Joker score a Stone with their existing count-based effects.
-  - [ ] Verify remaining Joker combinations.
+  - [ ] For each remaining available Joker, deal Stone under The Plant. Compare
+    the same single-card Play with the Boss disabled. Check score and side
+    effects separately for Jokers that can use held faces or respond to a debuff.
+    Keep unavailable generation and unknown targets excluded explicitly.
 - [ ] **The Psychic**. Exactly five played cards, including nonscorers, rejection, and disable path.
   - [x] Stone counts toward five played cards.
 - [ ] **The Serpent**. Three-card refill after Play and Discard, hand/deck bounds, and disable.
