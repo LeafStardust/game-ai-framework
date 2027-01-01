@@ -324,7 +324,7 @@ def test_arm_level_loss_survives_cashout_without_retriggering_in_small_blind():
 
 
 @pytest.mark.parametrize("name,pair", [("The Eye", (2, 3)), ("The Mouth", (1, 2))])
-def test_hand_limits_clear_on_disable_and_defeat(name, pair):
+def test_hand_limits_inert_on_disable_and_history_cleared_on_defeat(name, pair):
     first = play(_start(name), (0,))
     before = first.serialize()
     assert first.public.hand[pair[0]].rank == first.public.hand[pair[1]].rank
@@ -341,12 +341,12 @@ def test_hand_limits_clear_on_disable_and_defeat(name, pair):
     assert first.serialize() == before
 
     disabled = disable_supported_boss(first)
-    assert not disabled.public.boss_blind_hands
-    assert disabled.public.boss_blind_only_hand is None
+    assert disabled.public.boss_blind_hands == first.public.boss_blind_hands
+    assert disabled.public.boss_blind_only_hand == first.public.boss_blind_only_hand
     resumed = play(HeadlessRunState.restore(disabled.serialize()), blocked)
     assert resumed.public.score > first.public.score
-    assert not resumed.public.boss_blind_hands
-    assert resumed.public.boss_blind_only_hand is None
+    assert resumed.public.boss_blind_hands == first.public.boss_blind_hands
+    assert resumed.public.boss_blind_only_hand == first.public.boss_blind_only_hand
     assert first.serialize() == before
 
     first.public.hand_levels = dict.fromkeys(first.public.hand_levels, 1000)

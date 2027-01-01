@@ -23,7 +23,7 @@ require the named effects and their exceptions.
   - [x] Reduces High Card level before adding the Stone bonus.
 - [ ] **The Club**. Club debuff eligibility, Wild and Stone, cards added or changed while active, and restoration.
   - [x] Suit debuffs skip Stone, which retains its scoring bonus.
-- [ ] **The Eye**. Each accepted hand type recorded once, repeats rejected, and history cleared on disable or exit.
+- [ ] **The Eye**. Each accepted hand type recorded once, repeats rejected, and history inert on disable and cleared on exit.
   - [x] Stone-only High Card scores once and repeats score zero.
 - [ ] **The Fish**. Face-down draws after Play versus Discard, hidden observation, reveal timing, and disabled draws.
   - [x] Redrawn Stone stays hidden until played, then reveals and scores.
@@ -43,7 +43,7 @@ require the named effects and their exceptions.
   - [x] A Stone with a face rank is dealt face up and scores normally.
   - [x] Stone stays face up after Play and Discard redraws without Pareidolia.
   - [ ] Check Pareidolia and hidden observations on redraw.
-- [ ] **The Mouth**. First accepted hand sets the lock, other types score zero, then clear on disable or exit.
+- [ ] **The Mouth**. First accepted hand sets the lock, other types score zero, then disable enforcement and clear history on exit.
   - [x] Stone-only High Card sets the lock when accepted and scores zero under a Pair lock.
 - [ ] **The Needle**. One available hand, win or loss threshold, modifiers and restored allowance.
   - [x] Clear or lose on the one available hand.

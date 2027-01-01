@@ -189,12 +189,8 @@ def disable_supported_boss(
     if name == "Crimson Heart":
         return disable_crimson_heart(run)
 
-    if name in {"The Eye", "The Mouth"}:
-        disabled = _mark_disabled(run)
-        disabled.public.boss_blind_hands.clear()
-        disabled.public.boss_blind_only_hand = None
-        return disabled
-
+    # Blind:disable stops enforcement but keeps Eye/Mouth history on the
+    # current Blind object. Defeat owns clearing the recorded values.
     if name in _SUPPORTED_SIMPLE_DISABLE_BOSSES:
         return _mark_disabled(run)
 
