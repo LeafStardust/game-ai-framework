@@ -232,3 +232,54 @@ def test_catalogue_covers_every_runtime_bond_and_reset_boundary():
     assert documented == {bond.bond_id: "Locked" if not bond.unlocked else bond.rank.name
                           for bond in developments}
     assert composition.bond_ids == ()
+
+
+def test_baron_mime_reserves_one_legal_play_without_widening_or_changing_control():
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.strategy_books import prefer_held_kings
+
+    state = state_with(items.ZanyJoker(), items.MimeJoker(), items.WalkieTalkieJoker(), items.BaronJoker())
+    state.phase = "SELECTING_HAND"
+    state.score, state.blind.requirement = 2511, 4000
+    state.hands_remaining, state.discards_remaining = 1, 0
+    cards = [("K", "Hearts"), ("K", "Diamonds"), ("J", "Clubs"), ("10", "Spades"),
+             ("10", "Clubs"), ("9", "Spades"), ("6", "Clubs"), ("6", "Diamonds")]
+    state.hand = [next(c for c in state.owned_deck if (c.rank, c.suit) == key) for key in cards]
+    for card in state.hand:
+        card.facing_observed = True
+    planner = make_ppo_tactical_decision_engine().planner
+    control = planner._candidate_actions(state, allow_discards=False)
+    assert len(control) == 6
+    assert max(planner.evaluator.project_play(state, a).hand_score for a in control) == 800
+    planner = make_ppo_tactical_decision_engine().planner
+    planner.root_play_preference = prefer_held_kings
+    trial = planner._candidate_actions(state, allow_discards=False)
+    assert len(trial) == 6
+    assert [a.cards for a in trial[:-1]] == [a.cards for a in control[:-1]]
+    assert [c.rank for c in trial[-1].cards] == ["10", "10", "6", "6"]
+    assert planner.evaluator.project_play(state, trial[-1]).hand_score == 3645
+    state.jokers[1].debuffed = True
+    assert prefer_held_kings(state, trial) is None
+    state.jokers[1].debuffed = False
+    state.hand[0].facing_observed = False
+    assert prefer_held_kings(state, trial) is None
+
+
+def test_held_king_comparison_is_independent_of_shop_experiment(monkeypatch):
+    from games.balatro.env import strategy_book_evaluation as reports
+
+    calls = []
+
+    def episode(seed, *, prefer_completion, held_kings=False):
+        calls.append((seed, prefer_completion, held_kings))
+        return SimpleNamespace(furthest_ante_cleared=2 + int(held_kings)), []
+
+    monkeypatch.setattr(reports, "_book_episode", episode)
+    monkeypatch.setattr(reports, "summarize", lambda rows: {"episodes": [vars(e) for e in rows]})
+    report = reports.evaluate_books(["fixture"], held_kings=True)
+    assert calls == [("fixture", False, False), ("fixture", False, True)]
+    assert report["held_kings"]["baseline"] == "book-held-kings-v1"
+    assert report["decisions"][0]["depth_delta"] == 1
+    assert "completion" not in report and "changes" not in report["decisions"][0]
+    with pytest.raises(ValueError, match="one intervention"):
+        reports.evaluate_books(["fixture"], compare=True, held_kings=True)

@@ -217,7 +217,20 @@ def summarize_pairs(rows):
     }
 
 
-def _book_episode(seed, *, prefer_completion):
+def _held_king_environment(stream_index):
+    from games.balatro.env.environment import BalatroHeadlessEnvironment
+    from games.balatro.env.episode_backend import PPOHeadlessBackend
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.strategy_books import prefer_held_kings
+
+    if stream_index != 0:
+        raise ValueError("book comparison uses one stream")
+    engine = make_ppo_tactical_decision_engine()
+    engine.planner.root_play_preference = prefer_held_kings
+    return BalatroHeadlessEnvironment(PPOHeadlessBackend(engine))
+
+
+def _book_episode(seed, *, prefer_completion, held_kings=False):
     from games.balatro.env.ppo_promotion_evaluation import _canonical_symbolic_decider
     from games.balatro.env.strategy_books import inspect_choice
 
@@ -233,6 +246,7 @@ def _book_episode(seed, *, prefer_completion):
 
     evidence = execute_baseline_episode(
         SYMBOLIC_HEADLESS_BASELINE_VERSION, game_seed=seed, policy_seed=None, symbolic_decider=decide,
+        **({"environment_factory": _held_king_environment} if held_kings else {}),
     )
     return describe_episode(evidence), decisions
 
@@ -283,30 +297,35 @@ def _book_outcomes(books, episodes, traces, arm):
     return outcomes
 
 
-def evaluate_books(seeds, *, compare=False):
+def evaluate_books(seeds, *, compare=False, held_kings=False):
     """Keep the control and the experimental decisions and outcomes separate."""
     from games.balatro.env.strategy_books import BOOKS
 
+    if compare and held_kings:
+        raise ValueError("compare one intervention at a time")
+    experiment = "held_kings" if held_kings else "completion"
     controls, trials, traces = [], [], []
     for seed in seeds:
         control, log = _book_episode(seed, prefer_completion=False)
         controls.append(control)
         trace = {"seed": seed, "ordinary": log}
-        if compare:
-            trial, decisions = _book_episode(seed, prefer_completion=True)
+        if compare or held_kings:
+            trial, decisions = _book_episode(seed, prefer_completion=compare, held_kings=held_kings)
             trials.append(trial)
-            trace["completion"] = decisions
-            trace["changes"] = sum(d.get("changed", False) for d in decisions)
+            trace[experiment] = decisions
+            if compare:
+                trace["changes"] = sum(d.get("changed", False) for d in decisions)
             trace["depth_delta"] = trial.furthest_ante_cleared - control.furthest_ante_cleared
         traces.append(trace)
         print(f"{len(controls)}/{len(seeds)} seed {seed}", file=sys.stderr, flush=True)
     result = {"books": [asdict(book) for book in BOOKS], "ordinary": summarize(tuple(controls)),
               "decisions": traces}
-    if compare:
+    if compare or held_kings:
         trial_report = summarize(tuple(trials))
-        trial_report["baseline"] = "book-completion-v1"
-        result["completion"] = trial_report
-    for arm in ("ordinary", "completion") if compare else ("ordinary",):
+        trial_report["baseline"] = "book-held-kings-v1" if held_kings else "book-completion-v1"
+        result[experiment] = trial_report
+    arms = ("ordinary", experiment) if compare or held_kings else ("ordinary",)
+    for arm in arms:
         rows = result[arm]
         rows["book_outcomes"] = _book_outcomes(result["books"], rows["episodes"], traces, arm)
     return result
@@ -323,11 +342,11 @@ def render_books(result):
         return ", ".join(" or ".join(map(name, group)) for group in groups) or "none"
 
     lines = ["# Strategy books", ""]
-    for arm in ("ordinary", "completion"):
+    for arm in ("ordinary", "completion", "held_kings"):
         if arm not in result:
             continue
         rows = result[arm]
-        lines.append(f"## {arm.title()} play")
+        lines.append(f"## {arm.replace('_', ' ').title()} play")
         lines.append(f"Mean deepest Ante cleared {rows['overall']['average_furthest_ante_cleared']:.2f}")
         if "book_outcomes" in rows:
             lines.extend(["", "Runs per build. A run can appear in several rows. "
@@ -393,17 +412,18 @@ def main(argv=None) -> int:
     parser.add_argument("--seeds", nargs="+", default=[str(i) for i in range(8)])
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--books", action="store_true", help="Trace all predefined builds")
+    modes.add_argument("--compare-held-kings", action="store_true", help="Reserve a Baron + Mime play candidate")
     modes.add_argument("--compare-books", action="store_true", help="Pair ordinary play with build completion")
     modes.add_argument("--compare-first-shop", action="store_true",
                         help="Pair eligible first-shop purchases with ordinary play")
     parser.add_argument("--markdown", action="store_true", help="Readable build progress instead of JSON")
     args = parser.parse_args(argv)
-    if args.markdown and not (args.books or args.compare_books):
-        parser.error("--markdown requires --books or --compare-books")
+    if args.markdown and not (args.books or args.compare_books or args.compare_held_kings):
+        parser.error("--markdown requires a book report")
     if len(set(args.seeds)) != len(args.seeds) or any(not s.strip() for s in args.seeds):
         parser.error("seeds must be unique and nonempty")
-    if args.books or args.compare_books:
-        report = evaluate_books(args.seeds, compare=args.compare_books)
+    if args.books or args.compare_books or args.compare_held_kings:
+        report = evaluate_books(args.seeds, compare=args.compare_books, held_kings=args.compare_held_kings)
         print(render_books(report) if args.markdown else json.dumps(report, indent=2))
         return 0
     if args.compare_first_shop:

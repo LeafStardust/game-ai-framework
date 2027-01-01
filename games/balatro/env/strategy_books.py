@@ -118,6 +118,23 @@ def track_builds(state, active_bonds=()):
     return tuple(results), targets
 
 
+def prefer_held_kings(state, ordered):
+    """Give Baron + Mime one candidate retaining every usable King."""
+    from games.balatro.live.hand_decision import has_masked_cards
+    from games.balatro.jokers.baron import BaronJoker
+    from games.balatro.jokers.mime import MimeJoker
+
+    if has_masked_cards(state.hand) or any(not c.facing_observed for c in state.hand):
+        return None
+    usable = {type(j) for j in state.jokers if not j.debuffed}
+    if not {BaronJoker, MimeJoker} <= usable:
+        return None
+    kings = {id(c) for c in state.hand if not c.debuffed and c.has_rank("K")}
+    if not kings:
+        return None
+    return next((a for a in ordered if all(id(c) not in kings for c in a.cards)), None)
+
+
 def _conflicts(progress):
     """Explain competing uses of a target without choosing a hand."""
     ready = {plan.key for plan in progress if plan.assembled}

@@ -99,7 +99,8 @@ class D1LiveBlindClearPlanner(LiveBlindClearPlanner):
     _MAX_ROOT_PROJECTED_PLAYS = 24
     _SUN_ROOT_PROOF_SECONDS = 0.75
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, root_play_preference=None, **kwargs):
+        self.root_play_preference = root_play_preference
         if kwargs.get("evaluator") is None:
             kwargs["evaluator"] = BossAwareLiveHandDecisionEvaluator()
         super().__init__(*args, **kwargs)
@@ -191,6 +192,15 @@ class D1LiveBlindClearPlanner(LiveBlindClearPlanner):
                 ranked_plays = [
                     action for _, action in root_records[: max(0, play_limit)]
                 ]
+                # A plan may reserve only the last slot, from legal root plays.
+                if self.root_play_preference is not None and 1 < play_limit < len(root_records):
+                    ordered = tuple(action for _, action in root_records)
+                    preferred = self.root_play_preference(state, ordered)
+                    if preferred is not None:
+                        if not any(preferred is a for a in ordered):
+                            raise ValueError("root preference returned a noncandidate")
+                        if not any(preferred is a for a in ranked_plays):
+                            ranked_plays[-1] = preferred
             else:
                 plays = self._child_play_candidates(state, play_limit)
                 guaranteed_clears = [
