@@ -179,12 +179,15 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Audit first-shop scoring Joker holds where early hand
-history omits the scoring condition. Start with Zany Joker on seed 953.
-Compare the actual bounded examples against the available legal scoring
-hands. Check fresh seeds from 1352 onward before changing the policy.
-Keep the general purchase threshold and Bond weights fixed. Training and
-Money Tree stay paused.
+**Current task.** Compare first composition with the active strategy at
+each selected blind and Boss. Trace mid-run changes and losses, including
+no Bond, without counting one run twice in the overall mean. Start with the
+divergent Joker results in Strategy Contributions. Keep purchase weights
+fixed. Fresh seeds start at 1608. Training and Money Tree remain paused.
+
+The bounded-hand audit found a missed trigger on 953. Forced purchases
+did not generalize on 1352-1607. Preserve the current probe budget and
+do not award value merely because an example can trigger a Joker.
 
 Judgement improved the original seed 954 but none of three fresh qualifying
 seeds. No policy change. See Strategy Contributions for the full screen.

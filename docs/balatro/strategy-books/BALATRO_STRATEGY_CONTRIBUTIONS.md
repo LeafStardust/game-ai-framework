@@ -332,3 +332,25 @@ offers and legal actions. No preview of the generated Joker influenced play.
 Only three of 256 fresh seeds (1096-1351) qualified. Both arms averaged
 5/3 Antes there. Keep 954 separate and leave the general purchase rule
 unchanged. The strategy label can change without improving progression.
+
+### Hand conditions missing from the opening sample
+
+Seed 953 played Two Pair and Straight. The third scoring example was High
+Card. Zany Joker consequently had zero direct gain, though the Three of a
+Kind example gave a relative gain of 4. These are conditional scoring
+examples, not probabilities of drawing a hand.
+
+Compare the sole legal Joker purchase with ordinary play when a standard
+hand-dependent Chips or Mult Joker was declined and had zero direct gain.
+All later decisions follow v7. The first row is the discovery case.
+
+| Seed | Joker | Ordinary Antes | Purchased Antes | First composition change |
+| --- | --- | ---: | ---: | --- |
+| 953 | Zany | 0 | 3 | None to Three of a Kind |
+| 1444 | Mad | 3 | 3 | Cash to Two Pair |
+| 1470 | Crafty | 4 | 0 | Aces to Flush |
+| 1564 | Wily | 4 | 4 | Face Cards to Three of a Kind |
+
+The three qualifying seeds from 1352-1607 averaged 11/3 Antes normally
+and 7/3 with the purchase. Keep the current valuation. First composition
+alone cannot tell which strategy was active at the loss or each clear.
