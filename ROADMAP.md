@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53121911512](https://github.com/LeafStardust/game-ai-framework/actions/runs/53121911512)
-verified implementation `a3ed14dd` with 6,603 passed and 1,618 deselected.
+GitHub Actions [run 53127656242](https://github.com/LeafStardust/game-ai-framework/actions/runs/53127656242)
+verified implementation `5f371cea` with 6,603 passed and 1,618 deselected.
 
 ## Objective
 
@@ -179,12 +179,24 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Verify the integrated competence branch in GitHub Actions.
-Retire the temporary mechanics branch only after its tip is confirmed
-reachable from the verified remote competence branch. Then connect the
-strategy books to reproducible comparisons of average actual Antes cleared.
-Keep the held work below explicit. Preserve historical checkpoints and
-counters. Training and Money Tree live parity remain paused.
+**Current task.** Connect generated Joker offers to the strategy books
+using only public metadata. Keep candidate identity and legal shop slots
+intact. Compare the symbolic baseline on seeds 0 through 7, grouping
+episodes by the first developed composition observed at blind selection.
+Report average actual Antes cleared, including runs with no developed Bond.
+Training, Money Tree live parity and other decks and stakes remain paused.
+
+### Integration and strategy baseline
+
+The competence branch contains the complete history through `8f2748bf`.
+Integration `5f371cea` passed CI 53127656242. The temporary mechanics
+branch was deleted locally and remotely after the ancestry check.
+Historical checkpoints and counters remain unchanged.
+
+The symbolic v1 control on seeds 0 through 7 bought no Jokers, developed
+no Bond and cleared 0, 0, 0, 1, 0, 0, 0, 0 Antes respectively (mean 0.125).
+The shop planner receives metadata instead of a modeled Joker. Test the
+adapter before adjusting contribution weights.
 
 ### Section 13 evidence and boundaries
 
