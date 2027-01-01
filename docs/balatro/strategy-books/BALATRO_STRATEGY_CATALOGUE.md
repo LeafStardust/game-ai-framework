@@ -71,7 +71,35 @@ In two separate diagnostic replays of 1693, buying Mime for $5 before
 Zany Joker or immediately after it led to Baron + Mime in Ante 3. The
 ordinary run and both variations cleared two Antes. These interventions
 were chosen after seeing the seed. They do not justify a general rule to
-buy Mime early. The normal comparison still respects a shop HOLD.
+buy Mime early.
+
+### Keeping Kings in hand
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --compare-held-kings --markdown --seeds (1696..1703)
+```
+
+This comparison leaves purchases alone. With active Baron and Mime and a
+visible hand, the experiment can reserve the last of six candidate slots
+for the highest ranked legal option holding every usable King. It preserves
+immediate guaranteed clears identified before that step. The scoring model
+still decides which play to use.
+
+On 1693 after buying Mime following Zany Joker, the final hand against The
+Water had 218 legal plays. The first cut kept 20 including two Tens and two
+Sixes. All six finalists spent both Kings. The experiment retained the Tens
+and Sixes, held the Kings and cleared Ante 3. Ordinary buying never acquired
+Mime here. On fresh seeds 1696-1703 neither arm assembled the build and both
+averaged 2.375 Antes cleared.
+
+A separate check reused the last hand's public scoring conditions, with
+1,489 points needed. For each group, Python Random(1693) sampled Kings then
+other cards without replacement from a pristine Red Deck (reset 0). With
+two Kings, the best guaranteed score in the shortlist met the target in
+30 of 128 hands versus 16 ordinarily. With one King it met the target in
+63 of 512 versus 62. No previous clear disappeared in these samples.
+These are synthetic shortlist checks. They cannot establish whole-run
+performance, draw probabilities or which play the agent ultimately picks. The normal comparison still respects a shop HOLD.
 
 ## Audit of all 46 Bonds
 

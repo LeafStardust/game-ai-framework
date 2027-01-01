@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53187597818](https://github.com/LeafStardust/game-ai-framework/actions/runs/53187597818)
-verified implementation `f2191eda` with 6,684 passed and 1,618 deselected.
+GitHub Actions [run 53191719212](https://github.com/LeafStardust/game-ai-framework/actions/runs/53191719212)
+verified implementation `d47f1103` with 6,686 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,13 +23,12 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Test how to play an assembled build. Start with Baron
-and Mime on discovery seed 1693. Reproduce the $5 Mime purchase after Zany
-Joker at decision 5, use the ordinary policy thereafter, then inspect the
-Ante 3 loss. At each hand compare legal plays that hold Kings against the
-ordinary play using the existing scoring owner and public information.
-Identify the first actionable difference or document why none exists.
-Do not change the default policy on one example.
+**Current task.** Make the controlled Baron + Mime comparison reproducible
+using the existing strategy-book evaluator. Compare actual chosen plays and
+blind outcomes on independent legal deals with the build already owned.
+Separate these from natural acquisitions. Measure lost clears, extra clears
+and subsequent depth before any promotion. Then test compatible pivots
+between held and played face plans. Keep ordinary symbolic v7 frozen.
 
 **Verified checkpoint.** The [catalogue](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md)
 records all 46 Bonds. Registration, realization coverage and seed 0 reset
@@ -45,10 +44,14 @@ prefers only approved additions costing no more than the ordinary buy.
 - Only 1693 offered every role of one build. Buying Mime before or after
   Zany Joker in separate replays produced Baron + Mime. Both still cleared
   two Antes. Keep this discovery case separate from fresh comparisons.
-- Next compare play and pivot decisions on matched seeds starting at 1696.
-  Preserve the symbolic v7 control and report mean deepest clear, assembly
-  and changed decisions separately. Expand from documented player builds.
-  Defer ranking and retraining until independent evidence supports them.
+- On the same post-Zany purchase replay, the held-King experiment cleared
+  Ante 3 against The Water. The original six candidates all spent both
+  Kings. Keeping Tens and Sixes in the shortlist let the scorer choose
+  3,645 points instead of 800 with 1,489 left. See the catalogue for
+  controlled checks and the opt-in command.
+- Fresh seeds 1696-1703 cleared 3, 3, 2, 0, 2, 4, 5, 0 in both arms
+  (mean 2.375). No assembled Baron + Mime. Resume fresh comparisons at
+  1704. No promotion, ranking or training. Preserve historical checkpoints.
 
 The 13-section mechanics pass is complete within the admitted scope.
 The Hook investigation is parked. Of eight first Hook Bosses in 1624-1687,
