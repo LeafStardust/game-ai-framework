@@ -459,3 +459,120 @@ def test_hook_seeded_purple_seals_resolve_only_for_forced_discards(disabled):
     assert len(state.hand) == 8
     assert play(HeadlessRunState.restore(before), (0,)).serialize() == after.serialize()
     assert run.serialize() == before
+
+
+@pytest.mark.parametrize("name,amount", [("The Ox", 3), ("The Tooth", 0), ("The Psychic", -2)])
+@pytest.mark.parametrize("disabled", [False, True])
+def test_boss_debt_and_rejection_precede_scoring_seal(name, amount, disabled):
+    run = _start(name)
+    run.public.money = -2
+    run.public.hand[0].seal = "Gold"
+    run.public.hand[0].enhancement = "Stone"
+    if disabled:
+        run = disable_supported_boss(run)
+    result = play(run, (0,))
+    assert result.public.money == (1 if disabled else amount)
+    assert result.public.score == (0 if name == "The Psychic" and not disabled else 55)
+
+
+@pytest.mark.parametrize("name,requirement,base", [
+    ("The Wall", 140000, 70000), ("Violet Vessel", 300000, 100000),
+    ("The Needle", 70000, 70000),
+])
+@pytest.mark.parametrize("disabled", [False, True])
+@pytest.mark.parametrize("short", [0, 1])
+def test_boss_final_hand_exact_threshold_and_one_short(name, requirement, base, disabled, short):
+    run = _start(name)
+    if name == "The Needle":
+        assert run.public.hands_remaining == 1
+    if disabled:
+        run = disable_supported_boss(run)
+        assert run.public.hands_remaining == 4
+    threshold = base if disabled else requirement
+    assert run.public.blind.requirement == run.public.blind_score == threshold
+    run.public.hands_remaining = 1
+    run.public.hand[0].enhancement = "Stone"
+    run.public.score = threshold - 55 - short
+    after = play(run, (0,))
+    assert after.public.score == threshold - short
+    assert after.public.phase == ("GAME_OVER" if short else "ROUND_EVAL")
+
+
+@pytest.mark.parametrize("name", ["The Water", "The Needle", "The Manacle"])
+def test_resource_disable_restores_allowance_once(name):
+    run = _start(name)
+    if name == "The Water":
+        assert run.public.discards_remaining == 0
+        with pytest.raises(HeadlessTransitionError):
+            discard(run, (0,))
+    disabled = disable_supported_boss(run)
+    assert disabled.public.discards_remaining == disabled.public.hands_remaining == 4
+    assert len(disabled.public.hand) == disabled.public.hand_size == 8
+    before = disabled.serialize()
+    with pytest.raises(HeadlessTransitionError):
+        disable_supported_boss(disabled)
+    assert disabled.serialize() == before
+    assert discard(disabled, (0,)).public.discards_remaining == 3
+
+
+@pytest.mark.parametrize("name,suit", [
+    ("The Club", "Clubs"), ("The Goad", "Spades"), ("The Head", "Hearts"),
+    ("The Window", "Diamonds"), ("The Pillar", None),
+])
+def test_boss_debuff_follows_dna_copy_until_disable_or_next_ante(name, suit):
+    from games.balatro.env.shop_joker_generation import (
+        OrdinaryShopJokerDescriptor, acquire_generated_owned_joker,
+    )
+
+    run = _choice(name)
+    run.public.shop_inflation_observed = True
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, "j_dna", 3, 8, None, 0))
+    for card in run.require_playing_card_order():
+        if suit is None:
+            card.played_this_ante = True
+        elif card.suit != suit:
+            card.enhancement = "Wild"
+    active = select_blind_exact(activate_selected_blind_progression(run))
+    if suit is not None:
+        assert active.public.hand[0].suit != suit
+    first = play(active, (0,))
+    cards = first.require_playing_card_order()
+    assert len(cards) == 53 and cards[-1] is first.public.hand[-1]
+    assert cards[-1].debuffed and cards[-1].played_this_ante
+    disabled = disable_supported_boss(first)
+    assert not any(c.debuffed for c in disabled.require_playing_card_order())
+    assert disabled.require_playing_card_order()[-1].played_this_ante
+    restored = HeadlessRunState.restore(first.serialize())
+    restored.public.hand_levels["HIGH_CARD"] = 1000
+    cleared = play(restored, (len(restored.public.hand) - 1,))
+    shop = resolve_supported_boss_round(
+        cleared, cleared.require_blind_progression_state(),
+        cleared.require_boss_selection_state(), cleared.require_tag_profile_state(),
+    ).run
+    assert shop.public.ante == 8
+    assert len(shop.require_playing_card_order()) == 53
+    assert not any(c.played_this_ante or c.debuffed for c in shop.require_playing_card_order())
+
+
+@pytest.mark.parametrize("name,count,score,money", [
+    ("The Psychic", 4, 0, 4), ("The Psychic", 5, 180, 4),
+    ("The Tooth", 4, 189, 0), ("The Tooth", 5, 189, -1),
+])
+def test_play_count_includes_non_scoring_kickers(name, count, score, money):
+    run = _start(name)
+    result = play(run, tuple(range(count)))
+    assert result.public.last_played_hand == "THREE_OF_A_KIND"
+    assert result.public.score == score
+    assert result.public.money == money
+    assert result.public.hands_remaining == 3
+    assert len(result.public.discard_pile) == count
+
+
+def test_crimson_rotates_across_three_restored_hands_without_duplicate_debuff():
+    run = _showdown("Crimson Heart", 3)
+    for target, score in [(1, 55), (2, 330), (0, 605)]:
+        run.public.hand[0].enhancement = "Stone"
+        run = play(HeadlessRunState.restore(run.serialize()), (0,))
+        assert [i for i, joker in enumerate(run.public.jokers) if joker.debuffed] == [target]
+        assert run.public.score == score
+    assert not any(j.debuffed for j in disable_supported_boss(run).public.jokers)
