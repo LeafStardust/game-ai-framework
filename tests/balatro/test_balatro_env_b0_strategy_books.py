@@ -174,14 +174,28 @@ def test_outcomes_count_runs_once_and_separate_declined_offers_from_assembly():
     from games.balatro.env.strategy_book_evaluation import _book_outcomes
 
     books = [{"key": "pair", "required": [["left"], ["right"]]}]
-    partial = {"progress": {"pair": {"missing": [["left"]], "assembled": False}},
-               "offers": [{"completes": ["pair"], "decision": "HOLD", "slot": 1}]}
+    partial = {"ante": 1, "progress": {"pair": {"missing": [["left"]], "assembled": False}},
+               "offers": [{"center": "left", "completes": ["pair"], "decision": "HOLD", "slot": 1}]}
     complete = {"progress": {"pair": {"missing": [], "assembled": True}}, "offers": []}
     buy = dict(partial, changed=True, selected_slot=1, offers=[
         dict(partial["offers"][0], decision="BUY", transition="ADD", score=5)])
     visits = [{"arm": [partial, partial]}, {"arm": [buy, complete, complete]}]
     episodes = [{"furthest_ante_cleared": n} for n in (2, 4)]
     stats = _book_outcomes(books, episodes, visits, "arm")
-    assert stats["pair"] == dict(started=2, completion_offered=2, completion_approved=1,
+    assert stats["pair"] == dict(started=2, all_roles_seen=[], completion_offered=2, completion_approved=1,
                                  changed_buy=1, assembled=1, mean_depth_if_assembled=4)
     assert _book_outcomes(books, episodes[:1], visits[:1], "arm")["pair"]["mean_depth_if_assembled"] is None
+
+
+def test_first_offers_distinguish_alternatives_and_keep_the_original_pass():
+    from games.balatro.env.strategy_book_evaluation import _offer_history
+
+    book = {"required": [["payoff"], ["support", "alternative"]]}
+    first = {"ante": 1, "offers": [{"center": "alternative", "slot": 0}]}
+    again = {"ante": 2, "offers": [{"center": "support", "slot": 0}], "selected_slot": 0}
+    last = {"ante": 3, "offers": [{"center": "payoff", "slot": 1}], "selected_slot": 1}
+    assert _offer_history(book, [first, again]) == []
+    assert _offer_history(book, [first, again, last]) == [
+        dict(center="alternative", ante=1, decision=1, bought=False),
+        dict(center="payoff", ante=3, decision=3, bought=True),
+    ]

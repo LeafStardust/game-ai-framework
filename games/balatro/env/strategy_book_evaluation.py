@@ -237,6 +237,18 @@ def _book_episode(seed, *, prefer_completion):
     return describe_episode(evidence), decisions
 
 
+def _offer_history(book, log):
+    """Retrospective first sightings only. Purchases could have changed later shops."""
+    seen = {}
+    for index, decision in enumerate(log, 1):
+        for offer in decision["offers"]:
+            for role, options in enumerate(book["required"]):
+                if offer["center"] in options and role not in seen:
+                    seen[role] = dict(center=offer["center"], ante=decision["ante"], decision=index,
+                                      bought=decision.get("selected_slot") == offer["slot"])
+    return list(seen.values()) if len(seen) == len(book["required"]) else []
+
+
 def _book_outcomes(books, episodes, traces, arm):
     """Count each run once per milestone. Shared pieces can advance several plans."""
     from games.balatro.env.strategy_books import approved_completion
@@ -245,9 +257,13 @@ def _book_outcomes(books, episodes, traces, arm):
     for book in books:
         key = book["key"]
         started, offered, approved, assembled, switched = [], [], [], [], []
+        sightings = []
         for episode, trace in zip(episodes, traces, strict=True):
             log = trace[arm]
             depth = episode["furthest_ante_cleared"]
+            history = _offer_history(book, log)
+            if history:
+                sightings.append(dict(seed=trace["seed"], first_offers=history))
             states = [d["progress"][key] for d in log]
             if any(len(p["missing"]) < len(book["required"]) for p in states):
                 started.append(depth)
@@ -260,7 +276,8 @@ def _book_outcomes(books, episodes, traces, arm):
                 approved.append(depth)
             if any(d.get("changed") and d["selected_slot"] == o["slot"] for d, o in finishes):
                 switched.append(depth)
-        outcomes[key] = dict(started=len(started), completion_offered=len(offered),
+        outcomes[key] = dict(started=len(started), all_roles_seen=sightings,
+                             completion_offered=len(offered),
                              completion_approved=len(approved), changed_buy=len(switched),
                              assembled=len(assembled), mean_depth_if_assembled=mean(assembled) if assembled else None)
     return outcomes
@@ -323,6 +340,13 @@ def render_books(result):
                 lines.append(f"| {books[key]['name']} | {stats['started']} | {stats['completion_offered']} "
                              f"| {stats['completion_approved']} | {stats['changed_buy']} "
                              f"| {stats['assembled']} | {label} |")
+            for key, stats in rows["book_outcomes"].items():
+                for sighting in stats["all_roles_seen"]:
+                    sequence = ", ".join(
+                        f"{name(o['center'])} at Ante {o['ante']} (decision {o['decision']}, "
+                        f"{'bought' if o['bought'] else 'passed'})" for o in sighting["first_offers"])
+                    lines.append(f"\nSeed {sighting['seed']} saw all roles for {books[key]['name']}. "
+                                 f"First offers only, with no guarantee both were attainable. {sequence}.")
         for episode, trace in zip(rows["episodes"], result["decisions"], strict=True):
             lines.append(f"\n### Seed {episode['seed']} / deepest clear {episode['furthest_ante_cleared']}")
             previous = {}

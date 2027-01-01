@@ -53,6 +53,20 @@ A declined completion is visible in the trace. Compare changes and actual
 depth, including unchanged episodes. A matched run without a changed
 choice cannot demonstrate a benefit.
 
+Add `--markdown` for a table per policy. Started means at least one core
+role was present. Offered counts a legal purchase that would finish the
+build. Approved means the shop also endorsed that addition. Assembled
+requires usable pieces and targets at an observed decision. Mean depth
+uses only those assembled runs and stays blank (n/a) with no examples.
+Each column counts runs once per book. Overlapping rows cannot be summed.
+
+First sightings are retrospective. Seeing every role at different times
+does not prove they could have been bought together. On seeds 1688-1695,
+both arms averaged 2.50 Antes cleared. No decision changed. Only 1693
+showed both roles of a book in legal offers. Mime was passed in Ante 1
+and Baron bought in Ante 3. Buying Mime earlier could change the rest
+of the run, including whether Baron appears.
+
 ## Audit of all 46 Bonds
 
 Each ID below has a registered evaluator and realization function. The start
