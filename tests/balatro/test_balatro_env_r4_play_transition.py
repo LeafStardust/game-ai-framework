@@ -550,7 +550,10 @@ def _dealt_glass_run(seed, *, boss=False):
     glass = BalatroCard("2", "Hearts", enhancement="Glass", seal="Red")
     run.playing_card_order.append(glass)
     run.public.owned_deck.append(glass)
-    run.public.deck.append(glass)
+    from games.balatro.env.round_zones import emplace_standard_card
+
+    emplace_standard_card(run, glass)
+    assert run.draw_pile[0] is glass
     if boss:
         run.public.blind = Blind(BlindType.BOSS, 99_999)
         run.public.boss_name = "The Head"

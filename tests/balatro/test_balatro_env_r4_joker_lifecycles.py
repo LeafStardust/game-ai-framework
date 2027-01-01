@@ -2611,6 +2611,8 @@ def test_marble_purchase_and_sale_preserve_preexisting_stones():
     owned.public.deck = history.public.deck
     owned.public.owned_deck = history.public.owned_deck
     owned.playing_card_order = history.playing_card_order
+    owned.draw_pile = history.draw_pile
+    assert len(owned.draw_pile) == len(owned.public.deck) == 53
     sold = HeadlessRunState.restore(sell_joker_exact(owned, 0).serialize())
     assert sold.public.money == 9 and "j_marble" in eligible_joker_keys_from_state(sold, 2)
     assert len(sold.public.owned_deck) == 53 and sold.public.owned_deck[-1].is_stone
