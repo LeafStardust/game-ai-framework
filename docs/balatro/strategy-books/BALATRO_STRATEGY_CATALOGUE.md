@@ -101,3 +101,36 @@ relationships/motifs, `BuildValue`, and projected `StrategyDelta`. Keep the
 46-Bond catalogue stable while collecting runtime evidence and auditing
 realization/contribution calibration. Do not reintroduce categorical strategy
 tiers, commitment controllers, pivot FSMs, or prescription overlays.
+
+## Paired Red Deck / White Stake comparison
+
+Each Ante counts once when its Boss falls. Each episode belongs to the first
+eligible Bond composition seen before selecting a blind. Runs without one
+remain in the denominator. The symbolic v1 control at `5f371cea` bought no
+Jokers. Version 2 at `1deae5a6` used the same strategy weights and modeled
+legal public Joker offers.
+
+| Seeds | v1 mean Antes | v2 mean Antes | v2 Joker purchases |
+| --- | ---: | ---: | ---: |
+| 0-7 | 0.125 | 1.000 | 10 |
+| 8-15 | 0.500 | 0.875 | 11 |
+| All 16 | 0.3125 | 0.9375 | 21 |
+
+| First v2 composition | Seeds | Mean Antes cleared |
+| --- | --- | ---: |
+| Two Pair | 3 | 4 |
+| No Discard | 4 | 4 |
+| Clubs | 9 | 2 |
+| Straight | 10 | 1 |
+| Face Cards | 13 | 2 |
+| Aces | 15 | 2 |
+| None | 0, 1, 2, 5, 6, 7, 8, 11, 12, 14 | 0 |
+
+No wins. Each named group has one run, so these results cannot establish a
+ranking. See [first shop decisions](BALATRO_STRATEGY_CONTRIBUTIONS.md#first-shop-decisions-on-seeds-0-through-15)
+for the separate replay experiment. Reproduce the v2 groups from the repository root.
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --seeds 0 1 2 3 4 5 6 7
+python -m games.balatro.env.strategy_book_evaluation --seeds 8 9 10 11 12 13 14 15
+```

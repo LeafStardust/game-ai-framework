@@ -47,6 +47,7 @@ not establish every Joker combination or policy strength.
   - [x] Stone-only High Card scores once and repeats score zero.
 - [x] **The Fish**. Face-down draws after Play versus Discard, hidden observation, reveal timing, and disabled draws.
   - [x] Redrawn Stone stays hidden until played, then reveals and scores.
+  - [x] The Mark into The Fish on seed 15. The Fish, House, Mark and Wheel accept observed face-down cards retained in both deck views and recompute facing on draw.
 - [x] **The Flint**. Base Chips and Mult halving and rounding before all card and Joker effects.
   - [x] Halve the base score before the Stone bonus.
 - [x] **The Goad**. Spade debuff eligibility, Wild and Stone, cards added or changed while active, and restoration.

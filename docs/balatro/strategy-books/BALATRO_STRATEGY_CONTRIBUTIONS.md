@@ -123,3 +123,34 @@ Card Destruction <-> Deck Thinning = SYNERGY
 ```
 
 Vampire conflicts with Driver's-License Enhanced Cards because one consumes enhancements while the other wants the enhanced-card population preserved. Midas Mask can still contribute to both because it creates enhancements; the conflict is at the Bond-plan level, not component ownership.
+
+## First shop decisions on seeds 0 through 15
+
+Keep the 46 Bonds and their weights unchanged. In the [paired comparison](BALATRO_STRATEGY_CATALOGUE.md#paired-red-deck--white-stake-comparison),
+ten v2 runs never developed a Bond. Their first shops show where to investigate.
+
+| Seeds | What happened |
+| --- | --- |
+| 6 | Lost before reaching a shop. |
+| 0, 8 | No Joker on display. |
+| 14 | Space Joker was displayed but had no legal buy action. |
+| 5 | The build planner held on Crafty Joker. To Do List lacked a modeled candidate. |
+| 1, 2, 7, 11, 12 | Bull, Drunkard, Ride the Bus, Mystic Summit and Half Joker respectively passed the build check. The shop valued each below holding cash. |
+
+These are first decisions only. Seeds 3 and 10 also passed on the first shop's
+Jokers and developed a Bond later. In five separate diagnostic replays, the only
+intervention was to take the sole legal Joker at the first shop instead of
+the normal choice. The same symbolic policy made every subsequent decision.
+
+| Seed | First purchase | Normal Antes cleared | Replay Antes cleared |
+| --- | --- | ---: | ---: |
+| 1 | Bull | 0 | 0 |
+| 2 | Drunkard | 0 | 0 |
+| 7 | Ride the Bus | 0 | 2 |
+| 11 | Mystic Summit | 0 | 4 |
+| 12 | Half Joker | 0 | 4 |
+
+All five still lost. Seed 12 cleared four Antes without a recognized Bond.
+Test whether immediate scoring value is understated relative to cash on fresh
+seeds before tuning. These five cases were selected after seeing their losses
+and cannot estimate the effect of a general buying rule.

@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53127656242](https://github.com/LeafStardust/game-ai-framework/actions/runs/53127656242)
-verified implementation `5f371cea` with 6,603 passed and 1,618 deselected.
+GitHub Actions [run 53131711647](https://github.com/LeafStardust/game-ai-framework/actions/runs/53131711647)
+verified implementation `1deae5a6` with 6,616 passed and 1,618 deselected.
 
 ## Objective
 
@@ -179,24 +179,27 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Connect generated Joker offers to the strategy books
-using only public metadata. Keep candidate identity and legal shop slots
-intact. Compare the symbolic baseline on seeds 0 through 7, grouping
-episodes by the first developed composition observed at blind selection.
-Report average actual Antes cleared, including runs with no developed Bond.
-Training, Money Tree live parity and other decks and stakes remain paused.
+**Current task.** Test early shop valuation on fresh matched seeds starting
+at 16. Record the ordinary result first. Where exactly one modeled Joker is
+legal at the first shop and passes the build check but loses to holding cash,
+compare buying it with the ordinary choice regardless of eventual outcome.
+Keep all later decisions under the same policy. Compare actual Antes cleared
+and first composition, including runs without a Bond. Keep weights fixed
+until the comparison supports a change. Training and Money Tree remain paused.
 
 ### Integration and strategy baseline
 
-The competence branch contains the complete history through `8f2748bf`.
-Integration `5f371cea` passed CI 53127656242. The temporary mechanics
-branch was deleted locally and remotely after the ancestry check.
+Integration `5f371cea` passed CI 53127656242. The temporary mechanics branch
+was deleted locally and remotely after verifying ancestry through `8f2748bf`.
 Historical checkpoints and counters remain unchanged.
 
-The symbolic v1 control on seeds 0 through 7 bought no Jokers, developed
-no Bond and cleared 0, 0, 0, 1, 0, 0, 0, 0 Antes respectively (mean 0.125).
-The shop planner receives metadata instead of a modeled Joker. Test the
-adapter before adjusting contribution weights.
+Symbolic v2 `1e18a189` passed CI 53130292603 (6,612 passed and 1,618 deselected).
+Seed 15 exposed retained face-down cards from The Mark during The Fish.
+After `1deae5a6`, both groups completed. Across seeds 0-15, v1 cleared
+5 Antes and v2 cleared 15 (means 0.3125 and 0.9375). No wins. The Strategy
+Catalogue records the first compositions. Strategy Contributions records
+five separate first-purchase replays. Three improved, two tied. The sample
+was selected from losses and does not justify changing the policy.
 
 ### Section 13 evidence and boundaries
 
