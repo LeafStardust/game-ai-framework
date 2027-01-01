@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53131711647](https://github.com/LeafStardust/game-ai-framework/actions/runs/53131711647)
-verified implementation `1deae5a6` with 6,616 passed and 1,618 deselected.
+GitHub Actions [run 53140176931](https://github.com/LeafStardust/game-ai-framework/actions/runs/53140176931)
+verified implementation `9e3ec204` with 6,629 passed and 1,618 deselected.
 
 ## Objective
 
@@ -179,13 +179,19 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Test early shop valuation on fresh matched seeds starting
-at 24. Record the ordinary result first. Where exactly one modeled Joker is
-legal at the first shop and passes the build check but loses to holding cash,
-compare buying it with the ordinary choice regardless of eventual outcome.
-Keep all later decisions under the same policy. Compare actual Antes cleared
-and first composition, including runs without a Bond. Keep weights fixed
-until the comparison supports a change. Training and Money Tree remain paused.
+**Current task.** Test a one-card High Card scoring example at the build
+evaluator. All templates currently play five cards, hiding Half Joker's
+short-hand trigger. Verify natural decisions against the fixed v2 results
+below before retaining the change. Then investigate why Spare Trousers'
+persistent Mult is undervalued. Keep the general hold threshold unchanged.
+Training, Money Tree live parity and other decks and stakes remain paused.
+
+Seeds 24-103 produced 11 eligible pairs. Ordinary play cleared 21 Antes,
+forced purchases 26. Without seed 103 they tied. Separately, both eligible
+Half Joker and both Spare Trousers cases on seeds 104-359 improved when
+bought. See Strategy Contributions for individual results and the command.
+Seed 68 completed after mapping public playing-card offers without private
+creation order. Historical checkpoints are unchanged.
 
 Seeds 16-23 cleared 0, 0, 3, 1, 1, 3, 3 and 5 Antes respectively (mean 2).
 None met the first-shop comparison criteria. Keep this group in the baseline

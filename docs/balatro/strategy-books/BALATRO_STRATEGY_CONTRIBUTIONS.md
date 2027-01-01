@@ -165,3 +165,47 @@ Zero of eight first shops had exactly one modeled legal Joker that the build
 planner accepted and the shop scored at or below holding cash. No intervention
 was made. This group supplies baseline results only. Keep the eligibility rule
 fixed and screen the first shops before running further paired episodes.
+
+### Matched first-shop purchases at 9e3ec204
+
+The evaluator screens the first shop only. One modeled legal Joker must
+pass the build check but score no higher than holding cash. It plays the
+ordinary episode first, then buys that same offer once and returns control
+to the ordinary policy. Both columns count Bosses defeated. A dash means
+no developed Bond. A first Bond describes the run, not necessarily the Joker.
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --compare-first-shop --seeds (24..103)
+```
+
+| Seed | Offer | Ordinary | Purchase | First composition, ordinary to purchase |
+| --- | --- | ---: | ---: | --- |
+| 26 | Red Card | 1 | 1 | No Discard both |
+| 42 | Hallucination | 4 | 3 | Pair both |
+| 45 | Trading Card | 1 | 1 | - to Card Destruction + Deck Thinning |
+| 52 | Bull | 2 | 4 | Pair to Cash |
+| 62 | Baron | 3 | 3 | Pair to Held Cards + Kings |
+| 65 | Droll Joker | 0 | 0 | - to Flush |
+| 68 | Hiker | 4 | 5 | Diamonds both |
+| 75 | Fortune Teller | 0 | 0 | - both |
+| 85 | Campfire | 5 | 3 | Two Pair both |
+| 93 | 8 Ball | 1 | 1 | Flush both |
+| 103 | Spare Trousers | 0 | 5 | Three of a Kind both |
+
+Of 80 seeds, 69 were excluded. The 11 pairs averaged 1.91 versus 2.36
+Antes, with 3 improvements, 6 ties and 2 declines. Seed 103 explains the
+entire net difference. Keep the cash threshold.
+
+A separate screen of seeds 104-359 selected only qualifying offers for the
+two hypotheses below. These are diagnostic results, outside the 11 pairs.
+
+| Seed | Offer | Ordinary | Purchase | First composition, ordinary to purchase |
+| --- | --- | ---: | ---: | --- |
+| 189 | Spare Trousers | 0 | 3 | - to Aces |
+| 216 | Spare Trousers | 0 | 7 | - to Two Pair |
+| 296 | Half Joker | 0 | 4 | - to Face Cards |
+| 305 | Half Joker | 2 | 3 | Face Cards both |
+
+Half Joker received no direct value because every sample played five cards.
+Spare Trousers gains persistent Mult, but single-hand estimates only see
+the current trigger. Check natural purchases separately from forced buys.
