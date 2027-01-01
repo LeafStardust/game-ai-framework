@@ -113,3 +113,34 @@ def test_default_build_value_includes_stateful_scaling_semantics():
         contribution.feature == STATEFUL_SCALING and contribution.amount > 0.0
         for contribution in value.contextual.contributions
     )
+
+
+def test_two_pair_lifecycle_detects_persistent_growth_on_a_copy():
+    from games.balatro.jokers.spare_trousers import SpareTrousersJoker
+
+    joker = SpareTrousersJoker()
+    analyzer = LifecycleJokerBehaviorAnalyzer()
+    descriptor = analyzer.describe(joker)
+    assert STATEFUL_SCALING in descriptor.produces
+    assert "lifecycle:SCORE:TWO_PAIR:scaling" in descriptor.evidence
+    assert joker.mult == 0
+    joker.debuffed = True
+    assert STATEFUL_SCALING not in analyzer.describe(joker).produces
+
+
+def test_two_pair_requirement_is_valued_once_in_both_context_paths():
+    from games.balatro.jokers.spare_trousers import SpareTrousersJoker
+    from games.balatro.state import BalatroState
+
+    state = BalatroState()
+    scorer = JokerBuildValueEvaluator().contextual
+    joker = SpareTrousersJoker()
+    for level in (1, 2):
+        state.hand_levels["TWO_PAIR"] = level
+        profile = scorer.profiler.profile(state)
+        result = scorer.evaluate(joker, state, profile=profile)
+        assert result.unmet_requirements == (("hand:TWO_PAIR",) if level == 1 else ())
+        assert result.matched_requirements == (("hand:TWO_PAIR",) if level == 2 else ())
+        descriptor = scorer.joker_analyzer.describe(joker)
+        assert "scenario:two_pair" in descriptor.requires
+        assert scorer._descriptor_context_score(descriptor, profile) == result.total_gain

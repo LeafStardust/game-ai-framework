@@ -529,13 +529,7 @@ class ScenarioJokerBehaviorAnalyzer(LifecycleJokerBehaviorAnalyzer):
 
     @classmethod
     def _scenarios(cls) -> tuple[_Scenario, ...]:
-        two_pair = (
-            BalatroCard("8", "Hearts"),
-            BalatroCard("8", "Spades"),
-            BalatroCard("K", "Clubs"),
-            BalatroCard("K", "Diamonds"),
-            BalatroCard("2", "Hearts"),
-        )
+        two_pair = tuple(cls._cards_for_hand(PokerHand.TWO_PAIR))
         face_cards = (
             BalatroCard("J", "Hearts"),
             BalatroCard("Q", "Spades"),

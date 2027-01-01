@@ -356,7 +356,7 @@ class ContextualJokerSynergyEvaluator:
         reverse_amplified_features: list[str] = []
         interaction_gain = 0.0
 
-        for feature in sorted(descriptor.requires):
+        for feature in sorted(self._requirements(descriptor)):
             strength = self._context_strength(build, feature)
             if strength > 0.0:
                 matched_requirements.append(feature)
@@ -541,13 +541,23 @@ class ContextualJokerSynergyEvaluator:
                 )
         return total
 
+    @staticmethod
+    def _requirements(descriptor: EffectDescriptor):
+        # A card-shape scenario confirming a known poker hand is evidence
+        # for the same requirement. Keep both labels on the descriptor.
+        requirements = descriptor.requires
+        return requirements.difference(
+            f"scenario:{hand.value.lower()}" for hand in PokerHand
+            if f"hand:{hand.value}" in requirements
+        )
+
     def _descriptor_context_score(
         self,
         descriptor: EffectDescriptor,
         build: BuildProfile,
     ) -> float:
         score = self._intrinsic_gain(descriptor)
-        for feature in descriptor.requires:
+        for feature in self._requirements(descriptor):
             score += (
                 self.weights.satisfied_requirement
                 if self._context_strength(build, feature) > 0.0

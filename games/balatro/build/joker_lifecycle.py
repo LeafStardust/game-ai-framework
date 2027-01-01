@@ -78,6 +78,7 @@ class LifecycleJokerBehaviorAnalyzer(SemanticJokerBehaviorAnalyzer):
     SCORE_HANDS = (
         PokerHand.HIGH_CARD,
         PokerHand.PAIR,
+        PokerHand.TWO_PAIR,
         PokerHand.STRAIGHT,
         PokerHand.FLUSH,
     )
@@ -473,6 +474,14 @@ class LifecycleJokerBehaviorAnalyzer(SemanticJokerBehaviorAnalyzer):
                 BalatroCard("8", "Spades"),
                 BalatroCard("K", "Clubs"),
                 BalatroCard("7", "Diamonds"),
+                BalatroCard("2", "Hearts"),
+            ]
+        if poker_hand == PokerHand.TWO_PAIR:
+            return [
+                BalatroCard("8", "Hearts"),
+                BalatroCard("8", "Spades"),
+                BalatroCard("K", "Clubs"),
+                BalatroCard("K", "Diamonds"),
                 BalatroCard("2", "Hearts"),
             ]
         if poker_hand == PokerHand.STRAIGHT:
