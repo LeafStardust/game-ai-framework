@@ -2815,7 +2815,9 @@ def test_env_ppo_standard_tag_retains_two_picks_and_queues_its_double():
         env.step(EnvAction.from_alias("CHOOSE_PACK_OPTION", {"option_index": index}))
         state = backend.run.public
         added = state.owned_deck[-1]
-        assert state.deck[-1] is backend.run.require_playing_card_order()[-1] is added
+        assert backend.run.draw_pile[0] is backend.run.require_playing_card_order()[-1] is added
+        assert sum(card is added for card in state.deck) == 1
+        assert {id(c) for c in state.deck} == {id(c) for c in backend.run.draw_pile}
         assert added.rank == rank
         assert added.played_this_ante_observed and not added.played_this_ante
         env.restore(env.serialize())
@@ -3279,6 +3281,20 @@ def test_tag_pack_preserves_exact_choice_and_private_deck(ante, big, key, phase)
     backend.restore(backend.serialize())
     opened = backend.step(action("SKIP_BLIND")).frame
     assert opened.state.phase == phase
+    from games.balatro.env.action_encoding import action_from_index
+
+    legal = backend.legal_actions()
+    mask = legal_action_mask(legal)
+    assert {action_from_index(i) for i, allowed in enumerate(mask.values) if allowed} == set(legal)
+    assert action("SKIP_PACK") in legal
+    assert action("SKIP_BLIND") not in legal and action("SELECT_BLIND") not in legal
+    private = backend.run.copy()
+    private.draw_pile.reverse()
+    other = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    snapshot = backend.serialize()
+    snapshot["run"] = private.serialize()
+    assert other.restore(snapshot).encoded_observation() == opened.encoded_observation()
+    assert other.legal_actions() == legal
     if phase in ("TAROT_PACK", "SPECTRAL_PACK"):
         assert {(c.rank, c.suit) for c in opened.state.hand} == tail
     restored = PPOHeadlessBackend(_OneCardTacticalPolicy())
