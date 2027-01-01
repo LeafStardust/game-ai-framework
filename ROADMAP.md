@@ -6,8 +6,8 @@ in `LeafStardust/game-ai-framework`, branch
 `58eba323` on `feat/v1.0-red-white-competence`. Delete it after mechanics
 coverage is complete and its verified changes are integrated back.
 
-GitHub Actions [run 53118328036](https://github.com/LeafStardust/game-ai-framework/actions/runs/53118328036)
-verified implementation `3234457b` with 6,564 passed and 1,618 deselected.
+GitHub Actions [run 53121911512](https://github.com/LeafStardust/game-ai-framework/actions/runs/53121911512)
+verified implementation `a3ed14dd` with 6,603 passed and 1,618 deselected.
 
 ## Objective
 
@@ -165,7 +165,7 @@ from CI evidence, and record any genuinely blocked cases under Held work.
 10. **Tags.** All 24 checked within the admitted scope. See input limits below.
 11. **Shop and economy.** Pricing and settlement verified within scope. Money Tree live parity stays held.
 12. **Blinds and Bosses.** 28 named lifecycle checks verified within scope.
-13. **Run progression (active).** Verify the remaining round, Ante and run-end paths.
+13. **Run progression.** Verified within the Red/White boundaries below.
 
 Check public observations and legal actions as part of each section.
 Red Deck / White Stake remains the scope. Other decks, higher stakes,
@@ -176,11 +176,39 @@ and training remain on hold.
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
 
-**Section 13 of 13, Run progression.** Check the outstanding CI logs
-for terminal observations, Immolate and exhausted decks, fresh shuffle,
-and pack return actions through a9a98431. Repair failures and reconcile
-the [systems checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md).
-Keep training paused, Money Tree live parity held and historical checkpoints intact.
+**13 of 13 sections verified within the admitted Red Deck / White Stake scope.**
+This ends the scheduled mechanics pass. The [systems checklist](docs/balatro/mechanics-coverage/HEADLESS_SYSTEMS_CHECKLIST.md)
+records progression evidence. The [Boss checklist](docs/balatro/mechanics-coverage/HEADLESS_BOSS_CHECKLIST.md)
+records 28 lifecycle cases and exclusions. The fixtures force hand levels
+where needed to exercise transitions. They do not measure strategy strength.
+
+Keep historical checkpoints and counters unchanged. Training, Money Tree
+live parity and other decks and stakes remain on hold. No strategy study
+or promotion is part of this checkpoint. The held work below remains
+outside the verified scope. Do not infer support for unobserved variants,
+unverified Joker combinations or every live run from these results.
+
+**Next handoff.** Review integration into `feat/v1.0-red-white-competence`
+before retiring the temporary branch. No integration or branch deletion
+has occurred at this checkpoint. Keep the held items explicit during review.
+
+### Section 13 evidence and boundaries
+
+- CI 53118521333 verified 5aeadce0 (6,566 passed and 1,618 deselected).
+  At the Ante 8 threshold and one point short, terminal observation IDs
+  11 and 12 preserve existing policy indices, shape and empty action masks.
+- CI 53118973853 verified b943e0c0 (6,583 passed and 1,618 deselected).
+  Ordinary held Immolate refills an empty hand from the physical deck.
+  An empty hand and deck end the round after Play, Discard or Immolate.
+  Unused hands remain intact. The tests include Mr. Bones and destruction.
+- CI 53121911512 verified `a3ed14dd` (6,603 passed and 1,618 deselected). Fresh runs retain the
+  initial shuffle and known zero inflation. Shops preserve the pre-blind
+  deck. Buffoon, Standard, Ethereal, Charm and Meteor pack returns use
+  exact eligibility and observed variants. Old snapshots with no retained
+  deck never infer its order from the public view. The new tests compare
+  legal masks, visible observations and restored continuations.
+- This pass changed no historical checkpoint files. It does change which
+  actions are available on fresh runs. Keep older study results separate.
 
 ### Section 12 evidence and boundaries
 
@@ -1810,9 +1838,7 @@ seeded lifecycle fixtures were kept on their original decision paths.
 
 - The [Spectral checklist](docs/balatro/mechanics-coverage/HEADLESS_CARD_CHECKLIST.md#spectrals) tracks
   edition and removal limits. Rare and Legendary editions have seeded coverage.
-  Held Wraith requires exact outcomes for every eligible reward. Keep unverified
-  Boss interactions with Section 12 and empty-hand continuation
-  after Immolate with Section 13.
+  Held Wraith requires exact outcomes for every eligible reward. Unverified Boss interactions remain guarded.
 
 - Automatic Charm entry requires the unkeyed pack variant. Keep both
   explicit variants available. Active-hand Judgement needs every eligible

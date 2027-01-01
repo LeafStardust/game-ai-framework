@@ -404,7 +404,11 @@ For each Spectral, check every eligible source, held and immediate boundaries, a
 - **Immolate**. Seeded order and count, Glass and destruction callbacks, money and held use.
   - [x] Guarded immediate use: Destroy up to five seeded hand cards and pay $20.
   - [x] Seed 15 removes the King, Queen, Ten, Nine and Eight. Give the King and Queen Glass, leave another Glass in hand, then check the $20 reward, two shatters, Canio X3, unchanged Glass Joker, restored order, short hands and the next deal. CI 52692946792 passed.
-  - [x] Use held Immolate at Ante 1 seed 7 during an ordinary blind and Ante 2 seed 28 inside both packs. Check five removals and $20, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and unsafe hand sizes before any draw. CI 52714347906 passed.
+  - [x] Use held Immolate at Ante 1 seed 7 during an ordinary blind and Ante 2 seed 28 inside both packs. Check five removals and $20, usage, restore, permanent order, surviving pack picks and the next play. Reject unsupported callbacks and hands below two cards. CI 52714347906 covered the surviving-hand cases.
+  - [x] Use held Immolate on two to five cards in an ordinary blind.
+    Refill up to capacity from the retained deck, or resolve exhaustion
+    without using another hand. Verify the $20, destruction timing,
+    Canio, Glass Joker, Mr. Bones and restore (CI 53118973853).
 - **Ankh**. Seeded copy target, copied state, edition rules, capacity and destruction order.
   - [x] Guarded immediate use: Copy a supported unedited Joker and destroy other non-Eternal Jokers.
   - [x] Use held Ankh on a base Joker in the shop, an ordinary blind (seed 1) and both open pack hands (Ante 2 seed 22). Check independent copies, other removals and slot limits, restore, one RNG draw and retained pack picks. Reject unsupported possible outcomes before drawing. CI 52715570189 passed.

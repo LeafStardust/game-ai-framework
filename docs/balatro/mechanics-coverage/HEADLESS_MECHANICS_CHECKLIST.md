@@ -6,6 +6,10 @@ correct outcome. Other decks and higher stakes are on hold. Training stays pause
 
 ## Current task
 
+All 13 sections have verified cases within the scope below. The remaining
+holds and exclusions are listed in the [roadmap](../../../ROADMAP.md#held-work).
+The tests establish mechanics coverage. They do not measure how far a policy plays.
+
 See the [roadmap](../../../ROADMAP.md#exact-active-task) for the active task and
 verified implementation checkpoint.
 
@@ -27,7 +31,7 @@ See the [development order](../../../ROADMAP.md#mechanics-progression) for the s
 | 10. Tags | All 24 Tag positions checked. Common acquisitions, forced offer cases and payout timing verified with required inputs. | [Tags](HEADLESS_SYSTEMS_CHECKLIST.md#tags) |
 | 11. Shop and economy | Pricing, rerolls and payouts verified within scope. Money Tree live parity held. | [Economy](HEADLESS_SYSTEMS_CHECKLIST.md#economy) |
 | 12. Blinds and Bosses | 28/28 named Boss lifecycles verified within the listed boundaries. | [Headless Boss checklist](HEADLESS_BOSS_CHECKLIST.md) |
-| 13. Run progression | **Active.** Verify terminal states, exhausted decks and Tag pack returns. | [Progression](HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression) |
+| 13. Run progression | Verified within scope. Includes exhausted decks, pack returns, terminal observations and restores. | [Progression](HEADLESS_SYSTEMS_CHECKLIST.md#blinds-bosses-and-progression) |
 
 [Agent observations and actions](HEADLESS_SYSTEMS_CHECKLIST.md#agent-observations-and-actions) apply across sections. [Future decks and stakes](HEADLESS_SYSTEMS_CHECKLIST.md#future-deck-and-stake-coverage-on-hold) are on hold.
 
@@ -109,7 +113,11 @@ See the [pinned vanilla source](https://github.com/GladdonT/balatro-source-code/
 
 **Implemented.** [Blind progression](../../../games/balatro/env/blind_progression.py), [round lifecycle](../../../games/balatro/env/round_lifecycle.py), and [backend dispatch](../../../games/balatro/env/episode_backend.py) own the supported normal run through Ante 8, including both ordinary skip boundaries for admitted Tags.
 
-**Boundaries and evidence.** Unsupported Tag effects and other progression paths require exact ownership.
+**Boundaries and evidence.** Five pack Tags return to the next choice after a skip. Fresh runs retain
+the initial shuffle and shop exit preserves physical order. Unknown pack
+variants stay unavailable. Exhausting the hand and draw pile settles the
+round even with hands left. Both terminal outcomes encode with no legal
+agent action.
 
 ### Agent interface and recent effects
 

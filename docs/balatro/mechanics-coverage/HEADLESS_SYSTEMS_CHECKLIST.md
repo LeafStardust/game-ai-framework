@@ -69,27 +69,34 @@ See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
   - Start seed 0 from the episode reset and first Small Blind fixture. Check four hands and four discards before drawing, after dealing, after restore and on the next normal blind. A discard spends one. The Water still suppresses discards and removal of its effect restores the owned allowance.
   - With Banner, use The Hanged Man on the Glass Ace of Hearts and play the King. Expect 135 with four discards and 105 with three. Keep a saved three-discard state unchanged on restore. Recheck seeded episode expectations and isolate historical training evidence before comparing results.
 - [x] Verify the named Boss modifiers, disable paths and resource changes through Play and cash-out within the [tested boundaries](HEADLESS_BOSS_CHECKLIST.md).
-- [ ] Verify progression and return phases for unsupported Tag and pack paths.
+- [x] Verify Red/White round progression and return phases for the five
+  admitted pack Tags. [CI 53121911512](https://github.com/LeafStardust/game-ai-framework/actions/runs/53121911512)
+  verified `a3ed14dd` with 6,603 passed and 1,618 deselected.
   - Check Small, Big and Boss select or skip legality, loss versus clear, cash-out to shop, end-shop to blind selection, Ante changes and resource reset, Ante 8 win, and restore at each exposed boundary.
 
-  - [ ] At reset and shop exit, retain the physical deck. Open Buffoon,
+  - [x] At reset and shop exit, retain the physical deck. Open Buffoon,
     Standard, Ethereal and observed Charm/Meteor variants where eligible.
     Restore and skip each pack to the next blind. Reject unknown variants
     and ineligible Ante 1 Ethereal offers without spending RNG.
   - [x] Replay two ordinary clears and a Boss clear from saved choices.
     Check exact cash-out and shop exits, round counters and next Ante.
     Repeat with both skips. Reject a Boss skip without consuming RNG.
-  - [ ] At Ante 8 compare exact clear and one point short. Check final
+  - [x] At Ante 8 compare exact clear and one point short. Check final
     outcome, observation, empty terminal mask and restore.
-  - [ ] With two to five held cards, use Immolate. Verify the empty-hand
+  - [x] With two to five held cards, use Immolate. Verify the empty-hand
     transition against the pinned source, including no draw pile and
     destruction callbacks. Keep unsupported states unavailable.
 
 ## Agent observations and actions
 
 - [x] Expose the shop reroll price, pending Juggle and retained Orbital target in observation v24.
-- [ ] Verify observation, legal actions, and execution together for newly admitted mechanics.
+- [x] Verify observation, legal actions, and execution together for newly admitted mechanics.
   - Check visible IDs, target order and counts, no hidden draw order or RNG, rejection without mutation, legal-mask encoding and round-trip, action/observation schema compatibility, and identical continuation after snapshot restore.
+
+  - [x] Reverse private draw order inside a pack. Public encoding and legal
+    slots stay identical. Restore, skip and compare exact continuations.
+    At run end both loss and victory expose an empty mask. Terminal phase
+    IDs 11 and 12 leave existing decision IDs and the 6,442 features intact.
 
 ## Future deck and stake coverage (on hold)
 
