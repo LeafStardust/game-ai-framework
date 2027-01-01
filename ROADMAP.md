@@ -180,12 +180,16 @@ records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
 **Current task.** Test early shop valuation on fresh matched seeds starting
-at 16. Record the ordinary result first. Where exactly one modeled Joker is
+at 24. Record the ordinary result first. Where exactly one modeled Joker is
 legal at the first shop and passes the build check but loses to holding cash,
 compare buying it with the ordinary choice regardless of eventual outcome.
 Keep all later decisions under the same policy. Compare actual Antes cleared
 and first composition, including runs without a Bond. Keep weights fixed
 until the comparison supports a change. Training and Money Tree remain paused.
+
+Seeds 16-23 cleared 0, 0, 3, 1, 1, 3, 3 and 5 Antes respectively (mean 2).
+None met the first-shop comparison criteria. Keep this group in the baseline
+and exclude it from paired estimates. See Strategy Contributions.
 
 ### Integration and strategy baseline
 

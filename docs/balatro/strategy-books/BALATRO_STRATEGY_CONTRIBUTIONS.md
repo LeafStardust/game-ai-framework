@@ -154,3 +154,14 @@ All five still lost. Seed 12 cleared four Antes without a recognized Bond.
 Test whether immediate scoring value is understated relative to cash on fresh
 seeds before tuning. These five cases were selected after seeing their losses
 and cannot estimate the effect of a general buying rule.
+
+### Fresh first-shop check
+
+Seeds 16-23 averaged 2 Antes cleared. The first observed compositions were
+Held Cards (16 and 18, mean 1.5), none (17 and 19, mean 0.5), No Discard
+(20, 1), Cash (21, 3), No Face Cards (22, 3) and Pair (23, 5).
+
+Zero of eight first shops had exactly one modeled legal Joker that the build
+planner accepted and the shop scored at or below holding cash. No intervention
+was made. This group supplies baseline results only. Keep the eligibility rule
+fixed and screen the first shops before running further paired episodes.
