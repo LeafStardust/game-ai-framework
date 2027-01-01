@@ -13,7 +13,7 @@ from games.balatro.env.observation_encoding import PUBLIC_OBSERVATION_VERSION
 from games.balatro.env.state import EnvStateFrame, RunStatus, TurnOwner
 
 
-SYMBOLIC_HEADLESS_BASELINE_VERSION = "balatro-symbolic-headless-baseline-v4"
+SYMBOLIC_HEADLESS_BASELINE_VERSION = "balatro-symbolic-headless-baseline-v5"
 
 
 class SymbolicHeadlessBaselineError(ValueError):

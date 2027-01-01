@@ -20,6 +20,7 @@ from games.balatro.actions import (
     BUY_VOUCHER,
     END_SHOP,
     SKIP_BOOSTER,
+    USE_CONSUMABLE,
     BalatroAction,
 )
 from games.balatro.env.environment import BalatroHeadlessEnvironment
@@ -116,6 +117,19 @@ def _canonical_symbolic_decider(
             raise SymbolicHeadlessBaselineError(
                 "symbolic shop authority returned a noncandidate action"
             )
+        # Use an unopposed Planet before leaving the first shop. An empty
+        # build excludes Joker copy effects and Observatory holding value.
+        if (
+            selected.name == END_SHOP and USE_CONSUMABLE in by_name
+            and state.round == 1 and not state.jokers and not state.vouchers
+            and len(state.consumables) == 1
+        ):
+            from games.balatro.planets import has_exact_planet_identity
+
+            planet = state.consumables[0]
+            uses = [a for a in actions if a.name == USE_CONSUMABLE and a.target is planet]
+            if len(uses) == 1 and has_exact_planet_identity(planet):
+                return uses[0]
         return selected
     if SKIP_BOOSTER in by_name:
         return by_name[SKIP_BOOSTER]

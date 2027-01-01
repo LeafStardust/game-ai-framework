@@ -219,3 +219,41 @@ def test_symbolic_playing_card_slot_masks_private_creation_order():
     assert frame.state.shop_playing_cards[1].created_after == 53
     with pytest.raises(SymbolicHeadlessBaselineError, match="legal BUY_CARD slot"):
         default.select(_frame(), (end, buy))
+
+
+@pytest.mark.parametrize("case", [
+    "eligible", "missing", "duplicate", "different_object", "modified",
+    "joker", "observatory", "another_consumable", "later", "purchase",
+])
+def test_first_shop_planet_use_only_before_unopposed_exit(case, monkeypatch):
+    from copy import deepcopy
+    from games.balatro.actions import BalatroAction
+    from games.balatro.env.ppo_promotion_evaluation import _canonical_symbolic_decider
+    from games.balatro.planets import PLANET_CARDS
+
+    state = _frame().state
+    state.round = 2 if case == "later" else 1
+    planet = deepcopy(PLANET_CARDS["MERCURY"])
+    state.consumables = [planet]
+    if case == "another_consumable":
+        state.consumables.append(deepcopy(planet))
+    if case == "modified":
+        planet.chips += 1
+    if case == "joker":
+        state.jokers = [state.shop_jokers[0]]
+    if case == "observatory":
+        state.vouchers = ["v_telescope", "v_observatory"]
+    end = BalatroAction("END_SHOP")
+    use = BalatroAction("USE_CONSUMABLE", target=deepcopy(planet) if case == "different_object" else planet)
+    actions = [end]
+    if case != "missing":
+        actions.append(use)
+    if case == "duplicate":
+        actions.append(use)
+    if case == "purchase":
+        buy = BalatroAction("BUY_JOKER", target=state.shop_jokers[0])
+        actions.append(buy)
+        monkeypatch.setattr(BalatroShopPolicy, "choose_action", lambda *_: buy)
+        assert _canonical_symbolic_decider(state, tuple(actions)) is buy
+        return
+    assert _canonical_symbolic_decider(state, tuple(actions)) is (use if case == "eligible" else end)
