@@ -766,7 +766,9 @@ def test_env_r4_house_unplayed_flags_survive_cashout_until_the_next_blind():
     assert select.public.blind.type is BlindType.SMALL
     assert select.serialize()["private_zones"]["wheel_flipped"] == flags
 
-    assert not select.draw_pile and len(select.public.deck) == 52
+    assert len(select.draw_pile) == len(select.public.deck) == 52
+    assert select.serialize()["private_zones"]["draw_pile"] == restored.serialize()["private_zones"]["draw_pile"]
+    assert {id(card) for card in select.wheel_flipped} <= {id(card) for card in select.draw_pile}
     next_blind = select_blind_exact(HeadlessRunState.restore(select.serialize()))
     assert next_blind.wheel_flipped == []
     assert len(next_blind.require_unplayed_cards()) == len(next_blind.draw_pile) == 44
