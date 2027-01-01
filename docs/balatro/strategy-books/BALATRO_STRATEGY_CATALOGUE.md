@@ -168,7 +168,21 @@ At `993480a9`, eight runs averaged 3.375 Boss defeats. Seeds 1608, 1611,
 1614 and 1615 beat the first Boss without a recognized composition.
 These seeds were not compared against another policy.
 
-The historical `antes_cleared` field counts Boss defeats, including a repeated
-Ante. In the ordinary 1470 trace the defeated Antes were 1, 2, 2, 3 with
-a loss at 4. That is four Boss defeats and a furthest cleared Ante of 3.
+Use `furthest_ante_cleared` for depth and `average_furthest_ante_cleared`
+for mean progression. The historical `antes_cleared` field counts all Boss
+defeats. The paired report keeps `delta` for this count and adds `depth_delta`.
+Neither a failed Boss nor a skipped blind increases depth.
+
+| Seed | Boss Antes defeated in order | Boss defeats | Furthest cleared |
+| --- | --- | ---: | ---: |
+| 1444 | 1, 2, 2 | 3 | 2 |
+| 1470 | 1, 2, 2, 3 | 4 | 3 |
+
+On seeds 1616-1623, depth was 1, 1, 0, 0, 3, 3, 3, 2 (mean 1.625).
+No repeated Ante affected these runs. The two opening losses were to The
+Hook. The Face Cards run spent four discards at 216 points and finished
+at 496. The Diamonds run spent four at 360 and finished at 524. Both
+needed 600. This common decision pattern warrants a tactical comparison
+before attributing failure to the builds.
+
 Do not infer depth from the defeat count when an Ante repeats.
