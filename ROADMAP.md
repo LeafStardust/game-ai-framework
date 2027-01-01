@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53158936636](https://github.com/LeafStardust/game-ai-framework/actions/runs/53158936636)
-verified implementation `05ef1b73` with 6,651 passed and 1,618 deselected.
+GitHub Actions [run 53162427065](https://github.com/LeafStardust/game-ai-framework/actions/runs/53162427065)
+verified implementation `f8417e2a` with 6,659 passed and 1,618 deselected.
 
 ## Objective
 
@@ -179,12 +179,17 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Audit Temperance and The Hermit. The shop estimates
-Temperance using sell_value while the exact effect prefers sell_cost. Both
-892 and 935 held Temperance through a loss without using it. Compare legal
-cash-out decisions before changing priorities. Account for the purchase
-price before estimating The Hermit. Keep Bond weights and the hold threshold
-fixed. Training, Money Tree live parity and other decks and stakes stay paused.
+**Current task.** Check Judgement as a route to an opening Joker. Seed
+954 passed on it with free slots. Compare ordinary play with a legal
+purchase and use on fresh seeds starting at 1096. Never inspect the hidden
+Joker roll to make a choice. Keep unsupported actions unavailable, Bond
+weights and hold threshold fixed, and training and Money Tree paused.
+
+The Hermit and Temperance use the actual payout calculations in shop
+estimates and held timing. Symbolic v7 uses the existing timing policy
+before exiting the shop and leaves Perkeo copy choices alone. The six
+diagnostics tied v6 at 22 total Antes. Fresh seeds 1088-1095 tied at 21.
+See Strategy Contributions. Historical checkpoints remain unchanged.
 
 Symbolic v6 models eight generated enhancement Tarots and values their
 transformation and build paths. Across nine diagnostics, v5 cleared 13 Antes

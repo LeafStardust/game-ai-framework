@@ -298,3 +298,20 @@ The last six seeds came from screening 824-951 for first purchases of
 enhancement Tarots. Means across all nine diagnostics were 1.44 and 3.00.
 On separate seeds 952-959, both versions cleared 0, 0, 0, 3, 0, 1, 0, 0
 Antes (mean 0.50). The targeted gains did not transfer to this sample.
+
+### Economy Tarot timing
+
+The Hermit doubles available cash up to a gain of $20. The estimate uses
+cash after the purchase. The $10 timing threshold stays in place. Temperance
+uses current Joker sell costs, with legacy sell values when costs are absent.
+The gain caps at $50. Commit `bf0aca69` aligned payout calculations.
+Symbolic v7 (`f8417e2a`) consults the existing timing policy for legal shop
+uses before exiting. Perkeo copy decisions and modified held cards are excluded.
+
+On 892 and 935 v6 held Temperance through defeat. The timing replays
+collected $4 and $2. Both runs still cleared four Antes each. V7 matched
+v6 on seeds 103, 400, 725, 884, 892 and 935 (22 total), though the first
+composition on 935 changed from Aces to Straight. No first purchase of
+either economy Tarot occurred in the 960-1087 screen. On separate seeds
+1088-1095 both versions cleared 3, 5, 1, 5, 2, 2, 1 and 2 (mean 2.625).
+Do not count additional cash alone as a competence improvement.
