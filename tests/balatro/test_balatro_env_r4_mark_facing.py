@@ -148,14 +148,14 @@ def test_env_r4_mark_discard_rejects_resource_drift_atomically():
     assert run.rng_snapshot() == before_rng
 
 
-@pytest.mark.parametrize("corruption", ["unobserved_hand", "hidden_draw", "resource"])
+@pytest.mark.parametrize("corruption", ["unobserved_hand", "unobserved_draw", "resource"])
 def test_env_r4_mark_rejects_inexact_transition_state_atomically(corruption):
     run = _mark_run(seed=f"R4-MARK-BAD-{corruption}")
     if corruption == "unobserved_hand":
         run.public.hand[0].facing_observed = False
-    elif corruption == "hidden_draw":
+    elif corruption == "unobserved_draw":
         run.draw_pile[0].face_down = True
-        run.draw_pile[0].facing_observed = True
+        run.draw_pile[0].facing_observed = False
     else:
         run.public.hand_size += 1
     before = serialize_headless_run_state(run)

@@ -88,14 +88,14 @@ def test_env_r4_fish_hides_redrawn_stone_until_play():
     assert second.rng_snapshot() == run.rng_snapshot()
 
 
-@pytest.mark.parametrize("corruption", ["unobserved_hand", "hidden_draw"])
+@pytest.mark.parametrize("corruption", ["unobserved_hand", "unobserved_draw"])
 def test_env_r4_fish_rejects_inexact_facing_state_atomically(corruption):
     run = _fish_run(seed=f"R4-FISH-BAD-{corruption}")
     if corruption == "unobserved_hand":
         run.public.hand[0].facing_observed = False
     else:
         run.draw_pile[0].face_down = True
-        run.draw_pile[0].facing_observed = True
+        run.draw_pile[0].facing_observed = False
     before = serialize_headless_run_state(run)
 
     with pytest.raises(HeadlessTransitionError, match="Fish Play"):

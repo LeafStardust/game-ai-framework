@@ -698,3 +698,20 @@ def test_terminal_observation_on_exact_clear_and_one_short(short, phase, status,
     wrong = RunStatus.LOSS if not short else RunStatus.ANTE_8_WIN
     with pytest.raises(PublicObservationEncodingError, match="terminal phase"):
         replace(frame, status=wrong).encoded_observation()
+
+
+@pytest.mark.parametrize("name", ["The Mark", "The House", "The Wheel", "The Fish"])
+def test_facing_boss_recomputes_retained_card_facing_only_on_draw(name):
+    run = _start(name)
+    for card in run.draw_pile:
+        card.face_down = True
+        card.facing_observed = True
+    restored = HeadlessRunState.restore(run.serialize())
+    clean = _start(name)
+    for action in (play, discard):
+        result = action(restored, (0,))
+        expected = action(clean, (0,))
+        assert result.public.hand == expected.public.hand
+        assert result.rng_snapshot() == expected.rng_snapshot()
+        assert all(card.face_down for card in result.draw_pile)
+        assert all(card.facing_observed for card in result.draw_pile)

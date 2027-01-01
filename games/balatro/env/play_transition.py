@@ -215,10 +215,10 @@ def _require_plain_base_cards(
                 "R4 baseline Play does not yet own modified/debuffed/forced/face-down card effects"
             )
 
+    # Cards returned after a prior Boss can retain their back until redrawn.
+    # Both deck views must identify the same physical card.
+    hidden_ids = {id(card) for card in run.public.deck} & {id(card) for card in run.draw_pile}
     if not allow_facing_boss:
-        public_deck_ids = {id(card) for card in run.public.deck}
-        private_draw_ids = {id(card) for card in run.draw_pile}
-        hidden_ids = public_deck_ids & private_draw_ids
         # Disabling a facing Boss reveals the hand, not earlier discards.
         if (run.public.blind.type is BlindType.BOSS and run.public.blind.disabled is True
                 and run.public.boss_name in FACING_BOSS_NAMES):
@@ -234,7 +234,7 @@ def _require_plain_base_cards(
         facing_boss_name = _boss_name(run.public)
         hand_ids = {id(card) for card in run.public.hand}
         discard_ids = {id(card) for card in run.public.discard_pile}
-        admitted_facing_ids = hand_ids | discard_ids
+        admitted_facing_ids = hand_ids | discard_ids | hidden_ids
         if any(not card.facing_observed for card in run.public.hand):
             raise HeadlessTransitionError(
                 f"{facing_boss_name} Play requires authoritative current-hand facing state"
@@ -245,7 +245,7 @@ def _require_plain_base_cards(
             for card in order
         ):
             raise HeadlessTransitionError(
-                f"{facing_boss_name} Play encountered face-down state outside the current hand/discard zones"
+                f"{facing_boss_name} Play requires observed facing in the hand, discard or retained deck"
             )
 
     if allow_verdant_leaf_debuffs:

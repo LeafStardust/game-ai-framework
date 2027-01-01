@@ -113,14 +113,14 @@ def test_env_r4_house_later_hidden_play_reveals_before_scoring():
     assert sum(card.face_down for card in result.public.hand) == 6
 
 
-@pytest.mark.parametrize("corruption", ["unobserved_hand", "hidden_draw"])
+@pytest.mark.parametrize("corruption", ["unobserved_hand", "unobserved_draw"])
 def test_env_r4_house_rejects_inexact_facing_state_atomically(corruption):
     run = _house_run(seed=f"R4-HOUSE-BAD-{corruption}")
     if corruption == "unobserved_hand":
         run.public.hand[0].facing_observed = False
     else:
         run.draw_pile[0].face_down = True
-        run.draw_pile[0].facing_observed = True
+        run.draw_pile[0].facing_observed = False
     before = serialize_headless_run_state(run)
     before_rng = run.rng_snapshot()
 

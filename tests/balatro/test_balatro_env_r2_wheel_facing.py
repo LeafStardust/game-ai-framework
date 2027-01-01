@@ -298,12 +298,12 @@ def test_env_r4_wheel_play_rejects_unowned_hidden_zone_state_atomically(zone):
         run = apply_supported_tactical_discard(run, (0,))
     card = getattr(run.public, zone)[0]
     card.face_down = True
-    card.facing_observed = zone == "deck"
+    card.facing_observed = False
     before = serialize_headless_run_state(run)
 
     with pytest.raises(
         HeadlessTransitionError,
-        match="outside the current hand/discard zones",
+        match="requires observed facing",
     ):
         apply_supported_ordinary_play(run, (0,))
 
