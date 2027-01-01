@@ -671,3 +671,92 @@ def test_held_wraith_rejects_any_inexact_outcome_before_drawing(bad, monkeypatch
     with pytest.raises(HeadlessTransitionError):
         use_supported_consumable_exact(run, 0)
     assert run.rng_snapshot() == before and run.public.consumables and not run.public.jokers
+
+
+def _short_immolate_hand(size, draws):
+    run = _dealt(7)
+    spent = run.public.hand[size:] + run.draw_pile[draws:]
+    run.public.hand = run.public.hand[:size]
+    run.draw_pile = run.draw_pile[:draws]
+    retained = {id(c) for c in run.draw_pile}
+    run.public.deck = [c for c in run.public.deck if id(c) in retained]
+    run.discard_pile.extend(spent)
+    run.public.discard_pile.extend(spent)
+    return run
+
+
+@pytest.mark.parametrize("size", [2, 3, 4, 5])
+@pytest.mark.parametrize("draws", [0, 2, 44])
+def test_immolate_empty_hand_refill_or_exhaustion(size, draws):
+    from games.balatro.env.episode_backend import PPOHeadlessBackend
+    from games.balatro.env.state import RunStatus
+
+    run = _short_immolate_hand(size, draws)
+    before = run.serialize()
+    policy = SimpleNamespace(decide=lambda view: _choose(view, indices=()))
+    used, evidence = apply_planned_tactical_step_with_evidence(run, policy)
+    state = used.public
+    assert state.phase == ("SELECTING_HAND" if draws else "GAME_OVER")
+    assert state.money == run.public.money + 20
+    assert state.hands_remaining == state.discards_remaining == 4
+    assert not state.consumables and used.consumable_usage_counts == {"c_immolate": 1}
+    assert len(used.require_playing_card_order()) == 52 - size
+    assert len(evidence.after.hand) == min(draws, 8)
+    assert {(c.rank, c.suit) for c in state.hand} == {
+        (c.rank, c.suit) for c in run.draw_pile[-8:]
+    }
+    assert len(used.draw_pile) == max(0, draws - 8)
+    replay, _ = apply_planned_tactical_step_with_evidence(HeadlessRunState.restore(before), policy)
+    assert replay.serialize() == used.serialize()
+    assert run.serialize() == before
+    if not draws:
+        backend = PPOHeadlessBackend(policy)
+        backend.reset(seed=7)
+        snapshot = backend.serialize()
+        snapshot.update(run=used.serialize(), tactical_actions=1)
+        assert backend.restore(snapshot).status is RunStatus.LOSS
+        assert not backend.legal_actions()
+
+
+@pytest.mark.parametrize("action", ["play", "discard"])
+def test_last_card_with_unused_hands_ends_round_unless_cleared(action):
+    from games.balatro.env.tactical_transition import apply_supported_tactical_discard
+
+    run = _short_immolate_hand(2, 0)
+    run.public.consumables.clear()
+    step = apply_supported_ordinary_play if action == "play" else apply_supported_tactical_discard
+    result = step(run, (0, 1))
+    assert result.public.phase == "GAME_OVER"
+    assert result.public.hands_remaining == (3 if action == "play" else 4)
+    assert not result.public.hand and not result.draw_pile
+    if action == "play":
+        run.public.hand_levels = dict.fromkeys(run.public.hand_levels, 1000)
+        assert step(run, (0, 1)).public.phase == "ROUND_EVAL"
+
+
+@pytest.mark.parametrize("key,rarity,cost,growth", [
+    ("j_glass", 2, 6, 1.0), ("j_caino", 4, 20, 2.0), ("j_mr_bones", 2, 5, None),
+])
+def test_empty_immolate_destruction_callbacks_and_round_save(key, rarity, cost, growth):
+    from games.balatro.env.shop_joker_generation import (
+        OrdinaryShopJokerDescriptor, acquire_generated_owned_joker,
+    )
+
+    run = _short_immolate_hand(5, 0)
+    run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, key, rarity, cost, None, 0))
+    run.public.score = 75
+    assert [c.rank for c in run.public.hand] == ["K", "9", "9", "8", "8"]
+    for card in run.public.hand:
+        card.enhancement = "Glass"
+    used, _ = apply_planned_tactical_step_with_evidence(
+        run, SimpleNamespace(decide=lambda view: _choose(view, indices=())),
+    )
+    restored = HeadlessRunState.restore(used.serialize())
+    assert restored.public.hands_remaining == 4
+    assert restored.public.glass_cards_destroyed == 5
+    if growth is None:
+        assert restored.public.phase == "ROUND_EVAL" and restored.has_valid_round_save()
+        assert not restored.public.jokers
+    else:
+        assert restored.public.phase == "GAME_OVER"
+        assert restored.public.jokers[0].x_mult == growth

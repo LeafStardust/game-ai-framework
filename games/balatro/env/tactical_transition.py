@@ -332,6 +332,11 @@ def apply_supported_tactical_discard(
     next_state.discards_remaining -= 1
     next_state.discards_used += 1
 
+    if next_run.has_exhausted_round():
+        from games.balatro.env.round_lifecycle import resolve_exhausted_hand
+
+        return resolve_exhausted_hand(next_run)
+
     # Normal non-Serpent redraw fills the hand to capacity from the retained
     # physical deck tail. Each primitive draw also restores vanilla hand sort and
     # canonicalizes the public deck without exposing hidden draw order.

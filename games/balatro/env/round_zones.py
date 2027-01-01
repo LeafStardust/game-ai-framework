@@ -107,6 +107,14 @@ def require_exact_selecting_hand_zones(
         )
 
 
+def has_exhausted_cards(run: HeadlessRunState) -> bool:
+    """An empty hand ends a blind only with no physical draw or play cards."""
+    if run.public.hand or run.public.deck or run.draw_pile or run.played_pile:
+        return False
+    _require_exact_round_end_partition(run)
+    return True
+
+
 def _require_exact_round_end_partition(run: HeadlessRunState) -> None:
     state = run.public
     # Once the current deck is only the still-drawable subset, permanent-card

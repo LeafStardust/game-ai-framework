@@ -734,6 +734,12 @@ class HeadlessRunState:
     def rng_snapshot(self) -> dict[str, Any]:
         return self.rng.snapshot()
 
+    def has_exhausted_round(self) -> bool:
+        from games.balatro.env.round_zones import has_exhausted_cards
+
+        hands = self.public.hands_remaining
+        return type(hands) is int and (hands == 0 or (hands > 0 and has_exhausted_cards(self)))
+
     def has_valid_round_save(self) -> bool:
         """Validate the consumed Joker's one-round evidence without changing chips."""
         if self.saved_by_mr_bones is False:
@@ -742,7 +748,7 @@ class HeadlessRunState:
         target = getattr(state.blind, "requirement", None)
         if (
             self.saved_by_mr_bones is not True or state.phase != "ROUND_EVAL"
-            or type(state.hands_remaining) is not int or state.hands_remaining != 0
+            or not self.has_exhausted_round()
             or type(state.score) is not int or type(target) is not int
             or state.blind_score != target or not MrBonesJoker.saves(state.score, target)
         ):

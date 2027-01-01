@@ -409,8 +409,6 @@ def _require_immolate(run: HeadlessRunState) -> None:
     if type(state.money) is not int or len(state.hand) < 2:
         raise HeadlessTransitionError("Immolate requires exact cash and at least two hand cards")
     _require_spectral_removal(run, "Immolate")
-    if state.phase == "SELECTING_HAND" and len(state.hand) <= 5:
-        raise HeadlessTransitionError("active Immolate requires a surviving hand card")
 
 
 def _apply_immolate(run: HeadlessRunState) -> HeadlessRunState:
@@ -423,6 +421,14 @@ def _apply_immolate(run: HeadlessRunState) -> HeadlessRunState:
     remove_retained_hand_cards(next_run, destroyed, spectral=True)
     next_state.money += 20
     _record_consumable_use(next_run, "c_immolate", "spectral")
+    if next_state.phase == "SELECTING_HAND" and not next_state.hand:
+        from games.balatro.env.deal import draw_one_supported_card_to_hand
+        from games.balatro.env.round_lifecycle import resolve_exhausted_hand
+
+        if next_run.has_exhausted_round():
+            return resolve_exhausted_hand(next_run)
+        while next_run.draw_pile and len(next_run.public.hand) < next_run.public.hand_size:
+            next_run = draw_one_supported_card_to_hand(next_run)
     return next_run
 
 

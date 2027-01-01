@@ -155,11 +155,11 @@ def initialize_red_white_resources(state: BalatroState) -> None:
 
 
 def resolve_exhausted_hand(run: HeadlessRunState) -> HeadlessRunState:
-    """Resolve a failed last hand on the isolated Play branch, before cash-out."""
+    """Resolve spent hands or an exhausted deck on an isolated branch, before cash-out."""
     from games.balatro.env.joker_removal import destroy_inventory_only_joker_exact
 
     state = run.public
-    if state.hands_remaining != 0 or state.score >= state.blind.requirement:
+    if not run.has_exhausted_round() or state.score >= state.blind.requirement:
         raise HeadlessTransitionError("expected an exhausted losing hand")
     for index, joker in enumerate(state.jokers):
         if type(joker) is not MrBonesJoker:

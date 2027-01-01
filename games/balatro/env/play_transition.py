@@ -837,7 +837,7 @@ def apply_supported_ordinary_play(
     if enter_round_eval_on_clear(next_run):
         return next_run
 
-    if next_state.hands_remaining < 1:
+    if next_run.has_exhausted_round():
         return resolve_exhausted_hand(next_run)
 
     if next_state.boss_name == "The Serpent" and not next_state.blind.disabled:

@@ -261,11 +261,11 @@ class PPOHeadlessBackend:
         if state.phase == "GAME_OVER":
             if (
                 state.blind is None
-                or state.hands_remaining != 0
+                or not run.has_exhausted_round()
                 or state.score >= state.blind.requirement
             ):
                 raise HeadlessTransitionError(
-                    "GAME_OVER boundary is not an exact exhausted-hand loss"
+                    "GAME_OVER boundary is not an exact exhausted-hand loss or card exhaustion"
                 )
             return EnvStateFrame(
                 state,
