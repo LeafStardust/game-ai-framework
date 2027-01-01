@@ -3191,3 +3191,48 @@ def test_env_ppo_double_voucher_tag_publishes_and_restores_extra_slots():
     env.step(extra)
     assert key in env.frame.state.vouchers
     assert key not in [item.center_key for item in env.frame.state.shop_vouchers]
+
+
+@pytest.mark.parametrize("skip", [False, True])
+def test_seed_two_pillar_history_and_shop_progression_across_restored_choices(skip):
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    backend.reset(seed=2)
+    backend.run.public.hand_levels["HIGH_CARD"] = 1000
+
+    def step(alias):
+        restored = PPOHeadlessBackend(_OneCardTacticalPolicy())
+        restored.restore(backend.serialize())
+        assert restored.legal_actions() == backend.legal_actions()
+        action = EnvAction.from_alias(alias)
+        assert action in restored.legal_actions()
+        actual = backend.step(action)
+        replay = restored.step(action)
+        assert actual.reward == replay.reward
+        assert backend.serialize() == restored.serialize()
+        assert actual.frame.encoded_observation() == replay.frame.encoded_observation()
+        return actual.frame.state
+
+    for number, cash in enumerate((10, 19), 1):
+        if skip:
+            choice = step("SKIP_BLIND")
+            assert choice.money == 4 and choice.round == 0
+            assert not any(c.played_this_ante for c in backend.run.require_playing_card_order())
+        else:
+            shop = step("SELECT_BLIND")
+            assert (shop.phase, shop.round, shop.money) == ("SHOP", number, cash)
+            choice = step("END_SHOP")
+            assert any(c.played_this_ante for c in backend.run.require_playing_card_order())
+        assert choice.phase == "BLIND_SELECT" and choice.ante == 1
+    assert choice.boss_name == "The Pillar"
+    assert backend.run.tags == (["tag_d_six", "tag_investment"] if skip else [])
+    before = backend.serialize()
+    with pytest.raises(HeadlessTransitionError, match="illegal backend action"):
+        backend.step(EnvAction.from_alias("SKIP_BLIND"))
+    assert backend.serialize() == before
+    shop = step("SELECT_BLIND")
+    assert (shop.phase, shop.ante, shop.round) == ("SHOP", 2, 1 if skip else 3)
+    assert shop.money == (37 if skip else 30)
+    assert not backend.run.tags
+    assert not any(c.played_this_ante or c.debuffed for c in backend.run.require_playing_card_order())
+    small = step("END_SHOP")
+    assert small.phase == "BLIND_SELECT" and small.ante == 2 and small.boss_name is None

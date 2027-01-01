@@ -51,6 +51,8 @@ require the named effects and their exceptions.
   - [x] Stone in the seeded fixture. Cash reset for the tracked hand.
 - [ ] **The Pillar**. This-Ante play history, skipped blinds, physical copies, debuff cleanup and next-Ante reset.
   - [x] Stone in the seeded fixture. Previously played card debuff.
+  - [ ] Skip Small and Big before The Pillar. Check that neither skip
+    marks a card played. Restore at each choice and deal a clean hand.
 - [ ] **The Plant**. Effective face debuff including Pareidolia and Stone, state changes, and cleanup.
   - [x] Entry and cleanup use Stone's effective face status, including Pareidolia.
   - [x] Single-Stone Play scores with no Jokers and rejects a corrupted debuff pattern.

@@ -72,6 +72,15 @@ See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
 - [ ] Verify progression and return phases for unsupported Tag and pack paths.
   - Check Small, Big and Boss select or skip legality, loss versus clear, cash-out to shop, end-shop to blind selection, Ante changes and resource reset, Ante 8 win, and restore at each exposed boundary.
 
+  - [ ] Replay two ordinary clears and a Boss clear from saved choices.
+    Check exact cash-out and shop exits, round counters and next Ante.
+    Repeat with both skips. Reject a Boss skip without consuming RNG.
+  - [ ] At Ante 8 compare exact clear and one point short. Check final
+    outcome, observation, empty terminal mask and restore.
+  - [ ] With two to five held cards, use Immolate. Verify the empty-hand
+    transition against the pinned source, including no draw pile and
+    destruction callbacks. Keep unsupported states unavailable.
+
 ## Agent observations and actions
 
 - [x] Expose the shop reroll price, pending Juggle and retained Orbital target in observation v24.
