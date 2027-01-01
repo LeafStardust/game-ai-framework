@@ -3236,3 +3236,60 @@ def test_seed_two_pillar_history_and_shop_progression_across_restored_choices(sk
     assert not any(c.played_this_ante or c.debuffed for c in backend.run.require_playing_card_order())
     small = step("END_SHOP")
     assert small.phase == "BLIND_SELECT" and small.ante == 2 and small.boss_name is None
+
+
+@pytest.mark.parametrize("big", [False, True])
+@pytest.mark.parametrize("ante", [1, 2])
+@pytest.mark.parametrize("key,phase", [
+    ("tag_charm", "TAROT_PACK"), ("tag_meteor", "PLANET_PACK"),
+    ("tag_buffoon", "BUFFOON_PACK"), ("tag_standard", "STANDARD_PACK"),
+    ("tag_ethereal", "SPECTRAL_PACK"),
+])
+def test_tag_pack_preserves_exact_choice_and_private_deck(ante, big, key, phase):
+    backend = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    backend.reset(seed=25 if ante == 1 else 2)
+    action = EnvAction.from_alias
+    backend.run.public.hand_levels["HIGH_CARD"] = 1000
+    if ante == 2:
+        for alias in ("SKIP_BLIND", "SKIP_BLIND", "SELECT_BLIND", "END_SHOP"):
+            backend.step(action(alias))
+    if big:
+        backend.step(action("SELECT_BLIND"))
+        backend.step(action("END_SHOP"))
+    run = backend.run
+    progress = run.require_blind_progression_state()
+    run.public.blind.tag_key = key
+    if big:
+        progress.big_tag = key
+    else:
+        progress.small_tag, progress.big_tag = key, "tag_voucher"
+    assert run.public.shop_inflation_observed and run.public.shop_inflation == 0
+    assert len(run.draw_pile) == 52
+    tail = {(c.rank, c.suit) for c in run.draw_pile[-8:]}
+    if ante == 1 and not big:
+        assert tail == {("8", "Hearts"), ("A", "Hearts"), ("7", "Hearts"), ("8", "Diamonds"),
+                        ("Q", "Hearts"), ("Q", "Clubs"), ("4", "Diamonds"), ("6", "Hearts")}
+    if key in ("tag_charm", "tag_meteor") or (key == "tag_ethereal" and ante == 1):
+        before = backend.serialize()
+        assert action("SKIP_BLIND") not in backend.legal_actions()
+        assert backend.serialize() == before
+        if key == "tag_ethereal":
+            return
+        run.tag_pack_variants = ((key, 2),)
+    backend.restore(backend.serialize())
+    opened = backend.step(action("SKIP_BLIND")).frame
+    assert opened.state.phase == phase
+    if phase in ("TAROT_PACK", "SPECTRAL_PACK"):
+        assert {(c.rank, c.suit) for c in opened.state.hand} == tail
+    restored = PPOHeadlessBackend(_OneCardTacticalPolicy())
+    assert restored.restore(backend.serialize()).encoded_observation() == opened.encoded_observation()
+    assert restored.legal_actions() == backend.legal_actions()
+    for path in (backend, restored):
+        choice = path.step(action("SKIP_PACK")).frame.state
+        assert choice.phase == "BLIND_SELECT" and choice.ante == ante
+        assert choice.money == run.public.money
+        assert choice.boss_name == (progress.boss_name if big else None)
+        assert not choice.hand and len(path.run.draw_pile) == 52
+        assert path.run.skips == run.skips + 1
+        assert action("SELECT_BLIND") in path.legal_actions()
+    assert restored.serialize() == backend.serialize()

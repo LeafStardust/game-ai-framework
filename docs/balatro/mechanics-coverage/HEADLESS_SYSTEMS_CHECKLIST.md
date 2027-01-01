@@ -72,6 +72,10 @@ See the [Boss checklist](HEADLESS_BOSS_CHECKLIST.md) for per-Boss verification.
 - [ ] Verify progression and return phases for unsupported Tag and pack paths.
   - Check Small, Big and Boss select or skip legality, loss versus clear, cash-out to shop, end-shop to blind selection, Ante changes and resource reset, Ante 8 win, and restore at each exposed boundary.
 
+  - [ ] At reset and shop exit, retain the physical deck. Open Buffoon,
+    Standard, Ethereal and observed Charm/Meteor variants where eligible.
+    Restore and skip each pack to the next blind. Reject unknown variants
+    and ineligible Ante 1 Ethereal offers without spending RNG.
   - [ ] Replay two ordinary clears and a Boss clear from saved choices.
     Check exact cash-out and shop exits, round counters and next Ante.
     Repeat with both skips. Reject a Boss skip without consuming RNG.

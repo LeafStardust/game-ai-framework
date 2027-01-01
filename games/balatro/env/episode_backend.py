@@ -136,6 +136,8 @@ def pristine_red_white_reset(
     state.vouchers_observed = True
     state.shop_discount_percent_observed = True
     state.shop_discount_percent = 0
+    state.shop_inflation_observed = True
+    state.shop_inflation = 0
     # game.lua 2002-2013 lists visible hands strongest first on a new run.
     state.visible_poker_hands = tuple(
         hand.value for hand in reversed(PokerHand)
@@ -174,6 +176,10 @@ def pristine_red_white_reset(
         run.orbital_choices = ()
         cache_blind_choices(run)
     reset_castle_round_suit(run)
+    # game.lua 2383 shuffles before the first choice. The later nr shuffle
+    # starts from creation order independently of this physical pack deck.
+    run.draw_pile = list(run.require_playing_card_order())
+    run.rng.shuffle_in_place(run.draw_pile, "shuffle")
     return run
 
 

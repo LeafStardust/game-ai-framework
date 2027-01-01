@@ -884,7 +884,7 @@ class HeadlessRunState:
             raise HeadlessTransitionError("disabled Boss cannot retain unplayed markers")
         eligible = {id(card) for card in self.public.hand + self.discard_pile}
         if self.public.phase != "SELECTING_HAND":
-            # Shop exit drops the private draw order before the next shuffle.
+            # Older shop-exit snapshots may lack the physical draw order.
             # The deck still holds the physical cards returned at cash-out.
             eligible.update(id(card) for card in self.public.deck)
         seen = set()

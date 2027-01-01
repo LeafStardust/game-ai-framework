@@ -409,7 +409,7 @@ def exit_shop_to_selected_blind(
 
     apply_shop_exit_copies(next_run)
     next_run.blind_progression_state = next_progression
-    next_run.draw_pile.clear()
+    # Pre-blind Tag packs draw from the physical deck returned by cash-out.
     next_state = next_run.public
     next_state.phase = "BLIND_SELECT"
     next_state.shop_active = False
