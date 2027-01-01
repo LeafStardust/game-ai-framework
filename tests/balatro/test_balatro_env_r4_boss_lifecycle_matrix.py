@@ -637,3 +637,29 @@ def test_vampire_exposes_stone_to_active_boss_before_chip_scoring(name, index, o
         assert result.public.jokers[0].x_mult == 1.1
         assert result.public.score == score
         assert play(HeadlessRunState.restore(result.serialize()), (0,)).public.hands_remaining == 2
+
+
+def test_crimson_green_growth_decay_and_disable_follow_current_target():
+    from games.balatro.env.shop_joker_generation import (
+        OrdinaryShopJokerDescriptor, acquire_generated_owned_joker,
+    )
+
+    run = _choice("Crimson Heart")
+    run.public.shop_inflation_observed = True
+    for key, cost in [("j_green_joker", 4), ("j_joker", 2)]:
+        run = acquire_generated_owned_joker(OrdinaryShopJokerDescriptor(run, key, 1, cost, None, 0))
+    run.public.jokers[0].mult = 2
+    for card in run.require_playing_card_order():
+        card.enhancement = "Stone"
+    start = select_blind_exact(activate_selected_blind_progression(run))
+    assert start.public.jokers[0].debuffed
+    first = play(discard(start, (0,)), (0,))
+    assert first.public.score == 275 and first.public.jokers[0].mult == 2
+    assert first.public.jokers[1].debuffed
+    discarded = discard(HeadlessRunState.restore(first.serialize()), (0,))
+    assert discarded.public.jokers[0].mult == 1
+    second = play(discarded, (0,))
+    assert second.public.score == 440 and second.public.jokers[0].mult == 2
+    assert second.public.jokers[0].debuffed
+    third = play(disable_supported_boss(second), (0,))
+    assert third.public.score == 880 and third.public.jokers[0].mult == 3

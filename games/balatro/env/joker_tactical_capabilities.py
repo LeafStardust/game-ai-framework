@@ -400,10 +400,10 @@ def generated_joker_tactical_callbacks_are_exact(
 ) -> bool:
     """Return whether every owned Joker has only the currently owned callbacks."""
     if crimson_active:
-        # These passive scores are suppressed by the scorer. Acquisition,
+        # Green also gates growth and discard decay. Acquisition,
         # growth and resource callbacks need their own disable inverses.
         if any(type(joker) not in (
-            FlatMultJoker, JollyJoker, ZanyJoker, MadJoker, CrazyJoker,
+            FlatMultJoker, GreenJoker, JollyJoker, ZanyJoker, MadJoker, CrazyJoker,
             DrollJoker, SlyJoker, WilyJoker, CleverJoker, DeviousJoker, CraftyJoker,
         ) for joker in jokers) or sum(joker.debuffed is True for joker in jokers) != 1:
             return False

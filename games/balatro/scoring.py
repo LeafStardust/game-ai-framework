@@ -584,7 +584,10 @@ class BalatroScorer:
             )
         jokers = getattr(state, "jokers", None)
         if jokers:
-            green_jokers = [joker for joker in jokers if type(joker) is GreenJoker]
+            green_jokers = [
+                joker for joker in jokers
+                if type(joker) is GreenJoker and not getattr(joker, "debuffed", False)
+            ]
             apply_before_score_jokers(
                 self, hand, state, played_cards, green_jokers, hand_rules=rules
             )

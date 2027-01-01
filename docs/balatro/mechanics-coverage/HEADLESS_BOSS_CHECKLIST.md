@@ -86,6 +86,9 @@ require the named effects and their exceptions.
   - [x] Stone in the seeded fixture. Forced card selection.
 - [ ] **Crimson Heart**. Seeded Joker disable and re-enable per hand, one or no Joker, and lifecycle-aware effects.
   - [x] Stone in the seeded fixture. Disabled Joker selection and scoring.
+  - [ ] Start with Green Joker and Joker. While Green is disabled, discard
+    and play without changing its Mult. After rotation, verify decay on
+    Discard and growth before scoring. Disable the Boss and check both effects.
 - [ ] **Verdant Leaf**. Debuff all cards until a qualifying Joker sale, with price, timing, and continued play.
   - [x] Stone in the seeded fixture. Card debuffs and the Joker sale that removes them.
 - [ ] **Violet Vessel**. Showdown score multiplier, threshold clear, normalization after disable, and next blind.
