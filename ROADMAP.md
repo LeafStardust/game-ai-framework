@@ -10,17 +10,43 @@ verified implementation `fb13085c` with 6,663 passed and 1,618 deselected.
 
 ## Objective
 
-Develop the Red Deck / White Stake strategy books using deterministic
-headless evidence. Keep unsupported mechanics unavailable. Other decks
-and stakes remain on hold.
+Build the Red Deck / White Stake agent around human-authored strategy books.
+A book defines a playable plan. Bonds describe its mechanics and evidence.
+Track many plans at once using public information, including missing pieces,
+valid alternatives, optional upgrades, compatible decks and shared components.
+Do not force a commitment or count a Joker twice because two plans want it.
 
-See the [Balatro documentation index](docs/balatro/README.md) for coverage checklists and references.
+Use deterministic headless runs to compare the highest Ante actually cleared,
+Boss defeats and strategy changes. Report discovery cases separately from
+fresh seeds. Training stays paused. Future RL may refine decisions about
+when to pursue, switch or abandon a build after the symbolic policy is measured.
 
-Keep the [Strategy Catalogue](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md) and
-[Strategy Contributions](docs/balatro/strategy-books/BALATRO_STRATEGY_CONTRIBUTIONS.md) as
-the strategy references. Once the mechanics are available to the agent, use
-run evidence to fine-tune niche decisions. Compare average actual Antes
-cleared and report results by strategy. Training remains paused.
+## Exact active task
+
+**Current task.** Audit the 46 registered Bonds and consolidate obsolete
+references. Implement the first predefined builds, starting with Photograph
+and Hanging Chad, and report their progress together at each blind and shop.
+Then compare legal purchases against the current policy on matched seeds.
+Keep scoring, costs, legality and the existing policy as the control. Do not
+promote changes based on isolated successes. Fresh seeds start at 1688.
+
+1. Classify each Bond and record omissions and overlaps in the
+   [catalogue](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md).
+2. Track exact required pieces, alternatives, optional support and deck
+   conditions independently of Bond rank. Show reasons for incomplete plans.
+3. Compare the effect of each legal purchase on all plans. Preserve target
+   identity, price, capacity, shared ownership and current tactical safety.
+4. Test pivots, completed builds and conflicts. Retain historical checkpoints,
+   compare to the frozen control and record [evidence](docs/balatro/strategy-books/BALATRO_STRATEGY_CONTRIBUTIONS.md).
+5. Expand the book library from documented player strategies. Rank only
+   when there is enough independent evidence to justify it.
+
+The 13-section mechanics pass is complete within the admitted scope.
+The Hook investigation is parked. Of eight first Hook Bosses in 1624-1687,
+seven fell. Seed 1644 lost with 504 points. The evidence does not support
+a fixed discard limit. Money Tree and other decks and stakes stay on hold.
+
+See the [documentation index](docs/balatro/README.md) and [held work](#held-work).
 
 ## Required development workflow
 
@@ -67,7 +93,7 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
   and public-information boundaries.
 - Permanent deck truth is `G.playing_cards`; never substitute `G.deck.cards`.
 - Hidden draw order and face-down card/Joker identity-to-position mappings are
-  not policy-visible.
+  not policy-visible. Never infer private state from later balances.
 - Python `random` is not Balatro RNG.
 - Training code must consume canonical environment mechanics, not redefine
   them.
@@ -77,7 +103,10 @@ Authoritative CI workflow: `.github/workflows/balatro-l3.yml`.
 - The only canonical attempt-count interface is `--attempt N`; do not restore
   legacy attempt flags.
 
-## Current baseline
+## Historical checkpoints
+
+<details>
+<summary>Preserved training, mechanics and symbolic evaluation evidence</summary>
 
 **Red Deck / White Stake.** Fresh games receive four discards. The
 pinned source starts with three and grants Red Deck one extra
@@ -168,7 +197,7 @@ Check public observations and legal actions as part of each section.
 Red Deck / White Stake remains the scope. Other decks, higher stakes,
 and training remain on hold.
 
-## Exact active task
+## Completed mechanics pass
 
 Use the [mechanics checklist and technical coverage](docs/balatro/mechanics-coverage/HEADLESS_MECHANICS_CHECKLIST.md)
 to track supported boundaries and open item-level audits.
@@ -179,12 +208,7 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Investigate discard timing on The Hook. Seeds 1618
-(Face Cards) and 1619 (Diamonds) exhausted all four discards in consecutive
-decisions and lost the first Boss at 496 and 524 of 600. Compare what the
-tactical policy knew at each choice with legal alternatives, without hidden
-draw information. Check fresh cases from 1624 before changing preferences.
-Keep training, Money Tree and other decks and stakes paused.
+### Earlier strategy experiments
 
 Depth is now reported separately. Seeds 1444 and 1470 defeated 3 and 4
 Bosses but cleared only through Antes 2 and 3. On 1616-1623 both measures
@@ -1885,6 +1909,8 @@ Speed Tag Small Blind payout is verified. It pays $5 per skip including
 the current one, with the same payout for each pending Double copy.
 Run `46284288391` logged 4,023 passed and 1,621 deselected after the two
 seeded lifecycle fixtures were kept on their original decision paths.
+
+</details>
 
 </details>
 
