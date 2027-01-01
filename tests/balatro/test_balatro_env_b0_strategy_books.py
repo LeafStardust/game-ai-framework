@@ -1,0 +1,147 @@
+from types import SimpleNamespace
+
+import pytest
+
+from games.balatro.actions import BalatroAction
+from games.balatro.env import shop_items as items
+from games.balatro.env.episode_backend import pristine_red_white_reset
+from games.balatro.env.strategy_books import BOOKS, Build, inspect_choice, track_builds
+from games.balatro.shop_policy import BalatroShopPolicy
+
+
+def state_with(*jokers):
+    state = pristine_red_white_reset(0).public
+    state.jokers = list(jokers)
+    return state
+
+
+def progress(state):
+    return {p.key: p for p in track_builds(state)[0]}
+
+
+@pytest.mark.parametrize("key,left,right", [
+    ("photo_chad", items.PhotographJoker, items.HangingChadJoker),
+    ("royal_replay", items.TribouletJoker, items.HangingChadJoker),
+    ("royal_replay", items.TribouletJoker, items.SockAndBuskinJoker),
+    ("baron_mime", items.BaronJoker, items.MimeJoker),
+    ("hack_fibonacci", items.HackJoker, items.FibonacciJoker),
+    ("midas_vampire", items.MidasMaskJoker, items.VampireJoker),
+])
+def test_books_require_both_roles_and_recompute_after_sale(key, left, right):
+    state = state_with(left(), right())
+    assert progress(state)[key].assembled
+    state.jokers.pop()
+    assert len(progress(state)[key].missing) == 1
+    state.jokers.append(left())
+    assert not progress(state)[key].assembled
+
+
+def test_multiple_books_share_one_chad_without_using_blueprint_as_core():
+    state = state_with(items.PhotographJoker(), items.TribouletJoker(), items.BlueprintJoker())
+    plans, counts = track_builds(state, ("face_cards", "cash"))
+    assert counts == dict(faces=12, royals=8, kings=4, shared_low_ranks=12, glass_faces=0, steel_kings=0)
+    assert len(plans) == len({b.key for b in BOOKS}) == 5
+    photo = next(p for p in plans if p.key == "photo_chad")
+    assert photo.active_bonds == ("face_cards",)
+    assert photo.missing == (("j_hanging_chad",),)
+    assert photo.optional_missing == (("j_sock_and_buskin",),)
+    state.jokers.append(items.HangingChadJoker())
+    assert {k for k, p in progress(state).items() if p.assembled} == {"photo_chad", "royal_replay"}
+    state.jokers[-1].debuffed = True
+    assert progress(state)["photo_chad"].unavailable == ("j_hanging_chad",)
+    assert not progress(state)["photo_chad"].assembled
+
+
+def test_public_deck_evidence_ignores_draw_pile_and_unusable_cards():
+    state = state_with(items.PhotographJoker(), items.HangingChadJoker())
+    state.owned_deck = [c for c in state.owned_deck if c.rank == "K"]
+    for c, enhancement in zip(state.owned_deck, ("Glass", "Steel", "Stone", None), strict=True):
+        c.enhancement = enhancement
+    state.owned_deck[-1].debuffed = True
+    state.deck = [None] * 52
+    _, counts = track_builds(state)
+    assert counts["kings"] == counts["faces"] == 2
+    assert counts["glass_faces"] == counts["steel_kings"] == 1
+    state.owned_deck = []
+    assert progress(state)["photo_chad"].blockers == ("no usable target",)
+    state.owned_deck = None
+    assert progress(state)["photo_chad"].blockers == ("deck unknown",)
+
+
+def test_midas_order_cannot_be_inferred_from_amber_acorn():
+    state = state_with(items.VampireJoker(), items.MidasMaskJoker())
+    assert progress(state)["midas_vampire"].blockers == ("reorder required",)
+    state.phase = "SELECTING_HAND"
+    state.boss_name = "Amber Acorn"
+    state.blind = SimpleNamespace(disabled=False)
+    before = progress(state)["midas_vampire"]
+    state.jokers.reverse()
+    assert before == progress(state)["midas_vampire"]
+    assert before.blockers == ("order hidden",)
+
+
+@pytest.mark.parametrize("price,decision,expected", [(4, "BUY", True), (5, "BUY", False), (4, "HOLD", False)])
+def test_experimental_preference_respects_identity_price_and_authority(monkeypatch, price, decision, expected):
+    state = state_with(items.PhotographJoker(), items.TribouletJoker())
+    state.phase = "SHOP"
+    first, second = items.MimeJoker(), items.HangingChadJoker()
+    first.price, second.price = 4, price
+    state.shop_jokers = [first, second]
+    actions = tuple(BalatroAction("BUY_JOKER", target=j) for j in state.shop_jokers)
+
+    def recommend(self, state, target):
+        return SimpleNamespace(decision=decision if target is second else "BUY",
+                               build_transition=SimpleNamespace(action="ADD"),
+                               shop_score=SimpleNamespace(total=2.0))
+    monkeypatch.setattr(BalatroShopPolicy, "recommend_joker", recommend)
+    control, log = inspect_choice(state, actions, actions[0])
+    assert control is actions[0]
+    assert log["offers"][1]["completes"] == ["photo_chad", "royal_replay"]
+    trial, log = inspect_choice(state, actions, actions[0], prefer_completion=True)
+    assert trial is actions[int(expected)]
+    assert log["changed"] is expected
+    assert len(state.jokers) == 2
+    end = BalatroAction("END_SHOP")
+    assert inspect_choice(state, (*actions, end), end, prefer_completion=True)[0] is end
+
+
+def test_unknown_components_and_repeated_roles_fail_closed():
+    for roles in [(("j_unknown",),), (("j_mime",), ("j_mime",))]:
+        with pytest.raises(ValueError):
+            Build("bad", "bad", roles, (), ("kings",), "kings", "invalid")
+
+
+def test_real_shop_can_decline_a_visible_completion_without_hiding_it():
+    from games.balatro.env.ppo_promotion_evaluation import _canonical_symbolic_decider
+
+    state = state_with(items.PhotographJoker())
+    state.phase, state.shop_active, state.money = "SHOP", True, 15
+    chad = items.HangingChadJoker()
+    chad.price = 4
+    state.shop_jokers = [chad]
+    actions = [BalatroAction("BUY_JOKER", target=chad), BalatroAction("END_SHOP")]
+    ordinary = _canonical_symbolic_decider(state, actions)
+    selected, record = inspect_choice(state, actions, ordinary, prefer_completion=True)
+    assert record["offers"][0]["completes"] == ["photo_chad"]
+    assert selected is ordinary
+
+
+def test_readable_trace_distinguishes_missing_optional_and_purchased():
+    from dataclasses import asdict
+    from games.balatro.env.strategy_book_evaluation import render_books
+
+    state = state_with(items.PhotographJoker())
+    state.phase, state.shop_active, state.money = "SHOP", True, 15
+    chad = items.HangingChadJoker()
+    chad.price = 4
+    state.shop_jokers = [chad]
+    buy = BalatroAction("BUY_JOKER", target=chad)
+    _, decision = inspect_choice(state, [buy], buy)
+    report = render_books({
+        "books": [asdict(b) for b in BOOKS],
+        "ordinary": {"episodes": [{"seed": "a", "furthest_ante_cleared": 0}],
+                     "overall": {"average_furthest_ante_cleared": 0}},
+        "decisions": [{"seed": "a", "ordinary": [decision]}],
+    })
+    assert "Missing Hanging Chad" in report and "Optional Sock and Buskin" in report
+    assert "Blueprint or Brainstorm" in report and "Purchased" in report

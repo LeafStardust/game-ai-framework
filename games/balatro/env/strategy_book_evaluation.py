@@ -217,14 +217,122 @@ def summarize_pairs(rows):
     }
 
 
+def _book_episode(seed, *, prefer_completion):
+    from games.balatro.env.ppo_promotion_evaluation import _canonical_symbolic_decider
+    from games.balatro.env.strategy_books import inspect_choice
+
+    decisions = []
+
+    def decide(state, actions):
+        ordinary = _canonical_symbolic_decider(state, actions)
+        if state.phase not in {"BLIND_SELECT", "SHOP"}:
+            return ordinary
+        chosen, record = inspect_choice(state, actions, ordinary, prefer_completion=prefer_completion)
+        decisions.append(record)
+        return chosen
+
+    evidence = execute_baseline_episode(
+        SYMBOLIC_HEADLESS_BASELINE_VERSION, game_seed=seed, policy_seed=None, symbolic_decider=decide,
+    )
+    return describe_episode(evidence), decisions
+
+
+def evaluate_books(seeds, *, compare=False):
+    """Keep the control and the experimental decisions and outcomes separate."""
+    from games.balatro.env.strategy_books import BOOKS
+
+    controls, trials, traces = [], [], []
+    for seed in seeds:
+        control, log = _book_episode(seed, prefer_completion=False)
+        controls.append(control)
+        trace = {"seed": seed, "ordinary": log}
+        if compare:
+            trial, decisions = _book_episode(seed, prefer_completion=True)
+            trials.append(trial)
+            trace["completion"] = decisions
+            trace["changes"] = sum(d.get("changed", False) for d in decisions)
+            trace["depth_delta"] = trial.furthest_ante_cleared - control.furthest_ante_cleared
+        traces.append(trace)
+        print(f"{len(controls)}/{len(seeds)} seed {seed}", file=sys.stderr, flush=True)
+    result = {"books": [asdict(book) for book in BOOKS], "ordinary": summarize(tuple(controls)),
+              "decisions": traces}
+    if compare:
+        trial_report = summarize(tuple(trials))
+        trial_report["baseline"] = "book-completion-v1"
+        result["completion"] = trial_report
+    return result
+
+
+def render_books(result):
+    """Show changes, retaining every decision in the JSON report."""
+    books = {b["key"]: b for b in result["books"]}
+
+    def name(key):
+        return key.removeprefix("j_").replace("_", " ").title().replace(" And ", " and ")
+
+    def roles(groups):
+        return ", ".join(" or ".join(map(name, group)) for group in groups) or "none"
+
+    lines = ["# Strategy books", ""]
+    for arm in ("ordinary", "completion"):
+        if arm not in result:
+            continue
+        rows = result[arm]
+        lines.append(f"## {arm.title()} play")
+        lines.append(f"Mean deepest Ante cleared {rows['overall']['average_furthest_ante_cleared']:.2f}")
+        for episode, trace in zip(rows["episodes"], result["decisions"], strict=True):
+            lines.append(f"\n### Seed {episode['seed']} / deepest clear {episode['furthest_ante_cleared']}")
+            previous = {}
+            for i, decision in enumerate(trace[arm], 1):
+                updates = []
+                for key, p in decision["progress"].items():
+                    if previous.get(key) == p:
+                        continue
+                    book = books[key]
+                    count = len(book["required"])
+                    status = "assembled" if p["assembled"] else f"{count-len(p['missing'])}/{count} core"
+                    owned = ", ".join(map(name, p["owned"])) or "none"
+                    targets = p["target_cards"] if p["target_cards"] is not None else "unknown"
+                    updates.append(f"- **{book['name']}** ({status}) - owned {owned}. "
+                                   f"Missing {roles(p['missing'])}. Optional {roles(p['optional_missing'])}. "
+                                   f"Usable {book['target'].replace('_', ' ')} {targets}.")
+                    if p["blockers"]:
+                        updates.append("  - Blocked by " + ", ".join(p["blockers"]))
+                    if p["assembled"]:
+                        updates.append("  - " + book["instruction"])
+                previous = decision["progress"]
+                for offer in decision["offers"]:
+                    affected = offer["advances"] + offer["upgrades"]
+                    if not affected:
+                        continue
+                    selected = decision.get("selected_slot") == offer["slot"]
+                    plans = ", ".join(books[k]["name"] for k in affected)
+                    updates.append(f"- {name(offer['center'])} at ${offer['price']} supports {plans}. "
+                                   f"{'Purchased' if selected else 'Passed'}.")
+                if updates:
+                    lines.append(f"\n**Decision {i} / Ante {decision['ante']} / {decision['phase']}**")
+                    lines.extend(updates)
+    return "\n".join(lines)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", nargs="+", default=[str(i) for i in range(8)])
-    parser.add_argument("--compare-first-shop", action="store_true",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--books", action="store_true", help="Trace all predefined builds")
+    modes.add_argument("--compare-books", action="store_true", help="Pair ordinary play with build completion")
+    modes.add_argument("--compare-first-shop", action="store_true",
                         help="Pair eligible first-shop purchases with ordinary play")
+    parser.add_argument("--markdown", action="store_true", help="Readable build progress instead of JSON")
     args = parser.parse_args(argv)
+    if args.markdown and not (args.books or args.compare_books):
+        parser.error("--markdown requires --books or --compare-books")
     if len(set(args.seeds)) != len(args.seeds) or any(not s.strip() for s in args.seeds):
         parser.error("seeds must be unique and nonempty")
+    if args.books or args.compare_books:
+        report = evaluate_books(args.seeds, compare=args.compare_books)
+        print(render_books(report) if args.markdown else json.dumps(report, indent=2))
+        return 0
     if args.compare_first_shop:
         pairs = []
         for seed in args.seeds:
