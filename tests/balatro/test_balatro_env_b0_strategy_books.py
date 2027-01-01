@@ -168,3 +168,20 @@ def test_book_comparison_changes_an_approved_purchase_without_mocking_scores(own
     assert record["offers"][1]["completes"] == [book]
     assert record["ordinary_slot"] == 0 and record["selected_slot"] == 1
     assert state.money == 15 and len(state.jokers) == 1
+
+
+def test_outcomes_count_runs_once_and_separate_declined_offers_from_assembly():
+    from games.balatro.env.strategy_book_evaluation import _book_outcomes
+
+    books = [{"key": "pair", "required": [["left"], ["right"]]}]
+    partial = {"progress": {"pair": {"missing": [["left"]], "assembled": False}},
+               "offers": [{"completes": ["pair"], "decision": "HOLD", "slot": 1}]}
+    complete = {"progress": {"pair": {"missing": [], "assembled": True}}, "offers": []}
+    buy = dict(partial, changed=True, selected_slot=1, offers=[
+        dict(partial["offers"][0], decision="BUY", transition="ADD", score=5)])
+    visits = [{"arm": [partial, partial]}, {"arm": [buy, complete, complete]}]
+    episodes = [{"furthest_ante_cleared": n} for n in (2, 4)]
+    stats = _book_outcomes(books, episodes, visits, "arm")
+    assert stats["pair"] == dict(started=2, completion_offered=2, completion_approved=1,
+                                 changed_buy=1, assembled=1, mean_depth_if_assembled=4)
+    assert _book_outcomes(books, episodes[:1], visits[:1], "arm")["pair"]["mean_depth_if_assembled"] is None

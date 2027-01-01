@@ -237,6 +237,35 @@ def _book_episode(seed, *, prefer_completion):
     return describe_episode(evidence), decisions
 
 
+def _book_outcomes(books, episodes, traces, arm):
+    """Count each run once per milestone. Shared pieces can advance several plans."""
+    from games.balatro.env.strategy_books import approved_completion
+
+    outcomes = {}
+    for book in books:
+        key = book["key"]
+        started, offered, approved, assembled, switched = [], [], [], [], []
+        for episode, trace in zip(episodes, traces, strict=True):
+            log = trace[arm]
+            depth = episode["furthest_ante_cleared"]
+            states = [d["progress"][key] for d in log]
+            if any(len(p["missing"]) < len(book["required"]) for p in states):
+                started.append(depth)
+            if any(p["assembled"] for p in states):
+                assembled.append(depth)
+            finishes = [(d, o) for d in log for o in d["offers"] if key in o["completes"]]
+            if finishes:
+                offered.append(depth)
+            if any(approved_completion(o) for _, o in finishes):
+                approved.append(depth)
+            if any(d.get("changed") and d["selected_slot"] == o["slot"] for d, o in finishes):
+                switched.append(depth)
+        outcomes[key] = dict(started=len(started), completion_offered=len(offered),
+                             completion_approved=len(approved), changed_buy=len(switched),
+                             assembled=len(assembled), mean_depth_if_assembled=mean(assembled) if assembled else None)
+    return outcomes
+
+
 def evaluate_books(seeds, *, compare=False):
     """Keep the control and the experimental decisions and outcomes separate."""
     from games.balatro.env.strategy_books import BOOKS
@@ -260,6 +289,9 @@ def evaluate_books(seeds, *, compare=False):
         trial_report = summarize(tuple(trials))
         trial_report["baseline"] = "book-completion-v1"
         result["completion"] = trial_report
+    for arm in ("ordinary", "completion") if compare else ("ordinary",):
+        rows = result[arm]
+        rows["book_outcomes"] = _book_outcomes(result["books"], rows["episodes"], traces, arm)
     return result
 
 
@@ -280,6 +312,17 @@ def render_books(result):
         rows = result[arm]
         lines.append(f"## {arm.title()} play")
         lines.append(f"Mean deepest Ante cleared {rows['overall']['average_furthest_ante_cleared']:.2f}")
+        if "book_outcomes" in rows:
+            lines.extend(["", "Runs per build. A run can appear in several rows. "
+                          "Offers and approvals refer to the last missing piece.", "",
+                          "| Build | Started | Offered | Approved | Changed buy | Assembled | Mean clear when assembled |",
+                          "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"])
+            for key, stats in rows["book_outcomes"].items():
+                depth = stats["mean_depth_if_assembled"]
+                label = "n/a" if depth is None else f"{depth:.2f}"
+                lines.append(f"| {books[key]['name']} | {stats['started']} | {stats['completion_offered']} "
+                             f"| {stats['completion_approved']} | {stats['changed_buy']} "
+                             f"| {stats['assembled']} | {label} |")
         for episode, trace in zip(rows["episodes"], result["decisions"], strict=True):
             lines.append(f"\n### Seed {episode['seed']} / deepest clear {episode['furthest_ante_cleared']}")
             previous = {}

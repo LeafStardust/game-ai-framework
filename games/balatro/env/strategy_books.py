@@ -124,6 +124,11 @@ def _snapshot(progress):
     return {p.key: {**asdict(p), "assembled": p.assembled} for p in progress}
 
 
+def approved_completion(offer):
+    return bool(offer["completes"] and offer["decision"] == "BUY"
+                and offer["transition"] == "ADD" and offer["score"] is not None)
+
+
 def inspect_choice(state, actions, ordinary, *, prefer_completion=False):
     """Explain one decision. Only the experimental arm can change an approved buy."""
     from copy import copy
@@ -169,8 +174,7 @@ def inspect_choice(state, actions, ordinary, *, prefer_completion=False):
                 offer["upgrades"].append(after.key)
             if after.assembled and not before.assembled:
                 offer["completes"].append(after.key)
-        if (offer["completes"] and advice.decision == "BUY"
-                and advice.build_transition.action == "ADD" and offer["score"] is not None):
+        if approved_completion(offer):
             candidates.append((action, offer))
 
     # Preserve ordinary scoring order among completions. No bonus for the number
