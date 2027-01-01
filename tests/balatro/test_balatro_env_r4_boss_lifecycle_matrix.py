@@ -280,3 +280,44 @@ def test_amber_stone_play_and_disable_preserve_shuffled_physical_order():
         played = play(state, (0,))
         assert played.public.score == 275
         assert [joker.center for joker in played.public.jokers] == ["j_joker", "j_sly", "j_jolly"]
+
+
+@pytest.mark.parametrize("indices", [(), (0, 0), (-1,), (8,), (True,), tuple(range(6))])
+def test_arm_rejected_selection_preserves_level_and_rng(indices):
+    run = _start("The Arm")
+    run.public.hand_levels["HIGH_CARD"] = 4
+    before = run.serialize()
+    with pytest.raises(HeadlessTransitionError):
+        play(run, indices)
+    assert run.serialize() == before
+    assert play(run, (0,)).public.hand_levels["HIGH_CARD"] == 3
+
+
+def test_arm_discard_and_disable_keep_prior_level_loss():
+    run = _start("The Arm")
+    run.public.hand_levels["HIGH_CARD"] = 4
+    after = discard(play(run, (0,)), (0,))
+    expected = dict(run.public.hand_levels, HIGH_CARD=3)
+    assert after.public.hand_levels == expected
+    disabled = disable_supported_boss(HeadlessRunState.restore(after.serialize()))
+    assert disabled.public.hand_levels == expected
+    assert play(disabled, (0,)).public.hand_levels == expected
+
+
+def test_arm_level_loss_survives_cashout_without_retriggering_in_small_blind():
+    from games.balatro.env.blind_progression import exit_shop_to_selected_blind
+
+    run = _start("The Arm")
+    run.public.hand_levels["HIGH_CARD"] = 1000
+    cleared = play(run, (0,))
+    expected = dict(run.public.hand_levels, HIGH_CARD=999)
+    assert cleared.public.hand_levels == expected
+    shop = resolve_supported_boss_round(
+        cleared, cleared.require_blind_progression_state(),
+        cleared.require_boss_selection_state(), cleared.require_tag_profile_state(),
+    ).run
+    assert shop.public.hand_levels == expected
+    choice = exit_shop_to_selected_blind(HeadlessRunState.restore(shop.serialize()))
+    small = select_blind_exact(activate_selected_blind_progression(choice))
+    assert small.public.ante == 8 and small.public.boss_name is None
+    assert play(small, (0,)).public.hand_levels == expected
