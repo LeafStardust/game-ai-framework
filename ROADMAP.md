@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53140176931](https://github.com/LeafStardust/game-ai-framework/actions/runs/53140176931)
-verified implementation `9e3ec204` with 6,629 passed and 1,618 deselected.
+GitHub Actions [run 53144390044](https://github.com/LeafStardust/game-ai-framework/actions/runs/53144390044)
+verified implementation `82fb8b20` with 6,632 passed and 1,618 deselected.
 
 ## Objective
 
@@ -179,12 +179,18 @@ records progression evidence. The [Boss checklist](docs/balatro/mechanics-covera
 records 28 lifecycle cases and exclusions. The fixtures force hand levels
 where needed to exercise transitions. They do not measure strategy strength.
 
-**Current task.** Test a one-card High Card scoring example at the build
-evaluator. All templates currently play five cards, hiding Half Joker's
-short-hand trigger. Verify natural decisions against the fixed v2 results
-below before retaining the change. Then investigate why Spare Trousers'
-persistent Mult is undervalued. Keep the general hold threshold unchanged.
+**Current task.** Audit consumable competition at the first shop. Seed 103
+still chooses The Empress (1.45) over Spare Trousers (1.00). Check whether
+the symbolic authority can use a generated consumable before valuing its
+effect. Compare alternatives on matched seeds, including cases where holding
+a consumable matters. Keep the cash threshold and Bond weights fixed.
 Training, Money Tree live parity and other decks and stakes remain paused.
+
+Symbolic v3 `7a58171a` tested a single Ace for High Card. Symbolic v4
+`82fb8b20` measures repeated Two Pair and counts a hand requirement once.
+On 16 diagnostic seeds, ordinary v2/v3/v4 play cleared 23/32/42 Antes.
+On untouched seeds 360-367, v2 and v4 each cleared 17 Antes, identical
+per seed. No general improvement established. See Strategy Contributions.
 
 Seeds 24-103 produced 11 eligible pairs. Ordinary play cleared 21 Antes,
 forced purchases 26. Without seed 103 they tied. Separately, both eligible

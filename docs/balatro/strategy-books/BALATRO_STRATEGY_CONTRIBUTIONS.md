@@ -209,3 +209,27 @@ two hypotheses below. These are diagnostic results, outside the 11 pairs.
 Half Joker received no direct value because every sample played five cards.
 Spare Trousers gains persistent Mult, but single-hand estimates only see
 the current trigger. Check natural purchases separately from forced buys.
+
+### Natural purchase decisions with fixed weights
+
+Version 3 used one Ace for High Card within the existing three-example
+budget. Version 4 also measured repeated Two Pair on an isolated Joker copy.
+When a scenario confirms the same hand requirement, both labels remain
+available for inspection but the shop counts the requirement once.
+
+| Diagnostic group | Seeds | v2 clears | v3 clears | v4 clears |
+| --- | --- | --- | --- | --- |
+| Half Joker | 12, 296, 305 | 0, 0, 2 | 4, 4, 3 | 4, 4, 3 |
+| Spare Trousers | 103, 189, 216 | 0, 0, 0 | 0, 0, 0 | 0, 3, 7 |
+| Remaining ten pairs above | 26, 42, 45, 52, 62, 65, 68, 75, 85, 93 | 21 total | 21 total | 21 total |
+| Mean across all 16 | | 1.4375 | 2.0000 | 2.6250 |
+
+The agent chose freely in all three versions. On seed 103, Spare Trousers
+now beats holding cash (1.00 versus 0.35), but The Empress scores 1.45.
+The two other Spare Trousers purchases led to Aces and Two Pair respectively.
+These diagnostics include seed 12 from the original investigation.
+
+On untouched seeds 360-367, both v2 (`9e3ec204`) and v4 (`82fb8b20`)
+cleared 1, 3, 2, 1, 2, 2, 4 and 2 Antes (mean 2.125). First compositions
+also matched. No Bond on 360 and 363, Face Cards on 361 and 365-367,
+Low Ranks on 362 and Aces on 364. These results support a targeted fix only.
