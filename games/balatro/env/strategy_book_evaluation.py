@@ -94,12 +94,104 @@ def summarize(episodes: tuple[StrategyEpisode, ...]) -> dict:
     }
 
 
+class _IneligibleShop(Exception):
+    '''Stop screening before spending time on an unpaired episode.'''
+
+
+def _first_offer(state, actions):
+    from games.balatro.shop_policy import BalatroShopPolicy
+
+    buys = [a for a in actions if a.name == "BUY_JOKER"]
+    if len(buys) != 1:
+        raise _IneligibleShop("candidate_count")
+    action = buys[0]
+    policy = BalatroShopPolicy()
+    advice = policy.recommend_joker(state, action.target)
+    if advice.build_transition.action != "ADD":
+        raise _IneligibleShop("build")
+    score = advice.shop_score
+    if advice.decision != "HOLD" or score is None or not score.total <= policy.hold_bias:
+        raise _IneligibleShop("economics")
+    slot, = (i for i, joker in enumerate(state.shop_jokers) if joker is action.target)
+    return action, dict(slot=slot, joker=type(action.target).__name__, price=action.target.price,
+                        money=state.money, score=score.total, hold=policy.hold_bias)
+
+
+def compare_first_shop(seed: str) -> dict:
+    '''Screen without looking at outcomes. Intervene once on an identical public offer.'''
+    from games.balatro.env.ppo_promotion_evaluation import _canonical_symbolic_decider
+
+    offer = None
+
+    def run(replay):
+        seen = False
+
+        def decide(state, actions):
+            nonlocal seen, offer
+            if seen or state.phase != "SHOP":
+                return _canonical_symbolic_decider(state, actions)
+            seen = True
+            action, observed = _first_offer(state, actions)
+            ordinary = _canonical_symbolic_decider(state, actions)
+            observed["ordinary_action"] = ordinary.name
+            if replay:
+                if observed != offer:
+                    raise ValueError("first shop changed during replay")
+                return action
+            offer = observed
+            return ordinary
+
+        episode = execute_baseline_episode(
+            SYMBOLIC_HEADLESS_BASELINE_VERSION, game_seed=seed, policy_seed=None,
+            symbolic_decider=decide,
+        )
+        if not seen:
+            raise _IneligibleShop("no_shop")
+        return describe_episode(episode)
+
+    try:
+        ordinary = run(False)
+    except _IneligibleShop as reason:
+        return {"seed": seed, "excluded": str(reason)}
+    try:
+        purchase = run(True)
+    except _IneligibleShop as exc:
+        raise ValueError("first shop lost eligibility during replay") from exc
+    return {"seed": seed, "offer": offer, "ordinary": asdict(ordinary),
+            "purchase": asdict(purchase), "delta": purchase.antes_cleared - ordinary.antes_cleared}
+
+
+def summarize_pairs(rows):
+    pairs = [r for r in rows if "excluded" not in r]
+    return {
+        "baseline": SYMBOLIC_HEADLESS_BASELINE_VERSION,
+        "screened": len(rows),
+        "paired": len(pairs),
+        "average_antes_cleared": {
+            arm: mean(r[arm]["antes_cleared"] for r in pairs) if pairs else None
+            for arm in ("ordinary", "purchase")
+        },
+        "results": rows,
+    }
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", nargs="+", default=[str(i) for i in range(8)])
+    parser.add_argument("--compare-first-shop", action="store_true",
+                        help="Pair eligible first-shop purchases with ordinary play")
     args = parser.parse_args(argv)
     if len(set(args.seeds)) != len(args.seeds) or any(not s.strip() for s in args.seeds):
         parser.error("seeds must be unique and nonempty")
+    if args.compare_first_shop:
+        pairs = []
+        for seed in args.seeds:
+            row = compare_first_shop(seed)
+            pairs.append(row)
+            print(f"{len(pairs)}/{len(args.seeds)} seed {seed} {row.get('excluded', 'paired')}",
+                  file=sys.stderr, flush=True)
+        print(json.dumps(summarize_pairs(pairs), indent=2))
+        return 0
     rows = []
     for seed in args.seeds:
         evidence = execute_baseline_episode(

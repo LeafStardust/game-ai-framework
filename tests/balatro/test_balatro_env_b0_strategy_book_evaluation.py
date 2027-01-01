@@ -80,3 +80,76 @@ def test_strategy_counts_final_boss_and_groups_each_episode_once(monkeypatch):
     assert report["overall"]["average_antes_cleared"] == 4.5
     assert len(report["by_first_composition"]) == 1
     assert report["by_first_composition"][0]["runs"] == 2
+
+
+@pytest.mark.parametrize("count,build,decision,total,reason", [
+    (0, "ADD", "HOLD", 0, "candidate_count"),
+    (2, "ADD", "HOLD", 0, "candidate_count"),
+    (1, "HOLD", "HOLD", 0, "build"),
+    (1, "ADD", "BUY", 1, "economics"),
+    (1, "ADD", "HOLD", None, "economics"),
+    (1, "ADD", "HOLD", 1, "economics"),
+    (1, "ADD", "HOLD", 0.35, None),
+])
+def test_first_shop_requires_one_scored_hold(monkeypatch, count, build, decision, total, reason):
+    from types import SimpleNamespace as NS
+    from games.balatro.env.strategy_book_evaluation import _first_offer, _IneligibleShop
+    from games.balatro.shop_policy import BalatroShopPolicy
+
+    joker = NS(price=4)
+    state = NS(shop_jokers=[NS(price=4), joker], money=7)
+    buy = NS(name="BUY_JOKER", target=joker)
+    advice = NS(build_transition=NS(action=build), decision=decision,
+                shop_score=None if total is None else NS(total=total))
+    monkeypatch.setattr(BalatroShopPolicy, "recommend_joker", lambda *_: advice)
+    if reason:
+        with pytest.raises(_IneligibleShop, match=reason):
+            _first_offer(state, [buy] * count)
+    else:
+        actual, offer = _first_offer(state, [buy])
+        assert actual is buy
+        assert offer["slot"] == 1
+
+
+@pytest.mark.parametrize("mode", ["paired", "changed", "lost", "excluded", "no_shop"])
+def test_first_shop_only_changes_one_action(monkeypatch, mode):
+    from types import SimpleNamespace as NS
+    from games.balatro.env import strategy_book_evaluation as book, ppo_promotion_evaluation as promotion
+
+    buy, end = NS(name="BUY_JOKER"), NS(name="END_SHOP")
+    calls = []
+
+    def offer(state, actions):
+        if mode == "excluded" or (mode == "lost" and len(calls) == 2):
+            raise book._IneligibleShop("build")
+        return buy, {"slot": int(mode == "changed" and len(calls) == 2)}
+
+    def execute(version, *, game_seed, policy_seed, symbolic_decider):
+        calls.append(game_seed)
+        if mode == "no_shop":
+            return None
+        shop = NS(phase="SHOP")
+        choice = symbolic_decider(shop, (buy, end))
+        assert choice is (end if len(calls) == 1 else buy)
+        assert symbolic_decider(shop, (buy, end)) is end
+        return book.StrategyEpisode(game_seed, "LOSS", len(calls), 5, (), None, ())
+
+    monkeypatch.setattr(book, "_first_offer", offer)
+    monkeypatch.setattr(book, "execute_baseline_episode", execute)
+    monkeypatch.setattr(book, "describe_episode", lambda row: row)
+    monkeypatch.setattr(promotion, "_canonical_symbolic_decider", lambda *_: end)
+    if mode in ("changed", "lost"):
+        with pytest.raises(ValueError, match="during replay"):
+            book.compare_first_shop("26")
+        return
+    result = book.compare_first_shop("26")
+    if mode == "paired":
+        assert calls == ["26", "26"]
+        assert result["delta"] == 1
+        report = book.summarize_pairs([result, {"seed": "27", "excluded": "build"}])
+        assert report["paired"] == 1 and report["screened"] == 2
+        assert report["average_antes_cleared"] == {"ordinary": 1, "purchase": 2}
+    else:
+        assert calls == ["26"]
+        assert result["excluded"] == ("no_shop" if mode == "no_shop" else "build")
+        assert book.summarize_pairs([result])["average_antes_cleared"]["purchase"] is None
