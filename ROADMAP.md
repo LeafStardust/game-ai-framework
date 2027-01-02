@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53283102411](https://github.com/LeafStardust/game-ai-framework/actions/runs/53283102411)
-verified implementation `529e8c60` with 6,702 passed and 1,618 deselected.
+GitHub Actions [run 53285161715](https://github.com/LeafStardust/game-ai-framework/actions/runs/53285161715)
+verified implementation `9c98a7ae` with 6,703 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,11 +23,22 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Check the replacement fix under natural acquisition
-starting at 1716. Compare frozen symbolic v7 with corrected hand slots only,
-using the same tactical search, shop rules and public observations. Do not
-grant starting Jokers or enable the face pivot in this comparison. Keep
-trained checkpoints, the live agent and promotion defaults unchanged.
+**Current task.** Keep corrected redraw opt-in. Assess the reliability of
+close sampled play comparisons with two hands left and no discards. Use
+1719 for diagnosis and reserve 1720 onward for independent natural deals.
+Compare clear estimates at equal sampling budgets before changing the
+policy. No seed-specific rules, hidden draw order or forced hand sizes.
+Preserve v7, the live agent, historical checkpoints and paused training.
+
+**Natural starts.** [Run the comparison](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#compare-replacement-draws-from-an-ordinary-start).
+For 1716-1719 symbolic v7 cleared 3, 4, 2, 3 Antes (3.00) versus
+3, 4, 2, 0 (2.25) with only corrected slots. First differing plays were
+8, 3, 1, 3. One matched blind gained and two lost. No promotion.
+On 1719 with 140 of 300 points, the reference predicted a guaranteed
+clear from two pair by retaining played cards. The trial also played a
+Queen with the Aces and Threes and lost the blind. At 512 public samples
+the estimates were 74.8% with the Queen and 73.2% without. The outcome
+does not establish a general advantage for either choice.
 
 **Replacement draws.** On 1710 play 15 the scoring copy lost object
 identity. The v1 planner retained all eight cards and requested zero
