@@ -228,8 +228,11 @@ def _controlled_environment(engine, centers):
             run = super()._initial_run(seed)
             # Pre-owned fixtures do not expand the profile's shop unlocks.
             # The acquisition owner validates every center, rarity and base cost.
-            fixtures = {"j_baron": (3, 8), "j_mime": (2, 5),
-                        "j_photograph": (1, 5), "j_hanging_chad": (1, 4)}
+            fixtures = {row["key"]: (row["rarity"], row["cost"])
+                        for rows in run.public.joker_generation_pools.values() for row in rows
+                        if row["unlocked"] and not row["yes_pool_flag"] and not row["no_pool_flag"]}
+            # The controlled face comparison explicitly grants this locked Joker.
+            fixtures["j_hanging_chad"] = (1, 4)
             for key in centers:
                 rarity, cost = fixtures[key]
                 ShopTransitionEngine.acquire_generated_joker(

@@ -32,6 +32,19 @@ available but Hanging Chad is absent. Triboulet and both listed retrigger
 options are absent from the ordinary starting shop pool. Other sources
 and live profiles can differ. Count pre-owned fixtures separately.
 
+Each of the following pairs can fit in four of five starting slots. These
+are the sum of ordinary base prices before discounts, editions or rerolls.
+Availability says nothing about which offers will appear together.
+
+| Plans | Base cost | Target interaction |
+| --- | ---: | --- |
+| Baron + Mime and Hack + Fibonacci | $27 | Hold Kings while scoring 2, 3 or 5. |
+| Baron + Mime and Midas Mask + Vampire | $27 | Queens and Jacks can feed Vampire without spending a King. Keep Midas first. |
+| Hack + Fibonacci and Midas Mask + Vampire | $28 | A low rank and a face normally need separate scoring cards. |
+
+These pairs have passed ownership and target checks. The controlled face
+experiment below uses a different lineup and cannot rank these pairs.
+
 ### Compare play with the same starting Jokers
 
 ```powershell

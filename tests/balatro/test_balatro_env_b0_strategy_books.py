@@ -372,3 +372,35 @@ def test_controlled_pivot_records_reference_switches_and_first_changed_play(monk
     assert [p for _, p in calls] == [prefer_held_kings, prefer_face_pivot]
     assert result["pairs"][0]["first_different_play"] == 2
     assert "| fixture | 2 | 2 | 2 | 0 | 1 |" in reports.render_controlled(result)
+
+
+@pytest.mark.parametrize("left,right", [
+    ("baron_mime", "hack_fibonacci"),
+    ("baron_mime", "midas_vampire"),
+    ("hack_fibonacci", "midas_vampire"),
+])
+def test_ordinary_profile_supports_both_core_sets_in_four_slots(left, right):
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.strategy_book_evaluation import _controlled_environment
+
+    profile = pristine_red_white_reset(1712).public
+    pool = {row["key"] for rows in profile.joker_generation_pools.values() for row in rows
+            if row["unlocked"] and row["rarity"] in (1, 2, 3)}
+    available = {book.key for book in BOOKS if all(pool.intersection(g) for g in book.required)}
+    assert available == {"baron_mime", "hack_fibonacci", "midas_vampire"}
+    centers = tuple(group[0] for book in BOOKS if book.key in (left, right) for group in book.required)
+    assert len(centers) == 4 < profile.joker_slots
+    env = _controlled_environment(make_ppo_tactical_decision_engine(), centers)
+    env.reset(seed="1712")
+    assert {p.key for p in track_builds(env.frame.state)[0] if p.assembled} == {left, right}
+
+
+def test_preowned_chad_does_not_unlock_it_in_shop():
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.strategy_book_evaluation import _controlled_environment
+
+    env = _controlled_environment(make_ppo_tactical_decision_engine(), ("j_photograph", "j_hanging_chad"))
+    env.reset(seed="1707")
+    assert progress(env.frame.state)["photo_chad"].assembled
+    assert all(row["key"] != "j_hanging_chad" or not row["unlocked"]
+               for pool in env.frame.state.joker_generation_pools.values() for row in pool)
