@@ -23,11 +23,24 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Keep experimental policies opt-in. Audit early blind
-losses on natural starts 1723-1725 and 1729. Identify whether legal scoring
-options were omitted or the best visible play still fell short before
-making another change. Separate discovery replays from fresh deals starting
-at 1732. Keep frozen v7, previous experiment labels and training unchanged.
+**Current task.** Keep experimental policies opt-in. Audit the last discard
+and penultimate play on 1723-1725 and 1729 for missed draw opportunities.
+Compare retention choices using only public information and common draw
+orders. Check whether the shortlist excludes better routes before changing
+policy. Reserve fresh deals from 1732. Keep frozen v7, previous experiment
+labels and training unchanged.
+
+**Early losses on natural final singles v4.** Both remaining plays matched
+the highest immediate score among legal one-to-five-card combinations in
+hand order. All projections were complete. No discards remained on either
+play. This does not establish that the chosen cards maximized redraw odds.
+
+| Seed | Round | Needed with two hands | First score | Final score | Shortfall | Combinations per hand |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1723 | 3 | 366 | 34 | 32 | 300 | 218 |
+| 1724 | 2 | 246 | 36 | 60 | 150 | 218 |
+| 1725 | 3 | 331 | 60 | 44 | 227 | 119 |
+| 1729 | 2 | 330 | 56 | 84 | 190 | 218 |
 
 **Last-hand forecast.** On 1727, with 278 points left, v3 played Tens
 for 248. A single Diamond could clear. On the same 32 simulated orders
