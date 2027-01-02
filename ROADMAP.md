@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53305853753](https://github.com/LeafStardust/game-ai-framework/actions/runs/53305853753)
-verified draw recovery `c8ad360a` with 6,720 passed and 1,618 deselected.
+GitHub Actions [run 53308620473](https://github.com/LeafStardust/game-ai-framework/actions/runs/53308620473)
+verified implementation `10e3abd5` with 6,729 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,16 +23,21 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Complete paired natural evaluation of draw recovery v5
-on 1732-1739. Cycle width v6 finished on 1740-1743. Keep both opt-in. Finish
-the full 1737 pair despite the cost of The Sun with Misprint and verify
-all eight fresh pairs before drawing conclusions. Preserve all outcomes and historical checkpoints. Keep
-symbolic v7 unchanged and training paused. Next unused seed is 1744.
+**Current task.** Audit the remaining early losses on 1723 and 1725 one
+discard earlier. Use v5 as the experimental reference. Check which public
+flush or straight routes were lost before the last discard and whether
+the legal shortlist included them. Separate discovery from fresh deals
+starting at 1744. Keep all experiments opt-in, symbolic v7 and historical
+checkpoints unchanged, and training paused.
 
-**Draw recovery v5.** [Discard and replacement evidence](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#discards-and-replacement-draws).
-The four discovery losses reached 0, 3, 0, 3 Antes. Replays verified both
-gains plus the first two fresh gains (1733 and 1736) against recorded
-episode and play histories. Do not treat incomplete fresh pairs as losses.
+**Draw recovery v5.** [Results by seed](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#discards-and-replacement-draws).
+On 1732-1739 the mean rose from 2.375 to 2.625 Antes. Total blinds
+cleared rose from 71 to 76. The first changed action on both gains
+was a discard. The six ties include 1737 and 1738. Eight deals give
+a positive signal but insufficient evidence for promotion. The two
+discovery gains and two fresh gains reproduced. The pre-optimization
+and optimized 1737 runs matched on both episode records, play histories,
+switch counts and paired comparisons. All requested pairs are complete.
 
 **Cycle width v6.** [Run 53307121661](https://github.com/LeafStardust/game-ai-framework/actions/runs/53307121661)
 verified `9a57ba87` with 6,724 passed and 1,618 deselected. Both policies

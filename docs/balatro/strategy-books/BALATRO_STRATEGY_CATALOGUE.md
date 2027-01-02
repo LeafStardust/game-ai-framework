@@ -203,6 +203,26 @@ was discarding five cards instead of two, leading to a full house. On
 1729 the agent played an Ace alongside two Nines to draw another card.
 Those diagnostic results are excluded from fresh comparisons.
 
+### Fresh comparison
+
+| Seed | v4 Antes | v5 Antes | v4 blinds | v5 blinds |
+| --- | ---: | ---: | ---: | ---: |
+| 1732 | 1 | 1 | 5 | 5 |
+| 1733 | 2 | 3 | 8 | 11 |
+| 1734 | 3 | 3 | 11 | 11 |
+| 1735 | 2 | 2 | 8 | 8 |
+| 1736 | 0 | 1 | 2 | 4 |
+| 1737 | 3 | 3 | 10 | 10 |
+| 1738 | 4 | 4 | 14 | 14 |
+| 1739 | 4 | 4 | 13 | 13 |
+
+Mean Antes cleared increased from 2.375 to 2.625. On 1733 the first
+difference was discarding five cards instead of one in round 9. On
+1736 it was two instead of one in round 3. Both gained an Ante. Across
+matched blind boundaries there were two extra clears and no lost clears.
+The other three extra blinds came later in the longer trajectories.
+These eight deals do not establish a general advantage.
+
 ## Additional play sizes
 
 ```powershell
