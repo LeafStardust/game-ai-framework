@@ -273,7 +273,10 @@ def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=Fal
         SYMBOLIC_HEADLESS_BASELINE_VERSION, game_seed=seed, policy_seed=None,
         environment_factory=lambda _: _controlled_environment(RecordedEngine(), centers),
     )
-    return dict(episode=asdict(describe_episode(evidence)), plays=plays, switches=_switches(plays))
+    result = dict(episode=asdict(describe_episode(evidence)), plays=plays, switches=_switches(plays))
+    if paired:
+        result["paired_comparisons"] = engine.paired_comparisons
+    return result
 
 
 def _switches(plays):
@@ -365,6 +368,10 @@ def render_controlled(report):
         lines.append(f"| {pair['seed']} | {left['episode']['furthest_ante_cleared']} "
                      f"| {right['episode']['furthest_ante_cleared']} | {pair['first_different_play'] or '-'} "
                      f"| {left['switches']} | {right['switches']} |")
+    if report["mode"] == "natural-paired-v3":
+        counts = [pair["trial"]["paired_comparisons"] for pair in report["pairs"]]
+        lines.append(f"\nCompleted {sum(counts)} paired comparisons across "
+                     f"{sum(n > 0 for n in counts)} of {len(counts)} deals.")
     depths = report["mean_depth"]
     lines.extend(["", f"Mean deepest Ante cleared {depths['ordinary']:.3f} vs {depths['trial']:.3f}.",
                   f"Extra matched blind clears {report['extra_clears']}. Lost clears {report['lost_clears']}.",

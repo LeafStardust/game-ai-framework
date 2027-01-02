@@ -617,6 +617,7 @@ class LiveHandActionDecisionEngine:
 
         self.adaptive_play_preference = None
         self.paired_confirmation = False
+        self.paired_comparisons = 0
         self.planner = planner or D1LiveBlindClearPlanner(
             play_width=6,
             discard_width=4,
@@ -1029,6 +1030,8 @@ class LiveHandActionDecisionEngine:
                         state, planner=confirmation_planner,
                         root_candidates=tuple(p.action for p in plans),
                     )
+                    # Only count complete comparisons, never interrupted searches.
+                    self.paired_comparisons += 1
                     confirmed = self.policy.best_clear_path(plans) or plans[0]
                 else:
                     confirmation_planner = self._adaptive_planner(confirmation_config)

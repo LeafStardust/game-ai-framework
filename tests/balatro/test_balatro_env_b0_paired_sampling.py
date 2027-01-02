@@ -82,6 +82,7 @@ def test_confirmation_uses_original_candidates_and_separate_equal_samples(monkey
     assert calls[1][:2] == (int(paired), 32)
     assert set(calls[1][2]) == set(calls[0][2] if paired else calls[0][2][:1])
     assert decision.search_attempts[-1].confirmation
+    assert engine.paired_comparisons == int(paired)
     if disagree:
         assert confirmations == [None]
     else:
@@ -101,6 +102,8 @@ def test_sampling_comparison_changes_only_confirmation(monkeypatch):
     report = reports.controlled_books(["sample"], paired=True)
     assert report["mode"] == "natural-paired-v3"
     assert report["reference"] == "natural-redraw-v2"
+    report["pairs"][0]["trial"]["paired_comparisons"] = 2
+    assert "Completed 2 paired comparisons across 1 of 1 deals." in reports.render_controlled(report)
     assert calls == [("sample", (), None, {"redraw": True}),
                      ("sample", (), None, {"redraw": True, "paired": True})]
     with pytest.raises(ValueError, match="one intervention"):
@@ -133,3 +136,26 @@ def test_hook_removes_branch_specific_positions_before_replacement(monkeypatch):
                 for kept in combinations((0, 2, 3, 5, 6), 3)]
     assert sorted(seen) == sorted(expected)
     assert len(state.hand) == 8 and len(state.deck) == 5
+
+
+def test_interrupted_confirmation_does_not_count_as_a_comparison(monkeypatch):
+    from dataclasses import replace
+    from games.balatro.live.blind_clear_planner import PlannerSearchBudgetExceeded
+
+    state = _two_hands()
+    engine = make_ppo_tactical_decision_engine()
+    engine.paired_confirmation = True
+    original = engine.rank_plans
+    attempted = []
+
+    def rank(state, *, planner, **kwargs):
+        if kwargs.get("root_candidates"):
+            attempted.append(True)
+            raise PlannerSearchBudgetExceeded("test node budget")
+        return [replace(p, exact=False, value=replace(p.value, clear_probability=0.9))
+                for p in original(state, planner=planner)]
+
+    monkeypatch.setattr(engine, "rank_plans", rank)
+    decision = engine.decide(state)
+    assert attempted and engine.paired_comparisons == 0
+    assert not decision.sampled_clear_path_confirmed
