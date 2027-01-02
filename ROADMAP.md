@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53293519074](https://github.com/LeafStardust/game-ai-framework/actions/runs/53293519074)
-verified implementation `dfd7cd55` with 6,711 passed and 1,618 deselected.
+GitHub Actions [run 53298385966](https://github.com/LeafStardust/game-ai-framework/actions/runs/53298385966)
+verified implementation `e4df04ca` with 6,713 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,12 +23,22 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Keep paired confirmation opt-in. Check the calibration
-of the last-hand score forecast on 1727. Compare the planner's bounded
-next-play choice against the best legal visible play on the same public
-replacement samples. Separate candidate pruning from draw variance.
-Do not tune to the realized deal. Use 1728 onward for fresh natural deals.
-Preserve frozen v7, historical comparisons, thresholds and paused training.
+**Current task.** Keep experimental policies opt-in. Audit early blind
+losses on natural starts 1723-1725 and 1729. Identify whether legal scoring
+options were omitted or the best visible play still fell short before
+making another change. Separate discovery replays from fresh deals starting
+at 1732. Keep frozen v7, previous experiment labels and training unchanged.
+
+**Last-hand forecast.** On 1727, with 278 points left, v3 played Tens
+for 248. A single Diamond could clear. On the same 32 simulated orders
+for each shortlisted play, checking legal visible alternatives raised
+modeled clear frequencies to 100% for all three. The planner was dropping
+winning options. [Final singles v4](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#last-hand-forecast-checks)
+includes visible legal single cards at the last hand with no discards,
+both in forecasts and at decision time. It kept the Ace and cleared three
+Antes on 1727. On 1728-1731 both v3 and v4 cleared 4, 0, 1, 3 (mean 2.00)
+and identical blind counts. Only play 22 on 1731 was the first difference
+in its pair. No promotion.
 
 **Independent sampling validation.** The [comparison](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#confirming-close-plays-on-the-same-draws)
 on 1720-1727 completed three paired checks, on 1720, 1726 and 1727.

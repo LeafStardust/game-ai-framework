@@ -153,6 +153,27 @@ On 1720-1727 only three deals reached this comparison. Redraw v2 cleared
 two on 1727. Mean depth fell from 1.875 to 1.750. The more repeatable
 choice on the diagnostic hand at 1719 did not yield better fresh results.
 
+### Last-hand forecast checks
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --compare-final-singles --markdown --seeds (1728..1731)
+```
+
+Natural final singles v4 keeps paired confirmation and adds legal single-card
+plays on a visible final hand with no discards. The same rule applies to
+simulated next hands. It preserves boss selection constraints and uses the
+normal scorer. Earlier comparisons keep their original candidate lists.
+
+On 1727 the narrow search missed a winning Diamond. Checking all visible
+plays on the same 32 sampled orders found a possible clear in every sample
+for each of the three shortlisted plays. The three original estimates were
+75%, 71.875% and 65.625%. This describes those samples only.
+
+With the new candidates the agent kept the Ace, beat the Big Blind and
+cleared three Antes instead of two. On independent seeds 1728-1731, v3
+and v4 both cleared 4, 0, 1, 3 Antes and 17, 1, 5, 11 blinds respectively.
+Only 1731 changed a play. Neither trial is the default agent.
+
 ### Read the tracker
 
 ```powershell
