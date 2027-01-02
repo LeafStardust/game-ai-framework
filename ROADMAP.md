@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53291400616](https://github.com/LeafStardust/game-ai-framework/actions/runs/53291400616)
-verified implementation `8bdef277` with 6,710 passed and 1,618 deselected.
+GitHub Actions [run 53293519074](https://github.com/LeafStardust/game-ai-framework/actions/runs/53293519074)
+verified implementation `dfd7cd55` with 6,711 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,10 +23,23 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Finish natural validation on 1724-1727 and check how
-often the [sampling comparison](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#confirming-close-plays-on-the-same-draws)
-actually runs a paired confirmation. Preserve v7 and the old experiment
-labels. No training, promotion or threshold changes.
+**Current task.** Keep paired confirmation opt-in. Check the calibration
+of the last-hand score forecast on 1727. Compare the planner's bounded
+next-play choice against the best legal visible play on the same public
+replacement samples. Separate candidate pruning from draw variance.
+Do not tune to the realized deal. Use 1728 onward for fresh natural deals.
+Preserve frozen v7, historical comparisons, thresholds and paused training.
+
+**Independent sampling validation.** The [comparison](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#confirming-close-plays-on-the-same-draws)
+on 1720-1727 completed three paired checks, on 1720, 1726 and 1727.
+All eight trial replays reproduced the saved plays and outcomes. Only
+1727 changed (play 16). Reference depth averaged 1.875 versus 1.750
+for the trial. No extra matched clears and one lost. Do not promote.
+On the Ante 3 Big Blind the reference kept the Ace, with three plans
+tied at 87.5% under mixed budgets. The trial played the Ace with three
+Twos and finished at 2,970 of 3,000. Even at 512 shared samples the
+planner favored spending the Ace (81.25% vs 62.5% for three Twos).
+Those are model estimates, not measured win rates.
 
 **Paired confirmation.** Natural paired v3 uses fresh simulated orders
 for all shortlisted plays on sampled confirmation with two hands and no

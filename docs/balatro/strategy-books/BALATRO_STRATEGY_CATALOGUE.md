@@ -147,6 +147,12 @@ confirmation and meets the existing probability floor. Otherwise the
 ordinary decision rules still apply. Exact draws use enumeration as
 before. This comparison does not change the default agent.
 
+The report counts completed paired checks, excluding interrupted searches.
+On 1720-1727 only three deals reached this comparison. Redraw v2 cleared
+4, 3, 3, 0, 0, 0, 2, 3 Antes. Paired v3 matched the first seven but cleared
+two on 1727. Mean depth fell from 1.875 to 1.750. The more repeatable
+choice on the diagnostic hand at 1719 did not yield better fresh results.
+
 ### Read the tracker
 
 ```powershell
