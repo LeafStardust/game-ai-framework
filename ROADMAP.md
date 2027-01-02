@@ -24,7 +24,7 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 ## Exact active task
 
 **Current task.** Complete paired natural evaluation of draw recovery v5
-on 1732-1739 and cycle width v6 on 1740-1743. Keep both opt-in. Diagnose
+on 1732-1739. Cycle width v6 finished on 1740-1743. Keep both opt-in. Diagnose
 the cost of the reference Sun search with Misprint on 1737 before drawing
 conclusions. Preserve all outcomes and historical checkpoints. Keep
 symbolic v7 unchanged and training paused. Next unused seed is 1744.
@@ -33,7 +33,12 @@ symbolic v7 unchanged and training paused. Next unused seed is 1744.
 The four discovery losses reached 0, 3, 0, 3 Antes. Replays verified both
 gains plus the first two fresh gains (1733 and 1736) against recorded
 episode and play histories. Do not treat incomplete fresh pairs as losses.
-Cycle width and first changed action reporting are in `9a57ba87`, awaiting CI.
+
+**Cycle width v6.** [Run 53307121661](https://github.com/LeafStardust/game-ai-framework/actions/runs/53307121661)
+verified `9a57ba87` with 6,724 passed and 1,618 deselected. Both policies
+cleared 1, 2, 4, 4 Antes on 1740-1743. No broader gain. The first changed
+play or discard is now available separately from the first different play.
+The Sun preview cost change `10e3abd5` is awaiting CI.
 
 **Early losses on natural final singles v4.** Both remaining plays matched
 the highest immediate score among legal one-to-five-card combinations in

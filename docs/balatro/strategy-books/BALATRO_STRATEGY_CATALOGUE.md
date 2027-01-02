@@ -220,6 +220,10 @@ On 512 shared simulated orders this cleared 168 times versus 94 for
 playing one low card. The actual deal still lost. Both 1723 and 1725
 finished at zero Antes under both policies.
 
+On fresh seeds 1740-1743 both approaches cleared 1, 2, 4, 4 Antes
+(mean 2.75) and 3, 8, 13, 13 blinds. Only 1742 changed a selection,
+in round 14. The wider shortlist remains experimental.
+
 ### Read the tracker
 
 ```powershell
