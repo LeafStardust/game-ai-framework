@@ -252,6 +252,7 @@ class LiveFinalJokerScoreOutcomeModel(LiveGeneratedConsumableScoreOutcomeModel):
         random_sources: list[str] = []
         single_transition = None
 
+        slots = {id(card): i for i, card in enumerate(state.hand)}
         for forced_cards in forced_branches:
             try:
                 branch_state = self.discard_joker_projector.project(
@@ -280,6 +281,7 @@ class LiveFinalJokerScoreOutcomeModel(LiveGeneratedConsumableScoreOutcomeModel):
                 outcomes,
                 transition,
                 branch_probability,
+                forced_discard_slots=tuple(slots[id(card)] for card in forced_cards),
             )
 
         random_sources.append(f"The Hook forced discard x{discard_count}")
@@ -361,7 +363,7 @@ class LiveFinalJokerScoreOutcomeModel(LiveGeneratedConsumableScoreOutcomeModel):
         return tuple(combinations(held, discard_count))
 
     @staticmethod
-    def _append_hook_outcomes(outcomes, transition, branch_probability) -> int:
+    def _append_hook_outcomes(outcomes, transition, branch_probability, *, forced_discard_slots=()) -> int:
         appended = 0
         for outcome in transition.distribution.outcomes:
             outcomes.append(
@@ -369,6 +371,7 @@ class LiveFinalJokerScoreOutcomeModel(LiveGeneratedConsumableScoreOutcomeModel):
                     score=outcome.score,
                     probability=outcome.probability * branch_probability,
                     state_after_scoring=outcome.state_after_scoring,
+                    forced_discard_slots=forced_discard_slots,
                 )
             )
             appended += 1

@@ -29,6 +29,8 @@ class ScoreOutcome:
         compare=False,
         repr=False,
     )
+    # Original hand positions removed before scoring, specific to this branch.
+    forced_discard_slots: tuple[int, ...] = field(default=(), compare=False, repr=False)
 
 
 @dataclass(frozen=True)

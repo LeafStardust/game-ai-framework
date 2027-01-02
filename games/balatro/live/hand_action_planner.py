@@ -475,7 +475,13 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
                 )
                 continue
 
-            retained_cards = self._retained_cards(state.hand, outcome_state.hand, action.cards)
+            before = state.hand
+            if self.projected_hand_slots and score_outcome.forced_discard_slots:
+                removed = score_outcome.forced_discard_slots
+                before = [card for i, card in enumerate(before) if i not in removed]
+                if len(before) + len(removed) != len(state.hand):
+                    raise ValueError("invalid forced discard positions")
+            retained_cards = self._retained_cards(before, outcome_state.hand, action.cards)
             retained_state = deepcopy(outcome_state)
             retained_state.score = score_after
             retained_state.hands_remaining = hands_after

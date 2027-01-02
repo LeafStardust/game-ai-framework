@@ -616,6 +616,7 @@ class LiveHandActionDecisionEngine:
             raise ValueError("max_search_seconds must be positive when supplied")
 
         self.adaptive_play_preference = None
+        self.paired_confirmation = False
         self.planner = planner or D1LiveBlindClearPlanner(
             play_width=6,
             discard_width=4,
@@ -654,12 +655,13 @@ class LiveHandActionDecisionEngine:
         state,
         *,
         planner: LiveBlindClearPlanner | None = None,
+        root_candidates=None,
     ) -> list[LiveBlindPlan]:
         planner = planner or self.planner
         planner._require_state(state)
         planner.reset_search_stats()
         root_action = getattr(planner, "_confirmation_root_action", None)
-        candidates = (
+        candidates = root_candidates if root_candidates is not None else (
             [root_action]
             if root_action is not None
             else planner._candidate_actions(
@@ -1015,13 +1017,24 @@ class LiveHandActionDecisionEngine:
                 )
 
             confirmation_config = self._confirmation_config(config)
-            confirmation_planner = self._adaptive_planner(confirmation_config)
+            paired = (
+                self.paired_confirmation and config.horizon == 2
+                and state.hands_remaining == 2 and state.discards_remaining == 0
+                and len(plans) > 1 and all(p.action.name == PLAY_CARDS for p in plans)
+            )
             try:
-                confirmed = self._confirm_plan(
-                    state,
-                    clear_path,
-                    planner=confirmation_planner,
-                )
+                if paired:
+                    confirmation_planner = self._adaptive_planner(confirmation_config, paired=True)
+                    plans = self.rank_plans(
+                        state, planner=confirmation_planner,
+                        root_candidates=tuple(p.action for p in plans),
+                    )
+                    confirmed = self.policy.best_clear_path(plans) or plans[0]
+                else:
+                    confirmation_planner = self._adaptive_planner(confirmation_config)
+                    confirmed = self._confirm_plan(
+                        state, clear_path, planner=confirmation_planner,
+                    )
             except PlannerSearchBudgetExceeded:
                 attempts.append(
                     self._attempt(
@@ -1162,7 +1175,7 @@ class LiveHandActionDecisionEngine:
             raise RuntimeError("confirmed D1 first action is missing from root plans")
         return replaced
 
-    def _adaptive_planner(self, config: AdaptiveBlindSearchConfig) -> D1LiveBlindClearPlanner:
+    def _adaptive_planner(self, config: AdaptiveBlindSearchConfig, *, paired=False) -> D1LiveBlindClearPlanner:
         return D1LiveBlindClearPlanner(
             projected_hand_slots=getattr(self.planner, "projected_hand_slots", False),
             root_play_preference=self.adaptive_play_preference,
@@ -1173,6 +1186,9 @@ class LiveHandActionDecisionEngine:
                 root_sample_count=config.samples,
                 child_sample_count=config.child_samples,
                 child_exact_combination_limit=self.child_exact_limit,
+                # Confirmation must not reuse the exploratory sample prefix.
+                seed=1 if paired else 0,
+                shared_draw_order=paired,
             ),
             play_width=config.play_width,
             discard_width=config.discard_width,

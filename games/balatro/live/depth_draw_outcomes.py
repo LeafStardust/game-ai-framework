@@ -33,6 +33,7 @@ class DepthAwarePublicDrawOutcomeModel:
         child_sample_count: int,
         child_exact_combination_limit: int | None = None,
         seed: int = 0,
+        shared_draw_order: bool = False,
     ):
         if exact_combination_limit < 1:
             raise ValueError("exact_combination_limit must be positive")
@@ -63,6 +64,7 @@ class DepthAwarePublicDrawOutcomeModel:
         self._root = PublicDrawOutcomeModel(
             exact_combination_limit=self.exact_combination_limit,
             sample_count=self.sample_count,
+            shared_draw_order=shared_draw_order,
             seed=self.seed,
         )
         self._child = PublicDrawOutcomeModel(

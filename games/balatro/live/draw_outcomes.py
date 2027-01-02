@@ -56,6 +56,7 @@ class PublicDrawOutcomeModel:
         exact_combination_limit: int = 25_000,
         sample_count: int = 256,
         seed: int = 0,
+        shared_draw_order: bool = False,
     ):
         if exact_combination_limit < 1:
             raise ValueError("exact_combination_limit must be positive")
@@ -64,6 +65,7 @@ class PublicDrawOutcomeModel:
         self.exact_combination_limit = int(exact_combination_limit)
         self.sample_count = int(sample_count)
         self.seed = int(seed)
+        self.shared_draw_order = shared_draw_order
 
     def distribution(
         self,
@@ -190,11 +192,14 @@ class PublicDrawOutcomeModel:
         for signature, count in composition.items():
             population.extend([signature] * count)
 
-        rng = random.Random(self._stable_seed(composition, draws))
+        # Comparable actions use prefixes of the same simulated permutations.
+        # A fixed permutation length keeps the next sample aligned across draw sizes.
+        width = len(population) if self.shared_draw_order else draws
+        rng = random.Random(self._stable_seed(composition, width))
         counts: Counter[tuple[PublicCardSignature, ...]] = Counter()
         indices = list(range(len(population)))
         for _ in range(self.sample_count):
-            picked = rng.sample(indices, draws)
+            picked = rng.sample(indices, width)[:draws]
             cards = tuple(
                 sorted(
                     (population[index] for index in picked),
