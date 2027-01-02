@@ -128,6 +128,25 @@ hand slot during projection. Neither arm enables a strategy preference.
 Omit `--markdown` for selected card positions, visible ranks, purchases and
 blind outcomes. Compare these deals separately from pre-owned experiments.
 
+### Confirming close plays on the same draws
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --compare-sampling --markdown --seeds (1720..1723)
+```
+
+Both policies start empty and use corrected redraws. The reference
+rechecks the leading sampled play. In the trial, with two hands and no
+discards left, a sampled clear candidate triggers a fresh comparison
+of the entire play shortlist. Every play gets the same confirmation
+budget. A four-card redraw uses the first four cards of the simulated
+order used for a five-card redraw. These orders come from public card
+counts. The actual order of the deck stays hidden.
+
+The trial accepts a sampled clear only if the leading play survives
+confirmation and meets the existing probability floor. Otherwise the
+ordinary decision rules still apply. Exact draws use enumeration as
+before. This comparison does not change the default agent.
+
 ### Read the tracker
 
 ```powershell

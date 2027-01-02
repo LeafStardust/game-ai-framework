@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53285161715](https://github.com/LeafStardust/game-ai-framework/actions/runs/53285161715)
-verified implementation `9c98a7ae` with 6,703 passed and 1,618 deselected.
+GitHub Actions [run 53291400616](https://github.com/LeafStardust/game-ai-framework/actions/runs/53291400616)
+verified implementation `8bdef277` with 6,710 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,12 +23,23 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Keep corrected redraw opt-in. Assess the reliability of
-close sampled play comparisons with two hands left and no discards. Use
-1719 for diagnosis and reserve 1720 onward for independent natural deals.
-Compare clear estimates at equal sampling budgets before changing the
-policy. No seed-specific rules, hidden draw order or forced hand sizes.
-Preserve v7, the live agent, historical checkpoints and paused training.
+**Current task.** Finish natural validation on 1724-1727 and check how
+often the [sampling comparison](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#confirming-close-plays-on-the-same-draws)
+actually runs a paired confirmation. Preserve v7 and the old experiment
+labels. No training, promotion or threshold changes.
+
+**Paired confirmation.** Natural paired v3 uses fresh simulated orders
+for all shortlisted plays on sampled confirmation with two hands and no
+discards. The initial choice must still win and meet the 75% floor.
+The Hook now carries the exact forced discard slots into each branch.
+The corrected redraw path on 1720 previously rejected the shortened hand.
+It now clears four Antes in both arms.
+
+On the 1719 diagnostic hand, across 32 sampling seeds (8-39) the
+four-card play was chosen 23 times under redraw v2 and 27 under paired
+v3. The ordinary seed replay now keeps the Queen and clears the blind.
+On natural deals 1720-1723 both arms cleared 4, 3, 3, 0 (mean 2.50).
+All plays matched. A single diagnostic recovery does not prove improvement.
 
 **Natural starts.** [Run the comparison](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#compare-replacement-draws-from-an-ordinary-start).
 For 1716-1719 symbolic v7 cleared 3, 4, 2, 3 Antes (3.00) versus
