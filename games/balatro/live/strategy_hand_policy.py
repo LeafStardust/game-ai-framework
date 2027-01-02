@@ -134,12 +134,14 @@ class StrategyAwareLiveHandActionPolicy(BuildAwareLiveHandActionPolicy):
             if forced is not None:
                 return forced
 
+        compare_draws = kwargs.pop("compare_draws", None)
         decision = super().decide(state, plans, **kwargs)
         decision = self._enforce_safe_pace_scope(
             state,
             plans,
             decision,
             setup_discard_consensus=bool(kwargs.get("setup_discard_consensus", False)),
+            compare_draws=compare_draws,
         )
         decision = self._refine_strategy_safe_pace(state, plans, decision)
         vagabond_active = self._vagabond_generation_active(state)
@@ -263,6 +265,7 @@ class StrategyAwareLiveHandActionPolicy(BuildAwareLiveHandActionPolicy):
         baseline,
         *,
         setup_discard_consensus: bool,
+        compare_draws=None,
     ):
         """Own Red/White Play-vs-Discard survival arbitration inside D1 itself.
 
@@ -383,6 +386,21 @@ class StrategyAwareLiveHandActionPolicy(BuildAwareLiveHandActionPolicy):
                     ),
                 )
 
+            def recovery_choice(original, candidates):
+                nonlocal baseline
+                if compare_draws is None or setup_discard_consensus or len(candidates) < 2:
+                    return original
+                peers = [original, *(p for p in candidates if p is not original)]
+                choice, attempt = compare_draws(peers)
+                if attempt is not None:
+                    baseline = replace(baseline, search_attempts=(*baseline.search_attempts, attempt))
+                if choice is not original:
+                    baseline = replace(baseline, rationale=(
+                        "shared public draws improved recovery within the same action type",
+                        *baseline.rationale,
+                    ))
+                return choice
+
             if discards and int(getattr(state, "discards_remaining", 0) or 0) > 0:
                 selected = max(
                     discards,
@@ -391,6 +409,7 @@ class StrategyAwareLiveHandActionPolicy(BuildAwareLiveHandActionPolicy):
                         float(self.evaluator.evaluate(state, plan.action)),
                     ),
                 )
+                selected = recovery_choice(selected, discards)
                 selected_value = float(self.evaluator.evaluate(state, selected.action))
                 rationale = [
                     "canonical safe-pace D1: no current play meets remaining-score / hands-left pace",
@@ -419,7 +438,9 @@ class StrategyAwareLiveHandActionPolicy(BuildAwareLiveHandActionPolicy):
                     rationale=tuple(rationale) + baseline.rationale,
                 )
 
-            selected = best_play
+            selected = recovery_choice(
+                best_play, [p for p in plays if scores[id(p)] == scores[id(best_play)]],
+            )
             selected_score = scores[id(selected)]
             selected_ratio = self._pace_ratio(selected_score, pace_target)
             return replace(

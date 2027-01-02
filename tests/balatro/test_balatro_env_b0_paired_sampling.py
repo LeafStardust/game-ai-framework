@@ -115,6 +115,13 @@ def test_sampling_comparison_changes_only_confirmation(monkeypatch):
     assert calls == [("sample", (), None, {"redraw": True, "paired": True}),
                      ("sample", (), None, {"redraw": True, "paired": True, "singles": True})]
 
+    calls.clear()
+    comparison = reports.controlled_books(["sample"], recovery=True)
+    assert comparison["reference"] == "natural-final-singles-v4"
+    assert comparison["mode"] == "natural-draw-recovery-v5"
+    assert calls[0][-1] == {"redraw": True, "paired": True, "singles": True}
+    assert calls[1][-1] == {**calls[0][-1], "recovery": True}
+
 
 def test_hook_removes_branch_specific_positions_before_replacement(monkeypatch):
     from itertools import combinations
@@ -217,3 +224,66 @@ def test_last_singles_respect_remaining_resources_and_boss_legality():
     state.hand[-1].forced_selection = True
     forced = planner._include_final_singles(state, [], 1)
     assert len(forced) == 1 and forced[0].cards[0] is state.hand[-1]
+
+
+@pytest.mark.parametrize("discards,probability,progress,change", [
+    (0, 0.3, 0.8, True),
+    (0, 0.2, 0.8, False),
+    (0, 0.4, 0.5, False),
+    (1, 0.2, 0.8, True),
+    (1, 0.1, 0.8, False),
+])
+def test_recovery_requires_public_draw_improvement(monkeypatch, discards, probability, progress, change):
+    from dataclasses import replace
+    from games.balatro.actions import DISCARD_CARDS, PLAY_CARDS
+
+    state = _two_hands()
+    state.discards_remaining = discards
+    engine = make_ppo_tactical_decision_engine()
+    assert not engine.draw_recovery
+    engine.planner.projected_hand_slots = True
+    kind = DISCARD_CARDS if discards else PLAY_CARDS
+    peers = [p for p in engine._rank_immediate_plans(state) if p.action.name == kind][:2]
+    assert len(peers) == 2
+
+    def rank(state, *, planner, root_candidates):
+        assert planner.draw_outcomes._root.shared_draw_order
+        assert planner.draw_outcomes.sample_count == 32
+        assert root_candidates == tuple(p.action for p in peers)
+        return [replace(p, value=replace(p.value, clear_probability=prob, expected_progress=score))
+                for p, prob, score in [(peers[1], probability, progress), (peers[0], 0.2, 0.6)]]
+
+    monkeypatch.setattr(engine, "rank_plans", rank)
+    choice, attempt = engine._compare_recovery_draws(state, peers, engine._search_schedule(state))
+    assert choice is peers[int(change)]
+    assert not attempt.confirmation
+    assert not attempt.budget_exceeded
+
+
+@pytest.mark.parametrize("discards", [0, 1])
+def test_safe_pace_owns_replacement_choice(monkeypatch, discards):
+    from games.balatro.live.hand_action_policy import PACE_RECOVERY
+
+    state = _two_hands()
+    state.blind.requirement = 2000
+    state.discards_remaining = discards
+    engine = make_ppo_tactical_decision_engine()
+    plans = engine._rank_immediate_plans(state)
+    baseline = engine.policy.decide(state, plans)
+    seen = []
+
+    def compare(peers):
+        assert peers[0] is baseline.selected_plan
+        assert all(p.action.name == baseline.action.name for p in peers)
+        if not discards:
+            assert all(engine.policy.evaluator.project_play(state, p.action).expected_hand_score
+                       == baseline.selected_immediate_score for p in peers)
+        seen.append(peers[1])
+        return peers[1], None
+
+    decision = engine.policy.decide(state, plans, compare_draws=compare)
+    assert decision.mode == PACE_RECOVERY
+    assert decision.selected_plan is seen[0]
+    assert decision.action is seen[0].action
+    assert not decision.sampled_clear_path_confirmed
+    assert not decision.clear_path_candidates

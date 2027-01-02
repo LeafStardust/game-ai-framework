@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from time import perf_counter
 from typing import Mapping
 
@@ -616,6 +616,7 @@ class LiveHandActionDecisionEngine:
             raise ValueError("max_search_seconds must be positive when supplied")
 
         self.adaptive_play_preference = None
+        self.draw_recovery = False
         self.paired_confirmation = False
         self.paired_comparisons = 0
         self.planner = planner or D1LiveBlindClearPlanner(
@@ -1134,10 +1135,47 @@ class LiveHandActionDecisionEngine:
         return self.policy.decide(
             state,
             fallback_plans,
+            **({"compare_draws": lambda peers: self._compare_recovery_draws(state, peers, schedule)}
+               if self.draw_recovery else {}),
             search_attempts=attempts_tuple,
             completed_search_plans=tuple(completed_search_plans),
             setup_discard_consensus=consensus,
         )
+
+    def _compare_recovery_draws(self, state, peers, schedule):
+        """Compare the next scoring hand on common public replacement orders."""
+        original = peers[0]
+        discard = original.action.name == DISCARD_CARDS
+        if discard:
+            if state.discards_remaining != 1:
+                return original, None
+        elif (original.action.name != PLAY_CARDS or state.hands_remaining != 2
+              or state.discards_remaining != 0):
+            return original, None
+        config = next((c for c in schedule if c.horizon == 2), None)
+        if config is None or has_masked_cards(state.hand):
+            return original, None
+        config = replace(self._confirmation_config(config),
+                         play_width=config.play_width if discard else len(peers),
+                         discard_width=len(peers) if discard else 0)
+        planner = self._adaptive_planner(config, paired=True)
+        try:
+            ranked = self.rank_plans(
+                state, planner=planner, root_candidates=tuple(p.action for p in peers),
+            )
+        except PlannerSearchBudgetExceeded:
+            return original, self._attempt(config, planner, confirmation=False)
+        best = ranked[0]
+        attempt = self._attempt(config, planner, confirmation=False, best=best)
+        before = next(p.value for p in ranked if p.action is original.action)
+        after = best.value
+        # A discard still leaves multiple hands. With one play left after a
+        # redraw, require an actual increase in modeled blind clears.
+        if (after.expected_progress <= before.expected_progress
+                or after.clear_probability < before.clear_probability
+                or (not discard and after.clear_probability == before.clear_probability)):
+            return original, attempt
+        return next(p for p in peers if p.action is best.action), attempt
 
     def _confirm_plan(
         self,
