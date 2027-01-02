@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53191719212](https://github.com/LeafStardust/game-ai-framework/actions/runs/53191719212)
-verified implementation `d47f1103` with 6,686 passed and 1,618 deselected.
+GitHub Actions [run 53271073434](https://github.com/LeafStardust/game-ai-framework/actions/runs/53271073434)
+verified implementation `7b990f32` with 6,691 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,12 +23,23 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Make the controlled Baron + Mime comparison reproducible
-using the existing strategy-book evaluator. Compare actual chosen plays and
-blind outcomes on independent legal deals with the build already owned.
-Separate these from natural acquisitions. Measure lost clears, extra clears
-and subsequent depth before any promotion. Then test compatible pivots
-between held and played face plans. Keep ordinary symbolic v7 frozen.
+**Current task.** Validate the frozen face pivot on independent controlled
+deals 1708-1711. Keep the four starting Jokers and the held-King reference
+unchanged. Report extra and lost clears, depth and first different plays.
+Then assess which compatible plans can be acquired in the ordinary shop
+profile. Keep default v7, checkpoints, training and unlocks unchanged.
+
+**Controlled comparison.** See the [commands and interpretation](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#compare-play-with-the-same-starting-jokers).
+Seeds 1704-1707 with Baron + Mime alone cleared 3, 1, 2, 3 Antes in both
+arms. All selected plays matched. Repeating 1704-1706 reproduced all 102
+plays across both arms and all blind outcomes.
+
+With Photograph + Hanging Chad also owned, the held-King reference cleared
+4, 3, 2, 2 versus 4, 3, 4, 3 using the pivot (2.75 vs 3.50). Two extra
+matched clears and none lost. First differing plays were absent, 9, 13
+and 16 respectively. Seed 1707 reproduced exactly. Hanging Chad is absent
+from the default shop pool, so this is a controlled result only.
+Reserve 1704-1711 for controlled tests. Natural comparisons resume at 1712.
 
 **Verified checkpoint.** The [catalogue](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md)
 records all 46 Bonds. Registration, realization coverage and seed 0 reset
@@ -50,8 +61,7 @@ prefers only approved additions costing no more than the ordinary buy.
   3,645 points instead of 800 with 1,489 left. See the catalogue for
   controlled checks and the opt-in command.
 - Fresh seeds 1696-1703 cleared 3, 3, 2, 0, 2, 4, 5, 0 in both arms
-  (mean 2.375). No assembled Baron + Mime. Resume fresh comparisons at
-  1704. No promotion, ranking or training. Preserve historical checkpoints.
+  (mean 2.375). No assembled Baron + Mime. No promotion, ranking or training. Preserve historical checkpoints.
 
 The 13-section mechanics pass is complete within the admitted scope.
 The Hook investigation is parked. Of eight first Hook Bosses in 1624-1687,
@@ -1731,7 +1741,7 @@ post-scoring settlement path. Lucky Cat and probability modifiers remain
 outside the admitted surface. CI run `47490593912` logged 4,128 passed and
 1,621 deselected.
 
-Added Glass cards from Standard Packs score ×2 per trigger and roll on the
+Added Glass cards from Standard Packs score Ãƒâ€”2 per trigger and roll on the
 seeded `glass` stream once per active scoring card. A break removes the
 authoritative object from the played pile and permanent deck. Non-scoring
 and debuffed cards do not roll. Original-deck Glass conversion remains
@@ -1777,7 +1787,7 @@ CI run `47377274443` logged 4,091 passed and 1,621 deselected.
 
 Playing-card Polychrome is verified for unsealed Standard Pack picks,
 headless deal and play, Boss debuffs, DNA, and Sixth Sense. The scorer
-applies ×1.5 on each valid scoring trigger before later additive effects.
+applies Ãƒâ€”1.5 on each valid scoring trigger before later additive effects.
 CI run `47371546186` logged 4,087 passed and 1,621 deselected.
 
 Foil and Holographic playing cards are verified for unsealed Standard Pack
