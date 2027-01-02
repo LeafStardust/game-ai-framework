@@ -66,6 +66,12 @@ eligible targets and each blind result.
   Kings. Otherwise it offers the alternative to the leading play when
   possible. The existing planner chooses the play and can reject it.
 
+In version 1 the preference applies to the immediate play shortlist.
+The separate adaptive search uses its ordinary candidate selection.
+If it finds no clear path, the immediate decision can switch targets.
+The comparison measures the entire resulting run. It does not establish
+whether looking ahead with the same strategy would help.
+
 A switch means two successive single-plan observations use different
 targets. Plays serving both or neither are ignored in that count. This
 describes chosen cards, not a claim about intent or guaranteed triggers.

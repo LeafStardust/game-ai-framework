@@ -23,10 +23,19 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Keep face switching experimental. Investigate replacement
-draws with two hands left and no discards. Inspect public continuation
-estimates at play 15 on 1710, then test independent deals. Do not use
-future draw order, mandate a hand size or alter frozen v7.
+**Current task.** Test whether giving adaptive search the same strategy
+preference improves replacement-draw decisions. Use a separately versioned
+opt-in comparison, preserving the v1 comparisons and ordinary symbolic v7.
+Check candidate admission and estimated clear probabilities at play 15 on
+1710 before testing independent deals. Keep future draw order private.
+
+**Scope of v1.** The controlled preference reaches immediate candidate
+selection. In `live/hand_action_policy.py`, `_adaptive_planner` constructs
+a separate planner without it. On 1710 the horizon-two attempt found no
+clear. The immediate recovery list admitted the Queen for 280 over three
+Twos for 120. The final estimates therefore do not compare future draws.
+This is a limit of the experiment. Preserve the results under their
+original labels and keep training paused.
 
 **Independent validation.** On 1708-1711 both four-Joker policies cleared
 1, 3, 3, 2 Antes (mean 2.25). First differing plays were 9, 1, 15 and 13.
