@@ -226,12 +226,14 @@ def _controlled_environment(engine, centers):
     class ControlledBackend(PPOHeadlessBackend):
         def _initial_run(self, seed):
             run = super()._initial_run(seed)
-            pool = {row["key"]: row for rows in run.public.joker_generation_pools.values()
-                    for row in rows if row["unlocked"]}
+            # Pre-owned fixtures do not expand the profile's shop unlocks.
+            # The acquisition owner validates every center, rarity and base cost.
+            fixtures = {"j_baron": (3, 8), "j_mime": (2, 5),
+                        "j_photograph": (1, 5), "j_hanging_chad": (1, 4)}
             for key in centers:
-                item = pool[key]
+                rarity, cost = fixtures[key]
                 ShopTransitionEngine.acquire_generated_joker(
-                    run, GeneratedShopJokerItem(key, item["rarity"], item["cost"], None, item["cost"], False)
+                    run, GeneratedShopJokerItem(key, rarity, cost, None, cost, False)
                 )
             return run
 
@@ -243,6 +245,8 @@ def _controlled_episode(seed, centers, preference):
 
     engine = make_ppo_tactical_decision_engine()
     engine.planner.root_play_preference = preference
+    from games.balatro.env.strategy_books import face_plan_uses
+
     plays = []
 
     class RecordedEngine:
@@ -252,6 +256,7 @@ def _controlled_episode(seed, centers, preference):
             if action.name == "PLAY_CARDS":
                 positions = {id(c): i for i, c in enumerate(state.hand)}
                 plays.append(dict(ante=state.ante, round=state.round,
+                                  targets=face_plan_uses(state, action),
                                   cards=[positions[id(c)] for c in action.cards],
                                   ranks=[c.rank if c.facing_observed else None for c in action.cards]))
             return decision
@@ -260,7 +265,13 @@ def _controlled_episode(seed, centers, preference):
         SYMBOLIC_HEADLESS_BASELINE_VERSION, game_seed=seed, policy_seed=None,
         environment_factory=lambda _: _controlled_environment(RecordedEngine(), centers),
     )
-    return dict(episode=asdict(describe_episode(evidence)), plays=plays)
+    return dict(episode=asdict(describe_episode(evidence)), plays=plays, switches=_switches(plays))
+
+
+def _switches(plays):
+    """Count changes between exclusive targets. Shared or neutral plays cast no vote."""
+    single = [p["targets"][0] for p in plays if len(p["targets"]) == 1]
+    return sum(a != b for a, b in zip(single, single[1:]))
 
 
 def _paired_result(control, trial):
@@ -274,26 +285,60 @@ def _paired_result(control, trial):
             break
         extra += int(b["cleared"] and not a["cleared"])
         lost += int(a["cleared"] and not b["cleared"])
+    from itertools import zip_longest
+
+    first = next((i for i, (a, b) in enumerate(zip_longest(control["plays"], trial["plays"]), 1)
+                  if a != b), None)
     return dict(seed=left["seed"], ordinary=control, trial=trial, extra_clears=extra, lost_clears=lost,
+                first_different_play=first,
                 depth_delta=right["furthest_ante_cleared"] - left["furthest_ante_cleared"])
 
 
-def controlled_books(seeds):
-    from games.balatro.env.strategy_books import prefer_held_kings
+def controlled_books(seeds, *, pivot=False):
+    from games.balatro.env.strategy_books import prefer_face_pivot, prefer_held_kings
 
     if not seeds or len(set(seeds)) != len(seeds):
         raise ValueError("controlled deals require unique seeds")
     centers = ("j_baron", "j_mime")
+    if pivot:
+        centers += ("j_photograph", "j_hanging_chad")
+    reference = prefer_held_kings if pivot else None
+    candidate = prefer_face_pivot if pivot else prefer_held_kings
     pairs = []
     for seed in seeds:
-        pairs.append(_paired_result(_controlled_episode(seed, centers, None),
-                                    _controlled_episode(seed, centers, prefer_held_kings)))
+        pairs.append(_paired_result(_controlled_episode(seed, centers, reference),
+                                    _controlled_episode(seed, centers, candidate)))
         print(f"{len(pairs)}/{len(seeds)} controlled seed {seed}", file=sys.stderr, flush=True)
-    return dict(mode="controlled-held-kings-v1", starting_jokers=centers,
+    return dict(mode="controlled-face-pivot-v1" if pivot else "controlled-held-kings-v1",
+                reference="book-held-kings-v1" if pivot else SYMBOLIC_HEADLESS_BASELINE_VERSION,
+                starting_jokers=centers,
                 extra_clears=sum(p["extra_clears"] for p in pairs),
                 lost_clears=sum(p["lost_clears"] for p in pairs),
                 mean_depth={a: mean(p[a]["episode"]["furthest_ante_cleared"] for p in pairs)
                             for a in ("ordinary", "trial")}, pairs=pairs)
+
+
+def render_controlled(report):
+    """Summarize outcomes without attributing depth to a single play."""
+    lines = [
+        "# Controlled strategy comparison", "",
+        f"Reference {report['reference']}. Trial {report['mode']}.",
+        "Starting Jokers " + ", ".join(k[2:].replace("_", " ").title() for k in report["starting_jokers"]) + ".",
+        "Both sides start with these Jokers. This comparison excludes acquisition difficulty.", "",
+        "| Seed | Reference depth | Trial depth | First different play | Reference switches | Trial switches |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for pair in report["pairs"]:
+        left, right = pair["ordinary"], pair["trial"]
+        lines.append(f"| {pair['seed']} | {left['episode']['furthest_ante_cleared']} "
+                     f"| {right['episode']['furthest_ante_cleared']} | {pair['first_different_play'] or '-'} "
+                     f"| {left['switches']} | {right['switches']} |")
+    depths = report["mean_depth"]
+    lines.extend(["", f"Mean deepest Ante cleared {depths['ordinary']:.3f} vs {depths['trial']:.3f}.",
+                  f"Extra matched blind clears {report['extra_clears']}. Lost clears {report['lost_clears']}.",
+                  "Switches count changes between held Kings and a scoring face first. "
+                  "Shared and neutral plays do not count."])
+    return "\n".join(lines)
 
 
 def _held_king_environment(stream_index):
@@ -491,6 +536,7 @@ def main(argv=None) -> int:
     parser.add_argument("--seeds", nargs="+", default=[str(i) for i in range(8)])
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--books", action="store_true", help="Trace all predefined builds")
+    modes.add_argument("--controlled-pivots", action="store_true", help="Compare held and played face plans")
     modes.add_argument("--controlled-books", action="store_true", help="Matched deals starting with Baron and Mime")
     modes.add_argument("--compare-held-kings", action="store_true", help="Reserve a Baron + Mime play candidate")
     modes.add_argument("--compare-books", action="store_true", help="Pair ordinary play with build completion")
@@ -498,7 +544,8 @@ def main(argv=None) -> int:
                         help="Pair eligible first-shop purchases with ordinary play")
     parser.add_argument("--markdown", action="store_true", help="Readable build progress instead of JSON")
     args = parser.parse_args(argv)
-    if args.markdown and not (args.books or args.compare_books or args.compare_held_kings):
+    if args.markdown and not (args.books or args.compare_books or args.compare_held_kings
+                              or args.controlled_books or args.controlled_pivots):
         parser.error("--markdown requires a book report")
     if len(set(args.seeds)) != len(args.seeds) or any(not s.strip() for s in args.seeds):
         parser.error("seeds must be unique and nonempty")
@@ -506,8 +553,9 @@ def main(argv=None) -> int:
         report = evaluate_books(args.seeds, compare=args.compare_books, held_kings=args.compare_held_kings)
         print(render_books(report) if args.markdown else json.dumps(report, indent=2))
         return 0
-    if args.controlled_books:
-        print(json.dumps(controlled_books(args.seeds), indent=2))
+    if args.controlled_books or args.controlled_pivots:
+        report = controlled_books(args.seeds, pivot=args.controlled_pivots)
+        print(render_controlled(report) if args.markdown else json.dumps(report, indent=2))
         return 0
     if args.compare_first_shop:
         pairs = []

@@ -315,3 +315,60 @@ def test_controlled_pairs_count_only_matched_blinds_and_keep_depth_separate():
     loss["episode"]["seed"] = "other"
     with pytest.raises(ValueError, match="different deal"):
         _paired_result(win, loss)
+
+
+def test_pivot_reserves_compatible_faces_then_alternatives_and_respects_debuffs():
+    from games.balatro.env.strategy_books import face_plan_uses, prefer_face_pivot
+
+    state = state_with(items.BaronJoker(), items.MimeJoker(), items.PhotographJoker(), items.HangingChadJoker())
+    king, queen, low = [next(c for c in state.owned_deck if c.rank == rank) for rank in ("K", "Q", "2")]
+    state.hand = [king, queen, low]
+    for c in state.hand:
+        c.facing_observed = True
+    spent, both, held = [BalatroAction("PLAY_CARDS", cards=[c]) for c in state.hand]
+    assert face_plan_uses(state, spent) == ("photo_chad",)
+    assert face_plan_uses(state, both) == ("baron_mime", "photo_chad")
+    assert face_plan_uses(state, held) == ("baron_mime",)
+    assert prefer_face_pivot(state, [spent, held, both]) is both
+    assert prefer_face_pivot(state, [spent, held]) is held
+    assert prefer_face_pivot(state, [held, spent]) is spent
+    queen.debuffed = True
+    assert face_plan_uses(state, both) == ("baron_mime",)
+    state.jokers[3].debuffed = True
+    assert prefer_face_pivot(state, [spent, held]) is held
+    king.facing_observed = False
+    assert prefer_face_pivot(state, [spent, held]) is None
+
+
+def test_face_plan_ignores_non_scoring_face_and_neutral_turns_do_not_invent_switches():
+    from games.balatro.env.strategy_book_evaluation import _switches
+    from games.balatro.env.strategy_books import face_plan_uses
+
+    state = state_with(items.PhotographJoker(), items.HangingChadJoker())
+    state.hand = [next(c for c in state.owned_deck if c.rank == "Q")]
+    state.hand.extend([c for c in state.owned_deck if c.rank == "2"][:2])
+    for c in state.hand:
+        c.facing_observed = True
+    assert face_plan_uses(state, BalatroAction("PLAY_CARDS", cards=state.hand)) == ()
+    targets = [("baron_mime",), (), ("baron_mime", "photo_chad"), ("baron_mime",), ("photo_chad",)]
+    assert _switches([dict(targets=row) for row in targets]) == 1
+
+
+def test_controlled_pivot_records_reference_switches_and_first_changed_play(monkeypatch):
+    from games.balatro.env import strategy_book_evaluation as reports
+    from games.balatro.env.strategy_books import prefer_face_pivot, prefer_held_kings
+
+    calls = []
+
+    def episode(seed, centers, preference):
+        calls.append((centers, preference))
+        pivot = preference is prefer_face_pivot
+        return dict(episode=dict(seed=seed, blinds=[], furthest_ante_cleared=2),
+                    plays=[{"cards": [1]}, {"cards": [2 if pivot else 1]}], switches=int(pivot))
+
+    monkeypatch.setattr(reports, "_controlled_episode", episode)
+    result = reports.controlled_books(["fixture"], pivot=True)
+    assert calls[0][0] == calls[1][0] == ("j_baron", "j_mime", "j_photograph", "j_hanging_chad")
+    assert [p for _, p in calls] == [prefer_held_kings, prefer_face_pivot]
+    assert result["pairs"][0]["first_different_play"] == 2
+    assert "| fixture | 2 | 2 | 2 | 0 | 1 |" in reports.render_controlled(result)

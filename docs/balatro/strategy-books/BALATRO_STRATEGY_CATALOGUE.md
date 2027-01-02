@@ -24,6 +24,42 @@ for an absent payoff. Placement and legal targets still matter.
 | Hack + Fibonacci | Hack and Fibonacci | Hanging Chad, copy support | Score 2, 3 or 5. These ranks trigger both. |
 | Midas Mask + Vampire | Midas Mask before Vampire | Pareidolia | Score faces. The order allows Vampire to consume the newly applied Gold. |
 
+### Which builds can appear in shops?
+
+The initial headless Red Deck profile includes all required roles for
+Baron + Mime, Hack + Fibonacci and Midas Mask + Vampire. Photograph is
+available but Hanging Chad is absent. Triboulet and both listed retrigger
+options are absent from the ordinary starting shop pool. Other sources
+and live profiles can differ. Count pre-owned fixtures separately.
+
+### Compare play with the same starting Jokers
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --controlled-books --markdown --seeds (1704..1707)
+python -m games.balatro.env.strategy_book_evaluation --controlled-pivots --markdown --seeds (1704..1707)
+```
+
+Each command resets both arms independently for each seed. Starting Jokers
+are granted before blind selection with no purchase cost. Normal deals,
+shop unlocks, subsequent purchases and blind settlement use existing rules.
+Omit `--markdown` to inspect each play's selected positions, visible ranks,
+eligible targets and each blind result.
+
+- **Controlled books** compares symbolic v7 against reserving a held-King
+  option. Both own Baron and Mime.
+- **Controlled pivots** adds Photograph and Hanging Chad to both sides.
+  Its reference already reserves a held-King option. The trial prefers
+  combining both plans, for example scoring a Queen first while holding
+  Kings. Otherwise it offers the alternative to the leading play when
+  possible. The existing planner chooses the play and can reject it.
+
+A switch means two successive single-plan observations use different
+targets. Plays serving both or neither are ignored in that count. This
+describes chosen cards, not a claim about intent or guaranteed triggers.
+Extra and lost clears compare the matching blind sequence until it diverges.
+Depth covers the entire episode. Reusing deals across both commands does
+not produce independent samples.
+
 ### Read the tracker
 
 ```powershell

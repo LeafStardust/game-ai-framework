@@ -135,6 +135,52 @@ def prefer_held_kings(state, ordered):
     return next((a for a in ordered if all(id(c) not in kings for c in a.cards)), None)
 
 
+def face_plan_uses(state, action):
+    """Identify eligible targets on a public play, without estimating its score."""
+    from games.balatro.hand_evaluator import HandEvaluator
+    from games.balatro.jokers.baron import BaronJoker
+    from games.balatro.jokers.mime import MimeJoker
+    from games.balatro.jokers.photograph import PhotographJoker
+    from games.balatro.jokers.hanging_chad import HangingChadJoker
+    from games.balatro.live.hand_decision import has_masked_cards
+
+    if action.name != "PLAY_CARDS" or has_masked_cards(state.hand) or any(
+        not c.facing_observed for c in state.hand
+    ):
+        return ()
+    usable = {type(j) for j in state.jokers if not j.debuffed}
+    uses = []
+    if {BaronJoker, MimeJoker} <= usable:
+        spent = {id(c) for c in action.cards}
+        if any(id(c) not in spent and not c.debuffed and c.has_rank("K") for c in state.hand):
+            uses.append("baron_mime")
+    if {PhotographJoker, HangingChadJoker} <= usable:
+        rules = hand_rules_for_state(state)
+        evaluator = HandEvaluator()
+        cards = list(action.cards)
+        hand = evaluator.evaluate(cards, rules=rules)
+        scoring = evaluator.scoring_cards(hand, cards, rules=rules)
+        if scoring and not scoring[0].debuffed and card_is_face(scoring[0], rules):
+            uses.append("photo_chad")
+    return tuple(uses)
+
+
+def prefer_face_pivot(state, ordered):
+    """Keep both targets together when possible, otherwise offer the other plan."""
+    held = prefer_held_kings(state, ordered)
+    face = None
+    for play in ordered:
+        uses = face_plan_uses(state, play)
+        if "photo_chad" in uses:
+            if "baron_mime" in uses and not any(c.has_rank("K") and not c.debuffed for c in play.cards):
+                return play
+            if face is None:
+                face = play
+    if face is not None and (held is None or "baron_mime" in face_plan_uses(state, ordered[0])):
+        return face
+    return held
+
+
 def _conflicts(progress):
     """Explain competing uses of a target without choosing a hand."""
     ready = {plan.key for plan in progress if plan.assembled}
