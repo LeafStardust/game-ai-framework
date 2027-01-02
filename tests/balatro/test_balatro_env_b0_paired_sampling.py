@@ -119,8 +119,36 @@ def test_sampling_comparison_changes_only_confirmation(monkeypatch):
     comparison = reports.controlled_books(["sample"], recovery=True)
     assert comparison["reference"] == "natural-final-singles-v4"
     assert comparison["mode"] == "natural-draw-recovery-v5"
-    assert calls[0][-1] == {"redraw": True, "paired": True, "singles": True}
+    assert calls[0][-1] == {"redraw": True, "paired": True, "singles": True, "trace_draws": True}
     assert calls[1][-1] == {**calls[0][-1], "recovery": True}
+    calls.clear()
+    comparison = reports.controlled_books(["sample"], cycles=True)
+    assert comparison["reference"] == "natural-draw-recovery-v5"
+    assert comparison["mode"] == "natural-cycle-width-v6"
+    assert calls[0][-1]["recovery"]
+    assert calls[1][-1] == {**calls[0][-1], "cycles": True}
+
+
+def test_recovery_report_detects_discard_before_unchanged_play():
+    from games.balatro.env import strategy_book_evaluation as reports
+
+    discard = dict(ante=1, round=2, action="DISCARD_CARDS", cards=[1, 3])
+    play = dict(ante=1, round=2, action="PLAY_CARDS", cards=[2])
+    left = dict(episode=dict(seed="fixture", blinds=[], furthest_ante_cleared=0),
+                plays=[play], switches=0, draw_actions=[discard, play])
+    right = dict(left, draw_actions=[dict(discard, cards=[1, 2, 3]), play])
+    pair = reports._paired_result(left, right)
+    assert pair["first_different_play"] is None
+    assert pair["first_different_draw_action"]["index"] == 1
+    assert reports._paired_result(left, left)["first_different_draw_action"] is None
+    ended = reports._paired_result(left, dict(left, draw_actions=[discard]))
+    assert ended["first_different_draw_action"]["trial"] is None
+    report = dict(reference="v4", mode="natural-draw-recovery-v5", starting_jokers=[],
+                  pairs=[pair, ended], mean_depth=dict(ordinary=0, trial=0),
+                  extra_clears=0, lost_clears=0)
+    text = reports.render_controlled(report)
+    assert "discard [2, 4] vs Ante 1 round 2 discard [2, 3, 4]" in text
+    assert "play [3] vs episode ended" in text
 
 
 def test_hook_removes_branch_specific_positions_before_replacement(monkeypatch):
@@ -287,3 +315,65 @@ def test_safe_pace_owns_replacement_choice(monkeypatch, discards):
     assert decision.action is seen[0].action
     assert not decision.sampled_clear_path_confirmed
     assert not decision.clear_path_candidates
+
+
+def test_cycle_width_keeps_the_pair_and_admits_missing_sizes_only():
+    state = _two_hands()
+    faces = [("A", "Diamonds"), ("J", "Spades"), ("J", "Diamonds"),
+             ("10", "Diamonds"), ("9", "Diamonds"), ("4", "Clubs"), ("2", "Hearts")]
+    state.hand = [next(c for c in state.owned_deck if (c.rank, c.suit) == key) for key in faces]
+    state.deck = [c for c in state.owned_deck if c not in state.hand]
+    for c in state.hand:
+        c.facing_observed = True
+    state.blind.requirement = 500
+    planner = make_ppo_tactical_decision_engine().planner
+    assert not planner.recovery_cycles
+
+    def choices():
+        planner.reset_search_stats()
+        return [tuple(state.hand.index(c) for c in action.cards)
+                for action in planner._candidate_actions(state, allow_discards=True)]
+
+    original = choices()
+    assert (1, 2, 5, 6) not in original
+    planner.recovery_cycles = True
+    expanded = choices()
+    assert expanded[:len(original)] == original
+    assert expanded[len(original):] == [(1, 2, 5, 6), (1, 2, 4, 5, 6)]
+    state.hands_remaining = 3
+    assert choices() == original
+    state.hands_remaining = 2
+    state.discards_remaining = 1
+    with_discards = choices()
+    planner.recovery_cycles = False
+    assert choices() == with_discards
+
+
+def test_cycle_width_never_adds_masked_or_illegal_selections(monkeypatch):
+    from games.balatro.live import hand_action_planner as planner_module
+
+    state = _two_hands()
+    planner = make_ppo_tactical_decision_engine().planner
+    original = planner._candidate_actions(state, allow_discards=True)
+    monkeypatch.setattr(planner_module, "boss_play_action_is_legal", lambda state, action: False)
+    assert planner._include_recovery_cycles(state, original) == original
+    monkeypatch.setattr(planner_module, "boss_play_action_is_legal", lambda state, action: True)
+    state.deck[0].face_down = True
+    state.deck[0].rank = "?"
+    assert planner._include_recovery_cycles(state, original) is original
+
+
+def test_budget_exhaustion_preserves_recovery_choice(monkeypatch):
+    from games.balatro.live.blind_clear_planner import PlannerSearchBudgetExceeded
+
+    state = _two_hands()
+    engine = make_ppo_tactical_decision_engine()
+    peers = engine._rank_immediate_plans(state)
+
+    def interrupt(*args, **kwargs):
+        raise PlannerSearchBudgetExceeded("interrupted")
+
+    monkeypatch.setattr(engine, "rank_plans", interrupt)
+    selected, attempt = engine._compare_recovery_draws(state, peers, engine._search_schedule(state))
+    assert selected is peers[0]
+    assert attempt.budget_exceeded and not attempt.confirmation

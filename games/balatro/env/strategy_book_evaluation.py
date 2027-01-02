@@ -244,7 +244,8 @@ def _controlled_environment(engine, centers):
     return BalatroHeadlessEnvironment(backend(engine))
 
 
-def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=False, paired=False, singles=False, recovery=False):
+def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=False, paired=False,
+                        singles=False, recovery=False, trace_draws=False, cycles=False):
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
 
     engine = make_ppo_tactical_decision_engine()
@@ -253,18 +254,26 @@ def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=Fal
     engine.paired_confirmation = paired
     engine.planner.final_singles = singles
     engine.draw_recovery = recovery
+    engine.planner.recovery_cycles = cycles
     if adaptive:
         engine.adaptive_play_preference = preference
     from games.balatro.env.strategy_books import face_plan_uses
 
     plays = []
+    draw_actions = []
 
     class RecordedEngine:
         def decide(self, state):
             decision = engine.decide(state)
             action = decision.action
-            if action.name == "PLAY_CARDS":
+            if action.name in ("PLAY_CARDS", "DISCARD_CARDS"):
                 positions = {id(c): i for i, c in enumerate(state.hand)}
+                if trace_draws:
+                    draw_actions.append(dict(
+                        ante=state.ante, round=state.round, action=action.name,
+                        cards=[positions[id(c)] for c in action.cards],
+                    ))
+            if action.name == "PLAY_CARDS":
                 plays.append(dict(ante=state.ante, round=state.round,
                                   targets=face_plan_uses(state, action),
                                   cards=[positions[id(c)] for c in action.cards],
@@ -276,6 +285,8 @@ def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=Fal
         environment_factory=lambda _: _controlled_environment(RecordedEngine(), centers),
     )
     result = dict(episode=asdict(describe_episode(evidence)), plays=plays, switches=_switches(plays))
+    if trace_draws:
+        result["draw_actions"] = draw_actions
     if paired:
         result["paired_comparisons"] = engine.paired_comparisons
     return result
@@ -302,17 +313,27 @@ def _paired_result(control, trial):
 
     first = next((i for i, (a, b) in enumerate(zip_longest(control["plays"], trial["plays"]), 1)
                   if a != b), None)
+    if "draw_actions" in control or "draw_actions" in trial:
+        # A changed discard can alter the next hand before any play diverges.
+        draws = zip_longest(control["draw_actions"], trial["draw_actions"])
+        first_draw = next((dict(index=i, ordinary=a, trial=b)
+                           for i, (a, b) in enumerate(draws, 1) if a != b), None)
+        detail = {"first_different_draw_action": first_draw}
+    else:
+        detail = {}
     return dict(seed=left["seed"], ordinary=control, trial=trial, extra_clears=extra, lost_clears=lost,
+                **detail,
                 first_different_play=first,
                 depth_delta=right["furthest_ante_cleared"] - left["furthest_ante_cleared"])
 
 
-def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natural=False, paired=False, singles=False, recovery=False):
+def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natural=False,
+                     paired=False, singles=False, recovery=False, cycles=False):
     from games.balatro.env.strategy_books import prefer_face_pivot, prefer_held_kings
 
     if not seeds or len(set(seeds)) != len(seeds):
         raise ValueError("controlled deals require unique seeds")
-    if sum((pivot, redraw, adaptive, natural, paired, singles, recovery)) > 1:
+    if sum((pivot, redraw, adaptive, natural, paired, singles, recovery, cycles)) > 1:
         raise ValueError("compare one intervention at a time")
     centers = ("j_baron", "j_mime")
     if pivot or redraw or adaptive:
@@ -320,23 +341,25 @@ def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natura
     reference, candidate = None, prefer_held_kings
     baseline, mode = SYMBOLIC_HEADLESS_BASELINE_VERSION, "controlled-held-kings-v1"
     control_options, trial_options = {}, {}
-    if natural or paired or singles or recovery:
+    if natural or paired or singles or recovery or cycles:
         centers = ()
         candidate = None
-        mode = "natural-redraw-v2"
-        trial_options = {"redraw": True}
-        if paired or singles or recovery:
-            baseline, mode = mode, "natural-paired-v3"
-            control_options = {"redraw": True}
-            trial_options["paired"] = True
-            if singles or recovery:
-                baseline, mode = mode, "natural-final-singles-v4"
-                control_options["paired"] = True
-                trial_options["singles"] = True
-                if recovery:
-                    baseline, mode = mode, "natural-draw-recovery-v5"
-                    control_options["singles"] = True
-                    trial_options["recovery"] = True
+        # Each experiment inherits all earlier changes and adds one switch.
+        mode = baseline
+        for requested, label, option in (
+            (natural, "natural-redraw-v2", "redraw"),
+            (paired, "natural-paired-v3", "paired"),
+            (singles, "natural-final-singles-v4", "singles"),
+            (recovery, "natural-draw-recovery-v5", "recovery"),
+            (cycles, "natural-cycle-width-v6", "cycles"),
+        ):
+            baseline, mode = mode, label
+            control_options = trial_options.copy()
+            trial_options[option] = True
+            if requested:
+                break
+        if recovery or cycles:
+            control_options["trace_draws"] = trial_options["trace_draws"] = True
     elif pivot:
         reference, candidate = prefer_held_kings, prefer_face_pivot
         baseline, mode = "book-held-kings-v1", "controlled-face-pivot-v1"
@@ -361,6 +384,14 @@ def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natura
                             for a in ("ordinary", "trial")}, pairs=pairs)
 
 
+def _describe_draw_action(action):
+    if action is None:
+        return "episode ended"
+    verb = {"PLAY_CARDS": "play", "DISCARD_CARDS": "discard"}[action["action"]]
+    slots = ", ".join(str(i + 1) for i in action["cards"])
+    return f"Ante {action['ante']} round {action['round']} {verb} [{slots}]"
+
+
 def render_controlled(report):
     """Summarize outcomes without attributing depth to a single play."""
     lines = [
@@ -378,6 +409,16 @@ def render_controlled(report):
         lines.append(f"| {pair['seed']} | {left['episode']['furthest_ante_cleared']} "
                      f"| {right['episode']['furthest_ante_cleared']} | {pair['first_different_play'] or '-'} "
                      f"| {left['switches']} | {right['switches']} |")
+    if report["mode"] in {"natural-draw-recovery-v5", "natural-cycle-width-v6"}:
+        lines.extend(["", "First changed play or discard (one-based hand positions)", ""])
+        for pair in report["pairs"]:
+            changed = pair["first_different_draw_action"]
+            if changed is None:
+                lines.append(f"- {pair['seed']} unchanged")
+                continue
+            lines.append(f"- {pair['seed']} decision {changed['index']}, "
+                         f"{_describe_draw_action(changed['ordinary'])} vs "
+                         f"{_describe_draw_action(changed['trial'])}")
     if report["mode"] == "natural-paired-v3":
         counts = [pair["trial"]["paired_comparisons"] for pair in report["pairs"]]
         lines.append(f"\nCompleted {sum(counts)} paired comparisons across "
@@ -585,6 +626,7 @@ def main(argv=None) -> int:
     parser.add_argument("--seeds", nargs="+", default=[str(i) for i in range(8)])
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--books", action="store_true", help="Trace all predefined builds")
+    modes.add_argument("--compare-cycle-width", action="store_true", help="Compare additional same-core play sizes")
     modes.add_argument("--compare-draw-recovery", action="store_true", help="Compare replacement draws during pace recovery")
     modes.add_argument("--compare-final-singles", action="store_true", help="Compare single-card last plays")
     modes.add_argument("--compare-sampling", action="store_true", help="Compare equal-budget confirmation on natural deals")
@@ -601,7 +643,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     controlled = (args.controlled_books or args.controlled_pivots or args.controlled_redraw
                   or args.controlled_adaptive or args.compare_redraw or args.compare_sampling or args.compare_final_singles
-                  or args.compare_draw_recovery)
+                  or args.compare_draw_recovery or args.compare_cycle_width)
     if args.markdown and not (args.books or args.compare_books or args.compare_held_kings
                               or controlled):
         parser.error("--markdown requires a book report")
@@ -615,7 +657,8 @@ def main(argv=None) -> int:
         report = controlled_books(args.seeds, pivot=args.controlled_pivots,
                                   redraw=args.controlled_redraw, adaptive=args.controlled_adaptive,
                                   natural=args.compare_redraw, paired=args.compare_sampling,
-                                  singles=args.compare_final_singles, recovery=args.compare_draw_recovery)
+                                  singles=args.compare_final_singles, recovery=args.compare_draw_recovery,
+                                  cycles=args.compare_cycle_width)
         print(render_controlled(report) if args.markdown else json.dumps(report, indent=2))
         return 0
     if args.compare_first_shop:

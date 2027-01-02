@@ -20,6 +20,7 @@ from games.balatro.live.blind_clear_planner import (
 from games.balatro.live.boss_blind_integration import boss_play_action_is_legal
 from games.balatro.live.consumable_timing import LiveConsumableTimingPolicy
 from games.balatro.live.draw_model import PublicDeckComposition
+from games.balatro.live.hand_decision import has_masked_cards, visible_play_candidates
 from games.balatro.live.hand_action_planner_core import (
     D1LiveBlindClearPlanner as _CoreD1LiveBlindClearPlanner,
 )
@@ -77,10 +78,12 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
         *args,
         consumable_timing_policy: LiveConsumableTimingPolicy | None = None,
         projected_hand_slots: bool = False,
+        recovery_cycles: bool = False,
         **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
         self.projected_hand_slots = projected_hand_slots
+        self.recovery_cycles = recovery_cycles
         self.consumable_timing_policy = (
             consumable_timing_policy
             or LiveConsumableTimingPolicy(
@@ -137,6 +140,8 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
             ]
             if not root_beam:
                 return actions
+            if self.recovery_cycles:
+                actions = self._include_recovery_cycles(state, actions)
 
             blind = getattr(state, "blind", None)
             if getattr(blind, "type", None) == BlindType.BOSS:
@@ -167,6 +172,35 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
             return actions
         finally:
             self._active_hand_rules = previous_rules
+
+    def _include_recovery_cycles(self, state, actions):
+        """Admit one low-cost same-core play per missing replacement count."""
+        if (state.hands_remaining != 2 or state.discards_remaining != 0
+                or has_masked_cards(state.hand) or has_masked_cards(state.deck)):
+            return actions
+        plays = [a for a in actions if a.name == PLAY_CARDS]
+        if not plays:
+            return actions
+        top = plays[0]
+        hand = self._search_hand(top.cards)
+        core = self._scoring_core(hand, top.cards)
+        sizes = {len(a.cards) for a in plays if self._search_hand(a.cards) == hand
+                 and self._scoring_core(hand, a.cards) == core}
+        missing = set(range(len(core), self.action_generator.MAX_SELECTED_CARDS + 1)) - sizes
+        if not missing:
+            return actions
+        variants = {}
+        for candidate in visible_play_candidates(self.action_generator, state):
+            if len(candidate.cards) not in missing or not boss_play_action_is_legal(state, candidate):
+                continue
+            if (self._search_hand(candidate.cards) != hand
+                    or self._scoring_core(hand, candidate.cards) != core):
+                continue
+            cost = sum(self._cycle_cost(c) for c in candidate.cards if id(c) not in core)
+            size = len(candidate.cards)
+            if size not in variants or cost < variants[size][0]:
+                variants[size] = cost, candidate
+        return [*actions, *(variants[n][1] for n in sorted(variants))]
 
     def _child_play_candidates(self, state, play_limit: int):
         """Augment the bounded core child set with passive-rule made hands."""
