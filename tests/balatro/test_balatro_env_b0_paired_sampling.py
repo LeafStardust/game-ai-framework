@@ -127,6 +127,12 @@ def test_sampling_comparison_changes_only_confirmation(monkeypatch):
     assert comparison["mode"] == "natural-cycle-width-v6"
     assert calls[0][-1]["recovery"]
     assert calls[1][-1] == {**calls[0][-1], "cycles": True}
+    calls.clear()
+    comparison = reports.controlled_books(["sample"], straight=True)
+    assert comparison["reference"] == "natural-draw-recovery-v5"
+    assert comparison["mode"] == "natural-straight-reserve-v1"
+    assert calls[0][-1]["recovery"] and "cycles" not in calls[0][-1]
+    assert calls[1][-1] == {**calls[0][-1], "straight": True}
 
 
 def test_recovery_report_detects_discard_before_unchanged_play():
@@ -377,3 +383,62 @@ def test_budget_exhaustion_preserves_recovery_choice(monkeypatch):
     selected, attempt = engine._compare_recovery_draws(state, peers, engine._search_schedule(state))
     assert selected is peers[0]
     assert attempt.budget_exceeded and not attempt.confirmation
+
+
+def _straight_hand(ranks):
+    state = _two_hands()
+    state.discards_remaining = 2
+    suits = ("Hearts", "Spades", "Spades", "Clubs", "Diamonds", "Hearts", "Diamonds", "Diamonds")
+    state.hand = [next(c for c in state.owned_deck if (c.rank, c.suit) == (rank, suit))
+                  for rank, suit in zip(ranks, suits)]
+    state.deck = [c for c in state.owned_deck if c not in state.hand]
+    for c in state.hand:
+        c.facing_observed = True
+    return state
+
+
+@pytest.mark.parametrize("run,missing", [
+    (["8", "7", "6", "5"], "9"),
+    (["5", "4", "3", "2"], "A"),
+    (["K", "Q", "J", "10"], "A"),
+])
+def test_open_straight_reserve_requires_both_public_ends(run, missing):
+    state = _straight_hand(run + ["A", "7" if "7" not in run else "J"])
+    planner = make_ppo_tactical_decision_engine().planner
+    assert not planner.straight_reserve
+    choices = planner._include_straight_reserve(state, [])
+    assert len(choices) == 1 and choices[0].cards == state.hand[4:]
+    assert planner._include_straight_reserve(state, choices) == choices
+    state.deck.reverse()
+    assert planner._include_straight_reserve(state, [])[0].cards == choices[0].cards
+    state.deck = [c for c in state.deck if c.rank != missing]
+    assert planner._include_straight_reserve(state, []) == []
+
+
+def test_straight_reserve_is_legal_visible_and_scoped(monkeypatch):
+    from games.balatro.live import hand_action_planner as module
+
+    state = _straight_hand(["A", "K", "10", "8", "7", "6", "5", "2"])
+    state.blind.requirement = 600
+    planner = make_ppo_tactical_decision_engine().planner
+    original = planner._candidate_actions(state, allow_discards=True)
+    planner.straight_reserve = True
+    expanded = planner._candidate_actions(state, allow_discards=True)
+    assert len(expanded) == len(original) + 1
+    assert [c.rank for c in expanded[-1].cards] == ["A", "K", "10", "2"]
+    for count in (1, 3):
+        state.discards_remaining = count
+        assert planner._include_straight_reserve(state, []) == []
+    state.discards_remaining = 2
+    for rules in ({"shortcut": True}, {"straight_size": 4}):
+        planner._active_hand_rules = rules
+        assert planner._include_straight_reserve(state, []) == []
+    planner._active_hand_rules = {}
+    state.hand[3].enhancement = "Stone"
+    assert planner._include_straight_reserve(state, []) == []
+    state.hand[3].enhancement = None
+    monkeypatch.setattr(module, "boss_play_action_is_legal", lambda *_: False)
+    assert planner._include_straight_reserve(state, []) == []
+    monkeypatch.setattr(module, "boss_play_action_is_legal", lambda *_: True)
+    state.deck[0].face_down, state.deck[0].rank = True, "?"
+    assert planner._include_straight_reserve(state, []) == []

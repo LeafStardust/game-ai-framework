@@ -77,11 +77,13 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
         consumable_timing_policy: LiveConsumableTimingPolicy | None = None,
         projected_hand_slots: bool = False,
         recovery_cycles: bool = False,
+        straight_reserve: bool = False,
         **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
         self.projected_hand_slots = projected_hand_slots
         self.recovery_cycles = recovery_cycles
+        self.straight_reserve = straight_reserve
         self.consumable_timing_policy = (
             consumable_timing_policy
             or LiveConsumableTimingPolicy(
@@ -138,6 +140,8 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
             ]
             if not root_beam:
                 return actions
+            if self.straight_reserve and any(a.name == DISCARD_CARDS for a in actions):
+                actions = self._include_straight_reserve(state, actions)
             if self.recovery_cycles:
                 actions = self._include_recovery_cycles(state, actions)
 
@@ -170,6 +174,38 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
             return actions
         finally:
             self._active_hand_rules = previous_rules
+
+    def _include_straight_reserve(self, state, actions):
+        """Keep an open-ended four-card straight option with two discards left."""
+        rules = self._active_hand_rules
+        if (state.discards_remaining != 2 or has_masked_cards(state.hand)
+                or has_masked_cards(state.deck) or rules.get("shortcut")
+                or rules.get("straight_size", 5) != 5):
+            return actions
+        ranks = self.evaluator.hand_evaluator.RANK_ORDER
+        remaining = PublicDeckComposition.from_state(state)
+        available = {ranks.get(sig.rank) for sig, _ in remaining.items()
+                     if sig.enhancement != "Stone"}
+        # An Ace completes 2-3-4-5 at the low end as well as 10-J-Q-K high.
+        if ranks["A"] in available:
+            available.add(1)
+        seen = {self._action_identity(a) for a in actions if a.name == DISCARD_CARDS}
+        options = []
+        for action in self.action_generator.generate_discard_actions(state):
+            if len(state.hand) - len(action.cards) != 4:
+                continue
+            kept = self._kept_cards(state.hand, action.cards)
+            values = {ranks.get(c.rank) for c in kept if c.enhancement != "Stone"}
+            if len(values) != 4 or None in values or max(values) - min(values) != 3:
+                continue
+            if min(values) - 1 not in available or max(values) + 1 not in available:
+                continue
+            if boss_play_action_is_legal(state, action):
+                options.append(action)
+        if not options:
+            return actions
+        best = min(options, key=lambda a: sum(self._cycle_cost(c) for c in a.cards))
+        return actions if self._action_identity(best) in seen else [*actions, best]
 
     def _include_recovery_cycles(self, state, actions):
         """Admit one low-cost same-core play per missing replacement count."""
