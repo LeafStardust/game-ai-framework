@@ -1147,7 +1147,14 @@ class LiveHandActionDecisionEngine:
         original = peers[0]
         discard = original.action.name == DISCARD_CARDS
         if discard:
-            if state.discards_remaining != 1:
+            if state.discards_remaining == 2 and getattr(self.planner, "pair_flush", False):
+                options = {self.planner._action_identity(a)
+                           for a in self.planner.pair_flush_discards(state)}
+                peers = [original, *(p for p in peers[1:]
+                                     if self.planner._action_identity(p.action) in options)]
+                if len(peers) < 2:
+                    return original, None
+            elif state.discards_remaining != 1:
                 return original, None
         elif (original.action.name != PLAY_CARDS or state.hands_remaining != 2
               or state.discards_remaining != 0):

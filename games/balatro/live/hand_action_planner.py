@@ -78,12 +78,14 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
         projected_hand_slots: bool = False,
         recovery_cycles: bool = False,
         straight_reserve: bool = False,
+        pair_flush: bool = False,
         **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
         self.projected_hand_slots = projected_hand_slots
         self.recovery_cycles = recovery_cycles
         self.straight_reserve = straight_reserve
+        self.pair_flush = pair_flush
         self.consumable_timing_policy = (
             consumable_timing_policy
             or LiveConsumableTimingPolicy(
@@ -142,6 +144,11 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
                 return actions
             if self.straight_reserve and any(a.name == DISCARD_CARDS for a in actions):
                 actions = self._include_straight_reserve(state, actions)
+            if self.pair_flush and any(a.name == DISCARD_CARDS for a in actions):
+                seen = {self._action_identity(a) for a in actions if a.name == DISCARD_CARDS}
+                for candidate in self.pair_flush_discards(state):
+                    if self._action_identity(candidate) not in seen:
+                        actions.append(candidate)
             if self.recovery_cycles:
                 actions = self._include_recovery_cycles(state, actions)
 
@@ -174,6 +181,38 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
             return actions
         finally:
             self._active_hand_rules = previous_rules
+
+    def pair_flush_discards(self, state):
+        """Keep a pair and four matching suits with a live public flush out."""
+        if (state.discards_remaining != 2 or len(state.hand) <= 5
+                or has_masked_cards(state.hand) or has_masked_cards(state.deck)):
+            return []
+        rules = hand_rules_for_state(state)
+        if rules.get("flush_size", 5) != 5:
+            return []
+        evaluator = self.evaluator.hand_evaluator
+        pile = PublicDeckComposition.from_state(state)
+        options = []
+        for suit in ("Hearts", "Diamonds", "Clubs", "Spades"):
+            suited = [c for c in state.hand if evaluator._matches_suit(c, suit, rules)]
+            if len(suited) != 4 or not any(
+                evaluator._matches_suit(sig, suit, rules) for sig, _ in pile.items()
+            ):
+                continue
+            ranks = {c.rank for c in suited}
+            if len(ranks) != 4:
+                continue
+            suited_ids = {id(c) for c in suited}
+            for extra in state.hand:
+                if id(extra) in suited_ids or extra.rank not in ranks or extra.enhancement == "Stone":
+                    continue
+                removed = [c for c in state.hand if id(c) not in suited_ids and c is not extra]
+                if len(removed) <= self.action_generator.MAX_SELECTED_CARDS:
+                    options.append(tuple(id(c) for c in removed))
+        if not options:
+            return []
+        return [a for a in self.action_generator.generate_discard_actions(state)
+                if tuple(id(c) for c in a.cards) in options and boss_play_action_is_legal(state, a)]
 
     def _include_straight_reserve(self, state, actions):
         """Keep an open-ended four-card straight option with two discards left."""

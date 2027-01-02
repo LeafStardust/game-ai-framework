@@ -245,7 +245,7 @@ def _controlled_environment(engine, centers):
 
 
 def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=False, paired=False,
-                        singles=False, recovery=False, trace_draws=False, cycles=False, straight=False):
+                        singles=False, recovery=False, trace_draws=False, cycles=False, straight=False, pair_flush=False):
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
 
     engine = make_ppo_tactical_decision_engine()
@@ -256,6 +256,7 @@ def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=Fal
     engine.draw_recovery = recovery
     engine.planner.recovery_cycles = cycles
     engine.planner.straight_reserve = straight
+    engine.planner.pair_flush = pair_flush
     if adaptive:
         engine.adaptive_play_preference = preference
     from games.balatro.env.strategy_books import face_plan_uses
@@ -329,12 +330,12 @@ def _paired_result(control, trial):
 
 
 def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natural=False,
-                     paired=False, singles=False, recovery=False, cycles=False, straight=False):
+                     paired=False, singles=False, recovery=False, cycles=False, straight=False, pair_flush=False):
     from games.balatro.env.strategy_books import prefer_face_pivot, prefer_held_kings
 
     if not seeds or len(set(seeds)) != len(seeds):
         raise ValueError("controlled deals require unique seeds")
-    if sum((pivot, redraw, adaptive, natural, paired, singles, recovery, cycles, straight)) > 1:
+    if sum((pivot, redraw, adaptive, natural, paired, singles, recovery, cycles, straight, pair_flush)) > 1:
         raise ValueError("compare one intervention at a time")
     centers = ("j_baron", "j_mime")
     if pivot or redraw or adaptive:
@@ -342,7 +343,7 @@ def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natura
     reference, candidate = None, prefer_held_kings
     baseline, mode = SYMBOLIC_HEADLESS_BASELINE_VERSION, "controlled-held-kings-v1"
     control_options, trial_options = {}, {}
-    if natural or paired or singles or recovery or cycles or straight:
+    if natural or paired or singles or recovery or cycles or straight or pair_flush:
         centers = ()
         candidate = None
         # Each experiment inherits all earlier changes and adds one switch.
@@ -351,7 +352,7 @@ def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natura
             (natural, "natural-redraw-v2", "redraw"),
             (paired, "natural-paired-v3", "paired"),
             (singles, "natural-final-singles-v4", "singles"),
-            (recovery or straight, "natural-draw-recovery-v5", "recovery"),
+            (recovery or straight or pair_flush, "natural-draw-recovery-v5", "recovery"),
             (cycles, "natural-cycle-width-v6", "cycles"),
         ):
             baseline, mode = mode, label
@@ -359,11 +360,12 @@ def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natura
             trial_options[option] = True
             if requested:
                 break
-        if straight:
-            baseline, mode = mode, "natural-straight-reserve-v1"
+        if straight or pair_flush:
+            baseline = mode
+            mode = "natural-straight-reserve-v1" if straight else "natural-pair-flush-v1"
             control_options = trial_options.copy()
-            trial_options["straight"] = True
-        if recovery or cycles or straight:
+            trial_options["straight" if straight else "pair_flush"] = True
+        if recovery or cycles or straight or pair_flush:
             control_options["trace_draws"] = trial_options["trace_draws"] = True
     elif pivot:
         reference, candidate = prefer_held_kings, prefer_face_pivot
@@ -414,7 +416,7 @@ def render_controlled(report):
         lines.append(f"| {pair['seed']} | {left['episode']['furthest_ante_cleared']} "
                      f"| {right['episode']['furthest_ante_cleared']} | {pair['first_different_play'] or '-'} "
                      f"| {left['switches']} | {right['switches']} |")
-    if report["mode"] in {"natural-draw-recovery-v5", "natural-cycle-width-v6", "natural-straight-reserve-v1"}:
+    if report["mode"] in {"natural-draw-recovery-v5", "natural-cycle-width-v6", "natural-straight-reserve-v1", "natural-pair-flush-v1"}:
         lines.extend(["", "First changed play or discard (one-based hand positions)", ""])
         for pair in report["pairs"]:
             changed = pair["first_different_draw_action"]
@@ -631,6 +633,7 @@ def main(argv=None) -> int:
     parser.add_argument("--seeds", nargs="+", default=[str(i) for i in range(8)])
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--books", action="store_true", help="Trace all predefined builds")
+    modes.add_argument("--compare-pair-flush", action="store_true", help="Compare pair and flush draw retention")
     modes.add_argument("--compare-straight-reserve", action="store_true", help="Compare open-ended straight discards")
     modes.add_argument("--compare-cycle-width", action="store_true", help="Compare additional same-core play sizes")
     modes.add_argument("--compare-draw-recovery", action="store_true", help="Compare replacement draws during pace recovery")
@@ -649,7 +652,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     controlled = (args.controlled_books or args.controlled_pivots or args.controlled_redraw
                   or args.controlled_adaptive or args.compare_redraw or args.compare_sampling or args.compare_final_singles
-                  or args.compare_draw_recovery or args.compare_cycle_width or args.compare_straight_reserve)
+                  or args.compare_draw_recovery or args.compare_cycle_width or args.compare_straight_reserve
+                  or args.compare_pair_flush)
     if args.markdown and not (args.books or args.compare_books or args.compare_held_kings
                               or controlled):
         parser.error("--markdown requires a book report")
@@ -664,7 +668,8 @@ def main(argv=None) -> int:
                                   redraw=args.controlled_redraw, adaptive=args.controlled_adaptive,
                                   natural=args.compare_redraw, paired=args.compare_sampling,
                                   singles=args.compare_final_singles, recovery=args.compare_draw_recovery,
-                                  cycles=args.compare_cycle_width, straight=args.compare_straight_reserve)
+                                  cycles=args.compare_cycle_width, straight=args.compare_straight_reserve,
+                                  pair_flush=args.compare_pair_flush)
         print(render_controlled(report) if args.markdown else json.dumps(report, indent=2))
         return 0
     if args.compare_first_shop:

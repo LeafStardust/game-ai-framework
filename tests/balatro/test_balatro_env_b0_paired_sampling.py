@@ -133,6 +133,12 @@ def test_sampling_comparison_changes_only_confirmation(monkeypatch):
     assert comparison["mode"] == "natural-straight-reserve-v1"
     assert calls[0][-1]["recovery"] and "cycles" not in calls[0][-1]
     assert calls[1][-1] == {**calls[0][-1], "straight": True}
+    calls.clear()
+    comparison = reports.controlled_books(["sample"], pair_flush=True)
+    assert comparison["reference"] == "natural-draw-recovery-v5"
+    assert comparison["mode"] == "natural-pair-flush-v1"
+    assert calls[0][-1]["recovery"] and "straight" not in calls[0][-1]
+    assert calls[1][-1] == {**calls[0][-1], "pair_flush": True}
 
 
 def test_recovery_report_detects_discard_before_unchanged_play():
@@ -442,3 +448,66 @@ def test_straight_reserve_is_legal_visible_and_scoped(monkeypatch):
     monkeypatch.setattr(module, "boss_play_action_is_legal", lambda *_: True)
     state.deck[0].face_down, state.deck[0].rank = True, "?"
     assert planner._include_straight_reserve(state, []) == []
+
+
+def _pair_flush_hand():
+    state = _two_hands()
+    state.hands_remaining, state.discards_remaining = 3, 2
+    state.score, state.blind.requirement = 264, 600
+    faces = [("K", "Spades"), ("K", "Diamonds"), ("10", "Clubs"), ("9", "Spades"),
+             ("8", "Spades"), ("8", "Diamonds"), ("7", "Hearts"), ("2", "Spades")]
+    state.hand = [next(c for c in state.owned_deck if (c.rank, c.suit) == key) for key in faces]
+    state.deck = [c for c in state.owned_deck if c not in state.hand]
+    for c in state.hand:
+        c.facing_observed = True
+    return state
+
+
+def test_retaining_four_spades_admits_both_pairs_only_with_public_outs(monkeypatch):
+    from games.balatro.live import hand_action_planner as module
+
+    state = _pair_flush_hand()
+    planner = make_ppo_tactical_decision_engine().planner
+    assert not planner.pair_flush
+    assert [[state.hand.index(c) for c in a.cards] for a in planner.pair_flush_discards(state)] == [
+        [1, 2, 6], [2, 5, 6],
+    ]
+    state.discards_remaining = 1
+    assert not planner.pair_flush_discards(state)
+    state.discards_remaining = 2
+    state.deck = [c for c in state.deck if c.suit != "Spades"]
+    assert not planner.pair_flush_discards(state)
+    state.deck[0].enhancement = "Wild"
+    assert len(planner.pair_flush_discards(state)) == 2
+    state.deck[0].debuffed = True
+    assert not planner.pair_flush_discards(state)
+    state.deck[0].debuffed = False
+    state.hand[1].enhancement = "Stone"
+    assert len(planner.pair_flush_discards(state)) == 1
+    monkeypatch.setattr(module, "boss_play_action_is_legal", lambda *_: False)
+    assert not planner.pair_flush_discards(state)
+
+
+def test_pair_flush_compares_only_original_and_two_legal_pair_choices(monkeypatch):
+    from dataclasses import replace
+
+    state = _pair_flush_hand()
+    engine = make_ppo_tactical_decision_engine()
+    engine.planner.projected_hand_slots = True
+    engine.planner.pair_flush = True
+    plans = engine._rank_immediate_plans(state)
+    choices = {tuple(state.hand.index(c) for c in p.action.cards): p
+               for p in plans if p.action.name == "DISCARD_CARDS"}
+    peers = [choices[k] for k in [(1,), (5,), (1, 2, 6), (2, 5, 6)]]
+
+    def rank(state, *, planner, root_candidates):
+        assert root_candidates == (peers[0].action, peers[2].action, peers[3].action)
+        assert planner.draw_outcomes._root.shared_draw_order
+        return [replace(p, value=replace(p.value, clear_probability=0, expected_progress=progress))
+                for p, progress in [(peers[3], 0.8), (peers[2], 0.7), (peers[0], 0.6)]]
+
+    monkeypatch.setattr(engine, "rank_plans", rank)
+    choice, attempt = engine._compare_recovery_draws(state, peers, engine._search_schedule(state))
+    assert choice is peers[3] and attempt.discard_width == 3
+    engine.planner.pair_flush = False
+    assert engine._compare_recovery_draws(state, peers, engine._search_schedule(state)) == (peers[0], None)
