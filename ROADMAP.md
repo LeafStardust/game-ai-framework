@@ -24,9 +24,9 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 ## Exact active task
 
 **Current task.** Complete paired natural evaluation of draw recovery v5
-on 1732-1739. Cycle width v6 finished on 1740-1743. Keep both opt-in. Diagnose
-the cost of the reference Sun search with Misprint on 1737 before drawing
-conclusions. Preserve all outcomes and historical checkpoints. Keep
+on 1732-1739. Cycle width v6 finished on 1740-1743. Keep both opt-in. Finish
+the full 1737 pair despite the cost of The Sun with Misprint and verify
+all eight fresh pairs before drawing conclusions. Preserve all outcomes and historical checkpoints. Keep
 symbolic v7 unchanged and training paused. Next unused seed is 1744.
 
 **Draw recovery v5.** [Discard and replacement evidence](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#discards-and-replacement-draws).
@@ -38,7 +38,15 @@ episode and play histories. Do not treat incomplete fresh pairs as losses.
 verified `9a57ba87` with 6,724 passed and 1,618 deselected. Both policies
 cleared 1, 2, 4, 4 Antes on 1740-1743. No broader gain. The first changed
 play or discard is now available separately from the first different play.
-The Sun preview cost change `10e3abd5` is awaiting CI.
+
+**Reference evaluation cost.** [Run 53308620473](https://github.com/LeafStardust/game-ai-framework/actions/runs/53308620473)
+verified `10e3abd5` with 6,729 passed and 1,618 deselected. The base
+planner now shares D1's isolated terminal score evaluation. Six actions
+on the first Sun target of 1737 gave identical values with both methods
+(0.333 s for deep copies versus 0.026 s for the isolated state in one
+local comparison with fresh planners). This measures the preview only.
+The full decision still took about 693 seconds with Misprint. No change
+to the distribution, hand ranking, proof thresholds or search budget.
 
 **Early losses on natural final singles v4.** Both remaining plays matched
 the highest immediate score among legal one-to-five-card combinations in
