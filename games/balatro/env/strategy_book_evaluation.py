@@ -217,6 +217,85 @@ def summarize_pairs(rows):
     }
 
 
+def _controlled_environment(engine, centers):
+    from games.balatro.env.environment import BalatroHeadlessEnvironment
+    from games.balatro.env.episode_backend import PPOHeadlessBackend
+    from games.balatro.env.shop_items import GeneratedShopJokerItem
+    from games.balatro.env.transition import ShopTransitionEngine
+
+    class ControlledBackend(PPOHeadlessBackend):
+        def _initial_run(self, seed):
+            run = super()._initial_run(seed)
+            pool = {row["key"]: row for rows in run.public.joker_generation_pools.values()
+                    for row in rows if row["unlocked"]}
+            for key in centers:
+                item = pool[key]
+                ShopTransitionEngine.acquire_generated_joker(
+                    run, GeneratedShopJokerItem(key, item["rarity"], item["cost"], None, item["cost"], False)
+                )
+            return run
+
+    return BalatroHeadlessEnvironment(ControlledBackend(engine))
+
+
+def _controlled_episode(seed, centers, preference):
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+
+    engine = make_ppo_tactical_decision_engine()
+    engine.planner.root_play_preference = preference
+    plays = []
+
+    class RecordedEngine:
+        def decide(self, state):
+            decision = engine.decide(state)
+            action = decision.action
+            if action.name == "PLAY_CARDS":
+                positions = {id(c): i for i, c in enumerate(state.hand)}
+                plays.append(dict(ante=state.ante, round=state.round,
+                                  cards=[positions[id(c)] for c in action.cards],
+                                  ranks=[c.rank if c.facing_observed else None for c in action.cards]))
+            return decision
+
+    evidence = execute_baseline_episode(
+        SYMBOLIC_HEADLESS_BASELINE_VERSION, game_seed=seed, policy_seed=None,
+        environment_factory=lambda _: _controlled_environment(RecordedEngine(), centers),
+    )
+    return dict(episode=asdict(describe_episode(evidence)), plays=plays)
+
+
+def _paired_result(control, trial):
+    left, right = control["episode"], trial["episode"]
+    if left["seed"] != right["seed"]:
+        raise ValueError("different deal seeds")
+    # Compare common blind boundaries only. Subsequent depth is a separate outcome.
+    extra = lost = 0
+    for a, b in zip(left["blinds"], right["blinds"]):
+        if (a["ante"], a["blind"], a["boss_name"]) != (b["ante"], b["blind"], b["boss_name"]):
+            break
+        extra += int(b["cleared"] and not a["cleared"])
+        lost += int(a["cleared"] and not b["cleared"])
+    return dict(seed=left["seed"], ordinary=control, trial=trial, extra_clears=extra, lost_clears=lost,
+                depth_delta=right["furthest_ante_cleared"] - left["furthest_ante_cleared"])
+
+
+def controlled_books(seeds):
+    from games.balatro.env.strategy_books import prefer_held_kings
+
+    if not seeds or len(set(seeds)) != len(seeds):
+        raise ValueError("controlled deals require unique seeds")
+    centers = ("j_baron", "j_mime")
+    pairs = []
+    for seed in seeds:
+        pairs.append(_paired_result(_controlled_episode(seed, centers, None),
+                                    _controlled_episode(seed, centers, prefer_held_kings)))
+        print(f"{len(pairs)}/{len(seeds)} controlled seed {seed}", file=sys.stderr, flush=True)
+    return dict(mode="controlled-held-kings-v1", starting_jokers=centers,
+                extra_clears=sum(p["extra_clears"] for p in pairs),
+                lost_clears=sum(p["lost_clears"] for p in pairs),
+                mean_depth={a: mean(p[a]["episode"]["furthest_ante_cleared"] for p in pairs)
+                            for a in ("ordinary", "trial")}, pairs=pairs)
+
+
 def _held_king_environment(stream_index):
     from games.balatro.env.environment import BalatroHeadlessEnvironment
     from games.balatro.env.episode_backend import PPOHeadlessBackend
@@ -412,6 +491,7 @@ def main(argv=None) -> int:
     parser.add_argument("--seeds", nargs="+", default=[str(i) for i in range(8)])
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--books", action="store_true", help="Trace all predefined builds")
+    modes.add_argument("--controlled-books", action="store_true", help="Matched deals starting with Baron and Mime")
     modes.add_argument("--compare-held-kings", action="store_true", help="Reserve a Baron + Mime play candidate")
     modes.add_argument("--compare-books", action="store_true", help="Pair ordinary play with build completion")
     modes.add_argument("--compare-first-shop", action="store_true",
@@ -425,6 +505,9 @@ def main(argv=None) -> int:
     if args.books or args.compare_books or args.compare_held_kings:
         report = evaluate_books(args.seeds, compare=args.compare_books, held_kings=args.compare_held_kings)
         print(render_books(report) if args.markdown else json.dumps(report, indent=2))
+        return 0
+    if args.controlled_books:
+        print(json.dumps(controlled_books(args.seeds), indent=2))
         return 0
     if args.compare_first_shop:
         pairs = []

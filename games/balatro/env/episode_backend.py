@@ -311,8 +311,11 @@ class PPOHeadlessBackend:
             held_arcana_target_selection=run.held_arcana_target_selection,
         )
 
+    def _initial_run(self, seed: str | int) -> HeadlessRunState:
+        return pristine_red_white_reset(seed)
+
     def reset(self, seed: str | int) -> EnvStateFrame:
-        run = pristine_red_white_reset(seed)
+        run = self._initial_run(seed)
         frame = self._boundary_frame(run, 0)
         self._run = run
         self._frame = frame

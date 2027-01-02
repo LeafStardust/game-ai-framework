@@ -283,3 +283,35 @@ def test_held_king_comparison_is_independent_of_shop_experiment(monkeypatch):
     assert "completion" not in report and "changes" not in report["decisions"][0]
     with pytest.raises(ValueError, match="one intervention"):
         reports.evaluate_books(["fixture"], compare=True, held_kings=True)
+
+
+def test_controlled_deal_uses_owned_order_and_resets_without_mutating_normal_deals():
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.strategy_book_evaluation import _controlled_environment
+
+    centers = ("j_baron", "j_mime")
+    env = _controlled_environment(make_ppo_tactical_decision_engine(), centers)
+    for _ in range(2):
+        env.reset(seed="1704")
+        assert tuple(j.center for j in env.frame.state.jokers) == centers
+        assert env.frame.state.money == pristine_red_white_reset("1704").public.money
+        assert not pristine_red_white_reset("1704").public.jokers
+
+
+def test_controlled_pairs_count_only_matched_blinds_and_keep_depth_separate():
+    from games.balatro.env.strategy_book_evaluation import _paired_result, controlled_books
+
+    def result(clear, name="The Water"):
+        return dict(episode=dict(seed="s", furthest_ante_cleared=int(clear), blinds=[
+            dict(ante=1, blind="BOSS", boss_name=name, cleared=clear)]), plays=[])
+
+    win, loss = result(True), result(False)
+    assert _paired_result(loss, win)["extra_clears"] == 1
+    assert _paired_result(win, loss)["lost_clears"] == 1
+    different = _paired_result(loss, result(True, "The Hook"))
+    assert different["extra_clears"] == 0 and different["depth_delta"] == 1
+    with pytest.raises(ValueError, match="unique"):
+        controlled_books(["s", "s"])
+    loss["episode"]["seed"] = "other"
+    with pytest.raises(ValueError, match="different deal"):
+        _paired_result(win, loss)
