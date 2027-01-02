@@ -76,9 +76,11 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
         self,
         *args,
         consumable_timing_policy: LiveConsumableTimingPolicy | None = None,
+        projected_hand_slots: bool = False,
         **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
+        self.projected_hand_slots = projected_hand_slots
         self.consumable_timing_policy = (
             consumable_timing_policy
             or LiveConsumableTimingPolicy(
@@ -473,10 +475,7 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
                 )
                 continue
 
-            retained_cards = self._remove_selected_cards(
-                getattr(outcome_state, "hand", []),
-                action.cards,
-            )
+            retained_cards = self._retained_cards(state.hand, outcome_state.hand, action.cards)
             retained_state = deepcopy(outcome_state)
             retained_state.score = score_after
             retained_state.hands_remaining = hands_after
@@ -567,7 +566,7 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
 
         discard_state = self.discard_joker_projector.project(state, action.cards)
         discards_after = max(0, int(state.discards_remaining) - 1)
-        kept = self._remove_selected_cards(discard_state.hand, action.cards)
+        kept = self._retained_cards(state.hand, discard_state.hand, action.cards)
         if depth <= 1:
             next_state = deepcopy(discard_state)
             next_state.discards_remaining = discards_after
@@ -623,6 +622,24 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
 
         hand_size = max(0, int(getattr(state, "hand_size", 0) or 0))
         return max(0, hand_size - len(list(retained_cards or [])))
+
+    def _retained_cards(self, before, projected, selected):
+        """Retain projected effects while resolving selections on the original hand."""
+        if not self.projected_hand_slots:
+            # Historical v7 and book v1 rely on the original identity-based path.
+            return self._remove_selected_cards(projected, selected)
+        # Projection clones the hand in place order. New cards (e.g. DNA)
+        # follow that prefix. Resolve the selection before crossing the copy.
+        if len(projected) < len(before):
+            raise ValueError("projected hand lost original slots")
+        keys = [self._projection_card_identity(c) for c in before]
+        chosen = {self._projection_card_identity(c) for c in selected}
+        if len(set(keys)) != len(keys) or len(chosen) != len(selected) or not chosen.issubset(keys):
+            raise ValueError("ambiguous projected hand selection")
+        for original, copy in zip(before, projected):
+            if getattr(original, "live_id", None) != getattr(copy, "live_id", None):
+                raise ValueError("projected hand reordered live cards")
+        return [c for i, c in enumerate(projected) if i >= len(keys) or keys[i] not in chosen]
 
     @classmethod
     def _remove_selected_cards(cls, source, selected) -> list:

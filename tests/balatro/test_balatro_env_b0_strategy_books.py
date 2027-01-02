@@ -404,3 +404,127 @@ def test_preowned_chad_does_not_unlock_it_in_shop():
     assert progress(env.frame.state)["photo_chad"].assembled
     assert all(row["key"] != "j_hanging_chad" or not row["unlocked"]
                for pool in env.frame.state.joker_generation_pools.values() for row in pool)
+
+
+@pytest.mark.parametrize("n", [1, 3, 4])
+def test_replacement_draw_counts_projected_hand_slots(n):
+    from copy import deepcopy
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+
+    state = state_with(items.BaronJoker(), items.MimeJoker(), items.PhotographJoker(), items.HangingChadJoker())
+    state.phase = "SELECTING_HAND"
+    state.hands_remaining, state.discards_remaining = 2, 0
+    state.blind.requirement = 7500
+    state.hand = [next(c for c in state.owned_deck if c.rank == rank)
+                  for rank in ("Q", "9", "7", "6", "5")]
+    state.hand.extend([c for c in state.owned_deck if c.rank == "2"][:3])
+    for card in state.hand:
+        card.facing_observed = True
+    state.deck = [c for c in state.owned_deck if c.rank in ("K", "A")]
+    engine = make_ppo_tactical_decision_engine()
+    engine.planner.projected_hand_slots = True
+    planner = engine._adaptive_planner(engine._search_schedule(state)[0])
+    cards = {1: state.hand[:1], 3: state.hand[-3:], 4: state.hand[-3:] + state.hand[:1]}[n]
+    action = BalatroAction("PLAY_CARDS", cards=cards)
+    calls = []
+    distribution = planner.draw_outcomes.distribution
+
+    def record(composition, draws):
+        calls.append((composition.total_cards, draws))
+        return distribution(composition, draws)
+
+    planner.draw_outcomes.distribution = record
+    planner._estimate_action(state, action, 2)
+    assert calls == [(8, n)]
+    assert len(state.hand) == len(state.deck) == 8
+    projected = deepcopy(state.hand)
+    retained = planner._retained_cards(state.hand, projected, cards)
+    assert [id(c) for c in retained] == [id(c) for i, c in enumerate(projected)
+                                         if all(state.hand[i] is not selected for selected in cards)]
+
+
+def test_replacement_preserves_copied_duplicates_and_appended_cards():
+    from copy import deepcopy
+    from games.balatro.live.hand_action_planner import D1LiveBlindClearPlanner
+
+    planner = D1LiveBlindClearPlanner(projected_hand_slots=True)
+    first = state_with().owned_deck[0]
+    second = deepcopy(first)
+    projected = [deepcopy(first) for _ in range(3)]
+    kept = planner._retained_cards([first, second], projected, [second])
+    assert kept[0] is projected[0] and kept[1] is projected[2]
+    with pytest.raises(ValueError, match="ambiguous"):
+        planner._retained_cards([first, second], projected, [deepcopy(first)])
+    with pytest.raises(ValueError, match="lost original"):
+        planner._retained_cards([first, second], projected[:1], [first])
+    first.live_id, second.live_id = 0, 1
+    with pytest.raises(ValueError, match="reordered"):
+        planner._retained_cards([first, second], [second, first], [first])
+
+
+def test_adaptive_preference_and_redraw_are_separate_from_v1(monkeypatch):
+    from games.balatro.env import strategy_book_evaluation as reports
+    from games.balatro.env.strategy_books import prefer_face_pivot
+
+    calls = []
+
+    def episode(seed, centers, preference, *, redraw=False, adaptive=False):
+        calls.append((preference, redraw, adaptive))
+        return dict(episode=dict(seed=seed, blinds=[], furthest_ante_cleared=0), plays=[])
+
+    monkeypatch.setattr(reports, "_controlled_episode", episode)
+    assert reports.controlled_books(["a"], redraw=True)["mode"] == "controlled-redraw-v2"
+    result = reports.controlled_books(["a"], adaptive=True)
+    assert result["reference"] == "controlled-redraw-v2"
+    assert result["mode"] == "controlled-adaptive-v3"
+    assert calls == [(prefer_face_pivot, False, False), (prefer_face_pivot, True, False),
+                     (prefer_face_pivot, True, False), (prefer_face_pivot, True, True)]
+    with pytest.raises(ValueError, match="one intervention"):
+        reports.controlled_books(["a"], pivot=True, adaptive=True)
+
+
+def test_adaptive_planner_inherits_only_enabled_strategy_features():
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+    from games.balatro.env.strategy_books import prefer_face_pivot
+
+    state = state_with(items.BaronJoker(), items.MimeJoker())
+    state.phase = "SELECTING_HAND"
+    state.hands_remaining, state.discards_remaining = 2, 0
+    state.hand = state.owned_deck[:8]
+    engine = make_ppo_tactical_decision_engine()
+    config = engine._search_schedule(state)[0]
+    engine.planner.root_play_preference = prefer_face_pivot
+    frozen = engine._adaptive_planner(config)
+    assert not frozen.projected_hand_slots and frozen.root_play_preference is None
+    engine.planner.projected_hand_slots = True
+    corrected = engine._adaptive_planner(config)
+    assert corrected.projected_hand_slots and corrected.root_play_preference is None
+    engine.adaptive_play_preference = prefer_face_pivot
+    adaptive = engine._adaptive_planner(config)
+    assert adaptive.projected_hand_slots and adaptive.root_play_preference is prefer_face_pivot
+
+
+def test_copied_discard_hand_replaces_only_the_selected_slots(monkeypatch):
+    from copy import deepcopy
+    from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
+
+    state = state_with()
+    state.phase = "SELECTING_HAND"
+    state.hands_remaining, state.discards_remaining = 2, 1
+    state.hand, state.deck = state.owned_deck[:8], state.owned_deck[8:11]
+    state.blind.requirement = 7500
+    engine = make_ppo_tactical_decision_engine()
+    engine.planner.projected_hand_slots = True
+    planner = engine._adaptive_planner(engine._search_schedule(state)[0])
+    monkeypatch.setattr(planner.discard_joker_projector, "project", lambda s, cards: deepcopy(s))
+    calls = []
+    distribution = planner.draw_outcomes.distribution
+
+    def record(composition, draws):
+        calls.append(draws)
+        return distribution(composition, draws)
+
+    monkeypatch.setattr(planner.draw_outcomes, "distribution", record)
+    planner._estimate_action(state, BalatroAction("DISCARD_CARDS", cards=state.hand[1:4]), 2)
+    assert calls == [3]
+    assert len(state.hand) == 8 and state.discards_remaining == 1

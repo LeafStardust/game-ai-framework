@@ -243,11 +243,14 @@ def _controlled_environment(engine, centers):
     return BalatroHeadlessEnvironment(ControlledBackend(engine))
 
 
-def _controlled_episode(seed, centers, preference):
+def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=False):
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
 
     engine = make_ppo_tactical_decision_engine()
     engine.planner.root_play_preference = preference
+    engine.planner.projected_hand_slots = redraw
+    if adaptive:
+        engine.adaptive_play_preference = preference
     from games.balatro.env.strategy_books import face_plan_uses
 
     plays = []
@@ -297,23 +300,36 @@ def _paired_result(control, trial):
                 depth_delta=right["furthest_ante_cleared"] - left["furthest_ante_cleared"])
 
 
-def controlled_books(seeds, *, pivot=False):
+def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False):
     from games.balatro.env.strategy_books import prefer_face_pivot, prefer_held_kings
 
     if not seeds or len(set(seeds)) != len(seeds):
         raise ValueError("controlled deals require unique seeds")
+    if sum((pivot, redraw, adaptive)) > 1:
+        raise ValueError("compare one intervention at a time")
     centers = ("j_baron", "j_mime")
-    if pivot:
+    if pivot or redraw or adaptive:
         centers += ("j_photograph", "j_hanging_chad")
-    reference = prefer_held_kings if pivot else None
-    candidate = prefer_face_pivot if pivot else prefer_held_kings
+    reference, candidate = None, prefer_held_kings
+    baseline, mode = SYMBOLIC_HEADLESS_BASELINE_VERSION, "controlled-held-kings-v1"
+    control_options, trial_options = {}, {}
+    if pivot:
+        reference, candidate = prefer_held_kings, prefer_face_pivot
+        baseline, mode = "book-held-kings-v1", "controlled-face-pivot-v1"
+    elif redraw or adaptive:
+        reference = candidate = prefer_face_pivot
+        baseline, mode = "controlled-face-pivot-v1", "controlled-redraw-v2"
+        trial_options = {"redraw": True}
+        if adaptive:
+            baseline, mode = mode, "controlled-adaptive-v3"
+            control_options = {"redraw": True}
+            trial_options["adaptive"] = True
     pairs = []
     for seed in seeds:
-        pairs.append(_paired_result(_controlled_episode(seed, centers, reference),
-                                    _controlled_episode(seed, centers, candidate)))
+        pairs.append(_paired_result(_controlled_episode(seed, centers, reference, **control_options),
+                                    _controlled_episode(seed, centers, candidate, **trial_options)))
         print(f"{len(pairs)}/{len(seeds)} controlled seed {seed}", file=sys.stderr, flush=True)
-    return dict(mode="controlled-face-pivot-v1" if pivot else "controlled-held-kings-v1",
-                reference="book-held-kings-v1" if pivot else SYMBOLIC_HEADLESS_BASELINE_VERSION,
+    return dict(mode=mode, reference=baseline,
                 starting_jokers=centers,
                 extra_clears=sum(p["extra_clears"] for p in pairs),
                 lost_clears=sum(p["lost_clears"] for p in pairs),
@@ -539,6 +555,8 @@ def main(argv=None) -> int:
     parser.add_argument("--seeds", nargs="+", default=[str(i) for i in range(8)])
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--books", action="store_true", help="Trace all predefined builds")
+    modes.add_argument("--controlled-redraw", action="store_true", help="Compare copied-hand replacement draws")
+    modes.add_argument("--controlled-adaptive", action="store_true", help="Compare adaptive face preference")
     modes.add_argument("--controlled-pivots", action="store_true", help="Compare held and played face plans")
     modes.add_argument("--controlled-books", action="store_true", help="Matched deals starting with Baron and Mime")
     modes.add_argument("--compare-held-kings", action="store_true", help="Reserve a Baron + Mime play candidate")
@@ -547,8 +565,9 @@ def main(argv=None) -> int:
                         help="Pair eligible first-shop purchases with ordinary play")
     parser.add_argument("--markdown", action="store_true", help="Readable build progress instead of JSON")
     args = parser.parse_args(argv)
+    controlled = args.controlled_books or args.controlled_pivots or args.controlled_redraw or args.controlled_adaptive
     if args.markdown and not (args.books or args.compare_books or args.compare_held_kings
-                              or args.controlled_books or args.controlled_pivots):
+                              or controlled):
         parser.error("--markdown requires a book report")
     if len(set(args.seeds)) != len(args.seeds) or any(not s.strip() for s in args.seeds):
         parser.error("seeds must be unique and nonempty")
@@ -556,8 +575,9 @@ def main(argv=None) -> int:
         report = evaluate_books(args.seeds, compare=args.compare_books, held_kings=args.compare_held_kings)
         print(render_books(report) if args.markdown else json.dumps(report, indent=2))
         return 0
-    if args.controlled_books or args.controlled_pivots:
-        report = controlled_books(args.seeds, pivot=args.controlled_pivots)
+    if controlled:
+        report = controlled_books(args.seeds, pivot=args.controlled_pivots,
+                                  redraw=args.controlled_redraw, adaptive=args.controlled_adaptive)
         print(render_controlled(report) if args.markdown else json.dumps(report, indent=2))
         return 0
     if args.compare_first_shop:

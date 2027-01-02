@@ -615,6 +615,7 @@ class LiveHandActionDecisionEngine:
         if max_search_seconds is not None and float(max_search_seconds) <= 0.0:
             raise ValueError("max_search_seconds must be positive when supplied")
 
+        self.adaptive_play_preference = None
         self.planner = planner or D1LiveBlindClearPlanner(
             play_width=6,
             discard_width=4,
@@ -1163,6 +1164,8 @@ class LiveHandActionDecisionEngine:
 
     def _adaptive_planner(self, config: AdaptiveBlindSearchConfig) -> D1LiveBlindClearPlanner:
         return D1LiveBlindClearPlanner(
+            projected_hand_slots=getattr(self.planner, "projected_hand_slots", False),
+            root_play_preference=self.adaptive_play_preference,
             evaluator=self.planner.evaluator,
             action_generator=self.planner.action_generator,
             draw_outcomes=DepthAwarePublicDrawOutcomeModel(
