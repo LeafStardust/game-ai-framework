@@ -174,6 +174,52 @@ cleared three Antes instead of two. On independent seeds 1728-1731, v3
 and v4 both cleared 4, 0, 1, 3 Antes and 17, 1, 5, 11 blinds respectively.
 Only 1731 changed a play. Neither trial is the default agent.
 
+## Discards and replacement draws
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --compare-draw-recovery --markdown --seeds (1732..1739)
+```
+
+Natural draw recovery v5 compares against final singles v4. When no current
+play meets pace, the strategy policy still decides whether to play or
+discard. It can compare the last discard options, or plays with equal
+immediate expected scores when two hands and no discards remain. It keeps
+an agreed setup discard. Each candidate uses the same public draw model
+and shared sample orders. No hidden deck order is read.
+
+The search looks one scoring hand ahead. A different discard must improve
+expected progress without reducing the chance of clearing. A different
+play must improve both. These estimates do not qualify a move as a
+confirmed clear. A timed-out comparison keeps the original choice.
+
+Read the first changed action separately from the first changed play.
+Positions in Markdown start at one. JSON records zero-based hand slots.
+A discard can change the next hand even if both policies later select
+the same play positions. Later outcomes include every following decision.
+
+On discovery seeds 1723, 1724, 1725 and 1729 the reference cleared zero
+Antes on each. The trial cleared 0, 3, 0 and 3. The first change on 1724
+was discarding five cards instead of two, leading to a full house. On
+1729 the agent played an Ace alongside two Nines to draw another card.
+Those diagnostic results are excluded from fresh comparisons.
+
+## Additional play sizes
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --compare-cycle-width --markdown --seeds (1740..1743)
+```
+
+Natural cycle width v6 compares against v5. With two hands left and no
+discards, the immediate planner considers a legal play for each missing
+selection size that keeps the leading hand type and scoring cards. It
+prefers lower-cost extra cards. The scorer evaluates the result before
+the policy compares draws. Masked hands and count-only decks are excluded.
+
+On 1725, playing both low cards with the Jacks kept three Diamonds.
+On 512 shared simulated orders this cleared 168 times versus 94 for
+playing one low card. The actual deal still lost. Both 1723 and 1725
+finished at zero Antes under both policies.
+
 ### Read the tracker
 
 ```powershell

@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53298385966](https://github.com/LeafStardust/game-ai-framework/actions/runs/53298385966)
-verified implementation `e4df04ca` with 6,713 passed and 1,618 deselected.
+GitHub Actions [run 53305853753](https://github.com/LeafStardust/game-ai-framework/actions/runs/53305853753)
+verified draw recovery `c8ad360a` with 6,720 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,12 +23,17 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Keep experimental policies opt-in. Audit the last discard
-and penultimate play on 1723-1725 and 1729 for missed draw opportunities.
-Compare retention choices using only public information and common draw
-orders. Check whether the shortlist excludes better routes before changing
-policy. Reserve fresh deals from 1732. Keep frozen v7, previous experiment
-labels and training unchanged.
+**Current task.** Complete paired natural evaluation of draw recovery v5
+on 1732-1739 and cycle width v6 on 1740-1743. Keep both opt-in. Diagnose
+the cost of the reference Sun search with Misprint on 1737 before drawing
+conclusions. Preserve all outcomes and historical checkpoints. Keep
+symbolic v7 unchanged and training paused. Next unused seed is 1744.
+
+**Draw recovery v5.** [Discard and replacement evidence](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#discards-and-replacement-draws).
+The four discovery losses reached 0, 3, 0, 3 Antes. Replays verified both
+gains plus the first two fresh gains (1733 and 1736) against recorded
+episode and play histories. Do not treat incomplete fresh pairs as losses.
+Cycle width and first changed action reporting are in `9a57ba87`, awaiting CI.
 
 **Early losses on natural final singles v4.** Both remaining plays matched
 the highest immediate score among legal one-to-five-card combinations in
