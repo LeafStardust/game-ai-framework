@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53271073434](https://github.com/LeafStardust/game-ai-framework/actions/runs/53271073434)
-verified implementation `7b990f32` with 6,691 passed and 1,618 deselected.
+GitHub Actions [run 53274356423](https://github.com/LeafStardust/game-ai-framework/actions/runs/53274356423)
+verified implementation `4a2459e5` with 6,695 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,11 +23,22 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Validate the frozen face pivot on independent controlled
-deals 1708-1711. Keep the four starting Jokers and the held-King reference
-unchanged. Report extra and lost clears, depth and first different plays.
-Then assess which compatible plans can be acquired in the ordinary shop
-profile. Keep default v7, checkpoints, training and unlocks unchanged.
+**Current task.** Keep face switching experimental. Investigate replacement
+draws with two hands left and no discards. Inspect public continuation
+estimates at play 15 on 1710, then test independent deals. Do not use
+future draw order, mandate a hand size or alter frozen v7.
+
+**Independent validation.** On 1708-1711 both four-Joker policies cleared
+1, 3, 3, 2 Antes (mean 2.25). First differing plays were 9, 1, 15 and 13.
+The pivot gained zero matched clears and lost one. On 1710 it lost the
+Ante 4 Big Blind with 1,160 points needed over the last two hands. The
+Queen scored 280 and drew a Jack worth another 280. The reference played
+three Twos for 120, drew a Jack, King and Ace, then scored 2,866 playing
+the Ace. This draw does not establish which play had better odds.
+
+The catalogue records three shop-eligible pairs. All fit four of five
+slots and passed ownership and target checks. Natural shop frequency
+and ranking remain unverified. Do not promote the pivot on these results.
 
 **Controlled comparison.** See the [commands and interpretation](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#compare-play-with-the-same-starting-jokers).
 Seeds 1704-1707 with Baron + Mime alone cleared 3, 1, 2, 3 Antes in both
