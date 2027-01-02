@@ -108,6 +108,12 @@ def test_sampling_comparison_changes_only_confirmation(monkeypatch):
                      ("sample", (), None, {"redraw": True, "paired": True})]
     with pytest.raises(ValueError, match="one intervention"):
         reports.controlled_books(["sample"], natural=True, paired=True)
+    calls.clear()
+    comparison = reports.controlled_books(["sample"], singles=True)
+    assert comparison["reference"] == "natural-paired-v3"
+    assert comparison["mode"] == "natural-final-singles-v4"
+    assert calls == [("sample", (), None, {"redraw": True, "paired": True}),
+                     ("sample", (), None, {"redraw": True, "paired": True, "singles": True})]
 
 
 def test_hook_removes_branch_specific_positions_before_replacement(monkeypatch):
@@ -159,3 +165,55 @@ def test_interrupted_confirmation_does_not_count_as_a_comparison(monkeypatch):
     decision = engine.decide(state)
     assert attempted and engine.paired_comparisons == 0
     assert not decision.sampled_clear_path_confirmed
+
+
+def test_last_play_and_lookahead_can_both_find_a_low_diamond_clear():
+    from games.balatro.env.shop_items import BullJoker, GreedyJoker
+
+    state = _two_hands()
+    state.hands_remaining = 1
+    state.money, state.score, state.blind.requirement = 30, 0, 240
+    state.jokers = [GreedyJoker(), BullJoker()]
+    cards = [("A", "Spades"), ("10", "Spades"), ("10", "Clubs"), ("9", "Hearts"),
+             ("8", "Hearts"), ("6", "Diamonds"), ("5", "Diamonds"), ("3", "Hearts")]
+    state.hand = [next(c for c in state.owned_deck if (c.rank, c.suit) == key) for key in cards]
+    state.deck = [c for c in state.owned_deck if c not in state.hand]
+    for card in state.hand:
+        card.facing_observed = True
+    engine = make_ppo_tactical_decision_engine()
+    engine.planner.projected_hand_slots = True
+    engine.paired_confirmation = True
+    engine.planner.final_singles = True
+    decision = engine.decide(state)
+    assert len(decision.action.cards) == 1 and decision.action.cards[0].suit == "Diamonds"
+    assert decision.selected_immediate_score >= 240
+    forecast = engine._adaptive_planner(engine._search_schedule(state)[0])
+    forecast.nodes_evaluated = 1
+    candidates = forecast._candidate_actions(state, allow_discards=False, play_width=1)
+    assert len(candidates) == 1 and forecast.evaluator.project_play(state, candidates[0]).clears_blind
+
+
+def test_last_singles_respect_remaining_resources_and_boss_legality():
+    from games.balatro.blinds.blind import BlindType
+
+    state = _two_hands()
+    planner = make_ppo_tactical_decision_engine().planner
+    assert planner._include_final_singles(state, [], 1) == []
+    planner.final_singles = True
+    assert planner._include_final_singles(state, [], 1) == []
+    state.hands_remaining, state.discards_remaining = 1, 1
+    assert planner._include_final_singles(state, [], 1) == []
+    state.discards_remaining = 0
+    singles = planner._include_final_singles(state, [], 1)
+    assert len(singles) == 8
+    assert planner._include_final_singles(state, singles, 1) == singles
+    state.blind.type = BlindType.BOSS
+    state.boss_name = "The Psychic"
+    # Short plays remain legal under The Psychic but score zero.
+    short = planner._include_final_singles(state, [], 1)
+    assert len(short) == 8
+    assert all(planner.evaluator.project_play(state, a).hand_score == 0 for a in short)
+    state.boss_name = "Cerulean Bell"
+    state.hand[-1].forced_selection = True
+    forced = planner._include_final_singles(state, [], 1)
+    assert len(forced) == 1 and forced[0].cards[0] is state.hand[-1]

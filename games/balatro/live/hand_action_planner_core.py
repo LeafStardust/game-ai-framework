@@ -99,7 +99,8 @@ class D1LiveBlindClearPlanner(LiveBlindClearPlanner):
     _MAX_ROOT_PROJECTED_PLAYS = 24
     _SUN_ROOT_PROOF_SECONDS = 0.75
 
-    def __init__(self, *args, root_play_preference=None, **kwargs):
+    def __init__(self, *args, root_play_preference=None, final_singles=False, **kwargs):
+        self.final_singles = final_singles
         self.root_play_preference = root_play_preference
         if kwargs.get("evaluator") is None:
             kwargs["evaluator"] = BossAwareLiveHandDecisionEvaluator()
@@ -156,6 +157,21 @@ class D1LiveBlindClearPlanner(LiveBlindClearPlanner):
             raise ValueError("D1 consumable candidate is missing its validated estimate")
         return estimate
 
+    def _include_final_singles(self, state, plays, limit):
+        """Keep visible single-card scoring options on the last available play."""
+        if (not self.final_singles or limit <= 0 or state.hands_remaining != 1
+                or state.discards_remaining != 0 or has_masked_cards(state.hand)):
+            return plays
+        result = list(plays)
+        seen = {id(a.cards[0]) for a in result if len(a.cards) == 1}
+        for card in state.hand:
+            if id(card) in seen:
+                continue
+            action = BalatroAction(PLAY_CARDS, cards=[card])
+            if boss_play_action_is_legal(state, action):
+                result.append(action)
+        return result
+
     def _candidate_actions(
         self,
         state,
@@ -188,7 +204,7 @@ class D1LiveBlindClearPlanner(LiveBlindClearPlanner):
                     action for key, action in root_records if float(key[0]) >= 1.0
                 ]
                 if literal_clears:
-                    return literal_clears[: max(0, play_limit)]
+                    return self._include_final_singles(state, literal_clears[:max(0, play_limit)], play_limit)
                 ranked_plays = [
                     action for _, action in root_records[: max(0, play_limit)]
                 ]
@@ -201,8 +217,10 @@ class D1LiveBlindClearPlanner(LiveBlindClearPlanner):
                             raise ValueError("root preference returned a noncandidate")
                         if not any(preferred is a for a in ranked_plays):
                             ranked_plays[-1] = preferred
+                ranked_plays = self._include_final_singles(state, ranked_plays, play_limit)
             else:
                 plays = self._child_play_candidates(state, play_limit)
+                plays = self._include_final_singles(state, plays, play_limit)
                 guaranteed_clears = [
                     action
                     for action in plays

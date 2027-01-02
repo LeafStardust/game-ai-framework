@@ -1182,6 +1182,7 @@ class LiveHandActionDecisionEngine:
         return D1LiveBlindClearPlanner(
             projected_hand_slots=getattr(self.planner, "projected_hand_slots", False),
             root_play_preference=self.adaptive_play_preference,
+            final_singles=getattr(self.planner, "final_singles", False),
             evaluator=self.planner.evaluator,
             action_generator=self.planner.action_generator,
             draw_outcomes=DepthAwarePublicDrawOutcomeModel(

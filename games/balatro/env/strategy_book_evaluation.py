@@ -244,13 +244,14 @@ def _controlled_environment(engine, centers):
     return BalatroHeadlessEnvironment(backend(engine))
 
 
-def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=False, paired=False):
+def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=False, paired=False, singles=False):
     from games.balatro.env.ppo_campaign import make_ppo_tactical_decision_engine
 
     engine = make_ppo_tactical_decision_engine()
     engine.planner.root_play_preference = preference
     engine.planner.projected_hand_slots = redraw
     engine.paired_confirmation = paired
+    engine.planner.final_singles = singles
     if adaptive:
         engine.adaptive_play_preference = preference
     from games.balatro.env.strategy_books import face_plan_uses
@@ -305,12 +306,12 @@ def _paired_result(control, trial):
                 depth_delta=right["furthest_ante_cleared"] - left["furthest_ante_cleared"])
 
 
-def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natural=False, paired=False):
+def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natural=False, paired=False, singles=False):
     from games.balatro.env.strategy_books import prefer_face_pivot, prefer_held_kings
 
     if not seeds or len(set(seeds)) != len(seeds):
         raise ValueError("controlled deals require unique seeds")
-    if sum((pivot, redraw, adaptive, natural, paired)) > 1:
+    if sum((pivot, redraw, adaptive, natural, paired, singles)) > 1:
         raise ValueError("compare one intervention at a time")
     centers = ("j_baron", "j_mime")
     if pivot or redraw or adaptive:
@@ -318,15 +319,19 @@ def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natura
     reference, candidate = None, prefer_held_kings
     baseline, mode = SYMBOLIC_HEADLESS_BASELINE_VERSION, "controlled-held-kings-v1"
     control_options, trial_options = {}, {}
-    if natural or paired:
+    if natural or paired or singles:
         centers = ()
         candidate = None
         mode = "natural-redraw-v2"
         trial_options = {"redraw": True}
-        if paired:
+        if paired or singles:
             baseline, mode = mode, "natural-paired-v3"
             control_options = {"redraw": True}
             trial_options["paired"] = True
+            if singles:
+                baseline, mode = mode, "natural-final-singles-v4"
+                control_options["paired"] = True
+                trial_options["singles"] = True
     elif pivot:
         reference, candidate = prefer_held_kings, prefer_face_pivot
         baseline, mode = "book-held-kings-v1", "controlled-face-pivot-v1"
@@ -575,6 +580,7 @@ def main(argv=None) -> int:
     parser.add_argument("--seeds", nargs="+", default=[str(i) for i in range(8)])
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--books", action="store_true", help="Trace all predefined builds")
+    modes.add_argument("--compare-final-singles", action="store_true", help="Compare single-card last plays")
     modes.add_argument("--compare-sampling", action="store_true", help="Compare equal-budget confirmation on natural deals")
     modes.add_argument("--compare-redraw", action="store_true", help="Compare replacement draws from normal resets")
     modes.add_argument("--controlled-redraw", action="store_true", help="Compare copied-hand replacement draws")
@@ -588,7 +594,7 @@ def main(argv=None) -> int:
     parser.add_argument("--markdown", action="store_true", help="Readable build progress instead of JSON")
     args = parser.parse_args(argv)
     controlled = (args.controlled_books or args.controlled_pivots or args.controlled_redraw
-                  or args.controlled_adaptive or args.compare_redraw or args.compare_sampling)
+                  or args.controlled_adaptive or args.compare_redraw or args.compare_sampling or args.compare_final_singles)
     if args.markdown and not (args.books or args.compare_books or args.compare_held_kings
                               or controlled):
         parser.error("--markdown requires a book report")
@@ -601,7 +607,8 @@ def main(argv=None) -> int:
     if controlled:
         report = controlled_books(args.seeds, pivot=args.controlled_pivots,
                                   redraw=args.controlled_redraw, adaptive=args.controlled_adaptive,
-                                  natural=args.compare_redraw, paired=args.compare_sampling)
+                                  natural=args.compare_redraw, paired=args.compare_sampling,
+                                  singles=args.compare_final_singles)
         print(render_controlled(report) if args.markdown else json.dumps(report, indent=2))
         return 0
     if args.compare_first_shop:
