@@ -3,7 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import games.balatro.live.hand_action_planner as hand_action_planner
+import games.balatro.live.blind_clear_planner as blind_clear_planner
+from games.balatro.live.blind_clear_planner import LiveBlindClearPlanner
 from games.balatro.actions import BalatroAction, PLAY_CARDS
 from games.balatro.blinds.blind import create_small_blind
 from games.balatro.card import BalatroCard
@@ -27,9 +28,10 @@ def _state() -> BalatroState:
     return state
 
 
-def test_env_ppo_terminal_play_projection_matches_deepcopy_without_mutating_aliases():
+@pytest.mark.parametrize("planner_type", [LiveBlindClearPlanner, D1LiveBlindClearPlanner])
+def test_env_ppo_terminal_play_projection_matches_deepcopy_without_mutating_aliases(planner_type):
     state = _state()
-    planner = D1LiveBlindClearPlanner(horizon=1)
+    planner = planner_type(horizon=1)
     planner._round_end_play_action = BalatroAction(
         PLAY_CARDS,
         cards=[state.hand[0]],
@@ -57,7 +59,8 @@ def test_env_ppo_terminal_play_projection_matches_deepcopy_without_mutating_alia
     assert state.consumables is original_consumables
 
 
-def test_env_ppo_depth_one_estimate_uses_terminal_shell_without_deepcopy(monkeypatch):
+@pytest.mark.parametrize("planner_type", [LiveBlindClearPlanner, D1LiveBlindClearPlanner])
+def test_env_ppo_depth_one_estimate_uses_terminal_shell_without_deepcopy(planner_type, monkeypatch):
     state = _state()
     action = BalatroAction(PLAY_CARDS, cards=[state.hand[0]])
     outcome = SimpleNamespace(
@@ -70,13 +73,13 @@ def test_env_ppo_depth_one_estimate_uses_terminal_shell_without_deepcopy(monkeyp
         state_after_scoring=state,
         outcomes=(outcome,),
     )
-    planner = D1LiveBlindClearPlanner(horizon=1)
+    planner = planner_type(horizon=1)
     planner.evaluator = SimpleNamespace(project_play=lambda *_args: projection)
 
     def unexpected_deepcopy(_value):
         raise AssertionError("canonical terminal shell must not deepcopy")
 
-    monkeypatch.setattr(hand_action_planner, "deepcopy", unexpected_deepcopy)
+    monkeypatch.setattr(blind_clear_planner, "deepcopy", unexpected_deepcopy)
     estimate = planner._estimate_action(state, action, 1)
 
     assert estimate.value.expected_score == 47.0
@@ -85,7 +88,9 @@ def test_env_ppo_depth_one_estimate_uses_terminal_shell_without_deepcopy(monkeyp
     assert state.hands_remaining == 3
 
 
+@pytest.mark.parametrize("planner_type", [LiveBlindClearPlanner, D1LiveBlindClearPlanner])
 def test_env_ppo_terminal_play_projection_keeps_state_subclasses_on_deepcopy(
+    planner_type,
     monkeypatch,
 ):
     class ExtendedState(BalatroState):
@@ -100,8 +105,8 @@ def test_env_ppo_terminal_play_projection_keeps_state_subclasses_on_deepcopy(
         observed.append(value)
         return original_deepcopy(value)
 
-    monkeypatch.setattr(hand_action_planner, "deepcopy", tracked_deepcopy)
-    value = D1LiveBlindClearPlanner()._terminal_play_outcome_value(
+    monkeypatch.setattr(blind_clear_planner, "deepcopy", tracked_deepcopy)
+    value = planner_type()._terminal_play_outcome_value(
         state,
         score_after=25,
         hands_after=0,
@@ -114,10 +119,12 @@ def test_env_ppo_terminal_play_projection_keeps_state_subclasses_on_deepcopy(
     assert state.hands_remaining == 4
 
 
+@pytest.mark.parametrize("planner_type", [LiveBlindClearPlanner, D1LiveBlindClearPlanner])
 def test_env_ppo_terminal_play_projection_keeps_overrides_and_malformed_state_fail_closed(
+    planner_type,
     monkeypatch,
 ):
-    class OverriddenPlanner(D1LiveBlindClearPlanner):
+    class OverriddenPlanner(planner_type):
         def _terminal_value(self, state, *, clear):
             state.hand.append("private-mutation")
             return super()._terminal_value(state, clear=clear)
@@ -131,7 +138,7 @@ def test_env_ppo_terminal_play_projection_keeps_overrides_and_malformed_state_fa
         observed.append(value)
         return original_deepcopy(value)
 
-    monkeypatch.setattr(hand_action_planner, "deepcopy", tracked_deepcopy)
+    monkeypatch.setattr(blind_clear_planner, "deepcopy", tracked_deepcopy)
     value = OverriddenPlanner()._terminal_play_outcome_value(
         state,
         score_after=10,
@@ -144,9 +151,26 @@ def test_env_ppo_terminal_play_projection_keeps_overrides_and_malformed_state_fa
     assert state.hand == original_hand
 
     with pytest.raises(AttributeError):
-        D1LiveBlindClearPlanner()._terminal_play_outcome_value(
+        planner_type()._terminal_play_outcome_value(
             object(),
             score_after=10,
             hands_after=0,
             clear=False,
         )
+
+
+def test_env_ppo_sun_preview_preserves_weighted_clears_and_held_blue_seal():
+    state = _state()
+    action = BalatroAction(PLAY_CARDS, cards=[state.hand[0]])
+    outcomes = tuple(SimpleNamespace(score=81 + i, probability=1 / 24, state_after_scoring=state)
+                     for i in range(24))
+    projection = SimpleNamespace(joker_projection_complete=True,
+                                 state_after_scoring=state, outcomes=outcomes)
+    planner = LiveBlindClearPlanner(horizon=1)
+    planner.evaluator = SimpleNamespace(project_play=lambda *_: projection)
+    estimate = planner._estimate_action(state, action, 1)
+    assert estimate.exact
+    assert estimate.value.clear_probability == pytest.approx(0.5)
+    assert estimate.value.expected_score == pytest.approx(99.5)
+    assert estimate.value.expected_consumables == pytest.approx(1.5)
+    assert (state.score, state.hands_remaining, len(state.hand)) == (7, 3, 2)

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from copy import deepcopy
+from copy import copy, deepcopy
 from dataclasses import dataclass
 from time import perf_counter
 
@@ -16,6 +16,7 @@ from games.balatro.live.discard_projection import LiveDiscardJokerProjector
 from games.balatro.live.draw_model import PublicDeckComposition
 from games.balatro.live.draw_outcomes import PublicDrawOutcomeModel
 from games.balatro.live.hand_decision import LiveHandDecisionEvaluator
+from games.balatro.state import BalatroState
 
 
 _ROOT_PLAY_PREFILTER = 64
@@ -286,11 +287,10 @@ class LiveBlindClearPlanner:
             for score_outcome in projection.outcomes:
                 score_after = int(getattr(state, "score", 0)) + score_outcome.score
                 outcome_state = self._score_outcome_state(score_outcome, projected_state)
-                branch_state = deepcopy(outcome_state)
-                branch_state.score = score_after
-                branch_state.hands_remaining = hands_after
-                value = self._terminal_value(
-                    branch_state,
+                value = self._terminal_play_outcome_value(
+                    outcome_state,
+                    score_after=score_after,
+                    hands_after=hands_after,
                     clear=(target > 0 and score_after >= target),
                 )
                 total_value = total_value.plus(value.weighted(score_outcome.probability))
@@ -944,6 +944,33 @@ class LiveBlindClearPlanner:
 
     def _discard_priority(self, state, action: BalatroAction) -> tuple[float, int]:
         return float(self.evaluator.evaluate(state, action)), len(action.cards)
+
+    def _terminal_play_outcome_value(
+        self,
+        outcome_state,
+        *,
+        score_after: int,
+        hands_after: int,
+        clear: bool,
+    ) -> LiveBlindPlanValue:
+        """Evaluate one terminal play branch on an isolated state shell.
+
+        The canonical terminal evaluator only reads nested state. An exact
+        ``BalatroState`` can therefore share that graph while isolating the two
+        scalar transition fields. State subclasses and terminal-evaluator
+        overrides retain the conservative graph-preserving deepcopy path.
+        """
+        terminal_function = getattr(self._terminal_value, "__func__", None)
+        if (
+            type(outcome_state) is BalatroState
+            and terminal_function is LiveBlindClearPlanner._terminal_value
+        ):
+            branch_state = copy(outcome_state)
+        else:
+            branch_state = deepcopy(outcome_state)
+        branch_state.score = score_after
+        branch_state.hands_remaining = hands_after
+        return self._terminal_value(branch_state, clear=clear)
 
     def _terminal_value(self, state, *, clear: bool) -> LiveBlindPlanValue:
         target = self._target(state)

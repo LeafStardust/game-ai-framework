@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from copy import copy, deepcopy
+from copy import deepcopy
 from itertools import combinations
 
 from games.balatro.actions import (
@@ -13,7 +13,6 @@ from games.balatro.blinds.blind import BlindType
 from games.balatro.boss_trigger import boss_blind_disabled_by_owned_jokers
 from games.balatro.hand_rules import hand_rules_for_state
 from games.balatro.live.blind_clear_planner import (
-    LiveBlindClearPlanner,
     LiveBlindPlanValue,
     _ActionEstimate,
 )
@@ -24,7 +23,6 @@ from games.balatro.live.hand_decision import has_masked_cards, visible_play_cand
 from games.balatro.live.hand_action_planner_core import (
     D1LiveBlindClearPlanner as _CoreD1LiveBlindClearPlanner,
 )
-from games.balatro.state import BalatroState
 
 
 def _cerulean_future_forced_branches(state):
@@ -563,33 +561,6 @@ class D1LiveBlindClearPlanner(_CoreD1LiveBlindClearPlanner):
                 total_value = total_value.plus(value.weighted(probability))
 
         return _ActionEstimate(action, total_value, exact)
-
-    def _terminal_play_outcome_value(
-        self,
-        outcome_state,
-        *,
-        score_after: int,
-        hands_after: int,
-        clear: bool,
-    ) -> LiveBlindPlanValue:
-        """Evaluate one terminal play branch on an isolated state shell.
-
-        The canonical terminal evaluator only reads nested state. An exact
-        ``BalatroState`` can therefore share that graph while isolating the two
-        scalar transition fields. State subclasses and terminal-evaluator
-        overrides retain the conservative graph-preserving deepcopy path.
-        """
-        terminal_function = getattr(self._terminal_value, "__func__", None)
-        if (
-            type(outcome_state) is BalatroState
-            and terminal_function is LiveBlindClearPlanner._terminal_value
-        ):
-            branch_state = copy(outcome_state)
-        else:
-            branch_state = deepcopy(outcome_state)
-        branch_state.score = score_after
-        branch_state.hands_remaining = hands_after
-        return self._terminal_value(branch_state, clear=clear)
 
     def _estimate_discard(
         self,
