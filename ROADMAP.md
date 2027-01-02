@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53321373874](https://github.com/LeafStardust/game-ai-framework/actions/runs/53321373874)
-verified implementation `4d52bbbe` with 6,733 passed and 1,618 deselected.
+GitHub Actions [run 53324314174](https://github.com/LeafStardust/game-ai-framework/actions/runs/53324314174)
+verified implementation `5995630b` with 6,735 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,12 +23,21 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Investigate how to rank discards with two discards
-remaining when a pair can be kept alongside a flush draw. Use 1744 as
-a discovery case. Adding the missing option alone did not change the
-choice. Compare progress over common public draws against v5 before
-changing play. Fresh deals start at 1748. Keep experiments opt-in,
-symbolic v7 and historical checkpoints unchanged, and training paused.
+**Current task.** Test whether the gain from draw recovery v5 holds
+on a second independent set of eight natural Red/White deals, 1752-1759.
+Use `--compare-draw-recovery` with v4 as the reference, one seed per
+report so long searches cannot lose finished pairs. Record mean Antes
+cleared, individual gains and losses, matched blinds and first changed
+actions. Review regressions before changing policy. Keep the straight,
+pair-flush and cycle-width trials separate. Keep symbolic v7 and all
+historical checkpoints unchanged. No training or live run is required.
+
+**Pair and flush draw.** [Results and command](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#keeping-a-pair-and-a-flush-draw).
+On 1744 the earlier discard comparison kept both Kings and four Spades,
+moving from zero to five Antes. On fresh seeds 1748-1751 both cleared
+2, 4, 0, 1 Antes. Only 1751 changed a selection. Full reports for
+1744 and the straight discovery case 1723 reproduced exactly on
+`5995630b`. All evaluations through 1751 are complete. No promotion.
 
 **Straight reserve.** [Evidence and command](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#open-ended-straight-reserve).
 With two discards left, 1723 lost its 5-6-7-8 draw because the shortlist

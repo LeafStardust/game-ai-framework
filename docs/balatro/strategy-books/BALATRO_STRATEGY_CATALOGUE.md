@@ -275,6 +275,30 @@ progress after the next scoring hand versus 65.8% for discarding one
 King. The immediate ranking still selected the lone King when offered
 both. This is a diagnostic comparison only.
 
+## Keeping a pair and a flush draw
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --compare-pair-flush --markdown --seeds (1748..1751)
+```
+
+This separate trial compares against draw recovery v5. When two discards
+remain, it can keep four cards of one suit with distinct ranks and a
+fifth card pairing one of them. A matching replacement must remain in
+the public pile. The normal suit rules and Boss selection rules apply.
+When the policy chooses discard recovery, it compares eligible options
+against its original choice using shared draw orders. A switch requires
+higher expected progress without a lower modeled clear probability.
+
+On discovery seed 1744, keeping the Kings with four Spades improved
+expected progress over the original single discard in five additional
+sets of 128 orders each (sampling seeds 3, 11, 31, 59, 101). The agent
+selected that option and cleared five Antes instead of zero. A second
+run reproduced the complete comparison report.
+
+On fresh seeds 1748-1751 both cleared 2, 4, 0, 1 Antes (mean 1.75)
+and 7, 14, 2, 4 blinds respectively. Only 1751 changed a discard,
+in Ante 2 round 5. The change did not improve the final outcome.
+
 ### Read the tracker
 
 ```powershell
