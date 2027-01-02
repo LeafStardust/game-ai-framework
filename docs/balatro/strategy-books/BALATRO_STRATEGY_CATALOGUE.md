@@ -244,6 +244,37 @@ On fresh seeds 1740-1743 both approaches cleared 1, 2, 4, 4 Antes
 (mean 2.75) and 3, 8, 13, 13 blinds. Only 1742 changed a selection,
 in round 14. The wider shortlist remains experimental.
 
+## Open-ended straight reserve
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --compare-straight-reserve --markdown --seeds (1744..1747)
+```
+
+The reference is draw recovery v5. With two discards remaining, the
+trial can include one more legal discard that leaves four consecutive
+ranks with both ends present in the public draw pile. It excludes
+masked hands, count-only decks, Shortcut and altered straight sizes.
+The usual policy still ranks the choices.
+
+On 1723 the original discard threw away the Eight from 5-6-7-8.
+On 512 shared simulated orders, keeping the Eight lifted expected
+blind progress after the next scoring hand from 39.4% to 46.6%.
+Each choice cleared immediately just once in those samples. The actual
+trial drew into a straight and reached four Antes cleared. On 1725 both
+policies kept the open-ended ranks plus a duplicate Eight and lost.
+
+On fresh seeds 1744-1747 both cleared 0, 0, 0, 5 Antes and 2, 2, 2, 17
+blinds respectively. No play or discard changed. The discovery gain
+has yet to generalize.
+
+On 1744 the remaining pile had four Jacks and no Sixes, so 7-8-9-10
+was one-ended. Discarding the Ten of Clubs, Eight of Diamonds and
+Seven of Hearts would retain both Kings and four Spades. Across 512
+common draw orders, that alternative reached 79.1% expected blind
+progress after the next scoring hand versus 65.8% for discarding one
+King. The immediate ranking still selected the lone King when offered
+both. This is a diagnostic comparison only.
+
 ### Read the tracker
 
 ```powershell

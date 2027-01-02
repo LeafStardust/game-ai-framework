@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53308620473](https://github.com/LeafStardust/game-ai-framework/actions/runs/53308620473)
-verified implementation `10e3abd5` with 6,729 passed and 1,618 deselected.
+GitHub Actions [run 53321373874](https://github.com/LeafStardust/game-ai-framework/actions/runs/53321373874)
+verified implementation `4d52bbbe` with 6,733 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,12 +23,19 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Audit the remaining early losses on 1723 and 1725 one
-discard earlier. Use v5 as the experimental reference. Check which public
-flush or straight routes were lost before the last discard and whether
-the legal shortlist included them. Separate discovery from fresh deals
-starting at 1744. Keep all experiments opt-in, symbolic v7 and historical
-checkpoints unchanged, and training paused.
+**Current task.** Investigate how to rank discards with two discards
+remaining when a pair can be kept alongside a flush draw. Use 1744 as
+a discovery case. Adding the missing option alone did not change the
+choice. Compare progress over common public draws against v5 before
+changing play. Fresh deals start at 1748. Keep experiments opt-in,
+symbolic v7 and historical checkpoints unchanged, and training paused.
+
+**Straight reserve.** [Evidence and command](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#open-ended-straight-reserve).
+With two discards left, 1723 lost its 5-6-7-8 draw because the shortlist
+omitted it. Adding the legal option changed the result from zero to four
+Antes. On 1725 the existing discard kept J-10-9-8 and a second Eight.
+The trial did not change the choice. Both scored zero Antes. Fresh deals
+1744-1747 tied at 1.25 Antes on average with identical selections.
 
 **Draw recovery v5.** [Results by seed](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#discards-and-replacement-draws).
 On 1732-1739 the mean rose from 2.375 to 2.625 Antes. Total blinds
@@ -37,7 +44,7 @@ was a discard. The six ties include 1737 and 1738. Eight deals give
 a positive signal but insufficient evidence for promotion. The two
 discovery gains and two fresh gains reproduced. The pre-optimization
 and optimized 1737 runs matched on both episode records, play histories,
-switch counts and paired comparisons. All requested pairs are complete.
+switch counts and paired comparisons. All eight pairs are complete.
 
 **Cycle width v6.** [Run 53307121661](https://github.com/LeafStardust/game-ai-framework/actions/runs/53307121661)
 verified `9a57ba87` with 6,724 passed and 1,618 deselected. Both policies
