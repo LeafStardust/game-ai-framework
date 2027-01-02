@@ -5,8 +5,8 @@ in `LeafStardust/game-ai-framework`, branch
 `feat/v1.0-red-white-competence`. The scoped mechanics pass ends at
 `8f2748bf`. Its history and the original checkpoint references are retained.
 
-GitHub Actions [run 53274356423](https://github.com/LeafStardust/game-ai-framework/actions/runs/53274356423)
-verified implementation `4a2459e5` with 6,695 passed and 1,618 deselected.
+GitHub Actions [run 53283102411](https://github.com/LeafStardust/game-ai-framework/actions/runs/53283102411)
+verified implementation `529e8c60` with 6,702 passed and 1,618 deselected.
 
 ## Objective
 
@@ -23,11 +23,28 @@ when to pursue, switch or abandon a build after the symbolic policy is measured.
 
 ## Exact active task
 
-**Current task.** Test whether giving adaptive search the same strategy
-preference improves replacement-draw decisions. Use a separately versioned
-opt-in comparison, preserving the v1 comparisons and ordinary symbolic v7.
-Check candidate admission and estimated clear probabilities at play 15 on
-1710 before testing independent deals. Keep future draw order private.
+**Current task.** Check the replacement fix under natural acquisition
+starting at 1716. Compare frozen symbolic v7 with corrected hand slots only,
+using the same tactical search, shop rules and public observations. Do not
+grant starting Jokers or enable the face pivot in this comparison. Keep
+trained checkpoints, the live agent and promotion defaults unchanged.
+
+**Replacement draws.** On 1710 play 15 the scoring copy lost object
+identity. The v1 planner retained all eight cards and requested zero
+replacements despite twenty cards remaining. Redraw v2 resolves selections
+before copying and keeps the corresponding projected slots out of hand.
+The Queen, three Twos and both together drew 1, 3 and 4 respectively in
+the projection. Adaptive v3 also applies the strategy preference during
+lookahead. Both estimated a best sampled 50% clear chance, below the 75%
+floor. Both still chose the Queen. No changes to future draw visibility.
+
+The [controlled commands](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md#replacement-draws-and-adaptive-switching)
+on 1712-1715 gave v1 and v2 three Antes each on all deals. V2 lost one
+matched blind on 1715. V3 cleared 4, 3, 3, 3 (mean 3.25), gaining two
+matched blinds over v2 with none lost. All repeated v2 traces matched.
+These are four pre-owned deals, insufficient for promotion. The older
+live hand-action planner suite had four beam-size and discard-structure
+failures on both 3bf0164e and this implementation outside the CI selector.
 
 **Scope of v1.** The controlled preference reaches immediate candidate
 selection. In `live/hand_action_policy.py`, `_adaptive_planner` constructs
@@ -59,7 +76,7 @@ With Photograph + Hanging Chad also owned, the held-King reference cleared
 matched clears and none lost. First differing plays were absent, 9, 13
 and 16 respectively. Seed 1707 reproduced exactly. Hanging Chad is absent
 from the default shop pool, so this is a controlled result only.
-Reserve 1704-1711 for controlled tests. Natural comparisons resume at 1712.
+Reserve 1704-1715 for controlled tests.
 
 **Verified checkpoint.** The [catalogue](docs/balatro/strategy-books/BALATRO_STRATEGY_CATALOGUE.md)
 records all 46 Bonds. Registration, realization coverage and seed 0 reset

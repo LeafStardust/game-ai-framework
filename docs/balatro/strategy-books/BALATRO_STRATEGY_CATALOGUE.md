@@ -79,6 +79,43 @@ Extra and lost clears compare the matching blind sequence until it diverges.
 Depth covers the entire episode. Reusing deals across both commands does
 not produce independent samples.
 
+### Replacement draws and adaptive switching
+
+Use the same four starting Jokers for each command. These are controlled
+experiments. Neither changes the normal agent or historical comparisons.
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --controlled-redraw --markdown --seeds (1712..1715)
+python -m games.balatro.env.strategy_book_evaluation --controlled-adaptive --markdown --seeds (1712..1715)
+```
+
+| Version | How it chooses candidates | How it handles replacement cards |
+| --- | --- | --- |
+| Face pivot v1 | Immediate shortlist only | Historical identity matching can miss selected cards after scoring copies the hand. |
+| Redraw v2 | Same as v1 | Removes selected slots from the projected hand before counting replacements. |
+| Adaptive v3 | Also offers the strategy candidate during lookahead | Same as v2. |
+
+The first command compares v1 with v2. The second compares v2 with v3.
+The repeated v2 run is a reproducibility check. Count each deal once.
+
+On the saved public decision at play 15 of seed 1710, there were twenty
+cards in the deck. Scoring copied the eight-card hand, and the original
+planner counted no replacements for any play. The corrected planner
+requested one for a Queen, three for three Twos, and four for both together.
+The best two-hand estimate rose from zero to a sampled 50% clear chance.
+That was below the existing 75% threshold, so the policy still chose the
+Queen. A better forecast does not guarantee a better outcome on one deal.
+
+| Controlled seeds 1712-1715 | Antes cleared | Mean | Matched gains / losses vs preceding row |
+| --- | --- | ---: | --- |
+| Face pivot v1 | 3, 3, 3, 3 | 3.00 | n/a |
+| Redraw v2 | 3, 3, 3, 3 | 3.00 | 0 / 1 |
+| Adaptive v3 | 4, 3, 3, 3 | 3.25 | 2 / 0 |
+
+The repeated v2 traces matched for every seed. One adaptive gain recovered
+the blind lost on 1715. Only 1712 improved Ante depth. All four Jokers
+were present at reset. These results do not measure finding the build.
+
 ### Read the tracker
 
 ```powershell
