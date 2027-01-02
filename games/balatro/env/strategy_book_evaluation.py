@@ -240,7 +240,8 @@ def _controlled_environment(engine, centers):
                 )
             return run
 
-    return BalatroHeadlessEnvironment(ControlledBackend(engine))
+    backend = ControlledBackend if centers else PPOHeadlessBackend
+    return BalatroHeadlessEnvironment(backend(engine))
 
 
 def _controlled_episode(seed, centers, preference, *, redraw=False, adaptive=False):
@@ -300,12 +301,12 @@ def _paired_result(control, trial):
                 depth_delta=right["furthest_ante_cleared"] - left["furthest_ante_cleared"])
 
 
-def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False):
+def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False, natural=False):
     from games.balatro.env.strategy_books import prefer_face_pivot, prefer_held_kings
 
     if not seeds or len(set(seeds)) != len(seeds):
         raise ValueError("controlled deals require unique seeds")
-    if sum((pivot, redraw, adaptive)) > 1:
+    if sum((pivot, redraw, adaptive, natural)) > 1:
         raise ValueError("compare one intervention at a time")
     centers = ("j_baron", "j_mime")
     if pivot or redraw or adaptive:
@@ -313,7 +314,12 @@ def controlled_books(seeds, *, pivot=False, redraw=False, adaptive=False):
     reference, candidate = None, prefer_held_kings
     baseline, mode = SYMBOLIC_HEADLESS_BASELINE_VERSION, "controlled-held-kings-v1"
     control_options, trial_options = {}, {}
-    if pivot:
+    if natural:
+        centers = ()
+        candidate = None
+        mode = "natural-redraw-v2"
+        trial_options = {"redraw": True}
+    elif pivot:
         reference, candidate = prefer_held_kings, prefer_face_pivot
         baseline, mode = "book-held-kings-v1", "controlled-face-pivot-v1"
     elif redraw or adaptive:
@@ -342,8 +348,10 @@ def render_controlled(report):
     lines = [
         "# Controlled strategy comparison", "",
         f"Reference {report['reference']}. Trial {report['mode']}.",
-        "Starting Jokers " + ", ".join(k[2:].replace("_", " ").title() for k in report["starting_jokers"]) + ".",
-        "Both sides start with these Jokers. This comparison excludes acquisition difficulty.", "",
+        "Starting Jokers " + (", ".join(k[2:].replace("_", " ").title()
+                                         for k in report["starting_jokers"]) or "none") + ".",
+        ("Both sides start with these Jokers. This comparison excludes acquisition difficulty."
+         if report["starting_jokers"] else "Both sides start empty and use ordinary acquisition."), "",
         "| Seed | Reference depth | Trial depth | First different play | Reference switches | Trial switches |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
@@ -555,6 +563,7 @@ def main(argv=None) -> int:
     parser.add_argument("--seeds", nargs="+", default=[str(i) for i in range(8)])
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--books", action="store_true", help="Trace all predefined builds")
+    modes.add_argument("--compare-redraw", action="store_true", help="Compare replacement draws from normal resets")
     modes.add_argument("--controlled-redraw", action="store_true", help="Compare copied-hand replacement draws")
     modes.add_argument("--controlled-adaptive", action="store_true", help="Compare adaptive face preference")
     modes.add_argument("--controlled-pivots", action="store_true", help="Compare held and played face plans")
@@ -565,7 +574,8 @@ def main(argv=None) -> int:
                         help="Pair eligible first-shop purchases with ordinary play")
     parser.add_argument("--markdown", action="store_true", help="Readable build progress instead of JSON")
     args = parser.parse_args(argv)
-    controlled = args.controlled_books or args.controlled_pivots or args.controlled_redraw or args.controlled_adaptive
+    controlled = (args.controlled_books or args.controlled_pivots or args.controlled_redraw
+                  or args.controlled_adaptive or args.compare_redraw)
     if args.markdown and not (args.books or args.compare_books or args.compare_held_kings
                               or controlled):
         parser.error("--markdown requires a book report")
@@ -577,7 +587,8 @@ def main(argv=None) -> int:
         return 0
     if controlled:
         report = controlled_books(args.seeds, pivot=args.controlled_pivots,
-                                  redraw=args.controlled_redraw, adaptive=args.controlled_adaptive)
+                                  redraw=args.controlled_redraw, adaptive=args.controlled_adaptive,
+                                  natural=args.compare_redraw)
         print(render_controlled(report) if args.markdown else json.dumps(report, indent=2))
         return 0
     if args.compare_first_shop:

@@ -528,3 +528,22 @@ def test_copied_discard_hand_replaces_only_the_selected_slots(monkeypatch):
     planner._estimate_action(state, BalatroAction("DISCARD_CARDS", cards=state.hand[1:4]), 2)
     assert calls == [3]
     assert len(state.hand) == 8 and state.discards_remaining == 1
+
+
+def test_natural_redraw_changes_only_hand_mapping(monkeypatch):
+    from games.balatro.env import strategy_book_evaluation as reports
+
+    calls = []
+
+    def episode(seed, centers, preference, **options):
+        calls.append((seed, centers, preference, options))
+        return dict(episode=dict(seed=seed, blinds=[], furthest_ante_cleared=0), plays=[], switches=0)
+
+    monkeypatch.setattr(reports, "_controlled_episode", episode)
+    result = reports.controlled_books(["sample"], natural=True)
+    assert calls == [("sample", (), None, {}), ("sample", (), None, {"redraw": True})]
+    assert result["reference"] == reports.SYMBOLIC_HEADLESS_BASELINE_VERSION
+    assert result["mode"] == "natural-redraw-v2"
+    assert "ordinary acquisition" in reports.render_controlled(result)
+    with pytest.raises(ValueError, match="one intervention"):
+        reports.controlled_books(["sample"], natural=True, adaptive=True)

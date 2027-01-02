@@ -116,6 +116,18 @@ The repeated v2 traces matched for every seed. One adaptive gain recovered
 the blind lost on 1715. Only 1712 improved Ante depth. All four Jokers
 were present at reset. These results do not measure finding the build.
 
+### Compare replacement draws from an ordinary start
+
+```powershell
+python -m games.balatro.env.strategy_book_evaluation --compare-redraw --markdown --seeds (1716..1719)
+```
+
+Both arms begin with the standard Red Deck and no Jokers. The reference is
+symbolic v7. Only the trial resolves played and discarded cards by original
+hand slot during projection. Neither arm enables a strategy preference.
+Omit `--markdown` for selected card positions, visible ranks, purchases and
+blind outcomes. Compare these deals separately from pre-owned experiments.
+
 ### Read the tracker
 
 ```powershell
